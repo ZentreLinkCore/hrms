@@ -23,7 +23,7 @@ export default function axiosApiErrors(err, router) {
 
         case 404:
             errorObj.message = 'The requested resource was not found.';
-            router.push({ name: 'not-found' });
+            router.push({ name: '404' });
             break;
 
         case 419:

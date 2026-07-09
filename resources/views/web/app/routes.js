@@ -165,11 +165,6 @@ router.beforeEach(async (to, from, next) => {
 
     if (to.matched.some((record) => record.meta.requiresAuth)) {
         if (!isAuthenticated) {
-            // Mobile-only route guard
-            if (to.meta.mobileOnly && window.innerWidth > 768) {
-                return next({ name: "welcome" });
-            }
-
             return next({ name: "login" });
         }
 

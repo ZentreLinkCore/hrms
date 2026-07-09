@@ -4,6 +4,7 @@ const http = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
     withCredentials: true,
     withXSRFToken: true,
+    timeout: 30000, // fail fast instead of hanging on stalled/attacker-held connections
     headers: {
         'X-Requested-With': 'XMLHttpRequest',
         'Accept': 'application/json',

@@ -22,7 +22,21 @@ http.interceptors.request.use(config => {
 
 // Response interceptor
 http.interceptors.response.use(
-    response => response,
+    response => {
+        // Guard: when we expect JSON but the server returns HTML (e.g. a login
+        // page, WAF block, or error page), reject instead of letting callers
+        // treat markup as trusted data — a common injection foothold.
+        const expectsJson = !response.config?.responseType ||
+            response.config.responseType === 'json';
+        const contentType = response.headers?.['content-type'] || '';
+        if (expectsJson && contentType.includes('text/html')) {
+            return Promise.reject(axiosApiErrors({
+                response: { status: response.status, data: {} },
+                message: 'Unexpected HTML response'
+            }, router));
+        }
+        return response;
+    },
     err => Promise.reject(axiosApiErrors(err, router))
 );
 
