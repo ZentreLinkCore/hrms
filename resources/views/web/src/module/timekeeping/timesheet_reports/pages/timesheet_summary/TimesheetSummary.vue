@@ -226,15 +226,10 @@ const hasActiveFilters = computed(() => {
          summaryStore.selectedEmployeeType.value !== "";
 });
 
-// Period changed trigger
+// Period changed trigger — PeriodComponent emits raw params (prev/next/period/reload/idperiod).
+// fetchSummaries handles all param shapes and maps them to from/to for the backend.
 const onPeriodChanged = async (params) => {
-  summaryStore.isLoading.value = true;
-  if (params && params.period_start) {
-    summaryStore.period.value.period_start = params.period_start;
-    summaryStore.period.value.period_end = params.period_end;
-  }
-  await summaryStore.fetchSummaries();
-  summaryStore.isLoading.value = false;
+  await summaryStore.fetchSummaries(params);
 };
 
 // Excel Sheet Exporting

@@ -22,6 +22,7 @@ use App\Http\Controllers\tk\LeavePoliciesController;
 use App\Http\Controllers\tk\NsdController;
 use App\Http\Controllers\tk\LeaveRecordsController;
 use App\Http\Controllers\tk\TimesheetAdjustmentController;
+use App\Http\Controllers\tk\TimesheetReportsController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -304,6 +305,15 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::prefix('timekeeping')->group(function() {
         Route::get('/timesheet_details', [TimesheetController::class, 'index']);
         Route::get('/employees', [GlobalController::class, 'employees']);
+
+        // Timesheet Reports Routes
+        Route::prefix('timesheet-reports')->group(function() {
+            Route::get('/absences', [TimesheetReportsController::class, 'absences']);
+            Route::get('/tardiness', [TimesheetReportsController::class, 'tardiness']);
+            Route::get('/undertime', [TimesheetReportsController::class, 'undertime']);
+            Route::get('/overtime', [TimesheetReportsController::class, 'overtime']);
+            Route::get('/night-premium', [TimesheetReportsController::class, 'nightPremium']);
+        });
 
         // Timesheet Processing Routes
         Route::get('/timesheet-processing/roster', [TimesheetProcessingController::class, 'roster']);
