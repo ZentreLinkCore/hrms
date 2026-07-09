@@ -9,7 +9,7 @@ export function useTransactionLogs() {
   const toast = useToast();
 
   // Core loading & state
-  const isLoading = ref(false);
+  const isLoading = ref(true);
   const dataList = ref({
     data: [],
     from: 0,
@@ -30,16 +30,12 @@ export function useTransactionLogs() {
   const entriesPerPage = ref("10");
   const viewMode = ref(localStorage.getItem("trans_logs_view_mode") || "table"); // 'table' or 'grid'
 
-  // Summary Metrics calculated dynamically or static overview
-  const stats = computed(() => {
-    const total = dataList.value.total;
-    // Mock statistical split based on standard counts
-    return {
-      totalAudits: total,
-      timesheetClosing: 3,
-      adjustments: 4,
-      biometricSyncs: 3
-    };
+  // Summary Metrics calculated dynamically
+  const stats = ref({
+    totalAudits: 0,
+    timesheetClosing: 0,
+    adjustments: 0,
+    biometricSyncs: 0
   });
 
   // Fetch logs with current parameters
@@ -56,6 +52,9 @@ export function useTransactionLogs() {
       });
 
       dataList.value = res.translog;
+      if (res.stats) {
+        stats.value = res.stats;
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to load transaction logs.");

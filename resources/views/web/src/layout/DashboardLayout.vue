@@ -85,7 +85,7 @@
           leave-from-class="opacity-100"
           leave-to-class="opacity-0"
         >
-          <PortalContentSkeleton v-if="isPortalSwitching" />
+          <PortalContentSkeleton v-if="isPortalSwitching && isDashboardRoute" />
         </Transition>
 
         <router-view v-if="!isPortalSwitching" v-slot="{ Component }" :key="route.path">
@@ -110,7 +110,7 @@
               leave-from-class="opacity-100"
               leave-to-class="opacity-0"
             >
-              <PortalContentSkeleton v-if="isPortalSwitching" />
+              <PortalContentSkeleton v-if="isPortalSwitching && isDashboardRoute" />
             </Transition>
 
             <router-view v-if="!isPortalSwitching" v-slot="{ Component }" :key="route.path">
@@ -132,7 +132,7 @@
 </template>
 
 <script setup>
-import { ref, provide, onMounted, onUnmounted, watch } from 'vue'
+import { ref, provide, onMounted, onUnmounted, watch, computed } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
 import { useSidebarLinks } from '@/src/composables/useSidebarLinks'
@@ -153,6 +153,17 @@ const sidebarMinimized = ref(false); // Desktop sidebar minimized state
 const isDark = ref(false); // Dark mode state
 const currentPage = ref('dashboard'); // Current active page
 const isPortalSwitching = ref(true); // Loading state for portal switch (true by default for initial load)
+const isDashboardRoute = computed(() => {
+  const path = route.path;
+  // Match empty root or explicitly dashboard-specific pages
+  return path === '/' || 
+         path === '/employee' || path === '/employee/' || path.endsWith('/dashboard') ||
+         path === '/manager' || path === '/manager/' ||
+         path === '/hr' || path === '/hr/' ||
+         path === '/timekeeping' || path === '/timekeeping/' ||
+         path === '/payroll' || path === '/payroll/' ||
+         path === '/admin' || path === '/admin/';
+});
 const currentPortal = ref(''); // Track current portal
 const user = ref({});
 
