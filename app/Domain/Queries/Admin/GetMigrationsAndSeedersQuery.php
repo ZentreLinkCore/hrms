@@ -79,8 +79,13 @@ class GetMigrationsAndSeedersQuery extends Query
             foreach ($iterator as $file) {
                 if ($file->isFile() && $file->getExtension() === 'php') {
                     $filename = basename($file->getFilename(), '.php');
+                    $relativePath = str_replace(database_path('seeders') . '/', '', $file->getPathname());
+                    $relativePath = str_replace('.php', '', $relativePath);
+                    $fqcn = 'Database\\Seeders\\' . str_replace('/', '\\', $relativePath);
+
                     $seeders[] = [
                         'name' => $filename,
+                        'class' => $fqcn,
                         'path' => str_replace(base_path() . '/', '', $file->getPathname()),
                     ];
                 }

@@ -17,7 +17,10 @@ class DeployController extends Controller
         $repoDir = base_path();
         chdir($repoDir);
 
-        $phpPath = config('deploy.php_path', '/opt/alt/php83/usr/bin/php');
+        $phpPath = config('deploy.php_path');
+        if (!$phpPath) {
+            $phpPath = (defined('PHP_BINARY') && !str_contains(PHP_BINARY, 'fpm') && !str_contains(PHP_BINARY, 'cgi')) ? PHP_BINARY : 'php';
+        }
         $composerPath = config('deploy.composer_path', '/home/subhwgax/composer.phar');
 
         // Determine branch based on APP_ENV

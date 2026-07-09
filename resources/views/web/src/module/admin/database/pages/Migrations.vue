@@ -335,7 +335,7 @@
                   <button
                     class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition-colors duration-150 disabled:opacity-50 cursor-pointer"
                     :disabled="isRunning"
-                    @click="runSpecificSeeder(seeder.name)"
+                    @click="runSpecificSeeder(seeder.class || seeder.name)"
                   >
                     <i class="fas fa-play text-[9px]"></i>
                     Run
@@ -594,7 +594,7 @@ const filteredSeeders = computed(() => {
 
 const seederOptions = computed(() => {
   return seeders.value.map(seeder => ({
-    value: seeder.name,
+    value: seeder.class || seeder.name,
     label: seeder.name
   }));
 });

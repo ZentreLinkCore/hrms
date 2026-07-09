@@ -44,8 +44,10 @@ class RunSeederHandler extends Handler
             $exitCode = Artisan::call('db:seed', $artisanParams);
             $output = Artisan::output();
         } catch (\Exception $e) {
-            // Fallback to shell_exec with configured PHP path (useful for specific cPanel environments)
-            $phpPath = config('deploy.php_path', '/opt/alt/php83/usr/bin/php');
+            $phpPath = config('deploy.php_path');
+            if (!$phpPath) {
+                $phpPath = (defined('PHP_BINARY') && !str_contains(PHP_BINARY, 'fpm') && !str_contains(PHP_BINARY, 'cgi')) ? PHP_BINARY : 'php';
+            }
             $artisanPath = base_path('artisan');
             if (function_exists('shell_exec')) {
                 $classArg = $class !== 'DatabaseSeeder' ? " --class={$class}" : "";
