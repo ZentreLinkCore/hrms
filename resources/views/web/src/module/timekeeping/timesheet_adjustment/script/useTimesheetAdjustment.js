@@ -1,5 +1,5 @@
 // State management composable for the Timesheet Adjustment module
-import { ref, reactive, watch, onMounted, onUnmounted } from "vue";
+import { ref, reactive, watch, computed, onMounted, onUnmounted } from "vue";
 import { useApiRequest } from "./useApiRequest";
 import { useToast } from "vue-toastification";
 import { debounce } from "@/src/utils/debounce";
@@ -45,17 +45,45 @@ export function useTimesheetAdjustment() {
   const showConfirmReject = ref(false);
   const actionRemarks = ref("");
 
+  // Pagination state
+  const currentPage = ref(1);
+  const perPage = ref(10);
+
+  const totalPages = computed(() => {
+    return Math.ceil(adjustmentsList.value.length / perPage.value) || 1;
+  });
+
+  const paginatedAdjustments = computed(() => {
+    const startIndex = (currentPage.value - 1) * perPage.value;
+    const endIndex = startIndex + perPage.value;
+    return adjustmentsList.value.slice(startIndex, endIndex);
+  });
+
+  const paginationData = computed(() => {
+    const total = adjustmentsList.value.length;
+    return {
+      total: total,
+      per_page: perPage.value,
+      current_page: currentPage.value,
+      last_page: totalPages.value,
+      from: total === 0 ? 0 : (currentPage.value - 1) * perPage.value + 1,
+      to: Math.min(currentPage.value * perPage.value, total)
+    };
+  });
+
   // Debounced search handler
   const debouncedFetch = debounce(() => {
     fetchAdjustments();
   }, 300);
 
-  // Watch for filter changes
+  // Watch for filter changes (reset page to 1)
   watch(() => filters.search, () => {
+    currentPage.value = 1;
     debouncedFetch();
   });
 
   watch(() => [filters.status, filters.adjustment_type], () => {
+    currentPage.value = 1;
     fetchAdjustments();
   });
 
@@ -216,6 +244,10 @@ export function useTimesheetAdjustment() {
     isLoading,
     isActionLoading,
     adjustmentsList,
+    paginatedAdjustments,
+    paginationData,
+    currentPage,
+    totalPages,
     employeesList,
     statistics,
     filters,

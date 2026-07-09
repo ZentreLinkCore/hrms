@@ -377,6 +377,22 @@ const adjColumns = [
   { key: 'adj_ot_lhrd', label: 'OT LHRD', title: 'Late-approved Overtime - Legal Holiday Rest Day' },
   { key: 'adj_ot_lsh', label: 'OT LSH', title: 'Late-approved Overtime - Double Holiday' },
   { key: 'adj_ot_lshrd', label: 'OT LSHRD', title: 'Late-approved Overtime - Double Holiday Rest Day' },
+  { key: 'adj_np_reg', label: 'NP Reg', title: 'Late-approved Night Premium - Regular' },
+  { key: 'adj_np_rd', label: 'NP RD', title: 'Late-approved Night Premium - Rest Day' },
+  { key: 'adj_np_sh', label: 'NP SH', title: 'Late-approved Night Premium - Special Holiday' },
+  { key: 'adj_np_shrd', label: 'NP SHRD', title: 'Late-approved Night Premium - Special Holiday Rest Day' },
+  { key: 'adj_np_lh', label: 'NP LH', title: 'Late-approved Night Premium - Legal Holiday' },
+  { key: 'adj_np_lhrd', label: 'NP LHRD', title: 'Late-approved Night Premium - Legal Holiday Rest Day' },
+  { key: 'adj_np_lsh', label: 'NP LSH', title: 'Late-approved Night Premium - Double Holiday' },
+  { key: 'adj_np_lshrd', label: 'NP LSHRD', title: 'Late-approved Night Premium - Double Holiday Rest Day' },
+  { key: 'adj_npot_reg', label: 'NPOT Reg', title: 'Late-approved Night Premium OT - Regular' },
+  { key: 'adj_npot_rd', label: 'NPOT RD', title: 'Late-approved Night Premium OT - Rest Day' },
+  { key: 'adj_npot_sh', label: 'NPOT SH', title: 'Late-approved Night Premium OT - Special Holiday' },
+  { key: 'adj_npot_shrd', label: 'NPOT SHRD', title: 'Late-approved Night Premium OT - Special Holiday Rest Day' },
+  { key: 'adj_npot_lh', label: 'NPOT LH', title: 'Late-approved Night Premium OT - Legal Holiday' },
+  { key: 'adj_npot_lhrd', label: 'NPOT LHRD', title: 'Late-approved Night Premium OT - Legal Holiday Rest Day' },
+  { key: 'adj_npot_lsh', label: 'NPOT LSH', title: 'Late-approved Night Premium OT - Double Holiday' },
+  { key: 'adj_npot_lshrd', label: 'NPOT LSHRD', title: 'Late-approved Night Premium OT - Double Holiday Rest Day' },
 ];
 
 const formatDays = (val) => {

@@ -187,30 +187,15 @@
     </div>
 
     <!-- Table Footer / Pagination -->
-    <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/20 dark:bg-slate-950/20 flex items-center justify-between">
-      <div class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-        Showing {{ adjustments.length }} adjustments
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button
-          disabled
-          class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 text-slate-400 dark:text-slate-600 flex items-center justify-center transition-colors cursor-not-allowed text-xs"
-        >
-          <i class="mdi mdi-chevron-left"></i>
-        </button>
-        <button
-          disabled
-          class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 text-slate-400 dark:text-slate-600 flex items-center justify-center transition-colors cursor-not-allowed text-xs font-bold"
-        >
-          1
-        </button>
-        <button
-          disabled
-          class="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950/50 text-slate-400 dark:text-slate-600 flex items-center justify-center transition-colors cursor-not-allowed text-xs"
-        >
-          <i class="mdi mdi-chevron-right"></i>
-        </button>
-      </div>
+    <div v-if="adjustments.length > 0" class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10">
+      <Pagination 
+        :data="paginationData"
+        :current-page="currentPage"
+        :total-pages="totalPages"
+        :limit="3"
+        :is-loading="isLoading"
+        @page-changed="(page) => $emit('page-changed', page)"
+      />
     </div>
   </div>
 </template>
@@ -226,6 +211,18 @@ const props = defineProps({
     type: Array,
     required: true
   },
+  paginationData: {
+    type: Object,
+    required: true
+  },
+  currentPage: {
+    type: Number,
+    default: 1
+  },
+  totalPages: {
+    type: Number,
+    default: 1
+  },
   filters: {
     type: Object,
     required: true
@@ -236,7 +233,7 @@ const props = defineProps({
   }
 });
 
-defineEmits(["select-row", "open-create", "approve", "reject"]);
+defineEmits(["select-row", "open-create", "approve", "reject", "page-changed"]);
 
 function getTypeStyles(type) {
   const map = {

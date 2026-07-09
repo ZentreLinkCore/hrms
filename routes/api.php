@@ -12,6 +12,7 @@ use App\Http\Controllers\hr\ResignedController;
 use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\tk\TimesheetController;
 use App\Http\Controllers\tk\DutyRosterController;
+use App\Http\Controllers\tk\CalendarScheduleController;
 use App\Http\Controllers\tk\TimesheetProcessingController;
 use App\Http\Controllers\tk\LeaveConversionController;
 use App\Http\Controllers\tk\ResolutionCenterController;
@@ -19,6 +20,8 @@ use App\Http\Controllers\tk\HolidaysController;
 use App\Http\Controllers\tk\ShiftsController;
 use App\Http\Controllers\tk\LeavePoliciesController;
 use App\Http\Controllers\tk\NsdController;
+use App\Http\Controllers\tk\LeaveRecordsController;
+use App\Http\Controllers\tk\TimesheetAdjustmentController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -326,6 +329,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/duty-roster/upload', [DutyRosterController::class, 'upload']);
         Route::post('/duty-roster/save-bulk', [DutyRosterController::class, 'storeBulk']);
 
+        // Calendar Schedule Routes
+        Route::get('/calendar-schedule', [CalendarScheduleController::class, 'index']);
+        Route::get('/calendar-schedule/stats', [CalendarScheduleController::class, 'stats']);
+
         // Leave Conversion Routes
         Route::get('/leave-conversion/period', [LeaveConversionController::class, 'getPeriod']);
         Route::post('/leave-conversion/period/status', [LeaveConversionController::class, 'updatePeriodStatus']);
@@ -383,6 +390,20 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // Transaction Logs Routes
         Route::get('/transaction-logs', [\App\Http\Controllers\tk\TransactionLogsController::class, 'index']);
+
+        // Leave Records Routes
+        Route::get('/leave-records/balances', [LeaveRecordsController::class, 'balances']);
+        Route::get('/leave-records/usage', [LeaveRecordsController::class, 'usage']);
+        Route::get('/leave-records/ledger-history', [LeaveRecordsController::class, 'ledgerHistory']);
+        Route::post('/leave-records/adjust', [LeaveRecordsController::class, 'adjust']);
+
+        // Timesheet Adjustment Routes
+        Route::get('/timesheet-adjustments', [TimesheetAdjustmentController::class, 'index']);
+        Route::get('/timesheet-adjustments/statistics', [TimesheetAdjustmentController::class, 'statistics']);
+        Route::get('/timesheet-adjustments/employees', [TimesheetAdjustmentController::class, 'employees']);
+        Route::post('/timesheet-adjustments/save', [TimesheetAdjustmentController::class, 'store']);
+        Route::post('/timesheet-adjustments/{id}/approve', [TimesheetAdjustmentController::class, 'approve']);
+        Route::post('/timesheet-adjustments/{id}/reject', [TimesheetAdjustmentController::class, 'reject']);
     });
 
     // Payroll Controllers

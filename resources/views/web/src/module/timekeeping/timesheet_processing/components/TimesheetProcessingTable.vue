@@ -279,43 +279,75 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_reg)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_reg) }}</span>
+                        <span v-if="emp.adj_ot_reg && parseFloat(emp.adj_ot_reg) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_reg) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Rest Day OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_rd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_rd) }}</span>
+                        <span v-if="emp.adj_ot_rd && parseFloat(emp.adj_ot_rd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_rd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Special Holiday OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_sh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_sh) }}</span>
+                        <span v-if="emp.adj_ot_sh && parseFloat(emp.adj_ot_sh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_sh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Special Holiday RD OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_shrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_shrd) }}</span>
+                        <span v-if="emp.adj_ot_shrd && parseFloat(emp.adj_ot_shrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_shrd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular Holiday OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_lh) }}</span>
+                        <span v-if="emp.adj_ot_lh && parseFloat(emp.adj_ot_lh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_lh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular Holiday RD OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lhrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_lhrd) }}</span>
+                        <span v-if="emp.adj_ot_lhrd && parseFloat(emp.adj_ot_lhrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_lhrd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Double Holiday OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lsh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_lsh) }}</span>
+                        <span v-if="emp.adj_ot_lsh && parseFloat(emp.adj_ot_lsh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_lsh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Double Holiday RD OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lshrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.ot_lshrd) }}</span>
+                        <span v-if="emp.adj_ot_lshrd && parseFloat(emp.adj_ot_lshrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_ot_lshrd) }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -333,43 +365,75 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_npreg)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_npreg) }}</span>
+                        <span v-if="emp.adj_np_reg && parseFloat(emp.adj_np_reg) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_reg) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Rest Day NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_rd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_rd) }}</span>
+                        <span v-if="emp.adj_np_rd && parseFloat(emp.adj_np_rd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_rd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Special Holiday NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_sh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_sh) }}</span>
+                        <span v-if="emp.adj_np_sh && parseFloat(emp.adj_np_sh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_sh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Special Holiday RD NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_shrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_shrd) }}</span>
+                        <span v-if="emp.adj_np_shrd && parseFloat(emp.adj_np_shrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_shrd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular Holiday NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_lh) }}</span>
+                        <span v-if="emp.adj_np_lh && parseFloat(emp.adj_np_lh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_lh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular Holiday RD NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lhrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_lhrd) }}</span>
+                        <span v-if="emp.adj_np_lhrd && parseFloat(emp.adj_np_lhrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_lhrd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Double Holiday NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lsh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_lsh) }}</span>
+                        <span v-if="emp.adj_np_lsh && parseFloat(emp.adj_np_lsh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_lsh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Double Holiday RD NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lshrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.np_lshrd) }}</span>
+                        <span v-if="emp.adj_np_lshrd && parseFloat(emp.adj_np_lshrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_np_lshrd) }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -387,43 +451,75 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_npot)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_npot) }}</span>
+                        <span v-if="emp.adj_npot_reg && parseFloat(emp.adj_npot_reg) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_reg) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Rest Day NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_rd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_rd) }}</span>
+                        <span v-if="emp.adj_npot_rd && parseFloat(emp.adj_npot_rd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_rd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Special Holiday NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_sh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_sh) }}</span>
+                        <span v-if="emp.adj_npot_sh && parseFloat(emp.adj_npot_sh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_sh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Special Holiday RD NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_shrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_shrd) }}</span>
+                        <span v-if="emp.adj_npot_shrd && parseFloat(emp.adj_npot_shrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_shrd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular Holiday NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_lh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_lh) }}</span>
+                        <span v-if="emp.adj_npot_lh && parseFloat(emp.adj_npot_lh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_lh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Regular Holiday RD NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_lhrd)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_lhrd) }}</span>
+                        <span v-if="emp.adj_npot_lhrd && parseFloat(emp.adj_npot_lhrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_lhrd) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Double Holiday NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_lsh)
-                      }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_lsh) }}</span>
+                        <span v-if="emp.adj_npot_lsh && parseFloat(emp.adj_npot_lsh) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_lsh) }}
+                        </span>
+                      </div>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-400 dark:text-slate-500">Double Holiday RD NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{
-                        formatHours(emp.npot_lshrd) }}</span>
+                      <div class="flex items-center gap-1 font-mono">
+                        <span class="font-bold text-slate-750 dark:text-slate-250">{{ formatHours(emp.npot_lshrd) }}</span>
+                        <span v-if="emp.adj_npot_lshrd && parseFloat(emp.adj_npot_lshrd) > 0" class="text-teal-600 dark:text-teal-400 text-[10px] font-bold" title="Carryover Adjustment">
+                          +{{ formatHours(emp.adj_npot_lshrd) }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>

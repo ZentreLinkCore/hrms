@@ -498,7 +498,7 @@ class HandleTimesheet extends Handler
         $totalLeaves = 0;
 
         $adjustmentBuckets = ['reg', 'rd', 'sh', 'shrd', 'lh', 'lhrd', 'lsh', 'lshrd'];
-        $adjustmentTypes = ['aa', 'ot'];
+        $adjustmentTypes = ['aa', 'ot', 'np', 'npot'];
         $adjustmentTotals = [];
         foreach ($adjustmentTypes as $type) {
             foreach ($adjustmentBuckets as $bucket) {
@@ -556,6 +556,29 @@ class HandleTimesheet extends Handler
             $bucket = self::mapShiftTypeToBucket($adj->shift_str ?? null);
             $hrs = (float) ($adj->hrs ?? 0);
             $adjustmentTotals["adj_aa_{$bucket}"] += $hrs;
+
+            // Calculate Night Premium (NP) adjustment if time spans NP window (10 PM to 6 AM)
+            if (!empty($adj->stime) && !empty($adj->etime) && !empty($adj->date)) {
+                try {
+                    $stime = Carbon::parse("{$adj->date} {$adj->stime}");
+                    $etime = Carbon::parse("{$adj->date} {$adj->etime}");
+                    if ($etime->lt($stime)) {
+                        $etime->addDay();
+                    }
+                    $npstime = Carbon::parse("{$adj->date} 22:00:00");
+                    $npftime = Carbon::parse("{$adj->date} 06:00:00")->addDay();
+
+                    $start = $npstime->gt($stime) ? $npstime : $stime;
+                    $end = $npftime->lt($etime) ? $npftime : $etime;
+
+                    if ($start->lt($end)) {
+                        $nphrs = (float) ($start->diffInMinutes($end) / 60);
+                        $adjustmentTotals["adj_np_{$bucket}"] += $nphrs;
+                    }
+                } catch (\Exception $e) {
+                    // Ignore parse errors silently
+                }
+            }
         }
 
         $carryoverOvertime = $context['carryover_overtime'] ?? collect();
@@ -566,6 +589,29 @@ class HandleTimesheet extends Handler
             $bucket = self::mapShiftTypeToBucket($ot->shift_str ?? null);
             $hrs = (float) ($ot->planhrs ?? $ot->hrs ?? 0);
             $adjustmentTotals["adj_ot_{$bucket}"] += $hrs;
+
+            // Calculate Night Premium OT (NPOT) adjustment if overtime spans NP window (10 PM to 6 AM)
+            if (!empty($ot->stime) && !empty($ot->etime) && !empty($ot->date)) {
+                try {
+                    $stime = Carbon::parse("{$ot->date} {$ot->stime}");
+                    $etime = Carbon::parse("{$ot->date} {$ot->etime}");
+                    if ($etime->lt($stime)) {
+                        $etime->addDay();
+                    }
+                    $npstime = Carbon::parse("{$ot->date} 22:00:00");
+                    $npftime = Carbon::parse("{$ot->date} 06:00:00")->addDay();
+
+                    $start = $npstime->gt($stime) ? $npstime : $stime;
+                    $end = $npftime->lt($etime) ? $npftime : $etime;
+
+                    if ($start->lt($end)) {
+                        $npothrs = (float) ($start->diffInMinutes($end) / 60);
+                        $adjustmentTotals["adj_npot_{$bucket}"] += $npothrs;
+                    }
+                } catch (\Exception $e) {
+                    // Ignore parse errors silently
+                }
+            }
         }
 
         $carryoverLeaves = $context['carryover_leaves'] ?? collect();

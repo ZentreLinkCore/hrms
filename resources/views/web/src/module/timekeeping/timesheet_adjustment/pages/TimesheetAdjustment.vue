@@ -125,13 +125,17 @@
 
         <!-- Table Component -->
         <TimesheetAdjustmentTable
-          :adjustments="adjustmentsList"
+          :adjustments="paginatedAdjustments"
+          :pagination-data="paginationData"
+          :current-page="currentPage"
+          :total-pages="totalPages"
           :filters="filters"
           :isLoading="isLoading"
           @select-row="viewDetails"
           @open-create="isNewRequestModalOpen = true"
           @approve="triggerApprove"
           @reject="triggerReject"
+          @page-changed="(page) => currentPage = page"
         />
       </div>
 
@@ -262,6 +266,10 @@ const {
   isLoading,
   isActionLoading,
   adjustmentsList,
+  paginatedAdjustments,
+  paginationData,
+  currentPage,
+  totalPages,
   employeesList,
   statistics,
   filters,
