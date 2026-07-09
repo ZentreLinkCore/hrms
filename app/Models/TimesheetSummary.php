@@ -28,7 +28,9 @@
 
         // Late-approved application adjustments (prior cutoff approvals carried into current processing)
         'adj_aa_reg', 'adj_aa_rd', 'adj_aa_sh', 'adj_aa_shrd', 'adj_aa_lh', 'adj_aa_lhrd', 'adj_aa_lsh', 'adj_aa_lshrd',
-        'adj_ot_reg', 'adj_ot_rd', 'adj_ot_sh', 'adj_ot_shrd', 'adj_ot_lh', 'adj_ot_lhrd', 'adj_ot_lsh', 'adj_ot_lshrd'
+        'adj_ot_reg', 'adj_ot_rd', 'adj_ot_sh', 'adj_ot_shrd', 'adj_ot_lh', 'adj_ot_lhrd', 'adj_ot_lsh', 'adj_ot_lshrd',
+        'adj_np_reg', 'adj_np_rd', 'adj_np_sh', 'adj_np_shrd', 'adj_np_lh', 'adj_np_lhrd', 'adj_np_lsh', 'adj_np_lshrd',
+        'adj_npot_reg', 'adj_npot_rd', 'adj_npot_sh', 'adj_npot_shrd', 'adj_npot_lh', 'adj_npot_lhrd', 'adj_npot_lsh', 'adj_npot_lshrd'
      ];
  
      protected $casts = [
@@ -92,7 +94,25 @@
         'adj_ot_lh' => 'decimal:2',
         'adj_ot_lhrd' => 'decimal:2',
         'adj_ot_lsh' => 'decimal:2',
-        'adj_ot_lshrd' => 'decimal:2'
+        'adj_ot_lshrd' => 'decimal:2',
+
+        'adj_np_reg' => 'decimal:2',
+        'adj_np_rd' => 'decimal:2',
+        'adj_np_sh' => 'decimal:2',
+        'adj_np_shrd' => 'decimal:2',
+        'adj_np_lh' => 'decimal:2',
+        'adj_np_lhrd' => 'decimal:2',
+        'adj_np_lsh' => 'decimal:2',
+        'adj_np_lshrd' => 'decimal:2',
+
+        'adj_npot_reg' => 'decimal:2',
+        'adj_npot_rd' => 'decimal:2',
+        'adj_npot_sh' => 'decimal:2',
+        'adj_npot_shrd' => 'decimal:2',
+        'adj_npot_lh' => 'decimal:2',
+        'adj_npot_lhrd' => 'decimal:2',
+        'adj_npot_lsh' => 'decimal:2',
+        'adj_npot_lshrd' => 'decimal:2'
      ];
  
      /**
