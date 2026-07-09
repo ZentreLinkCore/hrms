@@ -19,5 +19,65 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->render(function (\Throwable $e, $request) {
+            // Determine if it is a database connection or setup issue
+            $isDatabaseError = false;
+            if ($e instanceof \Illuminate\Database\QueryException || $e instanceof \PDOException) {
+                $isDatabaseError = true;
+            } else {
+                $msg = strtolower($e->getMessage());
+                if (str_contains($msg, 'database') || str_contains($msg, 'sqlstate') || str_contains($msg, 'connection refused') || str_contains($msg, 'unknown database') || (str_contains($msg, 'table') && str_contains($msg, 'not found'))) {
+                    $isDatabaseError = true;
+                }
+            }
+
+            if ($isDatabaseError) {
+                // Log the database setup error with contextual info
+                \Illuminate\Support\Facades\Log::error('Database offline/setup error: ' . $e->getMessage(), [
+                    'url' => $request->fullUrl(),
+                    'method' => $request->method(),
+                    'ip' => $request->ip(),
+                    'exception' => $e
+                ]);
+
+                if ($request->expectsJson() || $request->is('api/*')) {
+                    return response()->json([
+                        'status' => 'error',
+                        'error_type' => 'server_error',
+                        'message' => 'An unexpected server error occurred.',
+                        'details' => config('app.debug') ? $e->getMessage() : null
+                    ], 500);
+                }
+
+                return response()->view('errors.500', [
+                    'exception' => $e,
+                    'is_debug' => config('app.debug'),
+                ], 500);
+            }
+
+            // Catch-all for non-HTTP 500 exceptions or general server errors
+            if (!$e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                // Log the general 500 server error
+                \Illuminate\Support\Facades\Log::error('Server error (500): ' . $e->getMessage(), [
+                    'url' => $request->fullUrl(),
+                    'method' => $request->method(),
+                    'ip' => $request->ip(),
+                    'exception' => $e
+                ]);
+
+                if ($request->expectsJson() || $request->is('api/*')) {
+                    return response()->json([
+                        'status' => 'error',
+                        'error_type' => 'server_error',
+                        'message' => 'An unexpected server error occurred.',
+                        'details' => config('app.debug') ? $e->getMessage() : null
+                    ], 500);
+                }
+
+                return response()->view('errors.500', [
+                    'exception' => $e,
+                    'is_debug' => config('app.debug'),
+                ], 500);
+            }
+        });
     })->create();
