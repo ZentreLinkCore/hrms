@@ -12,11 +12,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs font-semibold text-slate-700 dark:text-slate-200">
-          <tr v-if="store.isLoading.value" class="animate-pulse">
-            <td colspan="5" class="py-8 text-center text-slate-400">Loading audit records...</td>
-          </tr>
-          
-          <tr v-else-if="store.dataList.value.data.length === 0">
+          <tr v-if="!store.isLoading.value && store.dataList.value.data.length === 0">
             <td colspan="5" class="py-8 text-center text-slate-450">No transaction logs match current filters.</td>
           </tr>
 

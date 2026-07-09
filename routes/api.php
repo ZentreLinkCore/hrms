@@ -380,6 +380,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/nsd/override', [NsdController::class, 'overrideLog']);
         Route::post('/nsd/recalculate', [NsdController::class, 'recalculatePeriod']);
         Route::get('/nsd/departments', [NsdController::class, 'getDepartments']);
+
+        // Transaction Logs Routes
+        Route::get('/transaction-logs', [\App\Http\Controllers\tk\TransactionLogsController::class, 'index']);
     });
 
     // Payroll Controllers

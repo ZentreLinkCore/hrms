@@ -1,14 +1,10 @@
 <template>
   <div>
-    <div v-if="store.isLoading.value" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
-      <div v-for="i in 6" :key="i" class="p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/50 dark:border-slate-700/80 h-44"></div>
-    </div>
-    
-    <div v-else-if="store.dataList.value.data.length === 0" class="text-center py-8 text-slate-450 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+    <div v-if="!store.isLoading.value && store.dataList.value.data.length === 0" class="text-center py-8 text-slate-450 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
       No transaction logs match current filters.
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div v-else-if="!store.isLoading.value" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       <div 
         v-for="log in store.dataList.value.data" 
         :key="log.id" 
