@@ -325,15 +325,10 @@ const canUnlockSelected = computed(() => {
   });
 });
 
-// Period change handler
+// Period change handler — PeriodComponent emits raw params (prev/next/period/reload/idperiod).
+// fetchEmployeesList handles all param shapes and maps them to from/to for the backend.
 const onPeriodChanged = async (params) => {
-  processingStore.isLoading.value = true;
-  if (params && params.period_start) {
-    processingStore.period.value.period_start = params.period_start;
-    processingStore.period.value.period_end = params.period_end;
-  }
-  await processingStore.fetchEmployeesList();
-  processingStore.isLoading.value = false;
+  await processingStore.fetchEmployeesList(params);
 };
 
 // Processing actions

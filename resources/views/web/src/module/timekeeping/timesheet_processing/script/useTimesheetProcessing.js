@@ -1,11 +1,13 @@
 import { onMounted, ref, watch, computed } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
 import { useDebounce } from "@vueuse/core";
+
 
 export function useTimesheetProcessing() {
     const apiRequest = useApiRequest();
     const route = useRoute();
+    const router = useRouter();
 
     const employees = ref([]);
     const isLoading = ref(false);
@@ -42,18 +44,34 @@ export function useTimesheetProcessing() {
     const processingSuccess = ref(false);
     const isPeriodLocked = ref(false);
 
-    async function fetchEmployeesList() {
+    async function fetchEmployeesList(params = {}) {
         isLoading.value = true;
         currentPage.value = 1;
         try {
-            const res = await apiRequest.getEmployeesProcessingStatus();
+            const queryParams = {
+                from: period.value.period_start,
+                to: period.value.period_end,
+                ...(period.value.id ? { idperiod: period.value.id } : {}),
+                ...params
+            };
+            const res = await apiRequest.getEmployeesProcessingStatus(queryParams);
             employees.value = res.employees;
+
+            if (res.period) {
+                period.value = res.period;
+                const sdate = res.period.period_start;
+                const edate = res.period.period_end;
+                selectedCutoffPeriod.value = [
+                    new Date(`${sdate}T00:00:00+08:00`),
+                    new Date(`${edate}T00:00:00+08:00`)
+                ];
+                router.push({ query: { from: sdate, to: edate } });
+            }
 
             const key = `${period.value.period_start}_${period.value.period_end}`;
             const lockStatus = await apiRequest.getPeriodLockStatus(key);
             isPeriodLocked.value = lockStatus.status === "Locked";
-            
-            // If the period is locked, override employees processing status to Locked in UI
+
             if (isPeriodLocked.value) {
                 employees.value.forEach(emp => {
                     emp.processing_status = "Locked";

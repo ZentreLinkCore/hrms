@@ -16,6 +16,7 @@ class GetTimesheetProcessingRosterQuery extends Query
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($params);
         if (!$cutoff_period || empty($cutoff_period['id'])) {
             return [
+                'period' => $cutoff_period,
                 'employees' => [],
                 'count' => 0
             ];
@@ -165,6 +166,7 @@ class GetTimesheetProcessingRosterQuery extends Query
         }
 
         return [
+            'period' => $cutoff_period,
             'employees' => $list,
             'count' => count($list)
         ];

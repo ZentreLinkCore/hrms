@@ -1,11 +1,13 @@
 import { onMounted, ref, watch, computed } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useApiRequest } from "./useApiRequest";
 import { useDebounce } from "@vueuse/core";
+
 
 export function useTimesheetSummary() {
     const apiRequest = useApiRequest();
     const route = useRoute();
+    const router = useRouter();
 
     const employees = ref([]);
     const isLoading = ref(false);
@@ -31,14 +33,33 @@ export function useTimesheetSummary() {
         currentPage.value = 1;
     });
 
-    async function fetchSummaries() {
+    async function fetchSummaries(params = {}) {
         isLoading.value = true;
         currentPage.value = 1;
         try {
-            const res = await apiRequest.getProcessedSummaries(period.value);
-            // In a Timesheet Summary report, we only show employees who are Processed or Locked
+            // Map period.value to the keys HandlePayPeriodQuery expects,
+            // then spread any raw PeriodComponent params (prev/next/idperiod/period/reload) on top.
+            const queryParams = {
+                from: period.value.period_start,
+                to: period.value.period_end,
+                ...(period.value.id ? { idperiod: period.value.id } : {}),
+                ...params
+            };
+            const res = await apiRequest.getProcessedSummaries(queryParams);
+            // Timesheet Summary shows all Processed or Locked employees
             const roster = res.employees || [];
             employees.value = roster.filter(e => e.processing_status === "Processed" || e.processing_status === "Locked");
+
+            if (res.period) {
+                period.value = res.period;
+                const sdate = res.period.period_start;
+                const edate = res.period.period_end;
+                selectedCutoffPeriod.value = [
+                    new Date(`${sdate}T00:00:00+08:00`),
+                    new Date(`${edate}T00:00:00+08:00`)
+                ];
+                router.push({ query: { from: sdate, to: edate } });
+            }
         } catch (err) {
             console.error("Failed to load processed summaries", err);
         } finally {
