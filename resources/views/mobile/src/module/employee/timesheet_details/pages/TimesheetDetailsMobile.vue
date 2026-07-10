@@ -405,7 +405,7 @@
 <script setup>
 import { ref, inject, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { useEmployeeTimesheet } from '@/src/module/employee/timesheet_details/script/useEmployeeTimesheet';
+import { useEmployeeTimesheet } from '@/src/module/employee/timesheet_details/composables/useEmployeeTimesheet';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { STATUS_CONFIG, TYPE_ICONS, DAILY_STATUS_CONFIG } from '@/src/utils/constants';
 

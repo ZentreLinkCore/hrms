@@ -107,7 +107,7 @@
 </template>
 
 <script setup>
-import { useYearToDate } from '../script/useYearToDate';
+import { useYearToDate } from '../composables/useYearToDate';
 import YtdSummaryCards from '../components/YtdSummaryCards.vue';
 import YtdChart from '../components/YtdChart.vue';
 import YtdBreakdown from '../components/YtdBreakdown.vue';

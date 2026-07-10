@@ -227,8 +227,8 @@
 
 <script setup>
 import { ref, reactive, computed, nextTick } from 'vue';
-import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest';
-import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/script/useTimekeepingApplication';
+import { useTimekeepingApplicationsApi } from '@/src/module/employee/timekeeping_applications/api/timekeeping_applications.api';
+import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/composables/useTimekeepingApplication';
 
 const SCROLL_DELAY = 150;
 
@@ -240,7 +240,7 @@ const props = defineProps({
 
 const emit = defineEmits(['back', 'submit', 'recalculate-height']);
 
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const { formatDateRange } = useTimekeepingApplication();
 
 const scheduleListRef = ref(null);

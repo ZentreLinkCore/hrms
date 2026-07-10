@@ -181,7 +181,7 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import Modal from '@/src/components/Modal.vue';
-import { fmt } from '../script/usePayslip';
+import { fmt } from '../composables/usePayslip';
 
 const props = defineProps({
     show:   { type: Boolean, required: true },

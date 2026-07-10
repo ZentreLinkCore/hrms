@@ -304,8 +304,8 @@ import { useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
 import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
-import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
-import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication';
+import { useTimekeepingApplicationsApi } from '@/src/module/employee/timekeeping_applications/api/timekeeping_applications.api';
 
 // Components
 import ApplicationDetails from '../components/ApplicationDetails.vue';
@@ -313,7 +313,7 @@ import ApplicationDetails from '../components/ApplicationDetails.vue';
 const router = useRouter();
 const user = inject('user');
 const toast = useToast();
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const { cancelApplication } = useMobileTimekeepingApplication();
 
 // Constants

@@ -129,7 +129,7 @@
 </template>
 
 <script setup>
-import { fmt } from '../script/usePayslip';
+import { fmt } from '../composables/usePayslip';
 
 defineProps({
     periods:      { type: Array,  required: true },

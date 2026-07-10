@@ -200,7 +200,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { fmt } from '../script/useYearToDate';
+import { fmt } from '../composables/useYearToDate';
 
 const props = defineProps({
   records: {

@@ -49,7 +49,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { usePayslip } from '../script/usePayslip';
+import { usePayslip } from '../composables/usePayslip';
 import PayslipList  from '../components/PayslipList.vue';
 import PayslipModal from '../components/PayslipModal.vue';
 

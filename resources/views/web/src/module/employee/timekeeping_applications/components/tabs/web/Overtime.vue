@@ -90,7 +90,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { useApiRequest } from '../../../script/useApiRequest';
+import { useTimekeepingApplicationsApi } from '../../../api/timekeeping_applications.api';
 import { useToast } from 'vue-toastification';
 import FormSkeleton from '../../shared/FormSkeleton.vue';
 
@@ -101,7 +101,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['app-submitted', 'back-to-list']);
 
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const showGeneratedData = ref(false);
 const isSmallSpinner = ref(false);
 const generated_events = ref([]);
