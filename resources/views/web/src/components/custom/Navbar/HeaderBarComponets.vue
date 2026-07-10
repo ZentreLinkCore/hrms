@@ -168,7 +168,7 @@
 <script setup>
 import { ref, inject, onMounted, onUnmounted, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
+import { useAuthStore } from '@/app/store'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
 import { getEcho } from '@/app/echo'
@@ -189,7 +189,7 @@ defineProps({
 
 const emit = defineEmits(['toggle-dark'])
 
-const store = useStore();
+const store = useAuthStore();
 const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 const user = inject('user', ref({}));
 
@@ -260,7 +260,7 @@ onMounted(() => {
 })
 
 watch(
-    () => user.value?.id || store.state.authUser?.id,
+    () => user.value?.id || store.authUser?.id,
     async (userId) => {
         if (userId) {
             await fetchUnreadMessageCount();
@@ -279,7 +279,7 @@ onUnmounted(() => {
 })
 
 const logout = () => {
-    store.dispatch("logout");
+    store.logout();
     showUserMenu.value = false;
 }
 

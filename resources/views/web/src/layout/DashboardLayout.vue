@@ -133,7 +133,7 @@
 
 <script setup>
 import { ref, provide, onMounted, onUnmounted, watch, computed } from 'vue'
-import { useStore } from 'vuex'
+import { useAuthStore } from '@/app/store'
 import { useRoute, useRouter } from 'vue-router'
 import { useSidebarLinks } from '@/src/composables/useSidebarLinks'
 import SimpleBar from 'simplebar-vue'
@@ -145,7 +145,7 @@ import TopProgressBar from '@/src/components/Preloader/TopProgressBar.vue'
 import PortalContentSkeleton from '@/src/components/PortalContentSkeleton.vue'
 import HRMSChatbot from '@/src/components/Chatbot/HRMSChatbot.vue'
 
-const store = useStore()
+const store = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const sidebarOpen = ref(false); // Mobile sidebar toggle state
@@ -235,16 +235,16 @@ onMounted(async () => {
   setupRouterGuards()
 
   // Fetch user data if not already loaded
-  if (!store.state.authUser) {
+  if (!store.authUser) {
     try {
-      user.value = await store.dispatch('user')
+      user.value = await store.fetchUser()
     } catch (error) {
       console.error('Failed to load user data:', error)
     } finally {
       isPortalSwitching.value = false
     }
   } else {
-    user.value = store.state.authUser
+    user.value = store.authUser
     isPortalSwitching.value = false
   }
 })

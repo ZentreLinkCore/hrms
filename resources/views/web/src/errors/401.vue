@@ -65,8 +65,10 @@
 <script setup>
 import { ref, onMounted } from "vue"
 import { ShieldAlert, Home } from "lucide-vue-next"
-import store from '@/app/store'
+import { useAuthStore } from '@/app/store'
 import { encryptData, decryptData } from '@/app/security/useCrypto'
+
+const store = useAuthStore();
 
 const user = ref({});
 
@@ -95,7 +97,7 @@ onMounted(async () => {
 
   // authorization sync
   try {
-    const res = await store.dispatch("user");
+    const res = await store.fetchUser();
     const encryptedAccess = localStorage.getItem('access');
     const getAccess = encryptedAccess ? decryptData(encryptedAccess) : null;
     user.value = res;

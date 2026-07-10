@@ -1,5 +1,5 @@
 import router from '@/app/routes';
-import store from '@/app/store';
+import { useAuthStore } from '@/app/store';
 import { clearCache } from '@/app/cache';
 
 let logoutTimer;
@@ -113,15 +113,16 @@ async function performLogout() {
     // Clear application cache
     clearCache();
     
-    // Reset Vuex store state (don't call the logout action since API may fail)
-    if (store && store.commit) {
-      store.commit('authenticate', false);
+    // Reset Pinia store auth state (don't call the logout action since API may fail)
+    const authStore = useAuthStore();
+    if (authStore) {
+      authStore.$patch({ isLoggedin: false });
     }
     
     // Try to call the API logout (but don't depend on it for redirect)
     try {
-      if (store && store.dispatch) {
-        await store.dispatch('logout');
+      if (authStore) {
+        await authStore.logout();
         return; // If store logout succeeds, it handles the redirect
       }
     } catch {

@@ -114,7 +114,7 @@
 <script setup>
 import { inject, computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStore } from 'vuex'
+import { useAuthStore } from '@/app/store'
 import SimpleBar from 'simplebar-vue'
 import 'simplebar-vue/dist/simplebar.min.css'
 import SidebarSkeleton from '@/src/components/SidebarSkeleton.vue'
@@ -143,13 +143,13 @@ const emit = defineEmits(['close', 'navigate', 'toggle-minimize'])
 // Inject current page from parent
 const currentPage = inject('currentPage')
 const route = useRoute()
-const store = useStore()
+const store = useAuthStore()
 
 // Collapsed items state (true = collapsed, false/undefined = expanded)
 const collapsedItems = ref({})
 
-// Get user from Vuex store
-const user = computed(() => store.state.authUser)
+// Get user from Pinia store
+const user = computed(() => store.authUser)
 
 // Determine current portal from route
 const currentPortal = computed(() => {

@@ -1,9 +1,9 @@
 import { ref, computed, watch, onMounted } from 'vue';
-import { useStore } from 'vuex';
+import { useAuthStore } from '@/app/store';
 import { useRoute } from 'vue-router';
 
 export function useHRMSChatbot() {
-  const store = useStore();
+  const store = useAuthStore();
   const route = useRoute();
 
   // Chat window visibility states
@@ -13,14 +13,14 @@ export function useHRMSChatbot() {
   const isLoading = ref(false);
   const searchQuery = ref('');
 
-  // Vuex store roles:
+  // Pinia store roles:
   // 1 or 7 = Admin
   // 2 = Manager
   // 3 = Employee
   // 4 = HR
   // 5 = Timekeeping
   // 6 = Payroll
-  const storeRole = computed(() => Number(store?.getters?.role || 3));
+  const storeRole = computed(() => Number(store?.role || 3));
 
   // Automatically set activeRole based on the current URL portal route prefix
   const activeRole = ref(3);
@@ -155,7 +155,7 @@ export function useHRMSChatbot() {
   };
 
   const getWelcomeGreeting = () => {
-    const name = store?.state?.authUser?.name || 'User';
+    const name = store?.authUser?.name || 'User';
     switch (activeRole.value) {
       case 1:
       case 7:

@@ -186,8 +186,9 @@
 
 <script setup>
 import { inject, ref, onMounted, defineEmits } from 'vue';
-import { useRouter } from 'vue-router';
-import store from '@/app/store';
+import { useAuthStore } from '@/app/store';
+
+const store = useAuthStore();
 
 const user = inject('user');
 const router = useRouter();
@@ -221,7 +222,7 @@ const handleLogout = async () => {
     
     isLoggingOut.value = true;
     try {
-        await store.dispatch('logout');
+        await store.logout();
     } catch (error) {
         console.error('Logout failed:', error);
         isLoggingOut.value = false;

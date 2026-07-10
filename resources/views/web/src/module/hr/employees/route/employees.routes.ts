@@ -1,0 +1,18 @@
+import type { RouteRecordRaw } from "vue-router";
+
+const routes: RouteRecordRaw[] = [
+    {
+        path: "hr/employees",
+        name: "hr_employees",
+        component: () => import("../pages/Employees.vue"),
+        meta: { title: "Employees" },
+    },
+    {
+        path: "hr/employees/details",
+        name: "hr_employee_details",
+        component: () => import("../pages/EmployeeDetails.vue"),
+        meta: { title: "Employee Details" },
+    },
+];
+
+export default routes;

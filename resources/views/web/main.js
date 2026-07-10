@@ -3,7 +3,7 @@ import "@/app/global";
 import { createApp } from "vue";
 import App from "@/App.vue";
 import router from "@/app/routes";
-import store from "@/app/store";
+import { createPinia } from "pinia";
 import CSelect from "@/src/components/select/CSelect.vue";
 import Pagination from "@/src/components/Pagination.vue";
 import Spinner from "@/src/components/Preloader/Spinner.vue";
@@ -62,6 +62,6 @@ app.use(Toast, {
     rtl: false,
 });
 app.use(router);
-app.use(store);
+app.use(createPinia());
 app.use(MotionPlugin);
 app.mount("#app");

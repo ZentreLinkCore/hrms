@@ -141,8 +141,9 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import store from '@/app/store'
+import { useAuthStore } from '@/app/store'
+
+const store = useAuthStore()
 
 const showPassword = ref(false)
 const isLoading = ref(false)
@@ -188,7 +189,7 @@ const onSubmit = async () => {
     
     isLoading.value = true
     try {
-        await store.dispatch('login', form)
+        await store.login(form)
     } catch (error) {
         console.error('Login failed:', error)
     } finally {
