@@ -11,10 +11,10 @@
 
 <script setup>
 import { ref, reactive, computed, watch, nextTick, markRaw } from 'vue';
-import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { useTimekeepingApplicationsApi } from '@/src/module/employee/timekeeping_applications/api/timekeeping_applications.api';
 import { useToast } from "vue-toastification";
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
-import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
+import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication';
 
 // Components
 import FullPageModal from '@mobile/src/components/FullPageModal.vue';
@@ -26,7 +26,7 @@ import LeavesMobile from './LeavesMobile.vue';
 
 defineOptions({ inheritAttrs: false });
 
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const toast = useToast();
 const { triggerRefresh } = useAppRefresh();
 const { cancelApplication } = useMobileTimekeepingApplication();

@@ -69,7 +69,7 @@
 </template>
 
 <script setup>
-import { fmt } from '../script/useYearToDate';
+import { fmt } from '../composables/useYearToDate';
 
 defineProps({
   summary: {

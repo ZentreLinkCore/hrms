@@ -625,7 +625,7 @@
 import { ref, onMounted, watch } from "vue";
 import CompensationHeader from "../components/CompensationHeader.vue";
 import ClaimReimbursementModal from "../components/ClaimReimbursementModal.vue";
-import { useCompensationBenefits } from "../script/useCompensationBenefits";
+import { useCompensationBenefits } from "../composables/useCompensationBenefits";
 
 // Import existing global components
 import LoadingState from "@/src/components/LoadingState.vue";

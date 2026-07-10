@@ -353,9 +353,9 @@ import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 
 import { useMobileTimekeeping } from '../../composables/useMobileTimekeeping';
-import { useAnnouncement } from '../../announcement/script/useAnnouncement';
-import { useLoans } from '../../loans/script/useLoans';
-import { useApiRequest as useTimekeepingApi } from '../../timekeeping_applications/script/useApiRequest';
+import { useAnnouncement } from '../../announcement/composables/useAnnouncement';
+import { useLoans } from '../../loans/composables/useLoans';
+import { useTimekeepingApplicationsApi as useTimekeepingApi } from '../../timekeeping_applications/api/timekeeping_applications.api';
 
 import DashboardMobile from '@mobile/src/module/employee/dashboard/pages/DashboardMobile.vue';
 

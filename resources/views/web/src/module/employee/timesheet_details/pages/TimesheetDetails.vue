@@ -358,7 +358,7 @@ import { useRoute, useRouter } from "vue-router";
 import * as XLSX from "xlsx";
 import simplebar from "simplebar-vue";
 
-import { useEmployeeTimesheet } from "../script/useEmployeeTimesheet";
+import { useEmployeeTimesheet } from "../composables/useEmployeeTimesheet";
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetDetailsHeader from "../components/TimesheetDetailsHeader.vue";
 import TimesheetDetailsTable from "../components/TimesheetDetailsTable.vue";

@@ -253,7 +253,7 @@
 </template>
 
 <script setup>
-import { useAnnouncement } from "../script/useAnnouncement";
+import { useAnnouncement } from "../composables/useAnnouncement";
 import AnnouncementCard from "../components/AnnouncementCard.vue";
 import AnnouncementDetailsModal from "../components/AnnouncementDetailsModal.vue";
 

@@ -1,0 +1,1 @@
+export { default as employeeDetailsRoutes } from "./route/employee_details.routes";

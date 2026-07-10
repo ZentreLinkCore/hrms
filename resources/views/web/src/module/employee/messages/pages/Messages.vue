@@ -378,7 +378,7 @@ import { useMediaQuery } from '@vueuse/core';
 import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 import { useToast } from 'vue-toastification';
-import { useMessages } from '../script/useMessages';
+import { useMessages } from '../composables/useMessages';
 
 import MessagesHeader from '../components/MessagesHeader.vue';
 import MessagesSidebar from '../components/MessagesSidebar.vue';

@@ -106,7 +106,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { fmt } from '../script/useYearToDate';
+import { fmt } from '../composables/useYearToDate';
 
 const props = defineProps({
   monthlyData: {

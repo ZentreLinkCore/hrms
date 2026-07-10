@@ -181,8 +181,8 @@
 
 <script setup>
 import { ref, watch } from 'vue';
-import { useProfile } from '../script/useProfile';
-import { useApiRequest } from '../script/useApiRequest';
+import { useProfile } from '../composables/useProfile';
+import { useProfileApi } from '../api/profile.api';
 import LoadingState from '@/src/components/LoadingState.vue';
 
 // Components
@@ -195,7 +195,7 @@ import LeavesTab from '../components/tabs/Leaves.vue';
 import DocumentsTab from '../components/tabs/Documents.vue';
 
 const { isLoading, data, activeTab, quickStats, fetchProfile } = useProfile();
-const apiRequest = useApiRequest();
+const apiRequest = useProfileApi();
 
 const isEditProfileVisible = ref(false);
 const privacyConsent = ref(false);

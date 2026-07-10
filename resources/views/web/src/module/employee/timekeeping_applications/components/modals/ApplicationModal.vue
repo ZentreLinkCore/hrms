@@ -182,9 +182,9 @@
 
 <script setup>
 import { ref, computed, watch, inject } from 'vue';
-import { useApiRequest } from '../../script/useApiRequest';
+import { useTimekeepingApplicationsApi } from '../../api/timekeeping_applications.api';
 import { useToast } from 'vue-toastification';
-import { useTimekeepingApplication } from '../../script/useTimekeepingApplication';
+import { useTimekeepingApplication } from '../../composables/useTimekeepingApplication';
 import { useInitialProfile } from '@/src/composables/useInitialProfile';
 
 import Modal from '@/src/components/Modal.vue';
@@ -196,7 +196,7 @@ import Overtime from '../tabs/web/Overtime.vue';
 import OfficialBusinessTrip from '../tabs/web/OfficialBusinessTrip.vue';
 import Leaves from '../tabs/web/Leaves.vue';
 
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const timekeepingApplicationStore = useTimekeepingApplication();
 const toast = useToast();
 const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();

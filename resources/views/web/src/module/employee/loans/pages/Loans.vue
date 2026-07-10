@@ -393,7 +393,7 @@
 import { ref, onMounted } from "vue";
 import LoanHeader from "../components/LoanHeader.vue";
 import LoanApplicationModal from "../components/LoanApplicationModal.vue";
-import { useLoans } from "../script/useLoans";
+import { useLoans } from "../composables/useLoans";
 
 // Import existing global components
 import LoadingState from "@/src/components/LoadingState.vue";

@@ -254,7 +254,7 @@
 import { ref, reactive, computed, watch } from 'vue';
 import Modal from '@/src/components/Modal.vue';
 import CSelect from '@/src/components/select/CSelect.vue';
-import { useApiRequest } from '../script/useApiRequest';
+import { useProfileApi } from '../api/profile.api';
 
 const props = defineProps({
     show: { type: Boolean, required: true },
@@ -263,7 +263,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'submitted']);
 
-const apiRequest = useApiRequest();
+const apiRequest = useProfileApi();
 
 // ─── Tabs ─────────────────────────────────────────────────────────────────────
 const tabs = [

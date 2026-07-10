@@ -100,8 +100,8 @@
 import { ref, reactive, computed, onMounted, inject, provide } from "vue";
 import { useRouter } from "vue-router";
 import { getStoredTheme, setTheme } from '@/src/utils/theme.js';
-import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/script/useTimekeepingApplication.js';
-import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping.js';
+import { useTimekeepingApplication } from '@/src/module/employee/timekeeping_applications/composables/useTimekeepingApplication';
+import { useMobileTimekeeping } from '@/src/module/employee/composables/useMobileTimekeeping';
 import { TYPE_NAMES, TYPE_ICONS } from '@/src/utils/constants';
 
 // Components

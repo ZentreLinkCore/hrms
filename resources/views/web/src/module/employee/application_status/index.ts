@@ -1,0 +1,1 @@
+export { default as applicationStatusRoutes } from "./route/application_status.routes";

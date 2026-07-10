@@ -328,18 +328,18 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, provide } from "vue";
-import { useCalendar } from "@/src/composables/useCalendar.js";
-import { useResponsive } from "@/src/composables/useResponsive.js";
+import { useCalendar } from "@/src/composables/useCalendar";
+import { useResponsive } from "@/src/composables/useResponsive";
 import { useToast } from "vue-toastification";
-import { useTimekeepingApplication } from "../script/useTimekeepingApplication";
-import { useApiRequest } from '../script/useApiRequest';
+import { useTimekeepingApplication } from "../composables/useTimekeepingApplication";
+import { useTimekeepingApplicationsApi } from '../api/timekeeping_applications.api';
 
 import CalendarComponent from "@/src/components/calendar/CalendarComponent.vue";
 import ApplicationModal from '../components/modals/ApplicationModal.vue';
 
 const toast = useToast();
 const store = useTimekeepingApplication();
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const { isMobile } = useResponsive();
 const { eventSources, setEventSources } = useCalendar();
 

@@ -420,9 +420,9 @@ import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import { format, parseISO, isToday, isYesterday, isThisWeek } from 'date-fns';
 import { APP_CATEGORIES, STATUS_OPTIONS, TYPE_OPTIONS, TYPE_NAMES, TYPE_ICONS, STATUS_CONFIG } from '@/src/utils/constants.js';
-import { useApiRequest } from '@/src/module/employee/timekeeping_applications/script/useApiRequest.js';
+import { useTimekeepingApplicationsApi } from '@/src/module/employee/timekeeping_applications/api/timekeeping_applications.api';
 import { useAppRefresh } from '@mobile/src/composables/useAppRefresh.js';
-import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication.js';
+import { useMobileTimekeepingApplication } from '@mobile/src/module/employee/timekeeping_applications/script/useMobileTimekeepingApplication';
 
 // Components
 import ApplicationDetails from '../../dashboard/components/ApplicationDetails.vue';
@@ -432,7 +432,7 @@ const refreshSchedule = inject('refreshSchedule');
 
 const route = useRoute();
 const toast = useToast();
-const apiRequest = useApiRequest();
+const apiRequest = useTimekeepingApplicationsApi();
 const { onRefresh } = useAppRefresh();
 const { cancelApplication } = useMobileTimekeepingApplication();
 // Register refresh listener at setup top level
