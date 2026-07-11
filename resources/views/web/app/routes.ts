@@ -6,7 +6,7 @@ import adminRoutes from "@/src/module/admin/useApiWebRoute.js";
 import timekeepingRoutes from "@/src/module/timekeeping/useApiWebRoute.js";
 import employeesRoutes from "@/src/module/employee/useApiWebRoute.js";
 import hrRoutes from "@/src/module/hr/useApiWebRoute";
-import managerRoutes from "@/src/module/manager/useApiWebRoute.js";
+import managerRoutes from "@/src/module/manager/useApiWebRoute";
 import payrollRoutes from "@/src/module/payroll/useApiWebRoute.js";
 import { Collapse } from "bootstrap";
 import { modalRegistry } from "@mobile/src/utils/modalRegistry";
