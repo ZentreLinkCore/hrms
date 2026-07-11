@@ -1,3 +1,4 @@
+import type { StructureItem, StructureFilters } from '../types/types.structure';
 import { ref, computed, onMounted } from "vue";
 import { useStructureApi } from "../api/structure.api";
 
@@ -14,7 +15,7 @@ function flattenTree(nodes: any[], result: any[] = []): any[] {
 export function useOrgStructure() {
     const apiRequest = useStructureApi();
 
-    const isLoading    = ref(false);
+    const isLoading    = ref<boolean>(false);
     const orgData      = ref<any[]>([]);
     const stats        = ref({ total_employees: 0, total_units: 0 });
     const searchQuery  = ref("");
@@ -22,13 +23,13 @@ export function useOrgStructure() {
     const zoomLevel    = ref(1);
 
     // Employee details modal
-    const selectedEmployee = ref<any>(null);
-    const isModalOpen      = ref(false);
+    const selectedEmployee = ref<StructureItem | null>(null);
+    const isModalOpen      = ref<boolean>(false);
 
     // Drag state
-    const draggedNode   = ref<any>(null);
-    const dragOverNode  = ref<any>(null);
-    const isDragging    = ref(false);
+    const draggedNode   = ref<StructureItem | null>(null);
+    const dragOverNode  = ref<StructureItem | null>(null);
+    const isDragging    = ref<boolean>(false);
 
     // Derived flat list
     const allNodes = computed(() => flattenTree(orgData.value));

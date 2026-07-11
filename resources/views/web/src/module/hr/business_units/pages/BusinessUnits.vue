@@ -32,7 +32,7 @@
 
 <script setup>
 import LoadingState from "@/src/components/LoadingState.vue";
-import { useBusinessUnits } from "../script/useBusinessUnits";
+import { useBusinessUnits } from "../composables/useBusinessUnits";
 
 import BusinessUnitsHeader from "../components/BusinessUnitsHeader.vue";
 import BusinessUnitsToolbar from "../components/BusinessUnitsToolbar.vue";

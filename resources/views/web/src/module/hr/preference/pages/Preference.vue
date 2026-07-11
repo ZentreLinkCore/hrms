@@ -105,7 +105,7 @@ import PreferenceTableView from "../components/PreferenceTableView.vue";
 import PreferenceGridView from "../components/PreferenceGridView.vue";
 import PreferenceSearchModal from "../components/PreferenceSearchModal.vue";
 import PreferenceAddModal from "../components/PreferenceAddModal.vue";
-import { usePreferences } from "../script/usePreferences";
+import { usePreferences } from "../composables/usePreferences";
 
 const router = useRouter();
 

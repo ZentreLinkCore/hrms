@@ -1,3 +1,4 @@
+import type { EmployeesItem, EmployeesFilters, ApiResponse } from '../types/types.employees';
 import http from "@/app/axios/axiosInstance";
 
 export interface GetEmployeesParams {

@@ -74,7 +74,7 @@
 
 <script setup>
 import LoadingState from "@/src/components/LoadingState.vue";
-import { useCompanyEvents } from "../script/useCompanyEvents";
+import { useCompanyEvents } from "../composables/useCompanyEvents";
 
 import CompanyEventsHeader from "../components/CompanyEventsHeader.vue";
 import CompanyEventsToolbar from "../components/CompanyEventsToolbar.vue";

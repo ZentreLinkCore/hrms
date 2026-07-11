@@ -1,3 +1,4 @@
+import type { DeviceManagementItem, DeviceManagementFilters } from '../types/types.device_management';
 import { computed, onMounted, ref, watch } from "vue";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
@@ -7,7 +8,7 @@ import { useDeviceManagementApi } from "../api/device_management.api";
 export function useDeviceManagement() {
     const apiRequest = useDeviceManagementApi();
 
-    const isLoading = ref(false);
+    const isLoading = ref<boolean>(false);
     const devices = ref<any[]>([]);
     const searchQuery = ref("");
     const statusFilter = ref("all");

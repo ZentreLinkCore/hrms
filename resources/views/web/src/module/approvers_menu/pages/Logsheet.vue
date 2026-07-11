@@ -46,7 +46,7 @@ import ApproversHeader from '../components/ApproversHeader.vue';
 import LogsheetApprovalTable from '../components/LogsheetApprovalTable.vue';
 import LogsheetDetailModal from '../components/LogsheetDetailModal.vue';
 import ApproveConfirmModal from '../components/ApproveConfirmModal.vue';
-import { useLogsheetApprovals } from '../script/useLogsheetApprovals';
+import { useLogsheetApprovals } from '../composables/useLogsheetApprovals';
 
 const {
     isLoading, searchQuery, entriesPerPage, filtered, stats,

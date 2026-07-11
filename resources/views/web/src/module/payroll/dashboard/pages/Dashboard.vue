@@ -119,7 +119,7 @@ const payrollStat = computed(() => ({
 }));
 import UpcomingDates from './UpcomingDates.vue';
 
-import { usePayrollDashboard } from '../script/usePayrollDashboard';
+import { usePayrollDashboard } from '../composables/useDashboard';
 
 const user = inject('user', ref({}));
 const toast = useToast();

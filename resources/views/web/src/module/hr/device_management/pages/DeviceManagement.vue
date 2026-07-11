@@ -63,7 +63,7 @@
 <script setup>
 import { watch } from "vue";
 import LoadingState from "@/src/components/LoadingState.vue";
-import { useDeviceManagement } from "../script/useDeviceManagement";
+import { useDeviceManagement } from "../composables/useDeviceManagement";
 
 import DeviceManagementHeader from "../components/DeviceManagementHeader.vue";
 import DeviceManagementToolbar from "../components/DeviceManagementToolbar.vue";

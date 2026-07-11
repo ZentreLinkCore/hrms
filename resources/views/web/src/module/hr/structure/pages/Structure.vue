@@ -231,7 +231,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import OrgNode       from '../components/OrgNode.vue';
 import FlatList      from '../components/FlatList.vue';
 import EmployeeModal from '../components/EmployeeModal.vue';
-import { useOrgStructure } from '../script/useOrgStructure';
+import { useOrgStructure } from '../composables/useOrgStructure';
 
 const {
     isLoading,

@@ -1,3 +1,4 @@
+import type { PreferenceItem, PreferenceFilters } from '../types/types.preference';
 import { getCurrentInstance, inject, onMounted, ref } from "vue";
 import Swal from "sweetalert2";
 import * as XLSX from "xlsx";
@@ -8,13 +9,13 @@ export function usePreferences() {
     const printContent = inject<any>("printContent");
     const api = usePreferenceApi();
 
-    const data = ref<any>({ data: [] });
-    const isLoading = ref(false);
+    const data = ref<Record<string, any>>({ data: [] });
+    const isLoading = ref<boolean>(false);
     const entriesPerPage = ref("10");
 
-    const isSearchModalVisible = ref(false);
-    const isAddModalVisible = ref(false);
-    const isListView = ref(true);
+    const isSearchModalVisible = ref<boolean>(false);
+    const isAddModalVisible = ref<boolean>(false);
+    const isListView = ref<boolean>(true);
 
     const totalItems = ref(0);
     const columnCount = ref(0);

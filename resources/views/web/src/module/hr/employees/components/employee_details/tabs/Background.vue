@@ -228,7 +228,7 @@
 import { ref, computed, onMounted, onUnmounted, toRefs } from 'vue';
 import EmploymentModal from "../modals/EmploymentModal.vue";
 import EducationalModal from "../modals/EducationalModal.vue";
-import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
+import { useEmployeesDetails } from "../../../composables/useEmployeesDetails";
 
 const props = defineProps({
     data: {

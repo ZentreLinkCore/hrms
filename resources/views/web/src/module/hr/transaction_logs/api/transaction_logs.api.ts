@@ -1,3 +1,4 @@
+import type { TransactionLogsItem, TransactionLogsFilters, ApiResponse } from '../types/types.transaction_logs';
 import http from "@/app/axios/axiosInstance";
 
 export function useTransactionLogsApi() {

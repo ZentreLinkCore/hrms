@@ -1,3 +1,4 @@
+import type { EmployeesItem, EmployeesFilters } from '../types/types.employees';
 import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useEmployeesApi } from "../api/employees.api";
@@ -8,14 +9,14 @@ export function useEmployees() {
     const router = useRouter();
     const apiRequest = useEmployeesApi();
 
-    const isLoading = ref(false);
+    const isLoading = ref<boolean>(false);
     const filter = ref<{ units: any[]; positions: any[] }>({
         units: [],
         positions: []
     });
-    const employees = ref<any>({ data: [] });
+    const employees = ref<Record<string, any>>({ data: [] });
     const totalEmployees = ref(0);
-    const isModalOpen = ref(false);
+    const isModalOpen = ref<boolean>(false);
 
     // Filter State
     const searchQuery = ref("");

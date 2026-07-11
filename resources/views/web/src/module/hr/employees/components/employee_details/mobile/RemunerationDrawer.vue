@@ -25,7 +25,7 @@
   
 <script setup>
 import { ref, computed } from 'vue';
-import { useEmployeesDetails } from '../../../script/useEmployeesDetails';
+import { useEmployeesDetails } from '../../../composables/useEmployeesDetails';
 
 import Drawer from '@/src/components/Drawer.vue'
 import RemunerationForm from '../forms/RemunerationForm.vue';

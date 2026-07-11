@@ -1,3 +1,4 @@
+import type { PreferenceItem, PreferenceFilters, ApiResponse } from '../types/types.preference';
 import http from "@/app/axios/axiosInstance";
 
 export function usePreferenceApi() {

@@ -1,3 +1,4 @@
+import type { TransactionLogsItem, TransactionLogsFilters } from '../types/types.transaction_logs';
 import { getCurrentInstance, inject, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { format } from "date-fns";
@@ -9,8 +10,8 @@ export function useTransactionLogs() {
     const { proxy } = getCurrentInstance() as any;
     const api = useTransactionLogsApi();
 
-    const isLoading = ref(false);
-    const translog = ref<any>({ data: [] });
+    const isLoading = ref<boolean>(false);
+    const translog = ref<Record<string, any>>({ data: [] });
     const stats = ref({
         total_today: 0,
         total_inserts: 0,
@@ -19,14 +20,14 @@ export function useTransactionLogs() {
     });
     const modules = ref<any[]>([]);
 
-    const isListView = ref(true);
+    const isListView = ref<boolean>(true);
     const entriesPerPage = ref("10");
     const actionTypeFilter = ref("");
     const moduleFilter = ref("");
     const sortOrder = ref("desc");
     const searchQuery = ref("");
-    const activeLog = ref<any>(null);
-    const isDetailOpen = ref(false);
+    const activeLog = ref<TransactionLogsItem | null>(null);
+    const isDetailOpen = ref<boolean>(false);
 
     watch([actionTypeFilter, moduleFilter, sortOrder], () => {
         fetchTransactionLogs(1);

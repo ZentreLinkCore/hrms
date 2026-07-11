@@ -1,3 +1,4 @@
+import type { CompanyEventsItem, CompanyEventsFilters, ApiResponse } from '../types/types.company_events';
 import http from "@/app/axios/axiosInstance";
 
 export function useCompanyEventsApi() {

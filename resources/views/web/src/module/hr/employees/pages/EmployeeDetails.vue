@@ -290,8 +290,8 @@
 <script setup>
 import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from "vue-router";
-import { useApiRequest } from "../script/useApiRequest";
-import { useEmployeesDetails } from "../script/useEmployeesDetails";
+import { useEmployeesApi } from '../api/employees.api';
+import { useEmployeesDetails } from "../composables/useEmployeesDetails";
 import LoadingState from "@/src/components/LoadingState.vue";
 import Swal from 'sweetalert2';
 
@@ -319,7 +319,7 @@ const props = defineProps({
 
 const route = useRoute();
 const router = useRouter();
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 const { isProcessing, handleUpdateProfileImage } = useEmployeesDetails();
 
 const data = ref({});

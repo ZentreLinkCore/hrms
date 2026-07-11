@@ -57,7 +57,7 @@ import SickLeaveTableView from "../components/SickLeaveTableView.vue";
 import SickLeaveGridView from "../components/SickLeaveGridView.vue";
 import SickLeaveDetailPanel from "../components/SickLeaveDetailPanel.vue";
 import SickLeavePrintSections from "../components/SickLeavePrintSections.vue";
-import { useSickLeaveMonitoring } from "../script/useSickLeaveMonitoring";
+import { useSickLeaveMonitoring } from "../composables/useSickLeaveMonitoring";
 
 const {
     isLoading,

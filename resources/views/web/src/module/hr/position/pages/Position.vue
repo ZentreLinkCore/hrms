@@ -150,7 +150,7 @@
 
 <script setup>
 import LoadingState from "@/src/components/LoadingState.vue";
-import { usePositions } from "../script/usePositions";
+import { usePositions } from "../composables/usePositions";
 
 import PositionsHeader from "../components/PositionsHeader.vue";
 import PositionsToolbar from "../components/PositionsToolbar.vue";

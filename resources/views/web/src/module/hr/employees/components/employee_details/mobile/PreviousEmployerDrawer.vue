@@ -107,7 +107,7 @@
   
 <script setup>
 import { ref, computed } from 'vue';
-import { useApiRequest } from '../../../script/useApiRequest';
+import { useEmployeesApi } from '../../../api/employees.api';
 import { useRoute, useRouter } from 'vue-router';
 import { useToast } from "vue-toastification";
 
@@ -130,7 +130,7 @@ const props = defineProps({
     }
 });
 
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();

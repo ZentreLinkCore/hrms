@@ -1,3 +1,4 @@
+import type { StructureItem, StructureFilters, ApiResponse } from '../types/types.structure';
 import http from "@/app/axios/axiosInstance";
 
 export function useStructureApi() {

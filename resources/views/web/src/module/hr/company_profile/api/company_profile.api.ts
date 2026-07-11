@@ -1,3 +1,4 @@
+import type { CompanyProfileItem, CompanyProfileFilters, ApiResponse } from '../types/types.company_profile';
 import http from "@/app/axios/axiosInstance";
 
 export function useCompanyProfileApi() {

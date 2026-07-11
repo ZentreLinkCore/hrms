@@ -65,7 +65,7 @@
 </template>
 
 <script setup>
-import { actionTypeClass, actionTypeLabel, moduleBadgeClass, userInitials, avatarColorClass } from "../script/transactionLogStyles";
+import { actionTypeClass, actionTypeLabel, moduleBadgeClass, userInitials, avatarColorClass } from '../utils/transaction_logs.utils';
 
 defineProps({
     data: { type: Array, default: () => [] },

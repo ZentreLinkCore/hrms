@@ -57,8 +57,8 @@ import ApprovalsToolbar from '../components/ApprovalsToolbar.vue';
 import ApprovalRequestList from '../components/ApprovalRequestList.vue';
 import ApproveConfirmModal from '../components/ApproveConfirmModal.vue';
 import DisapproveModal from '../components/DisapproveModal.vue';
-import { useApplicationRequest } from '../script/useApplicationRequest';
-import { useCutoffPeriod } from '../script/useApprovers';
+import { useApplicationRequest } from '../composables/useApplicationRequest';
+import { useCutoffPeriod } from '../composables/useApprovers';
 
 const {
     isLoading, filter, selectAll, searchQuery, filteredData, stats, countChecked,

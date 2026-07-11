@@ -398,246 +398,45 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, nextTick, watch } from 'vue';
-import { useToast } from 'vue-toastification';
-import http from '@/app/axios/axiosInstance';
+import { onMounted } from 'vue';
+import { useDatabase } from '../composables/useDatabase';
 import Modal from '@/src/components/Modal.vue';
 
-const toast = useToast();
+const {
+  isLoading,
+  isRunning,
+  consoleLog,
+  activeTab,
+  searchQuery,
+  statusFilter,
+  selectedSeeder,
+  migrationsCurrentPage,
+  seedersCurrentPage,
+  dbInfo,
+  counts,
+  migrations,
+  seeders,
+  modal,
+  consoleBody,
+  clearConsoleLog,
+  copyConsoleLog,
+  fetchData,
+  confirmAction,
+  closeModal,
+  executeConfirmedAction,
+  runSpecificSeeder,
+  filteredMigrations,
+  filteredSeeders,
+  seederOptions,
+  statusOptions,
+  migrationsTotalPages,
+  paginatedMigrations,
+  migrationsPaginationData,
+  seedersTotalPages,
+  paginatedSeeders,
+  seedersPaginationData
+} = useDatabase();
 
-// State Variables
-const isLoading = ref(false);
-const isRunning = ref(false);
-const consoleLog = ref('');
-const activeTab = ref('migrations');
-const searchQuery = ref('');
-const statusFilter = ref('all');
-const selectedSeeder = ref('DatabaseSeeder');
-
-// Pagination State
-const migrationsPerPage = 10;
-const migrationsCurrentPage = ref(1);
-const seedersPerPage = 10;
-const seedersCurrentPage = ref(1);
-
-// Data Bindings
-const dbInfo = ref({ name: '', driver: '', connection: '' });
-const counts = ref({ total_migrations: 0, applied_migrations: 0, pending_migrations: 0, seeders_count: 0 });
-const migrations = ref([]);
-const seeders = ref([]);
-
-// Modals Setup
-const modal = ref({
-  show: false,
-  action: '',
-  message: '',
-  target: ''
-});
-
-// Console DOM Reference
-const consoleBody = ref(null);
-
-// Methods
-const appendConsole = (text) => {
-  const timestamp = new Date().toLocaleTimeString();
-  consoleLog.value += `[${timestamp}] ${text}\n`;
-  scrollConsole();
-};
-
-const scrollConsole = () => {
-  nextTick(() => {
-    if (consoleBody.value) {
-      consoleBody.value.scrollTop = consoleBody.value.scrollHeight;
-    }
-  });
-};
-
-const clearConsoleLog = () => {
-  consoleLog.value = '';
-  toast.info('Console log cleared.');
-};
-
-const copyConsoleLog = () => {
-  if (consoleLog.value) {
-    navigator.clipboard.writeText(consoleLog.value);
-    toast.success('Logs copied to clipboard!');
-  }
-};
-
-const fetchData = async () => {
-  isLoading.value = true;
-  try {
-    const response = await http.get('api/admin/database/migrations');
-    if (response.data?.success) {
-      const data = response.data.data;
-      dbInfo.value = data.database;
-      counts.value = data.counts;
-      migrations.value = data.migrations;
-      seeders.value = data.seeders;
-    } else {
-      console.error('Failed response data:', response.data);
-      toast.error('Failed to load database schemas: success is false.');
-    }
-  } catch (error) {
-    console.error('Error fetching database updates status:', error);
-    const serverMessage = error.response?.data?.message || error.message;
-    toast.error('Failed to load database schemas: ' + serverMessage);
-  } finally {
-    isLoading.value = false;
-  }
-};
-
-const confirmAction = (action, target = '') => {
-  modal.value.action = action;
-  modal.value.target = target;
-  if (action === 'migrate') {
-    modal.value.message = 'Are you sure you want to run pending database migrations? This will apply all outstanding schema files to the database.';
-  } else if (action === 'seed') {
-    const targetClass = target || selectedSeeder.value;
-    modal.value.message = `Are you sure you want to execute database seeder "${targetClass}"? This will populate the tables with the configured records.`;
-  }
-  modal.value.show = true;
-};
-
-const closeModal = () => {
-  modal.value.show = false;
-  modal.value.action = '';
-  modal.value.target = '';
-  modal.value.message = '';
-};
-
-const executeConfirmedAction = () => {
-  const action = modal.value.action;
-  const target = modal.value.target;
-  closeModal();
-
-  if (action === 'migrate') {
-    runMigration();
-  } else if (action === 'seed') {
-    runSeeder(target || selectedSeeder.value);
-  }
-};
-
-const runMigration = async () => {
-  isRunning.value = true;
-  appendConsole('artisan migrate --force');
-  appendConsole('Executing database migrations. Please wait...');
-  try {
-    const response = await http.post('api/admin/database/migrate');
-    if (response.data?.success) {
-      appendConsole('Command Output:\n' + response.data.data.output);
-      appendConsole('SUCCESS: Database migrations successfully executed.');
-      toast.success('Database migrations completed.');
-      fetchData();
-    } else {
-      appendConsole('FAILED: ' + response.data?.message);
-      toast.error('Migration failed. Inspect the console for logs.');
-    }
-  } catch (error) {
-    const errMsg = error.response?.data?.message || 'Server error';
-    const output = error.response?.data?.data?.output || '';
-    appendConsole(`ERROR: Migration run failed.\nMessage: ${errMsg}\nOutput: ${output}`);
-    toast.error('Migration execution failed.');
-  } finally {
-    isRunning.value = false;
-  }
-};
-
-const runSeeder = async (seederClass) => {
-  isRunning.value = true;
-  appendConsole(`artisan db:seed --class=${seederClass} --force`);
-  appendConsole(`Running seeder "${seederClass}". Please wait...`);
-  try {
-    const response = await http.post('api/admin/database/seed', { class: seederClass });
-    if (response.data?.success) {
-      appendConsole('Command Output:\n' + response.data.data.output);
-      appendConsole(`SUCCESS: Seeder "${seederClass}" executed successfully.`);
-      toast.success(`Seeder "${seederClass}" executed.`);
-      fetchData();
-    } else {
-      appendConsole('FAILED: ' + response.data?.message);
-      toast.error('Seeder execution failed.');
-    }
-  } catch (error) {
-    const errMsg = error.response?.data?.message || 'Server error';
-    const output = error.response?.data?.data?.output || '';
-    appendConsole(`ERROR: Seeder run failed.\nMessage: ${errMsg}\nOutput: ${output}`);
-    toast.error('Seeder execution failed.');
-  } finally {
-    isRunning.value = false;
-  }
-};
-
-const runSpecificSeeder = (seederName) => {
-  confirmAction('seed', seederName);
-};
-
-// Computed Properties
-const filteredMigrations = computed(() => {
-  return migrations.value.filter(migration => {
-    const matchesSearch = migration.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-                          migration.path.toLowerCase().includes(searchQuery.value.toLowerCase());
-    
-    if (!matchesSearch) return false;
-
-    if (statusFilter.value === 'all') return true;
-    return migration.status === statusFilter.value;
-  });
-});
-
-const filteredSeeders = computed(() => {
-  return seeders.value.filter(seeder => {
-    return seeder.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-           seeder.path.toLowerCase().includes(searchQuery.value.toLowerCase());
-  });
-});
-
-const seederOptions = computed(() => {
-  return seeders.value.map(seeder => ({
-    value: seeder.class || seeder.name,
-    label: seeder.name
-  }));
-});
-
-const statusOptions = [
-  { value: 'all', label: 'All States' },
-  { value: 'pending', label: 'Pending Only' },
-  { value: 'applied', label: 'Applied Only' }
-];
-
-// Migrations Pagination Computed
-const migrationsTotalPages = computed(() => Math.ceil(filteredMigrations.value.length / migrationsPerPage));
-const paginatedMigrations = computed(() => {
-  const start = (migrationsCurrentPage.value - 1) * migrationsPerPage;
-  return filteredMigrations.value.slice(start, start + migrationsPerPage);
-});
-const migrationsPaginationData = computed(() => {
-  const total = filteredMigrations.value.length;
-  const from = total > 0 ? (migrationsCurrentPage.value - 1) * migrationsPerPage + 1 : 0;
-  const to = Math.min(total, migrationsCurrentPage.value * migrationsPerPage);
-  return { from, to, total };
-});
-
-// Seeders Pagination Computed
-const seedersTotalPages = computed(() => Math.ceil(filteredSeeders.value.length / seedersPerPage));
-const paginatedSeeders = computed(() => {
-  const start = (seedersCurrentPage.value - 1) * seedersPerPage;
-  return filteredSeeders.value.slice(start, start + seedersPerPage);
-});
-const seedersPaginationData = computed(() => {
-  const total = filteredSeeders.value.length;
-  const from = total > 0 ? (seedersCurrentPage.value - 1) * seedersPerPage + 1 : 0;
-  const to = Math.min(total, seedersCurrentPage.value * seedersPerPage);
-  return { from, to, total };
-});
-
-// Watch query & filters to reset pages
-watch([searchQuery, statusFilter, activeTab], () => {
-  migrationsCurrentPage.value = 1;
-  seedersCurrentPage.value = 1;
-});
-
-// Lifecycle Hook
 onMounted(() => {
   fetchData();
 });

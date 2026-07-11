@@ -138,7 +138,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { useEmployees } from "../script/useEmployees";
+import { useEmployees } from "../composables/useEmployees";
 
 // Components
 import LoadingState from "@/src/components/LoadingState.vue";

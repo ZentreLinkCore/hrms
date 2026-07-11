@@ -123,7 +123,7 @@
 
 <script setup>
 import { ref, watch, onMounted } from 'vue';
-import { useApiRequest } from '@/src/module/hr/employees/script/useApiRequest.js';
+import { useEmployeesApi } from '@/src/module/hr/employees/api/employees.api';
 
 const emit = defineEmits(['updateDetails']);
 
@@ -138,7 +138,7 @@ const props = defineProps({
     }
 });
 
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 
 const editEmployeeDetails = ref({ ...props.employeeDetails });
 const error = ref({});

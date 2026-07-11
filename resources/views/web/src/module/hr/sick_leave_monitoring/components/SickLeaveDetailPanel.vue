@@ -159,7 +159,7 @@
 
 <script setup>
 import DetailField from "./SickLeaveDetailField.vue";
-import { approverStatusClass, leaveStatusClass } from "../script/sickLeaveStyles";
+import { approverStatusClass, leaveStatusClass } from '../utils/sick_leave_monitoring.utils';
 
 defineProps({
     show: { type: Boolean, default: false },

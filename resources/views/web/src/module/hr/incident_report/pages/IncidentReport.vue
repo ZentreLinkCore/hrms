@@ -33,7 +33,7 @@ import IncidentReportList from "../components/IncidentReportList.vue";
 import IncidentReportPagination from "../components/IncidentReportPagination.vue";
 import IncidentDetailPanel from "../components/IncidentDetailPanel.vue";
 import IncidentCreateModal from "../components/IncidentCreateModal.vue";
-import { useIncidentReport } from "../script/useIncidentReport";
+import { useIncidentReport } from "../composables/useIncidentReport";
 
 const {
     searchQuery,

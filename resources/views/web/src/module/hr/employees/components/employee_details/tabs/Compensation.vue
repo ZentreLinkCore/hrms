@@ -408,8 +408,8 @@ import ManualProcessingSettings from '../modals/ManualProcessingSettingsModal.vu
 import PreviousEmployer from '../modals/PreviousEmployerModal.vue';
 import PayrollConfiguration from '../modals/PayrollConfigurationModal.vue';
 
-import { useEmployeesDetails } from '../../../script/useEmployeesDetails';
-import { useApiRequest } from '../../../script/useApiRequest';
+import { useEmployeesDetails } from '../../../composables/useEmployeesDetails';
+import { useEmployeesApi } from '../../../api/employees.api';
 
 const props = defineProps({
     data: {
@@ -421,7 +421,7 @@ const props = defineProps({
 const emit = defineEmits(['success']);
 
 const { handleUpdateDetails } = useEmployeesDetails();
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 
 const isBankAccVisible = ref(false);
 const isSalaryVisible = ref(false);

@@ -1,3 +1,4 @@
+import type { BusinessUnitsItem, BusinessUnitsFilters } from '../types/types.business_units';
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
@@ -10,11 +11,11 @@ export function useApproverMatrix() {
     const route = useRoute();
     const api = useBusinessUnitsApi();
 
-    const appmatrix = ref<any>([]);
+    const appmatrix = ref<BusinessUnitsItem[]>([]);
     const subApprover = ref<Record<string, any>>({});
-    const isLoading = ref(false);
+    const isLoading = ref<boolean>(false);
     const showSubApprover = ref<boolean[]>([]);
-    const addNewApprover = ref(false);
+    const addNewApprover = ref<boolean>(false);
     const approverList = ref<any[]>([]);
     const approvalSetup = ref<any>({});
     const approver = ref<Record<string, any>>({});
@@ -24,8 +25,8 @@ export function useApproverMatrix() {
     const text = ref<any[]>([]);
     const newapprover = ref<any>({});
     const deleteIds = ref<number[]>([]);
-    const showModalDialog = ref(false);
-    const isSaving = ref(false);
+    const showModalDialog = ref<boolean>(false);
+    const isSaving = ref<boolean>(false);
 
     const classification = computed(() => (route.query.classification as string) || "");
 

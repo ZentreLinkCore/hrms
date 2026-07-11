@@ -335,9 +335,9 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { useApiRequest } from '../../../script/useApiRequest';
+import { useEmployeesApi } from '../../../api/employees.api';
 import Modal from '@/src/components/Modal.vue';
-import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
+import { useEmployeesDetails } from "../../../composables/useEmployeesDetails";
 
 const props = defineProps({
     data: { type: Object, required: true },
@@ -350,7 +350,7 @@ const props = defineProps({
 const emit = defineEmits(['update:show', 'verified', 'salary-updated']);
 
 const route = useRoute();
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 const { handleUpdateDetails } = useEmployeesDetails();
 
 const modalShow = computed({

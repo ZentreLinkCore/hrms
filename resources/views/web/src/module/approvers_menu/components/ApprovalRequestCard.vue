@@ -100,7 +100,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { formatDate, typeMeta, avatarSrc } from '../script/useApprovers';
+import { formatDate, typeMeta, avatarSrc } from '../composables/useApprovers';
 
 const props = defineProps({
     item: { type: Object, required: true },

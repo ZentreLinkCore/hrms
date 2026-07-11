@@ -162,6 +162,17 @@
                                 <span class="truncate">{{ day.events.schedule.title }}</span>
                             </div>
 
+                            <!-- Logs (Time In / Time Out) -->
+                            <div v-if="day.events.logs && day.events.logs.length > 0"
+                                class="flex flex-col gap-0.5">
+                                <div v-for="log in day.events.logs" :key="log.title"
+                                    class="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-emerald-50/85 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/50 flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02] truncate"
+                                    :title="log.title">
+                                    <i class="mdi mdi-clock-outline text-[11px] shrink-0 text-emerald-500"></i>
+                                    <span class="truncate">{{ log.title }}</span>
+                                </div>
+                            </div>
+
                             <!-- Applications -->
                             <template v-if="isFilterActive('applications') && day.events.applications.length > 0">
                                 <div v-for="app in day.events.applications.slice(0, 2)" :key="app.id"
@@ -232,6 +243,17 @@
                                 <i class="mdi text-xs shrink-0" 
                                     :class="day.events.schedule.title === 'Restday' ? 'mdi-sofa-single-outline text-teal-500' : 'mdi-briefcase-outline text-orange-500'"></i>
                                 <span class="truncate">{{ day.events.schedule.title }}</span>
+                            </div>
+
+                            <!-- Logs (Time In / Time Out) -->
+                            <div v-if="day.events.logs && day.events.logs.length > 0"
+                                class="flex flex-col gap-1 mt-1">
+                                <div v-for="log in day.events.logs" :key="log.title"
+                                    class="p-2 rounded-xl text-[10px] font-bold bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/50 flex items-center gap-1.5 leading-snug"
+                                    :title="log.title">
+                                    <i class="mdi mdi-clock-outline text-xs shrink-0 text-emerald-500"></i>
+                                    <span class="truncate">{{ log.title }}</span>
+                                </div>
                             </div>
                             <template v-if="isFilterActive('applications')">
                                 <div v-for="app in day.events.applications" :key="app.id"
@@ -320,6 +342,21 @@
                                 </div>
                             </div>
 
+                            <!-- Logs (Time In / Time Out) -->
+                            <div v-if="group.logs && group.logs.length > 0"
+                                class="space-y-2">
+                                <div v-for="log in group.logs" :key="log.title"
+                                    class="flex items-center gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/50 rounded-xl border-l-4 border-l-emerald-500">
+                                    <i class="mdi mdi-clock-outline text-base shrink-0 text-emerald-500"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300 truncate">
+                                            {{ log.title }}
+                                        </p>
+                                        <p class="text-[10px] mt-0.5 opacity-70">Timesheet Log</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Applications -->
                             <template v-if="isFilterActive('applications')">
                                 <div v-for="app in group.applications" :key="app.id" @click="handleAppClick(app)"
@@ -396,6 +433,21 @@
                     </div>
                 </div>
 
+                <!-- Logs (Time In / Time Out) -->
+                <template v-if="selectedDay.events.logs && selectedDay.events.logs.length > 0">
+                    <div v-for="log in selectedDay.events.logs" :key="log.title"
+                        class="flex items-center gap-2.5 p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/50 rounded-xl border-l-4 border-l-emerald-500"
+                        :title="log.title">
+                        <i class="mdi mdi-clock-outline text-sm shrink-0 text-emerald-500"></i>
+                        <div>
+                            <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                                {{ log.title }}
+                            </p>
+                            <p class="text-[10px] mt-0.5 opacity-70">Timesheet Log</p>
+                        </div>
+                    </div>
+                </template>
+
                 <template v-if="selectedDay.events.applications.length > 0">
                     <p class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider pt-1">
                         Applications
@@ -414,7 +466,7 @@
                     </div>
                 </template>
 
-                <div v-if="!selectedDay.events.holiday && !selectedDay.events.schedule && selectedDay.events.applications.length === 0"
+                <div v-if="!selectedDay.events.holiday && !selectedDay.events.schedule && selectedDay.events.applications.length === 0 && (!selectedDay.events.logs || selectedDay.events.logs.length === 0)"
                     class="py-6 text-center">
                     <i class="mdi mdi-calendar-blank text-slate-300 dark:text-slate-600 text-3xl mb-2 block"></i>
                     <p class="text-xs font-semibold text-slate-400 dark:text-slate-500">No entries for this day.</p>
@@ -504,9 +556,14 @@ const eventsByDate = computed(() => {
         let safety = 0
         while (curr <= end && safety < 100) {
             const key = format(curr, 'yyyy-MM-dd')
-            if (!groups[key]) groups[key] = { schedule: null, applications: [], holiday: null }
+            if (!groups[key]) groups[key] = { schedule: null, applications: [], holiday: null, logs: [] }
+            
+            const isLog = typeof event.title === 'string' && (event.title.startsWith('Time In:') || event.title.startsWith('Time Out:'));
+            
             if (event.extendedProps?.isApplication) {
                 groups[key].applications.push(event)
+            } else if (isLog) {
+                groups[key].logs.push(event)
             } else if (event.h_flag === 1 || event.description) {
                 groups[key].holiday = event
                 groups[key].schedule = event
@@ -530,7 +587,7 @@ const buildDay = (date) => {
         isCurrentMonth: date.getMonth() === currentDate.value.getMonth(),
         isToday: isSameDay(date, new Date()),
         isValid: props.dateValidator ? props.dateValidator({ startStr: dateStr }) : true,
-        events: eventsByDate.value[dateStr] || { schedule: null, applications: [], holiday: null }
+        events: eventsByDate.value[dateStr] || { schedule: null, applications: [], holiday: null, logs: [] }
     }
 }
 
@@ -551,7 +608,7 @@ const weekDays = computed(() => {
             dateStr,
             isToday: isSameDay(date, new Date()),
             isValid: props.dateValidator ? props.dateValidator({ startStr: dateStr }) : true,
-            events: eventsByDate.value[dateStr] || { schedule: null, applications: [], holiday: null }
+            events: eventsByDate.value[dateStr] || { schedule: null, applications: [], holiday: null, logs: [] }
         }
     })
 })
@@ -565,7 +622,7 @@ const filteredListEvents = computed(() => {
             const dateStr = format(date, 'yyyy-MM-dd')
             const ev = eventsByDate.value[dateStr]
             if (!ev) return null
-            if (!ev.holiday && !ev.schedule && !ev.applications.length) return null
+            if (!ev.holiday && !ev.schedule && !ev.applications.length && !ev.logs.length) return null
             return {
                 date, dateStr,
                 dayNum: date.getDate(),
@@ -573,7 +630,8 @@ const filteredListEvents = computed(() => {
                 monthName: format(date, 'MMM'),
                 holiday: ev.holiday,
                 schedule: ev.schedule,
-                applications: ev.applications
+                applications: ev.applications,
+                logs: ev.logs
             }
         })
         .filter(Boolean)

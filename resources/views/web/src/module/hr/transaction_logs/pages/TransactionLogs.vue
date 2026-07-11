@@ -157,7 +157,7 @@ import TransactionLogToolbar from "../components/TransactionLogToolbar.vue";
 import TransactionLogTableView from "../components/TransactionLogTableView.vue";
 import TransactionLogGridView from "../components/TransactionLogGridView.vue";
 import TransactionLogDetailPanel from "../components/TransactionLogDetailPanel.vue";
-import { useTransactionLogs } from "../script/useTransactionLogs";
+import { useTransactionLogs } from "../composables/useTransactionLogs";
 
 const {
     isLoading,

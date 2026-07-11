@@ -1,3 +1,4 @@
+import type { PositionItem, PositionFilters, ApiResponse } from '../types/types.position';
 import http from "@/app/axios/axiosInstance";
 
 export function usePositionApi() {

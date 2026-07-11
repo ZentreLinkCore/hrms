@@ -169,7 +169,7 @@
 </template>
 
 <script setup>
-import { actionTypeClass, actionTypeLabel } from "../script/transactionLogStyles";
+import { actionTypeClass, actionTypeLabel } from '../utils/transaction_logs.utils';
 
 defineProps({
     show: { type: Boolean, default: false },

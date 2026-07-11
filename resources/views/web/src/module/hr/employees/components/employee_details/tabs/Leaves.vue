@@ -139,7 +139,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, toRefs } from 'vue';
 import LeaveModal from "../modals/LeavesModal.vue";
-import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
+import { useEmployeesDetails } from "../../../composables/useEmployeesDetails";
 
 const props = defineProps({
     data: {

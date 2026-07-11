@@ -95,7 +95,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import Modal from '@/src/components/Modal.vue';
-import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
+import { useEmployeesDetails } from "../../../composables/useEmployeesDetails";
 
 const props = defineProps({
     show: {

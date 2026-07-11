@@ -1,3 +1,4 @@
+import type { SickLeaveMonitoringItem, SickLeaveMonitoringFilters } from '../types/types.sick_leave_monitoring';
 import { getCurrentInstance, inject, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { format } from "date-fns";
@@ -9,19 +10,19 @@ export function useSickLeaveMonitoring() {
     const { proxy } = getCurrentInstance() as any;
     const api = useSickLeaveMonitoringApi();
 
-    const isLoading = ref(false);
-    const employees = ref<any>({ data: [] });
+    const isLoading = ref<boolean>(false);
+    const employees = ref<Record<string, any>>({ data: [] });
     const stats = ref<any>({});
 
-    const isListView = ref(true);
+    const isListView = ref<boolean>(true);
     const entriesPerPage = ref("10");
     const statusFilter = ref("");
     const sortOrder = ref("desc");
     const searchQuery = ref("");
     const payPeriods = ref<any[]>([]);
     const payPeriodFilter = ref("");
-    const activeLeave = ref<any>(null);
-    const isDetailOpen = ref(false);
+    const activeLeave = ref<SickLeaveMonitoringItem | null>(null);
+    const isDetailOpen = ref<boolean>(false);
 
     watch([statusFilter, payPeriodFilter, sortOrder], () => {
         fetchSickLeaveReport(1);

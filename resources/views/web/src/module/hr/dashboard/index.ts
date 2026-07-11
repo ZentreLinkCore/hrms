@@ -1,3 +1,4 @@
+export * from './types/types.dashboard';
 // Public API for the dashboard module
 export { useHrDashboard } from './composables/useDashboard';
 export { useDashboardApi } from './api/dashboard.api';

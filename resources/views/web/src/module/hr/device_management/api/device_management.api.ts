@@ -1,3 +1,4 @@
+import type { DeviceManagementItem, DeviceManagementFilters, ApiResponse } from '../types/types.device_management';
 import http from "@/app/axios/axiosInstance";
 
 export function useDeviceManagementApi() {

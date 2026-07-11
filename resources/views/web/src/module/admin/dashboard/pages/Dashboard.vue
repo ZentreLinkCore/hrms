@@ -111,7 +111,7 @@ import AiInsights from './AiInsights.vue';
 import DepartmentSnapshot from './DepartmentSnapshot.vue';
 import UpcomingEvents from './UpcomingEvents.vue';
 
-import { useAdminDashboard } from '../script/useAdminDashboard';
+import { useAdminDashboard } from '../composables/useDashboard';
 
 const adminBadges = computed(() => [
   { label: `${metrics.value.totalEmployees?.toLocaleString() || 0} employees`, icon: 'users' },

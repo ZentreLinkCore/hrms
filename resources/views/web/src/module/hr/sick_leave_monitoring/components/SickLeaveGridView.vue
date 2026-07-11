@@ -65,7 +65,7 @@
 </template>
 
 <script setup>
-import { leaveStatusClass, profileSrc } from "../script/sickLeaveStyles";
+import { leaveStatusClass, profileSrc } from '../utils/sick_leave_monitoring.utils';
 
 defineProps({
     employees: { type: Array, default: () => [] },

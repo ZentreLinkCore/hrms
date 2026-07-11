@@ -99,7 +99,7 @@
 </template>
 
 <script setup>
-import { typeMeta } from '../script/useApprovers';
+import { typeMeta } from '../composables/useApprovers';
 
 defineProps({
     items:          { type: Array, default: () => [] },

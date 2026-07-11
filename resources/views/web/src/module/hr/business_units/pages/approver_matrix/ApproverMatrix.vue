@@ -340,7 +340,7 @@
 <script setup>
 import LoadingState from "@/src/components/LoadingState.vue";
 import Modal from "@/src/components/Modal.vue";
-import { useApproverMatrix } from "../../script/useApproverMatrix";
+import { useApproverMatrix } from "../../composables/useApproverMatrix";
 
 import ApproverMatrixHeader from "../../components/approver_matrix/ApproverMatrixHeader.vue";
 import ApproverMatrixToolbar from "../../components/approver_matrix/ApproverMatrixToolbar.vue";

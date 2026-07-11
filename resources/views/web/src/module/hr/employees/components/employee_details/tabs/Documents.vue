@@ -146,8 +146,8 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useToast } from 'vue-toastification';
-import { useApiRequest } from '../../../script/useApiRequest';
-import { useEmployeesDetails } from '../../../script/useEmployeesDetails';
+import { useEmployeesApi } from '../../../api/employees.api';
+import { useEmployeesDetails } from '../../../composables/useEmployeesDetails';
 import { confirmAlert } from '@/src/utils/confirmAlert';
 import AttachmentModal from "../modals/AttachmentModal.vue";
 import Modal from '@/src/components/Modal.vue';
@@ -162,7 +162,7 @@ const props = defineProps({
 const emit = defineEmits(['success']);
 
 const toast = useToast();
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 const { changePage } = useEmployeesDetails();
 
 // Document State & Pagination Overrides

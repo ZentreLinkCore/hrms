@@ -1,3 +1,4 @@
+import type { PositionItem, PositionFilters } from '../types/types.position';
 import { computed, getCurrentInstance, inject, nextTick, onMounted, ref, watch } from "vue";
 import { useToast } from "primevue/usetoast";
 import * as XLSX from "xlsx";
@@ -19,8 +20,8 @@ export function usePositions() {
     const { proxy } = getCurrentInstance() as any;
     const api = usePositionApi();
 
-    const isLoading = ref(false);
-    const positions = ref<any>({ data: [] });
+    const isLoading = ref<boolean>(false);
+    const positions = ref<Record<string, any>>({ data: [] });
     const options = ref<any>({ units: [] });
     const entriesPerPage = ref("10");
     const filterPos = ref({ search: "" });
@@ -29,10 +30,10 @@ export function usePositions() {
     const add = ref(emptyPosition());
     const edit = ref<any>({});
 
-    const isCreateModalOpen = ref(false);
-    const isEditModalOpen = ref(false);
-    const isUploadModalOpen = ref(false);
-    const isPreviewModalOpen = ref(false);
+    const isCreateModalOpen = ref<boolean>(false);
+    const isEditModalOpen = ref<boolean>(false);
+    const isUploadModalOpen = ref<boolean>(false);
+    const isPreviewModalOpen = ref<boolean>(false);
 
     const fileInput = ref<HTMLInputElement | null>(null);
     const selectedFile = ref<File | null>(null);

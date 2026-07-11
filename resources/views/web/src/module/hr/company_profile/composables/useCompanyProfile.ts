@@ -1,3 +1,4 @@
+import type { CompanyProfileItem, CompanyProfileFilters } from '../types/types.company_profile';
 import { onMounted, ref } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useCompanyProfileApi } from "../api/company_profile.api";
@@ -7,9 +8,9 @@ declare const Swal: any;
 export function useCompanyProfile() {
     const toast = useToast();
     const api = useCompanyProfileApi();
-    const isLoading = ref(false);
+    const isLoading = ref<boolean>(false);
     const company = ref<any>({});
-    const isEditMode = ref(false);
+    const isEditMode = ref<boolean>(false);
     const logoFile = ref<File | null>(null);
     const previewLogo = ref("");
 

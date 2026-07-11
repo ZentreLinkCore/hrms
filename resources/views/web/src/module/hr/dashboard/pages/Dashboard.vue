@@ -96,7 +96,7 @@ import QuickActions from './QuickActions.vue';
 import DepartmentSnapshot from './DepartmentSnapshot.vue';
 import UpcomingEvents from './UpcomingEvents.vue';
 
-import { useHrDashboard } from '../script/useHrDashboard';
+import { useHrDashboard } from '../composables/useDashboard';
 
 const hrBadges = computed(() => [
   { label: `${metrics.value.totalEmployees?.toLocaleString() || 0} employees`, icon: 'users' },

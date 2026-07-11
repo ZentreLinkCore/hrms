@@ -1,3 +1,4 @@
+import type { DashboardItem, DashboardFilters, ApiResponse } from '../types/types.dashboard';
 /** Dashboard API — mock data layer; swap these with real http.get calls when the endpoint is ready */
 
 export interface DashboardMetrics {

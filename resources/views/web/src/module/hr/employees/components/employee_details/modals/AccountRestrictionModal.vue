@@ -54,7 +54,7 @@
 import { ref, watch } from 'vue';
 import Modal from "@/src/components/Modal.vue";
 import Swal from 'sweetalert2';
-import { useApiRequest } from "../../../script/useApiRequest";
+import { useEmployeesApi } from '../../../api/employees.api';
 
 const props = defineProps({
     show: {
@@ -76,7 +76,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'success']);
 
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 const isRestrictionModalVisible = ref(false);
 const isUpdatingRestrictions = ref(false);
 const editRestrictionForm = ref({

@@ -1,3 +1,4 @@
+import type { IncidentReportItem, IncidentReportFilters } from '../types/types.incident_report';
 import { computed, ref, watch } from "vue";
 import { useIncidentReportApi } from "../api/incident_report.api";
 import {
@@ -18,15 +19,15 @@ export function useIncidentReport() {
         critical: 0,
         resolved: 0,
     });
-    const isLoading = ref(false);
+    const isLoading = ref<boolean>(false);
 
     const searchQuery = ref("");
     const statusFilter = ref("all");
     const severityFilter = ref("all");
     const entriesPerPage = ref("10");
     const currentPage = ref(1);
-    const selectedIncident = ref<any>(null);
-    const isCreateModalOpen = ref(false);
+    const selectedIncident = ref<IncidentReportItem | null>(null);
+    const isCreateModalOpen = ref<boolean>(false);
 
     const newReport = ref({
         title: "",

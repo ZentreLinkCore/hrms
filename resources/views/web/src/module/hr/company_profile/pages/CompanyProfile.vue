@@ -124,7 +124,7 @@
 <script setup>
 import { computed } from "vue";
 import LoadingState from "@/src/components/LoadingState.vue";
-import { useCompanyProfile } from "../script/useCompanyProfile";
+import { useCompanyProfile } from "../composables/useCompanyProfile";
 
 import CompanyProfileHeader from "../components/CompanyProfileHeader.vue";
 import CompanyProfileHero from "../components/CompanyProfileHero.vue";

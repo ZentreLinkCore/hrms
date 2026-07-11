@@ -355,7 +355,7 @@
 import { ref, computed, watch } from 'vue';
 import Modal from '@/src/components/Modal.vue';
 import InputNumber from 'primevue/inputnumber';
-import { useApiRequest } from '../../../script/useApiRequest';
+import { useEmployeesApi } from '../../../api/employees.api';
 import { useToast } from 'vue-toastification';
 import { confirmAlert } from '@/src/utils/confirmAlert';
 
@@ -377,7 +377,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'save']);
 
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 const toast = useToast();
 
 const isAllowanceModalVisible = computed({

@@ -37,7 +37,7 @@ import { ref } from 'vue';
 import ApproversHeader from '../components/ApproversHeader.vue';
 import CancellationTable from '../components/CancellationTable.vue';
 import ApproveConfirmModal from '../components/ApproveConfirmModal.vue';
-import { useCancellationApprovals } from '../script/useCancellationApprovals';
+import { useCancellationApprovals } from '../composables/useCancellationApprovals';
 
 const { isLoading, searchQuery, entriesPerPage, filtered, stats, approveItem } = useCancellationApprovals();
 

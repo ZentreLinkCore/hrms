@@ -1,3 +1,4 @@
+export * from './types/types.employees';
 export { useEmployees } from "./composables/useEmployees";
 export { useEmployeesDetails } from "./composables/useEmployeesDetails";
 export { useEmployeesApi } from "./api/employees.api";

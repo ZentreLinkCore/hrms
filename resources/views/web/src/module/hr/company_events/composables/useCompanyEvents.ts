@@ -1,3 +1,4 @@
+import type { CompanyEventsItem, CompanyEventsFilters } from '../types/types.company_events';
 import { computed, onMounted, ref } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useCompanyEventsApi } from "../api/company_events.api";
@@ -7,12 +8,12 @@ declare const Swal: any;
 export function useCompanyEvents() {
     const toast = useToast();
     const api = useCompanyEventsApi();
-    const isLoading = ref(false);
-    const data = ref<any>({ data: [] });
+    const isLoading = ref<boolean>(false);
+    const data = ref<Record<string, any>>({ data: [] });
     const entriesPerPage = ref("10");
-    const isCreateModalOpen = ref(false);
-    const selectedEvent = ref<any>(null);
-    const isEditMode = ref(false);
+    const isCreateModalOpen = ref<boolean>(false);
+    const selectedEvent = ref<CompanyEventsItem | null>(null);
+    const isEditMode = ref<boolean>(false);
     const editView = ref<any>({});
     const editFile = ref<File | null>(null);
     const fileInput = ref<HTMLInputElement | null>(null);

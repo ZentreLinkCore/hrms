@@ -44,7 +44,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useApiRequest } from "../script/useApiRequest";
+import { useEmployeesApi } from '../api/employees.api';
 
 // Global Components
 import LoadingState from "@/src/components/LoadingState.vue";
@@ -56,7 +56,7 @@ import EmployeeDetailsTabs from '../components/employee_details/EmployeeDetailsT
 
 const route = useRoute();
 const router = useRouter();
-const apiRequest = useApiRequest();
+const apiRequest = useEmployeesApi();
 
 const isSpinner = ref(false);
 const data = ref({});

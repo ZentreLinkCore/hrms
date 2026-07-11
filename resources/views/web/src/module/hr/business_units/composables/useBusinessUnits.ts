@@ -1,3 +1,4 @@
+import type { BusinessUnitsItem, BusinessUnitsFilters } from '../types/types.business_units';
 import { computed, onMounted, ref } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useBusinessUnitsApi } from "../api/business_units.api";
@@ -17,8 +18,8 @@ const emptyUnit = () => ({
 export function useBusinessUnits() {
     const toast = useToast();
     const api = useBusinessUnitsApi();
-    const isLoading = ref(false);
-    const units = ref<any>({ data: [] });
+    const isLoading = ref<boolean>(false);
+    const units = ref<Record<string, any>>({ data: [] });
     const options = ref<any>({
         units: [],
         unittype: [],
@@ -36,8 +37,8 @@ export function useBusinessUnits() {
     const filterUnit = ref<Record<string, any>>({});
     const edit = ref<any>({});
     const add = ref(emptyUnit());
-    const isCreateModalOpen = ref(false);
-    const isEditModalOpen = ref(false);
+    const isCreateModalOpen = ref<boolean>(false);
+    const isEditModalOpen = ref<boolean>(false);
 
     const inputClass =
         "w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-sm";

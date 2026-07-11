@@ -1,3 +1,4 @@
+import type { DashboardItem, DashboardFilters } from '../types/types.dashboard';
 import { ref, computed, onMounted } from 'vue';
 import { useDashboardApi } from '../api/dashboard.api';
 import type { DashboardMetrics, HeadcountPoint, Department, PendingLeave, Activity, UpcomingEvent } from '../api/dashboard.api';
@@ -35,8 +36,8 @@ function extractObject<T>(payload: unknown): T | null {
 export function useHrDashboard() {
     const api = useDashboardApi();
 
-    const isLoading = ref(false);
-    const isRefreshing = ref(false);
+    const isLoading = ref<boolean>(false);
+    const isRefreshing = ref<boolean>(false);
     const lastUpdated = ref(new Date());
     const formattedPeriod = ref('Jun 16 – Jun 30, 2026');
 

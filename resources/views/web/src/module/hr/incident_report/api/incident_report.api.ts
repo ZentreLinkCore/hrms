@@ -1,3 +1,4 @@
+import type { IncidentReportItem, IncidentReportFilters, ApiResponse } from '../types/types.incident_report';
 import http from "@/app/axios/axiosInstance";
 
 export function useIncidentReportApi() {

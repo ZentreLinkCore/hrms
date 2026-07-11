@@ -467,7 +467,7 @@ import Modal from "@/src/components/Modal.vue";
 import CSelect from "@/src/components/select/CSelect.vue";
 import InputNumber from 'primevue/inputnumber';
 import InputMask from 'primevue/inputmask';
-import { useEmployeesDetails } from "../../../script/useEmployeesDetails";
+import { useEmployeesDetails } from "../../../composables/useEmployeesDetails";
 import Swal from 'sweetalert2';
 
 const props = defineProps({

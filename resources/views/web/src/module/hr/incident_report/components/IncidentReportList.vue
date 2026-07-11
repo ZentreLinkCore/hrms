@@ -106,7 +106,7 @@
 </template>
 
 <script setup>
-import { CATEGORY_ICONS, SEVERITY_STYLES, STATUS_STYLES } from "../script/incidentReportData";
+import { CATEGORY_ICONS, SEVERITY_STYLES, STATUS_STYLES } from '../utils/incident_report.utils';
 
 defineProps({
     incidents: { type: Array, default: () => [] },
