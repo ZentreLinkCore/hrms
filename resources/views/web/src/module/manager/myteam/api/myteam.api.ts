@@ -1,0 +1,56 @@
+import http from '@/app/axios/axiosInstance';
+import type {
+    AttendanceResponse,
+    EmployeeListResponse,
+    TimesheetResponse,
+    FilingResponse,
+    GenerateScheduleResult,
+    FilingPayload,
+    FilingSubmitResult,
+    LeavesCredit,
+} from '../types/types.myteam';
+
+// Re-export for backward compatibility
+export type {
+    AttendanceStatistics, AttendanceRecord, AttendanceResponse,
+    EmployeeListItem, EmployeeListResponse,
+    TimesheetResponse, FilingRecord, FilingResponse,
+    GeneratedEvent, GenerateScheduleParams, GenerateScheduleResult,
+    FilingPayload, FilingSubmitResult, LeavesCredit,
+} from '../types/types.myteam';
+
+// ─── API ──────────────────────────────────────────────────────────────────────
+
+export function useMyTeamApi() {
+    return {
+        getAttendanceToday: async (params: Record<string, unknown> = {}): Promise<AttendanceResponse> => {
+            const response = await http.get('api/manager/myteam/attendance', { params });
+            return response.data;
+        },
+
+        getEmployeesList: async (): Promise<EmployeeListResponse> => {
+            const response = await http.get('api/manager/myteam/employees');
+            return response.data;
+        },
+
+        getTimesheetDetails: async (params: Record<string, unknown> = {}): Promise<TimesheetResponse> => {
+            const response = await http.get('api/manager/myteam/timesheet', { params });
+            return response.data;
+        },
+
+        getRecentFilings: async (): Promise<FilingResponse> => {
+            const response = await http.get('api/manager/myteam/recent-filings');
+            return response.data;
+        },
+
+        getLeavesCredit: async (params: Record<string, unknown> = {}): Promise<LeavesCredit> => {
+            const response = await http.get('api/manager/myteam/leaves-credit', { params });
+            return response.data;
+        },
+
+        submitFilingOnBehalf: async (payload: FilingPayload): Promise<FilingSubmitResult> => {
+            const response = await http.post('api/manager/myteam/file-behalf', payload);
+            return response.data;
+        },
+    };
+}

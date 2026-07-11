@@ -273,12 +273,12 @@ import UpcomingHolidays from './UpcomingHolidays.vue';
 
 import Modal from '@/src/components/Modal.vue';
 
-import { useManagerDashboard } from '../script/useManagerDashboard';
-import { useApiRequest } from '../script/useApiRequest';
+import { useManagerDashboard } from '../composables/useManagerDashboard';
+import { useDashboardApi } from '../api/dashboard.api';
 
 const user = inject('user', ref({}));
 const toast = useToast();
-const api = useApiRequest();
+const api = useDashboardApi();
 
 const isRefreshing = ref(false);
 const lastUpdated = ref(new Date());

@@ -268,12 +268,12 @@
 import { ref, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
-import { useApiRequest } from "../../script/useApiRequest";
+import { useStaffSchedulerApi } from "../../api/staff_scheduler.api";
 import CSelect from "@/src/components/select/CSelect.vue";
 
 const router = useRouter();
 const toast = useToast();
-const apiRequest = useApiRequest();
+const apiRequest = useStaffSchedulerApi();
 
 // Form States
 const employeesList = ref([]);

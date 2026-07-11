@@ -170,7 +170,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { useStaffScheduler } from "../../script/useStaffScheduler";
+import { useStaffScheduler } from "../../composables/useStaffScheduler";
 import StaffSchedulerHeader from "../../components/StaffSchedulerHeader.vue";
 import StaffSchedulerStats from "../../components/StaffSchedulerStats.vue";
 import StaffSchedulerGrid from "../../components/StaffSchedulerGrid.vue";

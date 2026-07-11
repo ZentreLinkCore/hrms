@@ -469,7 +469,7 @@
 <script setup>
 import { ref, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
-import { useManagementReports } from "../../script/useManagementReports";
+import { useManagementReports } from "../../composables/useManagementReports";
 import LoadingState from "@/src/components/LoadingState.vue";
 
 const route = useRoute();

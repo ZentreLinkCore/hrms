@@ -278,7 +278,7 @@
 
 <script setup>
 import { onMounted, computed } from "vue";
-import { useManagementReports } from "../../script/useManagementReports";
+import { useManagementReports } from "../../composables/useManagementReports";
 import LoadingState from "@/src/components/LoadingState.vue";
 
 const {

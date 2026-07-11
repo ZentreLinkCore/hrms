@@ -341,7 +341,7 @@
 <script setup>
 import { onMounted, watch } from "vue";
 import { useRouter } from "vue-router";
-import { useManagementReports } from "../../script/useManagementReports";
+import { useManagementReports } from "../../composables/useManagementReports";
 import LoadingState from "@/src/components/LoadingState.vue";
 
 const router = useRouter();

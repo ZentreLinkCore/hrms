@@ -345,7 +345,7 @@
 </template>
 
 <script setup>
-import { useMyTeamAttendance } from "../../script/useMyTeamAttendance";
+import { useMyTeamAttendance } from "../../composables/useMyTeamAttendance";
 import LoadingState from "@/src/components/LoadingState.vue";
 import Pagination from "@/src/components/Pagination.vue";
 

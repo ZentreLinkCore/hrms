@@ -1,0 +1,284 @@
+import { defineStore } from 'pinia';
+import { ref, computed, watch } from 'vue';
+import { useStaffSchedulerApi } from '../api/staff_scheduler.api';
+import type {
+    RosterEmployee,
+    RosterData,
+    ShiftOption,
+    LocationOption,
+    SchedulerMetrics,
+    ShiftAssignment,
+    Pagination,
+    EditForm,
+    ToastNotification,
+    DragPayload,
+} from '../types/types.staff_scheduler';
+
+export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () => {
+    const api = useStaffSchedulerApi();
+
+    // Loading & Error
+    const isLoading = ref(false);
+    const isError = ref(false);
+    const errorMessage = ref('');
+
+    // Data
+    const employees = ref<RosterEmployee[]>([]);
+    const roster = ref<RosterData>({});
+    const shiftsList = ref<ShiftOption[]>([]);
+    const locationOptions = ref<LocationOption[]>([]);
+
+    const metrics = ref<SchedulerMetrics>({
+        totalScheduled: 0, workingToday: 0, onLeave: 0,
+        restDay: 0, missingSchedule: 0, openShifts: 0,
+    });
+
+    // Calendar
+    const activeDate = ref('2026-06-19');
+    const viewMode = ref(localStorage.getItem('staff_scheduler_view_mode') || 'week');
+
+    watch(viewMode, (newMode) => { localStorage.setItem('staff_scheduler_view_mode', newMode); });
+
+    // Pagination
+    const currentPage = ref(1);
+    const entriesPerPage = ref(10);
+    const pagination = ref<Pagination>({ current_page: 1, last_page: 1, total: 0, per_page: 10 });
+
+    // Filters
+    const searchQuery = ref('');
+    const debouncedSearchQuery = ref('');
+    const selectedDepartment = ref('all');
+    const selectedShiftType = ref('');
+    const selectedStatus = ref('');
+
+    // Panel / Modal
+    const isSidePanelOpen = ref(false);
+    const selectedShiftDetails = ref<ShiftAssignment | null>(null);
+    const selectedShiftEmployee = ref<RosterEmployee | null>(null);
+    const selectedShiftDate = ref('');
+    const isAddModalOpen = ref(false);
+    const editForm = ref<EditForm>({
+        employeeId: '', date: '', shiftName: 'Morning Shift',
+        location: 'Main Office', notes: '', status: 'Published',
+    });
+
+    // Notifications
+    const notifications = ref<ToastNotification[]>([]);
+
+    function triggerToast(message: string, type = 'success'): void {
+        const id = Date.now() + Math.random().toString(36).substring(2, 9);
+        notifications.value.push({ id, message, type });
+        setTimeout(() => {
+            notifications.value = notifications.value.filter((n) => n.id !== id);
+        }, 3000);
+    }
+
+    // Computed — active period column dates
+    const activePeriodDays = computed<string[]>(() => {
+        const baseDate = new Date(activeDate.value);
+        if (viewMode.value === 'month') {
+            const year = baseDate.getFullYear();
+            const month = baseDate.getMonth();
+            const numDays = new Date(year, month + 1, 0).getDate();
+            return Array.from({ length: numDays }, (_, i) => {
+                const dd = String(i + 1).padStart(2, '0');
+                const mm = String(month + 1).padStart(2, '0');
+                return `${year}-${mm}-${dd}`;
+            });
+        }
+        // Weekly — 7 days from Sunday
+        const dayOfWeek = baseDate.getDay();
+        const sunday = new Date(baseDate);
+        sunday.setDate(baseDate.getDate() - dayOfWeek);
+        return Array.from({ length: 7 }, (_, i) => {
+            const temp = new Date(sunday);
+            temp.setDate(sunday.getDate() + i);
+            const yyyy = temp.getFullYear();
+            const mm = String(temp.getMonth() + 1).padStart(2, '0');
+            const dd = String(temp.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        });
+    });
+
+    const activePeriodLabel = computed<string>(() => {
+        const baseDate = new Date(activeDate.value);
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const short  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        if (viewMode.value === 'month') return `${months[baseDate.getMonth()]} ${baseDate.getFullYear()}`;
+        const days = activePeriodDays.value;
+        if (!days.length) return '';
+        const first = new Date(days[0]);
+        const last  = new Date(days[days.length - 1]);
+        if (first.getMonth() === last.getMonth()) {
+            return `${short[first.getMonth()]} ${first.getDate()} – ${last.getDate()}, ${first.getFullYear()}`;
+        }
+        return `${short[first.getMonth()]} ${first.getDate()} – ${short[last.getMonth()]} ${last.getDate()}, ${first.getFullYear()}`;
+    });
+
+    // Search debounce
+    let searchTimeout: ReturnType<typeof setTimeout> | null = null;
+    watch(searchQuery, (newVal) => {
+        if (searchTimeout) clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => { debouncedSearchQuery.value = newVal; }, 300);
+    });
+
+    // Re-fetch on filter or calendar changes
+    watch(
+        [debouncedSearchQuery, selectedDepartment, activeDate, viewMode, currentPage, entriesPerPage],
+        () => { fetchRosterData(); fetchMetricsData(); }
+    );
+    watch([debouncedSearchQuery, selectedDepartment], () => { currentPage.value = 1; });
+
+    // Fetch Actions
+    async function fetchRosterData(): Promise<void> {
+        isLoading.value = true; isError.value = false;
+        try {
+            const res = await api.getRosterData({
+                search: debouncedSearchQuery.value,
+                department: selectedDepartment.value,
+                startDate: activePeriodDays.value[0],
+                endDate: activePeriodDays.value[activePeriodDays.value.length - 1],
+                page: currentPage.value,
+                entries: entriesPerPage.value,
+                team_only: 1,
+            });
+            employees.value = res.employees || [];
+            roster.value = res.roster || {};
+            pagination.value = res.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
+        } catch (err) {
+            console.error(err); isError.value = true;
+            errorMessage.value = 'Failed to load duty roster data.';
+            triggerToast('Error retrieving roster.', 'error');
+        } finally { isLoading.value = false; }
+    }
+
+    async function fetchMetricsData(): Promise<void> {
+        try {
+            metrics.value = await api.getMetrics({ date: activeDate.value, team_only: 1 });
+        } catch (err) { console.error('Error loading metrics:', err); }
+    }
+
+    async function fetchMetadata(): Promise<void> {
+        try {
+            const sRes = await api.getShifts();
+            shiftsList.value = sRes.shifts || [];
+            const lRes = await api.getLocations();
+            locationOptions.value = lRes.locations || [];
+        } catch (err) { console.error('Error loading metadata:', err); }
+    }
+
+    // Navigation
+    function navigateNext(): void {
+        const d = new Date(activeDate.value);
+        viewMode.value === 'week' ? d.setDate(d.getDate() + 7) : d.setMonth(d.getMonth() + 1);
+        activeDate.value = d.toISOString().split('T')[0];
+    }
+    function navigatePrev(): void {
+        const d = new Date(activeDate.value);
+        viewMode.value === 'week' ? d.setDate(d.getDate() - 7) : d.setMonth(d.getMonth() - 1);
+        activeDate.value = d.toISOString().split('T')[0];
+    }
+    function navigateToday(): void { activeDate.value = '2026-06-19'; }
+
+    // Modal / Panel
+    function openAddModal(emp: RosterEmployee | null = null, date = ''): void {
+        editForm.value = {
+            employeeId: emp ? emp.id : (employees.value[0]?.id || ''),
+            date: date || activeDate.value,
+            shiftName: 'Morning Shift', location: 'Main Office', notes: '', status: 'Published',
+        };
+        isAddModalOpen.value = true;
+    }
+
+    function openShiftDetails(emp: RosterEmployee, date: string, details: ShiftAssignment | null): void {
+        selectedShiftEmployee.value = emp; selectedShiftDate.value = date;
+        selectedShiftDetails.value = details; isSidePanelOpen.value = true;
+    }
+
+    function closeShiftDetails(): void {
+        isSidePanelOpen.value = false; selectedShiftEmployee.value = null;
+        selectedShiftDate.value = ''; selectedShiftDetails.value = null;
+    }
+
+    // Shift Actions
+    async function handleSaveShift(formData: EditForm): Promise<void> {
+        isLoading.value = true;
+        try {
+            const res = await api.saveShiftAssignment(formData.employeeId, formData.date, {
+                shiftName: formData.shiftName, location: formData.location,
+                notes: formData.notes, status: formData.status,
+            });
+            if (res.success) {
+                triggerToast('Duty schedule assigned successfully.', 'success');
+                isAddModalOpen.value = false; closeShiftDetails();
+                await fetchRosterData(); await fetchMetricsData();
+            }
+        } catch (e) { console.error(e); triggerToast('Failed to assign shift.', 'error'); }
+        finally { isLoading.value = false; }
+    }
+
+    async function handleDeleteShift(employeeId: string | number, date: string): Promise<void> {
+        if (!confirm('Are you sure you want to delete this shift assignment?')) return;
+        isLoading.value = true;
+        try {
+            const res = await api.deleteShiftAssignment(employeeId, date);
+            if (res.success) {
+                triggerToast('Shift assignment deleted.', 'info');
+                closeShiftDetails(); await fetchRosterData(); await fetchMetricsData();
+            }
+        } catch (e) { console.error(e); triggerToast('Failed to delete shift.', 'error'); }
+        finally { isLoading.value = false; }
+    }
+
+    function handleDragStart(employeeId: string | number, date: string, shift: ShiftAssignment | null): DragPayload {
+        return { employeeId, date, shift };
+    }
+
+    async function handleDrop(
+        sourceEmpId: string | number, sourceDate: string,
+        targetEmpId: string | number, targetDate: string
+    ): Promise<void> {
+        if (sourceEmpId === targetEmpId && sourceDate === targetDate) return;
+        isLoading.value = true;
+        try {
+            const res = await api.swapShifts(sourceEmpId, sourceDate, targetEmpId, targetDate);
+            if (res.success) {
+                const e1 = employees.value.find((e) => e.id === sourceEmpId);
+                const e2 = employees.value.find((e) => e.id === targetEmpId);
+                triggerToast(`Swapped shifts between ${e1?.name || sourceEmpId} and ${e2?.name || targetEmpId}.`, 'success');
+                await fetchRosterData(); await fetchMetricsData();
+            }
+        } catch (e) { console.error(e); triggerToast('Failed to swap schedules.', 'error'); }
+        finally { isLoading.value = false; }
+    }
+
+    async function publishRoster(): Promise<void> {
+        const days = activePeriodDays.value;
+        isLoading.value = true;
+        try {
+            const res = await api.publishDraftSchedules(days[0], days[days.length - 1]);
+            if (res.success) {
+                triggerToast(`Roster published! ${res.count} draft schedules activated.`, 'success');
+                await fetchRosterData(); await fetchMetricsData();
+            }
+        } catch (e) { console.error(e); triggerToast('Error publishing roster.', 'error'); }
+        finally { isLoading.value = false; }
+    }
+
+    function exportRoster(): void { triggerToast('Roster file downloaded successfully.', 'success'); }
+
+    return {
+        isLoading, isError, errorMessage,
+        employees, roster, shiftsList, locationOptions, metrics,
+        activeDate, viewMode, currentPage, pagination,
+        searchQuery, selectedDepartment, selectedShiftType, selectedStatus,
+        isSidePanelOpen, selectedShiftDetails, selectedShiftEmployee, selectedShiftDate,
+        isAddModalOpen, editForm, notifications,
+        activePeriodDays, activePeriodLabel,
+        triggerToast, fetchMetadata, fetchRosterData, fetchMetricsData,
+        navigateNext, navigatePrev, navigateToday,
+        openAddModal, openShiftDetails, closeShiftDetails,
+        handleSaveShift, handleDeleteShift, handleDragStart, handleDrop,
+        publishRoster, exportRoster,
+    };
+});

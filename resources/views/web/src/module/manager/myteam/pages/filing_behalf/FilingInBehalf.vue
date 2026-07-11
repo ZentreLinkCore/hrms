@@ -46,7 +46,7 @@ import FilingHistoryPanel from './components/FilingHistoryPanel.vue';
 import SubmitApplicationModal from './components/SubmitApplicationModal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 
-import { useFilingBehalf } from '@/src/module/manager/myteam/script/useFilingBehalf';
+import { useFilingBehalf } from '../../composables/useFilingBehalf';
 
 const toast = useToast();
 const showSubmitModal = ref(false);
