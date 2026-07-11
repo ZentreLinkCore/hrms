@@ -322,6 +322,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // Timesheet Closing / Period Lock Routes
         Route::get('/timesheet-closing/status', [TimesheetProcessingController::class, 'closingStatus']);
+        Route::get('/timesheet-closing/periods', [TimesheetProcessingController::class, 'periods']);
         Route::get('/timesheet-closing/exceptions', [TimesheetProcessingController::class, 'exceptions']);
         Route::get('/timesheet-closing/history', [TimesheetProcessingController::class, 'lockHistory']);
         Route::post('/timesheet-closing/lock', [TimesheetProcessingController::class, 'lockPeriod']);

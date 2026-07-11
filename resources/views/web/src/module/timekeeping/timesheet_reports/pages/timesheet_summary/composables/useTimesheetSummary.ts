@@ -20,9 +20,9 @@ export function useTimesheetSummary() {
         check_period_flag?: boolean;
         [key: string]: any;
     }>({
-        period_start: "2026-06-16",
-        period_end: "2026-06-30",
-        check_period_flag: true
+        period_start: "",
+        period_end: "",
+        check_period_flag: false
     });
 
     // Filter refs
@@ -47,8 +47,8 @@ export function useTimesheetSummary() {
             // Map period.value to the keys HandlePayPeriodQuery expects,
             // then spread any raw PeriodComponent params (prev/next/idperiod/period/reload) on top.
             const queryParams = {
-                from: period.value.period_start,
-                to: period.value.period_end,
+                ...(period.value.period_start ? { from: period.value.period_start } : {}),
+                ...(period.value.period_end ? { to: period.value.period_end } : {}),
                 ...(period.value.id ? { idperiod: period.value.id } : {}),
                 ...params
             };
@@ -75,19 +75,46 @@ export function useTimesheetSummary() {
     }
 
     onMounted(() => {
+        const queryParams: Record<string, any> = {};
         if (route.query.from && route.query.to) {
             period.value.period_start = route.query.from as string;
             period.value.period_end = route.query.to as string;
+            queryParams.from = route.query.from;
+            queryParams.to = route.query.to;
+
+            const sdate = period.value.period_start;
+            const edate = period.value.period_end;
+            selectedCutoffPeriod.value = [
+                new Date(`${sdate}T00:00:00+08:00`),
+                new Date(`${edate}T00:00:00+08:00`)
+            ];
         }
-        
-        const sdate = period.value.period_start;
-        const edate = period.value.period_end;
-        selectedCutoffPeriod.value = [
-            new Date(`${sdate}T00:00:00+08:00`),
-            new Date(`${edate}T00:00:00+08:00`)
-        ];
-        fetchSummaries();
+        fetchSummaries(queryParams);
     });
+
+    watch(
+        () => route.query,
+        (newQuery) => {
+            const routeFrom = newQuery.from as string || "";
+            const routeTo = newQuery.to as string || "";
+            if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
+                period.value.period_start = routeFrom;
+                period.value.period_end = routeTo;
+                period.value.id = undefined;
+
+                if (routeFrom && routeTo) {
+                    selectedCutoffPeriod.value = [
+                        new Date(`${routeFrom}T00:00:00+08:00`),
+                        new Date(`${routeTo}T00:00:00+08:00`)
+                    ];
+                } else {
+                    selectedCutoffPeriod.value = [];
+                }
+
+                fetchSummaries();
+            }
+        }
+    );
 
     // Unique departments from list
     const uniqueDepartments = computed(() => {

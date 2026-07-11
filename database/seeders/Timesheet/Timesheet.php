@@ -22,7 +22,7 @@ class Timesheet extends Seeder
         // seed timesheet records for all accounts for two recent dates
         $accounts = Account::all();
         // use current payroll period to choose seed dates (last two days of period)
-        $payPeriod = \App\Models\PayPeriod::where('status', 0)->first();
+        $payPeriod = \App\Models\PayPeriod::where('status', 0)->orderBy('id', 'asc')->first();
         if ($payPeriod) {
             $periodStart = Carbon::parse($payPeriod->period_start);
             $periodEnd = Carbon::parse($payPeriod->period_end);
@@ -119,7 +119,7 @@ class Timesheet extends Seeder
                             'file' => null,
                             'idpayperiod' => $payPeriodId,
                             'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
-                            'date_approve' => now(),
+                            'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
                             'status' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),
@@ -141,7 +141,7 @@ class Timesheet extends Seeder
                             'file' => null,
                             'idpayperiod' => $payPeriodId,
                             'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
-                            'date_approve' => now(),
+                            'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
                             'status' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),
@@ -160,7 +160,7 @@ class Timesheet extends Seeder
                             'file' => null,
                             'idpayperiod' => $payPeriodId,
                             'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
-                            'date_approve' => now(),
+                            'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
                             'status' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),
@@ -180,7 +180,7 @@ class Timesheet extends Seeder
                             'file' => null,
                             'idpayperiod' => $payPeriodId,
                             'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
-                            'date_approve' => now(),
+                            'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
                             'status' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),
@@ -287,7 +287,7 @@ class Timesheet extends Seeder
                             'file' => null,
                             'idpayperiod' => $payPeriodId,
                             'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
-                            'date_approve' => now(),
+                            'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
                             'status' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),

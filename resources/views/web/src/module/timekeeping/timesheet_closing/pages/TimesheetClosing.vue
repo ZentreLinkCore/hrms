@@ -1,5 +1,13 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+    <!-- LoadingState while fetching -->
+    <Teleport to="body">
+      <LoadingState 
+        :isVisible="closingStore.isLoading.value" 
+        message="Loading Timesheet Closing..." 
+      />
+    </Teleport>
+
     <!-- 1. Header Banner -->
     <timesheet-closing-header />
 
@@ -43,7 +51,14 @@
       <exception-tracker :exceptions="closingStore.exceptions.value" />
 
       <!-- Lock history logs list -->
-      <closing-history-table :history="closingStore.history.value" />
+      <closing-history-table 
+        :history="closingStore.history.value" 
+        :periods="closingStore.periodsList.value"
+        :years="closingStore.availableYears.value"
+        :active-year="closingStore.activeYear.value"
+        @select-period="onPeriodChanged"
+        @change-year="onYearChanged"
+      />
     </div>
 
     <!-- 5. Lock Confirmation Modal Dialog -->
@@ -159,6 +174,7 @@
 import { useToast } from "primevue/usetoast";
 import { useTimesheetClosing } from "../composables/useTimesheetClosing";
 import Modal from "@/src/components/Modal.vue";
+import LoadingState from "@/src/components/LoadingState.vue";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import TimesheetClosingHeader from "../components/TimesheetClosingHeader.vue";
@@ -169,10 +185,12 @@ import ClosingHistoryTable from "../components/ClosingHistoryTable.vue";
 const closingStore = useTimesheetClosing();
 const toast = useToast();
 
-// PeriodComponent emits raw params (prev/next/period/reload/idperiod).
-// loadPeriodData forwards them to the backend, which resolves the actual cutoff.
 const onPeriodChanged = async (params) => {
   await closingStore.loadPeriodData(params);
+};
+
+const onYearChanged = async (year) => {
+  await closingStore.fetchPeriodsList(year);
 };
 
 const openLockDialog = () => {

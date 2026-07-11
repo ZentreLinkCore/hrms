@@ -69,7 +69,7 @@ class HandlePayPeriodQuery extends Query
         }
 
         if (!$payperiod) {
-            $payperiod = PayPeriod::where('status', 0)->first();
+            $payperiod = PayPeriod::where('status', 0)->orderBy('id', 'asc')->first();
         }
 
         return $payperiod;

@@ -1,5 +1,5 @@
 import type { TimesheetClosingItem, TimesheetClosingFilters } from '../types/types.timesheet_closing';
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useTimesheetClosingApi } from '../api/timesheet_closing.api';
 
@@ -31,7 +31,10 @@ export function useTimesheetClosing() {
 
     const exceptions = ref<TimesheetClosingItem[]>([]);
     const history = ref<TimesheetClosingItem[]>([]);
-    const isLoading = ref<boolean>(false);
+    const periodsList = ref<any[]>([]);
+    const availableYears = ref<string[]>([]);
+    const activeYear = ref<string>('');
+    const isLoading = ref<boolean>(true);
 
     // Modal refs
     const isLockModalActive = ref<boolean>(false);
@@ -91,6 +94,8 @@ export function useTimesheetClosing() {
 
             const historyRes = await apiRequest.getLockHistory();
             history.value = historyRes;
+
+            await fetchPeriodsList(activeYear.value);
         } catch (err) {
             console.error("Failed to load timesheet closing period details", err);
         } finally {
@@ -114,9 +119,43 @@ export function useTimesheetClosing() {
         loadPeriodData();
     });
 
+    watch(
+        () => route.query,
+        (newQuery) => {
+            const routeFrom = newQuery.from as string || "";
+            const routeTo = newQuery.to as string || "";
+            if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
+                period.value.period_start = routeFrom;
+                period.value.period_end = routeTo;
+                period.value.id = null; // reset period ID to re-resolve
+                if (routeFrom && routeTo) {
+                    selectedCutoffPeriod.value = [
+                        new Date(`${routeFrom}T00:00:00+08:00`),
+                        new Date(`${routeTo}T00:00:00+08:00`)
+                    ];
+                } else {
+                    selectedCutoffPeriod.value = [];
+                }
+                loadPeriodData();
+            }
+        },
+        { deep: true }
+    );
+
     // Period changes are driven explicitly via loadPeriodData(params) from
     // onPeriodChanged. A watch here would double-fetch/loop because loadPeriodData
     // itself mutates period_start/period_end when adopting the resolved period.
+
+    async function fetchPeriodsList(year?: string) {
+        try {
+            const res = await apiRequest.getPeriodsList(year);
+            periodsList.value = res.periods || [];
+            availableYears.value = res.years || [];
+            activeYear.value = res.selected_year || year || '';
+        } catch (err) {
+            console.error("Failed to fetch periods list", err);
+        }
+    }
 
     async function handleLockPeriod() {
         isLoading.value = true;
@@ -162,6 +201,10 @@ export function useTimesheetClosing() {
         statusData,
         exceptions,
         history,
+        periodsList,
+        availableYears,
+        activeYear,
+        fetchPeriodsList,
         isLoading,
         isLockModalActive,
         isUnlockModalActive,

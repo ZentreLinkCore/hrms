@@ -13,6 +13,7 @@ use App\Domain\Handlers\Timesheet\ProcessTimesheetsHandler;
 use App\Domain\Handlers\Timesheet\TogglePeriodLockHandler;
 use App\Domain\Handlers\Timesheet\LockPeriodHandler;
 use App\Domain\Handlers\Timesheet\UnlockPeriodHandler;
+use App\Domain\Queries\Timesheet\GetTimesheetClosingPeriodsQuery;
 use Exception;
 
 class TimesheetProcessingController extends Controller
@@ -51,6 +52,16 @@ class TimesheetProcessingController extends Controller
     {
         try {
             $data = GetPeriodLockStatusQuery::execute($request->all());
+            return response()->json($data, 200);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function periods(Request $request)
+    {
+        try {
+            $data = GetTimesheetClosingPeriodsQuery::execute($request->all());
             return response()->json($data, 200);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

@@ -14,8 +14,8 @@ export function useTimesheetProcessing() {
     const isLoading = ref<boolean>(false);
     const selectedCutoffPeriod = ref<Date[]>([]);
     const period = ref<TimesheetPeriod>({
-        period_start: "2026-06-16",
-        period_end: "2026-06-30",
+        period_start: "",
+        period_end: "",
         check_period_flag: true
     });
 
@@ -50,8 +50,9 @@ export function useTimesheetProcessing() {
         currentPage.value = 1;
         try {
             const queryParams = {
-                from: period.value.period_start,
-                to: period.value.period_end,
+                ...(period.value.period_start && period.value.period_end
+                    ? { from: period.value.period_start, to: period.value.period_end }
+                    : {}),
                 ...(period.value.id ? { idperiod: period.value.id } : {}),
                 ...params
             };
@@ -89,16 +90,38 @@ export function useTimesheetProcessing() {
         if (route.query.from && route.query.to) {
             period.value.period_start = route.query.from as string;
             period.value.period_end = route.query.to as string;
+            const sdate = period.value.period_start;
+            const edate = period.value.period_end;
+            selectedCutoffPeriod.value = [
+                new Date(`${sdate}T00:00:00+08:00`),
+                new Date(`${edate}T00:00:00+08:00`)
+            ];
         }
-        // Initialize cutoff period dates based on period ref
-        const sdate = period.value.period_start;
-        const edate = period.value.period_end;
-        selectedCutoffPeriod.value = [
-            new Date(`${sdate}T00:00:00+08:00`),
-            new Date(`${edate}T00:00:00+08:00`)
-        ];
         fetchEmployeesList();
     });
+
+    watch(
+        () => route.query,
+        (newQuery) => {
+            const routeFrom = newQuery.from as string || "";
+            const routeTo = newQuery.to as string || "";
+            if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
+                period.value.period_start = routeFrom;
+                period.value.period_end = routeTo;
+                period.value.id = undefined; // reset period ID to re-resolve
+                if (routeFrom && routeTo) {
+                    selectedCutoffPeriod.value = [
+                        new Date(`${routeFrom}T00:00:00+08:00`),
+                        new Date(`${routeTo}T00:00:00+08:00`)
+                    ];
+                } else {
+                    selectedCutoffPeriod.value = [];
+                }
+                fetchEmployeesList();
+            }
+        },
+        { deep: true }
+    );
 
     // Unique filter sources
     const uniqueDepartments = computed(() => {

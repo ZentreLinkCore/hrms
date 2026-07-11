@@ -11,6 +11,13 @@ export function useTimesheetClosingApi() {
       return response.data;
     },
 
+    getPeriodsList: async (year?: string) => {
+      const response = await http.get("api/timekeeping/timesheet-closing/periods", {
+        params: year ? { year } : {}
+      });
+      return response.data;
+    },
+
     getExceptions: async (params: any = {}) => {
       const response = await http.get("api/timekeeping/timesheet-closing/exceptions", {
         params
