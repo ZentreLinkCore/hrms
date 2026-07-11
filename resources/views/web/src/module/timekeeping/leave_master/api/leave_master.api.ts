@@ -1,3 +1,4 @@
+import http from '@/app/axios/axiosInstance';
 import type { LeaveMasterItem, LeaveMasterFilters, ApiResponse } from '../types/types.leave_master';
 // API request layer for Leave Master (Policies) module
 // Communicates with Sanctum authenticated Laravel backend endpoints.
@@ -5,7 +6,7 @@ import type { LeaveMasterItem, LeaveMasterFilters, ApiResponse } from '../types/
 export function useLeaveMasterApi() {
   return {
     // 1. Get policies with filtering
-    getPolicies: async (filters = {}) => {
+    getPolicies: async (filters: LeaveMasterFilters = {}) => {
       const response = await http.get("api/timekeeping/leaves/policies", {
         params: {
           search: filters.search,
@@ -17,13 +18,13 @@ export function useLeaveMasterApi() {
     },
 
     // 2. Create new policy
-    createPolicy: async (data) => {
+    createPolicy: async (data: any) => {
       const response = await http.post("api/timekeeping/leaves/policies/save", data);
       return response.data;
     },
 
     // 3. Update existing policy
-    updatePolicy: async (id, data) => {
+    updatePolicy: async (id: any, data: any) => {
       const response = await http.post("api/timekeeping/leaves/policies/update", {
         id: id,
         ...data
@@ -32,7 +33,7 @@ export function useLeaveMasterApi() {
     },
 
     // 4. Delete policy
-    deletePolicy: async (id) => {
+    deletePolicy: async (id: any) => {
       const response = await http.post("api/timekeeping/leaves/policies/delete", {
         id: id
       });
@@ -40,7 +41,7 @@ export function useLeaveMasterApi() {
     },
 
     // 5. Toggle active/inactive status
-    togglePolicyStatus: async (id) => {
+    togglePolicyStatus: async (id: any) => {
       const response = await http.post("api/timekeeping/leaves/policies/toggle-status", {
         id: id
       });

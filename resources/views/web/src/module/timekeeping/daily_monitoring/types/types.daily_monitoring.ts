@@ -16,3 +16,24 @@ export interface ApiResponse<T> {
   message?: string;
   data: T;
 }
+
+export interface DtrLog {
+  date: string;
+  day: string;
+  shift: string;
+  clock_in: string;
+  clock_out: string;
+  worked_hrs: number;
+  ot_hrs: number;
+  late_min: number;
+  ut_min: number;
+  status: string;
+  device: string;
+  remarks?: string;
+}
+
+export interface AttendanceBoardFilters {
+  search?: string;
+  department?: string;
+  status?: string;
+}

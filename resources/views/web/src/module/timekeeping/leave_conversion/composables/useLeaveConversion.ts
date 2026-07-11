@@ -23,7 +23,14 @@ export function useLeaveConversion() {
     minLeaveRetain: 5
   });
 
-  const employeeProfile = ref({
+  const employeeProfile = ref<{
+    empid: string;
+    fullname: string;
+    position: string;
+    unit: string;
+    dailyRate: number;
+    balances: Record<string, number>;
+  }>({
     empid: "",
     fullname: "",
     position: "",
@@ -72,8 +79,9 @@ export function useLeaveConversion() {
   // Get available balance for selected leave type
   const availableBalance = computed(() => {
     const type = form.leaveType;
-    return selectedEmployee.value.balances?.[type] !== undefined 
-      ? selectedEmployee.value.balances[type] 
+    const balances = selectedEmployee.value.balances as Record<string, number> | undefined;
+    return balances?.[type] !== undefined
+      ? balances[type]
       : 5.0; // Fallback default for demo balances
   });
 
@@ -157,9 +165,9 @@ export function useLeaveConversion() {
     form.remarks = "";
   }
 
-  async function handleEmployeeSelectionChange(empid) {
+  function handleEmployeeSelectionChange(empid: any) {
     if (!empid) return;
-    const emp = await api.getEmployeeDetails(empid);
+    const emp = allEmployees.value.find(e => e.empid === empid);
     if (emp) {
       form.fullname = emp.fullname;
       form.unit = emp.unit;
@@ -316,7 +324,7 @@ export function useLeaveConversion() {
     }
   }
 
-  async function markRequestAsPaid(requestId) {
+  async function markRequestAsPaid(requestId: any) {
     isActionLoading.value = true;
     try {
       const res = await api.processRequest(requestId, {
@@ -337,7 +345,7 @@ export function useLeaveConversion() {
   }
 
   // Update leave config rules
-  async function updateLeaveTypeConfig(id, field, value) {
+  async function updateLeaveTypeConfig(id: string | number | undefined, field: string, value: boolean) {
     const lt = leaveTypesList.value.find(l => l.id === id);
     if (!lt) return;
 

@@ -202,7 +202,7 @@ export function useResolutionCenter() {
   }
 
   // Exceptions actions
-  function openResolveModal(exception) {
+  function openResolveModal(exception: ResolutionCenterItem | { [x: string]: any; id?: number | string | undefined; } | null) {
     selectedException.value = exception;
     resolutionForm.strategy = "autofill";
     resolutionForm.punchIn = "";
@@ -225,7 +225,7 @@ export function useResolutionCenter() {
 
     try {
       isLoading.value = true;
-      const res = await api.resolveException(selectedException.value.id, {
+      const res = await api.resolveException(selectedException.value?.id, {
         strategy: resolutionForm.strategy,
         punchIn: resolutionForm.punchIn,
         punchOut: resolutionForm.punchOut,
@@ -233,7 +233,7 @@ export function useResolutionCenter() {
       });
 
       if (res.success) {
-        toast.success(`Exception ${selectedException.value.id} successfully resolved.`);
+        toast.success(`Exception ${selectedException.value?.id} successfully resolved.`);
         isResolutionOpen.value = false;
         await fetchExceptions();
         await fetchStats();
@@ -247,13 +247,13 @@ export function useResolutionCenter() {
   }
 
   // Disputes actions
-  function openDisputeDetails(dispute) {
+  function openDisputeDetails(dispute: ResolutionCenterItem | { [x: string]: any; id?: number | string | undefined; } | null) {
     selectedDispute.value = dispute;
     disputeResponseText.value = "";
     isDisputeDetailsOpen.value = true;
   }
 
-  async function submitDisputeAction(status) {
+  async function submitDisputeAction(status: string) {
     if ((status === "Rejected" || status === "Info Requested") && !disputeResponseText.value.trim()) {
       toast.warning(`Please specify comments/justification for setting status to ${status}.`);
       return;
@@ -266,9 +266,9 @@ export function useResolutionCenter() {
         message: disputeResponseText.value.trim() ? disputeResponseText.value.trim() : null
       };
 
-      const res = await api.processDispute(selectedDispute.value.id, status, payload);
+      const res = await api.processDispute(selectedDispute.value?.id, status, payload);
       if (res.success) {
-        toast.success(`Dispute filing ${selectedDispute.value.id} has been set to ${status}.`);
+        toast.success(`Dispute filing ${selectedDispute.value?.id} has been set to ${status}.`);
         selectedDispute.value = res.dispute; // Update the open dialog details
         disputeResponseText.value = ""; // Clear response text
         
@@ -293,7 +293,7 @@ export function useResolutionCenter() {
 
     isDisputeSubmitting.value = true;
     try {
-      const res = await api.processDispute(selectedDispute.value.id, null, {
+      const res = await api.processDispute(selectedDispute.value?.id, null, {
         message: disputeResponseText.value.trim()
       });
       if (res.success) {

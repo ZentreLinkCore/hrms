@@ -1,5 +1,8 @@
 export interface FinalpayProcessingItem {
   id?: number | string;
+  empid: string;
+  fullname: string;
+  status: string;
   [key: string]: any;
 }
 

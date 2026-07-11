@@ -1,4 +1,4 @@
-import type { BusinessUnitsItem, BusinessUnitsFilters } from '../types/types.business_units';
+import type { BusinessUnitsItem, BusinessUnitsFilters, ApproverMatrixPayload } from '../types/types.business_units';
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
@@ -11,7 +11,7 @@ export function useApproverMatrix() {
     const route = useRoute();
     const api = useBusinessUnitsApi();
 
-    const appmatrix = ref<BusinessUnitsItem[]>([]);
+    const appmatrix = ref<BusinessUnitsItem[] | ApproverMatrixPayload>([]);
     const subApprover = ref<Record<string, any>>({});
     const isLoading = ref<boolean>(false);
     const showSubApprover = ref<boolean[]>([]);
@@ -79,7 +79,7 @@ export function useApproverMatrix() {
             } else {
                 approvalSetup.value = {
                     id: 0,
-                    unitid: appmatrix.value.idunit,
+                    unitid: Array.isArray(appmatrix.value) ? undefined : appmatrix.value.idunit,
                     lvlid: null,
                     stat: 1,
                     position_ids: [],

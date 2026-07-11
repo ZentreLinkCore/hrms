@@ -1,4 +1,4 @@
-import type { DailyMonitoringItem, DailyMonitoringFilters, ApiResponse } from '../types/types.daily_monitoring';
+import type { DtrLog, AttendanceBoardFilters } from '../types/types.daily_monitoring';
 import { mockEmployees } from "../../mockTimekeepingDb";
 
 // Generate rich mock attendance data for "today" (July 1st, 2026)
@@ -20,11 +20,16 @@ const getTodayAttendanceList = () => {
 };
 
 // Generate DTR records programmatically for realistic calendar views
-const generateDtrLogs = (empid, startDate, endDate) => {
+const generateDtrLogs = (empid: string, startDate: string | number | Date, endDate: string | number | Date): DtrLog[] => {
   const start = new Date(startDate);
   const end = new Date(endDate);
-  const employee = mockEmployees.find(e => e.empid === empid) || mockEmployees[0];
-  const logs = [];
+  const employee = mockEmployees.find(e => e.empid === empid) ?? mockEmployees[0];
+
+  if (!employee) {
+    throw new Error(`No employee data available for empid: ${empid}`);
+  }
+
+  const logs: DtrLog[] = [];
 
   const shiftStartHour = employee.unit === "HR" || employee.unit === "Operations" ? 8.5 : 9.0; // 08:30 AM or 09:00 AM
   const shiftEndHour = shiftStartHour + 9; // 9 hours including 1 hour break
@@ -34,7 +39,7 @@ const generateDtrLogs = (empid, startDate, endDate) => {
     const dayOfWeek = d.getDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-    let dayLog = {
+    let dayLog: DtrLog = {
       date: dateStr,
       day: d.toLocaleDateString("en-US", { weekday: "short" }),
       shift: isWeekend ? "Rest Day" : `${shiftStartHour === 8.5 ? "08:30 AM" : "09:00 AM"} - ${shiftStartHour === 8.5 ? "05:30 PM" : "06:00 PM"}`,
@@ -89,7 +94,7 @@ const generateDtrLogs = (empid, startDate, endDate) => {
         const clockInTotalMin = shiftStartTotalMin + actualInMin;
         const clockOutTotalMin = shiftEndTotalMin + actualOutMin;
 
-        const formatMinToTime = (totalMin) => {
+        const formatMinToTime = (totalMin: number) => {
           const hours = Math.floor(totalMin / 60);
           const mins = Math.floor(totalMin % 60);
           const ampm = hours >= 12 ? "PM" : "AM";
@@ -121,10 +126,10 @@ export function useDailyMonitoringApi() {
     // Fetch overview statistics for the Daily Monitoring Dashboard
     getDashboardStats: async () => {
       await new Promise(resolve => setTimeout(resolve, 350));
-      
+
       const attendance = getTodayAttendanceList();
       const activeCount = attendance.filter(e => e.status !== "Absent" || e.empid === "EMP-012" ? false : true).length; // excludes EMP-012 who is inactive in masterdb
-      
+
       const presentCount = attendance.filter(e => e.status === "Present" || e.status === "Late" || e.status === "Under Review").length;
       const lateCount = attendance.filter(e => e.status === "Late").length;
       const absentCount = attendance.filter(e => e.status === "Absent" && e.empid !== "EMP-012").length;
@@ -162,15 +167,15 @@ export function useDailyMonitoringApi() {
     },
 
     // Fetch the real-time status of employees for the Attendance Board
-    getAttendanceBoard: async (filters = {}) => {
+    getAttendanceBoard: async (filters: AttendanceBoardFilters = {}) => {
       await new Promise(resolve => setTimeout(resolve, 300));
       let data = getTodayAttendanceList();
 
       // Apply Search Filter
       if (filters.search) {
         const query = filters.search.toLowerCase();
-        data = data.filter(e => 
-          e.empid.toLowerCase().includes(query) || 
+        data = data.filter(e =>
+          e.empid.toLowerCase().includes(query) ||
           e.fullname.toLowerCase().includes(query)
         );
       }
@@ -196,10 +201,10 @@ export function useDailyMonitoringApi() {
     },
 
     // Get DTR logs for employee
-    getEmployeeDtr: async (empid, startDate, endDate) => {
+    getEmployeeDtr: async (empid: string, startDate: string | number | Date, endDate: string | number | Date) => {
       await new Promise(resolve => setTimeout(resolve, 400));
       const logs = generateDtrLogs(empid, startDate, endDate);
-      
+
       // Calculate totals
       let totalHrs = 0;
       let totalOt = 0;
@@ -230,7 +235,7 @@ export function useDailyMonitoringApi() {
     },
 
     // Submit log adjustment
-    submitAdjustment: async (payload) => {
+    submitAdjustment: async (payload: Record<string, any>) => {
       await new Promise(resolve => setTimeout(resolve, 400));
       return { success: true, message: "Log adjustment submitted successfully." };
     }

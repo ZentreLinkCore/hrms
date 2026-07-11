@@ -1,3 +1,4 @@
+import http from '@/app/axios/axiosInstance';
 import type { ResolutionCenterItem, ResolutionCenterFilters, ApiResponse } from '../types/types.resolution_center';
 // API request layer for Timekeeping Resolution Center module
 // Communicates with Sanctum authenticated Laravel backend endpoints.
@@ -5,7 +6,7 @@ import type { ResolutionCenterItem, ResolutionCenterFilters, ApiResponse } from 
 export function useResolutionCenterApi() {
   return {
     // 1. Get system exceptions with filters
-    getExceptions: async (filters = {}) => {
+    getExceptions: async (filters: ResolutionCenterFilters = {}) => {
       const response = await http.get("api/timekeeping/resolution-center/exceptions", {
         params: {
           search: filters.search,
@@ -19,7 +20,7 @@ export function useResolutionCenterApi() {
     },
 
     // 2. Get disputes list with filters
-    getDisputes: async (filters = {}) => {
+    getDisputes: async (filters: ResolutionCenterFilters = {}) => {
       const response = await http.get("api/timekeeping/resolution-center/disputes", {
         params: {
           search: filters.search,
@@ -31,13 +32,13 @@ export function useResolutionCenterApi() {
     },
 
     // 3. Resolve exception
-    resolveException: async (id, payload) => {
+    resolveException: async (id: any, payload: any) => {
       const response = await http.post(`api/timekeeping/resolution-center/exceptions/${id}/resolve`, payload);
       return response.data;
     },
 
     // 4. Update dispute details (timeline comments, approve, reject, request info)
-    processDispute: async (id, status, details) => {
+    processDispute: async (id: any, status: any, details: any) => {
       const response = await http.post(`api/timekeeping/resolution-center/disputes/${id}/process`, {
         status: status,
         details: details

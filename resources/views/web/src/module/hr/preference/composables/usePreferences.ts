@@ -64,13 +64,17 @@ export function usePreferences() {
             text,
             width: "250px",
             timer: 3000,
-            didOpen: () => Object.assign(Swal.getPopup().style, {
-                position: "fixed",
-                top: "175px",
-                borderRadius: "8px",
-                fontSize: "12px",
-                zIndex: "9999"
-            })
+            didOpen: () => {
+                const popup = Swal.getPopup();
+                if (!popup) return;
+                Object.assign(popup.style, {
+                    position: "fixed",
+                    top: "175px",
+                    borderRadius: "8px",
+                    fontSize: "12px",
+                    zIndex: "9999",
+                });
+            },
         });
     };
 

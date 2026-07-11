@@ -220,14 +220,15 @@ export function useLeaveRecords() {
       });
 
       if (res.success) {
-        toast.success(`Successfully adjusted ${adjustmentForm.leaveType} credits for ${selectedEmployee.value.fullname}`);
+        toast.success(`Successfully adjusted ${adjustmentForm.leaveType} credits for ${selectedEmployee.value?.fullname}`);
         isAdjustModalOpen.value = false;
         // Re-fetch list to sync updated balances
         await fetchBalances();
       }
     } catch (err) {
       console.error(err);
-      toast.error(err.message || "Failed to submit credit adjustments.");
+      const message = err instanceof Error ? err.message : "Failed to submit credit adjustments.";
+      toast.error(message);
     } finally {
       isLoading.value = false;
     }

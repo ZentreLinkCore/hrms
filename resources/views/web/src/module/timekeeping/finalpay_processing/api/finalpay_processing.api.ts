@@ -193,14 +193,14 @@ export function useFinalpayProcessingApi() {
     },
 
     // Fetch detail payload of selected employee
-    getEmployeeDetails: async (empid) => {
+    getEmployeeDetails: async (empid: string) => {
       await delay(250);
       const emp = mockEmployees.value.find(e => e.empid === empid);
       return emp ? JSON.parse(JSON.stringify(emp)) : null;
     },
 
     // Update checklist parameters
-    updateChecklist: async (empid, checklist) => {
+    updateChecklist: async (empid: string, checklist: { attendanceVerified: boolean; leaveBalancesVerified: boolean; missingLogsResolved: boolean; payrollAdjustmentsReviewed: boolean; employeeCleared: boolean; readyForEndorsement: boolean; }) => {
       await delay(200);
       const emp = mockEmployees.value.find(e => e.empid === empid);
       if (emp) {
@@ -211,7 +211,7 @@ export function useFinalpayProcessingApi() {
     },
 
     // Update workflow status & append audit remarks log
-    updateWorkflowStatus: async (empid, nextStatus, remarks, user = "Timekeeping Officer") => {
+    updateWorkflowStatus: async (empid: string, nextStatus: string, remarks: any, user = "Timekeeping Officer") => {
       await delay(300);
       const emp = mockEmployees.value.find(e => e.empid === empid);
       if (emp) {
@@ -233,7 +233,7 @@ export function useFinalpayProcessingApi() {
     },
 
     // Export validation data
-    exportData: async (empid) => {
+    exportData: async (empid: any) => {
       await delay(400);
       return { success: true, fileUrl: `/downloads/finalpay_report_${empid}.xlsx` };
     }

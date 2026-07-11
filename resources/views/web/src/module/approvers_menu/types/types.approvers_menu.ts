@@ -17,3 +17,22 @@ export interface CutoffPeriod {
   period_end: string;
   label: string;
 }
+
+export interface TypeMetaEntry {
+    icon: string;
+    color: string;
+    bg: string;
+}
+
+
+export interface RawCancellationItem {
+  id: number;
+  docnumber: string;
+  employee?: string;
+  type?: string;
+  date_filed: string;
+  cancel_date: string;
+  reason?: string;
+  status: string;
+  pending: number;
+}

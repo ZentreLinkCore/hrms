@@ -1,5 +1,5 @@
 /**
- * useMessages.js — HRMS Chat Composable (WebSocket-first, zero polling)
+ * useMessages.ts — HRMS Chat Composable (WebSocket-first, zero polling)
  *
  * Architecture:
  *  - API calls: ONE-TIME only (page mount, conversation open)
@@ -15,47 +15,55 @@ import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue';
 import { useMessagesApi } from '../api/messages.api';
 import { useToast } from 'vue-toastification';
 import { getEcho } from '@/app/echo';
+import type {
+  MessageConversation,
+  MessageItem,
+  MessageRecipient,
+  EmployeeProfile,
+  Attachment,
+  Reactor,
+} from '../types/types.messages'; // adjust path to your actual location
 
 export function useMessages() {
   const apiRequest = useMessagesApi();
   const toast      = useToast();
 
   // ─── Core State ────────────────────────────────────────────────────────────
-  const conversations     = ref([]);
-  const activeConversation = ref(null);
-  const chatMessages      = ref([]);
-  const recipients        = ref([]);
-  const messageInput      = ref('');
-  const activeRole        = ref('employee');
+  const conversations      = ref<MessageConversation[]>([]);
+  const activeConversation = ref<MessageConversation | null>(null);
+  const chatMessages       = ref<MessageItem[]>([]);
+  const recipients         = ref<MessageRecipient[]>([]);
+  const messageInput       = ref('');
+  const activeRole         = ref<'employee' | 'manager' | 'admin' | 'hr'>('employee');
 
   // ─── UI State ──────────────────────────────────────────────────────────────
-  const isLoading          = ref(false);
-  const isMessagesLoading  = ref(false);
-  const isTyping           = ref(false);
-  const typingUser         = ref('');
+  const isLoading           = ref(false);
+  const isMessagesLoading   = ref(false);
+  const isTyping            = ref(false);
+  const typingUser          = ref('');
   const showNewMessageModal = ref(false);
-  const searchQuery        = ref('');
-  const recipientSearch    = ref('');
+  const searchQuery         = ref('');
+  const recipientSearch     = ref('');
 
   // ─── Composer State ────────────────────────────────────────────────────────
-  const attachments        = ref([]);
-  const replyingTo         = ref(null);
-  const editingMessage     = ref(null);
-  const showEmojiPicker    = ref(false);
-  const showTemplatePicker = ref(false);
+  const attachments         = ref<Attachment[]>([]);
+  const replyingTo          = ref<MessageItem | null>(null);
+  const editingMessage      = ref<MessageItem | null>(null);
+  const showEmojiPicker     = ref(false);
+  const showTemplatePicker  = ref(false);
   const showMentionDropdown = ref(false);
-  const mentionQuery       = ref('');
+  const mentionQuery        = ref('');
 
   // ─── Panel State ───────────────────────────────────────────────────────────
-  const showTicketPanel = ref(false);
+  const showTicketPanel  = ref(false);
   const showProfileModal = ref(false);
-  const selectedProfile  = ref(null);
+  const selectedProfile  = ref<EmployeeProfile | null>(null);
 
   // ─── WebSocket Channel Tracking ─────────────────────────────────────────────
   // Track which channel names we are subscribed to for clean teardown
-  let activeConversationChannel = null; // e.g. 'conversation.5'
-  let typingTimeoutId           = null;
-  let currentUserId             = null; // resolved from API on mount
+  let activeConversationChannel: string | null = null; // e.g. 'conversation.5'
+  let typingTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  let currentUserId: number | null = null; // resolved from API on mount
 
   // ─── Computed ──────────────────────────────────────────────────────────────
   const filteredConversations = computed(() => {
@@ -101,15 +109,15 @@ export function useMessages() {
   });
 
   // ─── Utility ───────────────────────────────────────────────────────────────
-  const getInitials    = (name) => (name || '?').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-  const getAvatarColor = (id)  => ['purple','blue','green','orange','teal','pink','indigo'][(id || 0) % 7];
+  const getInitials    = (name?: string) => (name || '?').split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase();
+  const getAvatarColor = (id?: number)  => ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'][(id || 0) % 7];
 
   const scrollToBottom = () => {
     const el = document.querySelector('.chat-messages-container');
     if (el) setTimeout(() => { el.scrollTop = el.scrollHeight; }, 80);
   };
 
-  const updateSidebarPreview = (convId, latestMsg) => {
+  const updateSidebarPreview = (convId: number, latestMsg: Partial<MessageItem>) => {
     const conv = conversations.value.find(c => c.id === convId);
     if (!conv) return;
     conv.lastMessage     = latestMsg.text || (latestMsg.attachments?.length ? '📎 Attachment' : '');
@@ -151,19 +159,19 @@ export function useMessages() {
    *
    * Call leaveConversationChannel() before re-subscribing to prevent duplicate listeners.
    */
-  const subscribeToConversationChannel = (convId) => {
+  const subscribeToConversationChannel = (convId: number) => {
     leaveConversationChannel(); // Always leave previous before subscribing
 
     activeConversationChannel = `conversation.${convId}`;
 
     getEcho()
       .private(activeConversationChannel)
-      .listen('.MessageSent', (payload) => {
+      .listen('.MessageSent', (payload: { message: MessageItem }) => {
         const msg = payload.message;
         if (!msg) return;
 
         // Skip if this is a message we sent ourselves (optimistic UI already added it)
-        const isOwnMessage = currentUserId && (int(msg.senderId) === int(currentUserId));
+        const isOwnMessage = currentUserId !== null && (int(msg.senderId) === int(currentUserId));
         if (isOwnMessage) {
           // Just replace the temp message with the real server ID
           const tempIdx = chatMessages.value.findIndex(
@@ -182,7 +190,7 @@ export function useMessages() {
           chatMessages.value.push({ ...msg, isSent: false });
           scrollToBottom();
           updateSidebarPreview(convId, { ...msg, isSent: false });
-          
+
           // Mark active conversation as unread locally.
           // The scroll-bottom event will trigger marking it as read on the server.
           if (activeConversation.value && activeConversation.value.id === convId) {
@@ -193,27 +201,27 @@ export function useMessages() {
           // Clear typing state immediately
           isTyping.value   = false;
           typingUser.value = '';
-          clearTimeout(typingTimeoutId);
+          if (typingTimeoutId) clearTimeout(typingTimeoutId);
         }
       })
-      .listen('.ReactionUpdated', (payload) => {
+      .listen('.ReactionUpdated', (payload: { message_id: number; reactions: Reactor[] }) => {
         // Find the message and replace its reactions array with the server-authoritative data
         const msg = chatMessages.value.find(m => int(m.id) === int(payload.message_id));
         if (msg) {
           msg.reactions = payload.reactions || [];
         }
       })
-      .listen('.UserTyping', (payload) => {
+      .listen('.UserTyping', (payload: { sender_id: number | string; sender_name: string }) => {
         // Ignore typing events from self
-        if (currentUserId && int(payload.sender_id) === int(currentUserId)) return;
+        if (currentUserId !== null && int(payload.sender_id) === int(currentUserId)) return;
 
-        isTyping.value  = true;
-        typingUser.value = payload.sender_name || 'Someone';
+        isTyping.value    = true;
+        typingUser.value  = payload.sender_name || 'Someone';
 
         // Auto-clear typing indicator after 4 seconds of no new events
-        clearTimeout(typingTimeoutId);
+        if (typingTimeoutId) clearTimeout(typingTimeoutId);
         typingTimeoutId = setTimeout(() => {
-          isTyping.value  = false;
+          isTyping.value   = false;
           typingUser.value = '';
         }, 4000);
       });
@@ -225,7 +233,7 @@ export function useMessages() {
       activeConversationChannel = null;
     }
     // Clear any pending typing timeout
-    clearTimeout(typingTimeoutId);
+    if (typingTimeoutId) clearTimeout(typingTimeoutId);
     isTyping.value   = false;
     typingUser.value = '';
   };
@@ -239,10 +247,10 @@ export function useMessages() {
    * This channel is subscribed ONCE on mount and only left on unmount.
    * It is NOT re-subscribed on conversation switch.
    */
-  const subscribeToUserChannel = (userId) => {
+  const subscribeToUserChannel = (userId: number) => {
     getEcho()
       .private(`user.${userId}`)
-      .listen('.UnreadCountUpdated', (payload) => {
+      .listen('.UnreadCountUpdated', (payload: { conversation_id: number; unread_count: number; last_message: string; last_message_time: string }) => {
         const { conversation_id, unread_count, last_message, last_message_time } = payload;
 
         // Only update unread badge for conversations we're NOT currently viewing
@@ -251,26 +259,26 @@ export function useMessages() {
         const conv = conversations.value.find(c => c.id === conversation_id);
         if (conv) {
           if (!isActive) {
-            conv.unread       = unread_count > 0;
-            conv.unreadCount  = unread_count;
+            conv.unread      = unread_count > 0;
+            conv.unreadCount = unread_count;
           }
           conv.lastMessage     = last_message;
           conv.lastMessageSent = false;
-          conv.time            = last_message_time;
+          conv.time             = last_message_time;
           // Bubble to top
           conversations.value = [conv, ...conversations.value.filter(c => c.id !== conversation_id)];
         }
       });
   };
 
-  const leaveUserChannel = (userId) => {
+  const leaveUserChannel = (userId: number) => {
     if (userId) {
       getEcho().leave(`user.${userId}`);
     }
   };
 
   // ─── Conversation Selection ─────────────────────────────────────────────────
-  const selectConversation = async (conv) => {
+  const selectConversation = async (conv: MessageConversation) => {
     // Switch channel subscription
     activeConversation.value = conv;
     chatMessages.value       = [];
@@ -309,7 +317,7 @@ export function useMessages() {
     const text = messageInput.value.trim();
     if ((!text && attachments.value.length === 0) || !activeConversation.value) return;
 
-    const currentReplyTo    = replyingTo.value;
+    const currentReplyTo     = replyingTo.value;
     const currentAttachments = [...attachments.value];
 
     messageInput.value = '';
@@ -318,7 +326,7 @@ export function useMessages() {
 
     // Edit mode
     if (editingMessage.value) {
-      const msg = chatMessages.value.find(m => m.id === editingMessage.value.id);
+      const msg = chatMessages.value.find(m => m.id === editingMessage.value!.id);
       if (msg) { msg.text = text; msg.edited = true; }
       editingMessage.value = null;
       toast.success('Message updated.');
@@ -328,7 +336,7 @@ export function useMessages() {
     // Optimistic UI — add temp message immediately
     const tempId  = Date.now();
     const timeStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    const tempMsg = {
+    const tempMsg: MessageItem = {
       id: tempId, text, isSent: true, sender: 'You',
       time: timeStr, read: false,
       replyTo: currentReplyTo,
@@ -358,7 +366,7 @@ export function useMessages() {
   };
 
   // ─── New Conversation ──────────────────────────────────────────────────────
-  const startNewConversation = async (recipient) => {
+  const startNewConversation = async (recipient: MessageRecipient) => {
     showNewMessageModal.value = false;
     recipientSearch.value     = '';
 
@@ -381,38 +389,42 @@ export function useMessages() {
   };
 
   // ─── Composer Helpers ──────────────────────────────────────────────────────
-  const addMockAttachment = (type) => {
-    const files = {
-      pdf:   { name: 'Leave_Request_Attachment.pdf', size: '1.2 MB', type: 'pdf' },
-      image: { name: 'Medical_Certificate_Receipt.jpg', size: '920 KB', type: 'image' },
-      excel: { name: 'Timesheet_Logs_June.xlsx', size: '310 KB', type: 'excel' },
-    };
-    const file = files[type] || files.pdf;
+  type MockAttachmentType = 'pdf' | 'image' | 'excel';
+  const MOCK_FILES: Record<MockAttachmentType, Omit<Attachment, 'id'>> = {
+    pdf:   { name: 'Leave_Request_Attachment.pdf', size: '1.2 MB', type: 'pdf' },
+    image: { name: 'Medical_Certificate_Receipt.jpg', size: '920 KB', type: 'image' },
+    excel: { name: 'Timesheet_Logs_June.xlsx', size: '310 KB', type: 'excel' },
+  };
+
+  const addMockAttachment = (type: MockAttachmentType) => {
+    const file = MOCK_FILES[type] || MOCK_FILES.pdf;
     attachments.value.push({ ...file, id: Date.now() });
     toast.success(`${file.name} attached.`);
   };
-  const removeAttachment = (id)  => { attachments.value = attachments.value.filter(a => a.id !== id); };
-  const clearAttachments = ()    => { attachments.value = []; };
+  const removeAttachment = (id: number) => { attachments.value = attachments.value.filter(a => a.id !== id); };
+  const clearAttachments = () => { attachments.value = []; };
 
-  const injectTemplate = (name) => {
-    const templates = {
-      leave:      'Dear HR, I would like to check the status of my filed Sick Leave request. Thank you.',
-      overtime:   'Hi Team, requesting clarification regarding the overtime hours approved on my logs for June 15 shift.',
-      payroll:    'Hi Payroll department, my latest payslip does not reflect the holiday pay for June 12. Kindly review.',
-      attendance: 'Dear Timekeeping, I missed logging out yesterday due to system downtime. Can we file an adjustment?',
-    };
-    messageInput.value       = templates[name] || '';
+  type TemplateKey = 'leave' | 'overtime' | 'payroll' | 'attendance';
+  const TEMPLATES: Record<TemplateKey, string> = {
+    leave:      'Dear HR, I would like to check the status of my filed Sick Leave request. Thank you.',
+    overtime:   'Hi Team, requesting clarification regarding the overtime hours approved on my logs for June 15 shift.',
+    payroll:    'Hi Payroll department, my latest payslip does not reflect the holiday pay for June 12. Kindly review.',
+    attendance: 'Dear Timekeeping, I missed logging out yesterday due to system downtime. Can we file an adjustment?',
+  };
+
+  const injectTemplate = (name: TemplateKey) => {
+    messageInput.value       = TEMPLATES[name] || '';
     showTemplatePicker.value = false;
     toast.success('Template loaded into composer.');
   };
 
-  const injectEmoji = (emoji) => {
+  const injectEmoji = (emoji: string) => {
     messageInput.value += emoji;
     showEmojiPicker.value = false;
   };
 
   // ─── Profile Modal ─────────────────────────────────────────────────────────
-  const viewEmployeeProfile = async (userId) => {
+  const viewEmployeeProfile = async (userId: number) => {
     try {
       const res = await apiRequest.getEmployeeProfile(userId);
       selectedProfile.value  = res.data;
@@ -432,24 +444,24 @@ export function useMessages() {
    *  3. On success: replace with server-authoritative reactions (includes reactor names)
    *  4. On error: rollback optimistic update + toast
    */
-  const toggleReaction = async (msgId, emoji) => {
+  const toggleReaction = async (msgId: number, emoji: string) => {
     const msg = chatMessages.value.find(m => m.id === msgId);
     if (!msg || !activeConversation.value) return;
     if (!msg.reactions) msg.reactions = [];
 
     // ── 1. Optimistic UI ─────────────────────────────────────────────────────
-    const prevReactions = JSON.parse(JSON.stringify(msg.reactions)); // deep copy for rollback
-    const rx = msg.reactions.find(r => r.emoji === emoji);
+    const prevReactions: Reactor[] = JSON.parse(JSON.stringify(msg.reactions)); // deep copy for rollback
+    const rx = msg.reactions.find((r) => r.emoji === emoji);
     if (rx) {
       if (rx.userReacted) {
         rx.count--;
         rx.userReacted = false;
-        rx.reactors = (rx.reactors || []).filter(n => n !== 'You');
-        if (rx.count <= 0) msg.reactions = msg.reactions.filter(r => r.emoji !== emoji);
+        rx.reactors = (rx.reactors || []).filter((n) => n !== 'You');
+        if (rx.count <= 0) msg.reactions = msg.reactions.filter((r) => r.emoji !== emoji);
       } else {
         rx.count++;
         rx.userReacted = true;
-        rx.reactors = ['You', ...(rx.reactors || []).filter(n => n !== 'You')];
+        rx.reactors = ['You', ...(rx.reactors || []).filter((n) => n !== 'You')];
       }
     } else {
       msg.reactions.push({ emoji, count: 1, userReacted: true, reactors: ['You'] });
@@ -474,13 +486,13 @@ export function useMessages() {
     }
   };
 
-  const deleteMessage = (msgId) => {
+  const deleteMessage = (msgId: number) => {
     const msg = chatMessages.value.find(m => m.id === msgId);
     if (msg) { msg.text = '🗑️ This message was deleted.'; msg.isDeleted = true; msg.attachments = []; msg.linkedTicket = null; }
     toast.success('Message deleted.');
   };
 
-  const forwardMessage = (msgText) => {
+  const forwardMessage = (msgText: string) => {
     showNewMessageModal.value = true;
     messageInput.value        = `[Forwarded]: ${msgText}`;
     toast.info('Select a conversation to forward this message to.');
@@ -531,7 +543,7 @@ export function useMessages() {
   });
 
   const markActiveAsRead = () => {
-    if (activeConversation.value && (activeConversation.value.unread || activeConversation.value.unreadCount > 0)) {
+    if (activeConversation.value && (activeConversation.value.unread || (activeConversation.value.unreadCount || 0) > 0)) {
       const convId = activeConversation.value.id;
       apiRequest.markConversationAsRead(convId).catch(console.error);
       activeConversation.value.unread = false;
@@ -540,7 +552,7 @@ export function useMessages() {
   };
 
   // ─── Helper: safe integer cast ─────────────────────────────────────────────
-  const int = (v) => parseInt(v, 10);
+  const int = (v: string | number | null | undefined) => parseInt(String(v), 10);
 
   // ─── Public API ────────────────────────────────────────────────────────────
   return {

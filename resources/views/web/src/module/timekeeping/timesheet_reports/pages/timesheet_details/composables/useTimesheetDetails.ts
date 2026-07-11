@@ -8,8 +8,8 @@ export function useTimesheetDetails() {
     
     const apiRequest = useTimesheetDetailsApi();
 
-    const timesheet = ref({});
-    const selectedCutoffPeriod = ref<TimesheetDetailsItem[]>([]);
+    const timesheet = ref<any>({});
+    const selectedCutoffPeriod = ref<Date[]>([]);
     const isLoading = ref<boolean>(false);
     const route = useRoute();
     const employees = ref<TimesheetDetailsItem[]>([]);

@@ -1,4 +1,4 @@
-import type { ApprovalItem } from '../types/types.approvers_menu';
+import type { RawCancellationItem } from '../types/types.approvers_menu';
 import { ref, computed, onMounted } from 'vue';
 import http from '@/app/axios/axiosInstance';
 
@@ -28,7 +28,7 @@ export function useCancellationApprovals() {
         isLoading.value = true;
         try {
             const response = await http.get('api/manager/getCancellationRequest');
-            items.value = (response.data.data || []).map((item) => ({
+            items.value = (response.data.data || []).map((item: RawCancellationItem) => ({
                 id: item.id,
                 docnumber: item.docnumber,
                 employee: item.employee || 'Unknown',
@@ -46,7 +46,7 @@ export function useCancellationApprovals() {
         }
     }
 
-    async function approveItem(id, stat) {
+    async function approveItem(id: any, stat: any) {
         isLoading.value = true;
         try {
             await http.post('api/manager/approveCancellation', { id, status: stat });

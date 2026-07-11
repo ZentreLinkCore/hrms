@@ -1,4 +1,4 @@
-import type { DailyMonitoringItem, DailyMonitoringFilters } from '../types/types.daily_monitoring';
+import type { DailyMonitoringItem } from '../types/types.daily_monitoring';
 import { ref, reactive, watch, onMounted, onUnmounted } from "vue";
 import { useDailyMonitoringApi } from '../api/daily_monitoring.api';
 import { useToast } from "vue-toastification";
@@ -52,7 +52,8 @@ export function useDailyMonitoring() {
 
   // --- DTR Adjustment Modal Form ---
   const isAdjustmentModalOpen = ref<boolean>(false);
-  const adjustmentForm = reactive<Record<string, any>>({ empid: "",
+  const adjustmentForm = reactive<Record<string, any>>({
+    empid: "",
     fullname: "",
     date: "",
     logType: "In", // 'In' or 'Out'
@@ -143,7 +144,7 @@ export function useDailyMonitoring() {
   }
 
   // --- Actions ---
-  function openAdjustmentModal(employeeId, prefilledDate = "") {
+  function openAdjustmentModal(employeeId: string, prefilledDate: string = "") {
     const emp = activeEmployees.value.find(e => e.empid === employeeId) || activeEmployees.value[0];
     if (!emp) return;
 
@@ -169,7 +170,7 @@ export function useDailyMonitoring() {
       if (res.success) {
         toast.success(res.message);
         isAdjustmentModalOpen.value = false;
-        
+
         // Refresh appropriate view
         if (activeTab.value === "dtr") {
           await fetchDtrReport();
@@ -198,7 +199,7 @@ export function useDailyMonitoring() {
     activeTab,
     isLoading,
     activeEmployees,
-    
+
     // Dashboard State
     dashboardStats,
     exceptionsList,

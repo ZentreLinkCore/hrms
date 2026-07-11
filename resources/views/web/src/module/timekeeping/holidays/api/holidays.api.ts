@@ -1,11 +1,12 @@
-import type { HolidaysItem, HolidaysFilters, ApiResponse } from '../types/types.holidays';
+import http from '@/app/axios/axiosInstance';
+import type { HolidaysFilters } from '../types/types.holidays';
 // API request layer for Timekeeping Holidays module
 // Communicates with Sanctum authenticated Laravel backend endpoints.
 
 export function useHolidaysApi() {
   return {
     // 1. Get holidays with filtering
-    getHolidays: async (filters = {}) => {
+    getHolidays: async (filters: HolidaysFilters = {}) => {
       const response = await http.get("api/timekeeping/holidays", {
         params: {
           year: filters.year,
@@ -17,13 +18,13 @@ export function useHolidaysApi() {
     },
 
     // 2. Add new holiday
-    createHoliday: async (data) => {
+    createHoliday: async (data: any) => {
       const response = await http.post("api/timekeeping/holidays/save", data);
       return response.data;
     },
 
     // 3. Update existing holiday
-    updateHoliday: async (id, data) => {
+    updateHoliday: async (id: any, data: any) => {
       const response = await http.post("api/timekeeping/holidays/update", {
         id: id,
         ...data
@@ -32,7 +33,7 @@ export function useHolidaysApi() {
     },
 
     // 4. Delete holiday
-    deleteHoliday: async (id) => {
+    deleteHoliday: async (id: any) => {
       const response = await http.post("api/timekeeping/holidays/delete", {
         id: id
       });
@@ -40,7 +41,7 @@ export function useHolidaysApi() {
     },
 
     // 5. Import standard national holidays for a specific year
-    importNationalHolidays: async (year) => {
+    importNationalHolidays: async (year: any) => {
       const response = await http.post("api/timekeeping/holidays/import", {
         year: year
       });
@@ -48,7 +49,7 @@ export function useHolidaysApi() {
     },
 
     // 6. Get stats computed on selected year
-    getStatistics: async (year) => {
+    getStatistics: async (year: any) => {
       const response = await http.get("api/timekeeping/holidays/statistics", {
         params: {
           year: year

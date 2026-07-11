@@ -1,3 +1,19 @@
+/// types.messages.ts
+
+export interface Attachment {
+    id: number;
+    name: string;
+    size: string;
+    type: string;
+}
+
+export interface Reactor {
+    emoji: string;
+    count: number;
+    userReacted: boolean;
+    reactors: string[];
+}
+
 export interface MessageConversation {
     id: number;
     name: string;
@@ -7,6 +23,7 @@ export interface MessageConversation {
     unreadCount?: number;
     online?: boolean;
     lastMessage?: string;
+    lastMessageSent?: boolean;
     time?: string;
     [key: string]: any;
 }
@@ -15,10 +32,16 @@ export interface MessageItem {
     id: number;
     text: string;
     sender?: string;
+    senderId?: number | string;
     isSent?: boolean;
     read?: boolean;
+    edited?: boolean;
+    isDeleted?: boolean;
     time?: string;
-    reactions?: Array<{ emoji: string; count: number; userReacted?: boolean; reactors?: string[] }>;
+    replyTo?: MessageItem | null;
+    attachments?: Attachment[];
+    reactions?: Reactor[];
+    linkedTicket?: unknown | null;
     [key: string]: any;
 }
 
@@ -26,5 +49,11 @@ export interface MessageRecipient {
     id: number;
     name: string;
     department?: string;
+    [key: string]: any;
+}
+
+export interface EmployeeProfile {
+    id: number;
+    name: string;
     [key: string]: any;
 }

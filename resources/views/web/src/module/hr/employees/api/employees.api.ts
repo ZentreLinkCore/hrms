@@ -1,28 +1,5 @@
-import type { EmployeesItem, EmployeesFilters, ApiResponse } from '../types/types.employees';
+import type { GetEmployeesParams, EmployeesResponse } from '../types/types.employees';
 import http from "@/app/axios/axiosInstance";
-
-export interface GetEmployeesParams {
-    search?: string;
-    unit?: string;
-    position?: string;
-    page?: number | string;
-    empid?: string | null;
-}
-
-export interface EmployeesResponse {
-    employees: {
-        data: any[];
-        current_page: number;
-        last_page: number;
-        total: number;
-        [key: string]: any;
-    };
-    filter: {
-        units: any[];
-        positions: any[];
-    };
-    list: number;
-}
 
 export function useEmployeesApi() {
     return {

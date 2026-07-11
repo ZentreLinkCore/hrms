@@ -1,3 +1,4 @@
+import http from '@/app/axios/axiosInstance';
 import type { ShiftScheduleItem, ShiftScheduleFilters, ApiResponse } from '../types/types.shift_schedule';
 // API request layer for Timekeeping Shift Schedule module
 // Communicates with Sanctum authenticated Laravel backend endpoints.
@@ -5,7 +6,7 @@ import type { ShiftScheduleItem, ShiftScheduleFilters, ApiResponse } from '../ty
 export function useShiftScheduleApi() {
   return {
     // 1. Get shift templates with filtering & pagination
-    getShifts: async (params = {}) => {
+    getShifts: async (params: ShiftScheduleFilters = {}) => {
       const response = await http.get("api/timekeeping/shifts", {
         params: {
           search: params.search,
@@ -31,19 +32,19 @@ export function useShiftScheduleApi() {
     },
 
     // 4. Update shift policy configuration
-    updatePolicy: async (payload) => {
+    updatePolicy: async (payload: any) => {
       const response = await http.post("api/timekeeping/shifts/policy", payload);
       return response.data;
     },
 
     // 5. Create shift template
-    createShift: async (payload) => {
+    createShift: async (payload: any) => {
       const response = await http.post("api/timekeeping/shifts/save", payload);
       return response.data;
     },
 
     // 6. Update shift template
-    updateShift: async (id, payload) => {
+    updateShift: async (id: any, payload: any) => {
       const response = await http.post("api/timekeeping/shifts/update", {
         id: id,
         ...payload
@@ -52,7 +53,7 @@ export function useShiftScheduleApi() {
     },
 
     // 7. Toggle active/inactive status of shift template
-    toggleShiftStatus: async (id) => {
+    toggleShiftStatus: async (id: any) => {
       const response = await http.post("api/timekeeping/shifts/toggle-status", {
         id: id
       });
@@ -60,7 +61,7 @@ export function useShiftScheduleApi() {
     },
 
     // 8. Duplicate shift template
-    duplicateShift: async (id) => {
+    duplicateShift: async (id: any) => {
       const response = await http.post("api/timekeeping/shifts/duplicate", {
         id: id
       });

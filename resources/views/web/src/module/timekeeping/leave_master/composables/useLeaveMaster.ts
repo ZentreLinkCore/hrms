@@ -104,7 +104,8 @@ export function useLeaveMaster() {
     isPolicyModalOpen.value = true;
   }
 
-  function openEditModal(policy) {
+  function openEditModal(policy: LeaveMasterItem | null) {
+    if (!policy) return;
     selectedPolicy.value = policy;
     policyForm.code = policy.code;
     policyForm.name = policy.name;

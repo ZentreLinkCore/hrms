@@ -56,10 +56,10 @@ export function useFinalpayProcessing() {
     if (!activeEmployee.value || !activeEmployee.value.leaves) return null;
     
     const dailyRate = activeEmployee.value.dailyRate || 0;
-    const convertibleLeaves = activeEmployee.value.leaves.balances.filter(b => b.eligible);
+    const convertibleLeaves = activeEmployee.value.leaves.balances.filter((b: { eligible: any; }) => b.eligible);
     
     let totalCredits = 0;
-    const items = convertibleLeaves.map(lv => {
+    const items = convertibleLeaves.map((lv: { balance: number; code: any; name: any; }) => {
       const gross = lv.balance * dailyRate;
       totalCredits += lv.balance;
       return {
@@ -103,7 +103,7 @@ export function useFinalpayProcessing() {
     }
   }
 
-  async function selectEmployee(empid) {
+  async function selectEmployee(empid: string) {
     selectedEmpid.value = empid;
     isDetailsLoading.value = true;
     try {
@@ -117,7 +117,7 @@ export function useFinalpayProcessing() {
     }
   }
 
-  async function handleChecklistToggle(field, value) {
+  async function handleChecklistToggle(field: string | number, value: any) {
     if (!activeEmployee.value) return;
     try {
       const updatedChecklist = { ...activeEmployee.value.checklist, [field]: value };
@@ -133,7 +133,7 @@ export function useFinalpayProcessing() {
   }
 
   // Open Actions Remarks Dialog Modal
-  function openActionModal(type) {
+  function openActionModal(type: string) {
     actionType.value = type;
     actionRemarks.value = "";
     isActionModalOpen.value = true;
@@ -172,12 +172,12 @@ export function useFinalpayProcessing() {
         activeEmployee.value = res.employee;
         
         // Sync status in the main directory list
-        const index = employeesList.value.findIndex(e => e.empid === activeEmployee.value.empid);
+        const index = employeesList.value.findIndex((e:FinalpayProcessingItem) => e.empid === activeEmployee.value?.empid);
         if (index !== -1) {
           employeesList.value[index].status = nextStatus;
         }
 
-        isActionModalOpen.value = false;
+        isActionModalOpen.value = false;  
         toast.success(`${actionLabel} successfully!`);
       }
     } catch (err) {

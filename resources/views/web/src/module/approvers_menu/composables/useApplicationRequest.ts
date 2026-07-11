@@ -6,7 +6,7 @@ import http from '@/app/axios/axiosInstance';
 export function useApplicationRequest() {
     const isLoading      = ref<boolean>(true);
     const filter         = ref<string>('all');
-    const selectAll      = ref<boolean>(false);
+    const selectAll      = ref<boolean | undefined>(false);
     const searchQuery    = ref<string>('');
     const pendingApprovals = ref<{ data: ApprovalItem[]; period: any }>({ data: [], period: null });
 
@@ -45,7 +45,7 @@ export function useApplicationRequest() {
         (pendingApprovals.value.data ?? []).filter((r) => r.pending === 1 && r.pay_period_status !== 1),
     );
 
-    function toggleAll(checked) {
+    function toggleAll(checked: boolean | undefined) {
         selectablePending.value.forEach((item) => { item.selected = checked; });
         selectAll.value = checked;
     }
@@ -56,7 +56,7 @@ export function useApplicationRequest() {
         selectAll.value = total > 0 && checked === total;
     }
 
-    function setFilter(newFilter) {
+    function setFilter(newFilter: string) {
         filter.value = newFilter;
     }
 
@@ -64,7 +64,7 @@ export function useApplicationRequest() {
         isLoading.value = true;
         try {
             const response = await http.get('api/manager/getApprovalRequest');
-            const list = (response.data.data || []).map((item) => ({
+            const list = (response.data.data || []).map((item: { alias: any; pending: number; }) => ({
                 ...item,
                 selected: false,
                 filter: item.alias,
@@ -82,13 +82,13 @@ export function useApplicationRequest() {
         }
     }
 
-    async function approveItems(items, stat, cancelReason = '') {
+    async function approveItems(items: any[], stat: any, cancelReason = '') {
         isLoading.value = true;
         try {
             const payload = {
                 status: stat,
                 cancel_reason: cancelReason,
-                data: items.map((i) => ({
+                data: items.map((i: { id: any; alias: any; filter: any; approvers: any; }) => ({
                     id: i.id,
                     alias: i.alias || i.filter,
                     count: 1,

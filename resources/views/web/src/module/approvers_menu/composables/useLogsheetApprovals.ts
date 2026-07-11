@@ -10,7 +10,7 @@ export function useLogsheetApprovals() {
     const selected = ref(null);
     const showDetail = ref<boolean>(false);
 
-    const formatTime = (timeStr) => {
+    const formatTime = (timeStr: string) => {
         if (!timeStr) return '—';
         try {
             const parts = timeStr.split(':');
@@ -41,7 +41,7 @@ export function useLogsheetApprovals() {
         declined: items.value.filter((r) => r.status === 2).length,
     }));
 
-    function openDetail(row) {
+    function openDetail(row: null) {
         selected.value = row;
         showDetail.value = true;
     }
@@ -52,7 +52,7 @@ export function useLogsheetApprovals() {
             const response = await http.get('api/manager/getApprovalRequest', {
                 params: { filter: 'aa' }
             });
-            items.value = (response.data.data || []).map((item) => ({
+            items.value = (response.data.data || []).map((item: { id: any; docnumber: any; name: any; date: any; stime: any; etime: any; remarks: any; status: any; pending: any; approvers: any; alias: any; }) => ({
                 id: item.id,
                 docnumber: item.docnumber,
                 employee: item.name || 'Unknown',
@@ -71,7 +71,7 @@ export function useLogsheetApprovals() {
         }
     }
 
-    async function approveItem(id, stat) {
+    async function approveItem(id: any, stat: any) {
         isLoading.value = true;
         try {
             const target = items.value.find((i) => i.id === id);

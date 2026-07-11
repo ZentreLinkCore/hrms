@@ -1,8 +1,8 @@
-import type { CutoffPeriod } from '../types/types.approvers_menu';
+import type { CutoffPeriod, TypeMetaEntry } from '../types/types.approvers_menu';
 import { ref, computed } from 'vue';
 
 // ── Shared helpers ─────────────────────────────────────────
-export function formatDate(dateStr) {
+export function formatDate(dateStr: string | number | Date) {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
@@ -16,7 +16,7 @@ export const FILTER_OPTIONS = [
     { value: 'leave', label: 'Leaves' },
 ];
 
-export const TYPE_META = {
+export const TYPE_META: Record<string, TypeMetaEntry> = {
     'Change Shift':              { icon: 'mdi-swap-horizontal',         color: 'text-indigo-600 dark:text-indigo-400',  bg: 'bg-indigo-50 dark:bg-indigo-900/30' },
     'Attendance Adjustment':     { icon: 'mdi-clock-edit-outline',      color: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50 dark:bg-violet-900/30' },
     'Overtime':                  { icon: 'mdi-account-clock-outline',   color: 'text-orange-600 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-900/30' },
@@ -26,11 +26,11 @@ export const TYPE_META = {
     'Cancellation':              { icon: 'mdi-cancel',                  color: 'text-amber-600 dark:text-amber-400',   bg: 'bg-amber-50 dark:bg-amber-900/30' },
 };
 
-export function typeMeta(type) {
+export function typeMeta(type: string | number): TypeMetaEntry {
     return TYPE_META[type] ?? { icon: 'mdi-file-document-outline', color: 'text-slate-600', bg: 'bg-slate-50 dark:bg-slate-800' };
 }
 
-export function avatarSrc(pic) {
+export function avatarSrc(pic: string) {
     if (!pic) return '/assets/images/profile/default.webp';
     if (pic.startsWith('http') || pic.startsWith('/')) return pic;
     return `/assets/images/profile/${pic}`;

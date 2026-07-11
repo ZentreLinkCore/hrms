@@ -1,3 +1,4 @@
+import http from '@/app/axios/axiosInstance';
 import type { NightDifferentialItem, NightDifferentialFilters, ApiResponse } from '../types/types.night_differential';
 // API request layer for Night Differential module
 // Communicates with Sanctum authenticated Laravel backend endpoints.
@@ -5,7 +6,7 @@ import type { NightDifferentialItem, NightDifferentialFilters, ApiResponse } fro
 export function useNightDifferentialApi() {
   return {
     // 1. Get Night Differential logs with filtering
-    getLogs: async (params = {}) => {
+    getLogs: async (params:NightDifferentialFilters = {}) => {
       const response = await http.get("api/timekeeping/nsd/logs", {
         params: {
           search: params.search,
@@ -29,13 +30,13 @@ export function useNightDifferentialApi() {
     },
 
     // 4. Update policy configuration
-    updatePolicy: async (payload) => {
+    updatePolicy: async (payload: any) => {
       const response = await http.post("api/timekeeping/nsd/policy", payload);
       return response.data;
     },
 
     // 5. Override log hours and status
-    overrideLog: async (id, { overrideHours, remarks }) => {
+    overrideLog: async (id: any, { overrideHours, remarks }: any) => {
       const response = await http.post("api/timekeeping/nsd/override", {
         id: id,
         overrideHours: overrideHours,

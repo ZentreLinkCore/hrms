@@ -56,28 +56,28 @@ export function useTimeRecorderApi() {
   // Helper to load logs array from localStorage
   const getLogs = () => {
     try {
-      return JSON.parse(localStorage.getItem(LOCAL_STORAGE_LOGS_KEY)) || [];
+      return JSON.parse(localStorage.getItem(LOCAL_STORAGE_LOGS_KEY) ?? "[]");
     } catch {
       return [];
     }
   };
 
   // Helper to save logs array to localStorage
-  const saveLogs = (logs) => {
+  const saveLogs = (logs: any) => {
     localStorage.setItem(LOCAL_STORAGE_LOGS_KEY, JSON.stringify(logs));
   };
 
   // Helper to load feed array from localStorage
   const getFeed = () => {
     try {
-      return JSON.parse(localStorage.getItem(LOCAL_STORAGE_FEED_KEY)) || [];
+      return JSON.parse(localStorage.getItem(LOCAL_STORAGE_FEED_KEY) ?? "[]");
     } catch {
       return [];
     }
   };
 
   // Helper to save feed array to localStorage
-  const saveFeed = (feed) => {
+  const saveFeed = (feed: any) => {
     localStorage.setItem(LOCAL_STORAGE_FEED_KEY, JSON.stringify(feed));
   };
 
@@ -105,10 +105,10 @@ export function useTimeRecorderApi() {
       await new Promise(resolve => setTimeout(resolve, 150));
       const allLogs = getLogs();
       const today = getTodayDateString();
-      const todayLogs = allLogs.filter(log => log.date === today);
+      const todayLogs = allLogs.filter((log: { date: string; }) => log.date === today);
 
       if (empid) {
-        const empLog = todayLogs.find(log => log.empid === empid);
+        const empLog = todayLogs.find((log: { empid: any; }) => log.empid === empid);
         return { 
           success: true, 
           data: empLog || null 
@@ -126,12 +126,12 @@ export function useTimeRecorderApi() {
       // Only return today's feed items, sorted by time/id descending
       return { 
         success: true, 
-        data: feed.filter(f => f.date === today).sort((a, b) => b.id - a.id) 
+        data: feed.filter((f: { date: string; }) => f.date === today).sort((a: { id: number; }, b: { id: number; }) => b.id - a.id) 
       };
     },
 
     // 4. Clock In
-    clockIn: async (empid, timeStr) => {
+    clockIn: async (empid: string, timeStr: { split: (arg0: string) => [any, any]; }) => {
       await new Promise(resolve => setTimeout(resolve, 300));
       const today = getTodayDateString();
       const allLogs = getLogs();
@@ -143,7 +143,7 @@ export function useTimeRecorderApi() {
       }
 
       // Check if employee is on leave today in our local state
-      const existingLog = allLogs.find(log => log.empid === empid && log.date === today);
+      const existingLog = allLogs.find((log: { empid: any; date: string; }) => log.empid === empid && log.date === today);
       if (existingLog && existingLog.status === "Leave") {
         return { success: false, message: "Cannot Clock In. Employee is marked on Leave today." };
       }
@@ -214,7 +214,7 @@ export function useTimeRecorderApi() {
 
       // Append to live feed
       const feed = getFeed();
-      const nextId = feed.length > 0 ? Math.max(...feed.map(f => f.id)) + 1 : 1;
+      const nextId = feed.length > 0 ? Math.max(...feed.map((f: { id: any; }) => f.id)) + 1 : 1;
       feed.push({
         id: nextId,
         empid: emp.empid,
@@ -230,12 +230,12 @@ export function useTimeRecorderApi() {
     },
 
     // 5. Clock Out
-    clockOut: async (empid, timeStr) => {
+    clockOut: async (empid: any, timeStr: any) => {
       await new Promise(resolve => setTimeout(resolve, 300));
       const today = getTodayDateString();
       const allLogs = getLogs();
 
-      const existingLog = allLogs.find(log => log.empid === empid && log.date === today);
+      const existingLog = allLogs.find((log: { empid: any; date: string; }) => log.empid === empid && log.date === today);
       
       // Prevent clock out if not clocked in
       if (!existingLog || existingLog.clock_in === "--:--") {
@@ -258,7 +258,7 @@ export function useTimeRecorderApi() {
 
       // Append to live feed
       const feed = getFeed();
-      const nextId = feed.length > 0 ? Math.max(...feed.map(f => f.id)) + 1 : 1;
+      const nextId = feed.length > 0 ? Math.max(...feed.map((f: { id: any; }) => f.id)) + 1 : 1;
       feed.push({
         id: nextId,
         empid: empid,

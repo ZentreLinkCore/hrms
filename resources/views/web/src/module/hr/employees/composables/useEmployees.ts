@@ -1,8 +1,7 @@
-import type { EmployeesItem, EmployeesFilters } from '../types/types.employees';
 import { ref, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useEmployeesApi } from "../api/employees.api";
-import type { GetEmployeesParams } from "../api/employees.api";
+import type { GetEmployeesParams } from "../types/types.employees";
 
 export function useEmployees() {
     const route = useRoute();

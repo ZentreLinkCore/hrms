@@ -3,6 +3,12 @@ export interface BusinessUnitsItem {
   [key: string]: any;
 }
 
+export interface ApproverMatrixPayload {
+  data: BusinessUnitsItem[];
+  idunit?: number | string;
+  [key: string]: any;
+}
+
 export interface BusinessUnitsFilters {
   [key: string]: any;
 }

@@ -243,7 +243,7 @@ export function usePositions() {
         }
 
         const file = selectedFile.value;
-        const fileExtension = file.name.split(".").pop().toLowerCase();
+        const fileExtension = file.name.split(".").pop()?.toLowerCase() ?? "";
 
         if (["png", "jpg", "jpeg"].includes(fileExtension)) {
             fileType.value = "image";
@@ -306,7 +306,7 @@ export function usePositions() {
         }
 
         const file = selectedFile.value;
-        const fileExtension = file.name.split(".").pop().toLowerCase();
+        const fileExtension = file.name.split(".").pop()?.toLowerCase() ?? "";
 
         if (!["csv", "xls", "xlsx"].includes(fileExtension)) {
             showAlert("error", "Invalid File Type", "Please upload a valid Excel or CSV file.");

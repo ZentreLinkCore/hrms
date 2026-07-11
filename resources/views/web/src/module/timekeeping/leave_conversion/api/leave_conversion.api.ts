@@ -1,3 +1,4 @@
+import http from '@/app/axios/axiosInstance';
 import type { LeaveConversionItem, LeaveConversionFilters, ApiResponse } from '../types/types.leave_conversion';
 // API request layer for Leave Conversion module
 // Communicates with Sanctum authenticated Laravel backend endpoints.
@@ -11,7 +12,7 @@ export function useLeaveConversionApi() {
     },
 
     // Toggle period status (Open/Closed)
-    updatePeriodStatus: async (newStatus) => {
+    updatePeriodStatus: async (newStatus: any) => {
       const response = await http.post("api/timekeeping/leave-conversion/period/status", {
         status: newStatus
       });
@@ -31,7 +32,7 @@ export function useLeaveConversionApi() {
     },
 
     // Get all requests with filters
-    getRequests: async (filters = {}) => {
+    getRequests: async (filters: LeaveConversionFilters = {}) => {
       const response = await http.get("api/timekeeping/leave-conversion/requests", {
         params: {
           search: filters.search,
@@ -43,13 +44,13 @@ export function useLeaveConversionApi() {
     },
 
     // Submit new leave conversion request
-    submitRequest: async (requestData) => {
+    submitRequest: async (requestData: any) => {
       const response = await http.post("api/timekeeping/leave-conversion/requests/submit", requestData);
       return response.data;
     },
 
     // Process approval/rejection (HR Admin action)
-    processRequest: async (requestId, { status, adminRemarks, approvedBy }) => {
+    processRequest: async (requestId: any, { status, adminRemarks, approvedBy }: any) => {
       const response = await http.post("api/timekeeping/leave-conversion/requests/process", {
         id: requestId,
         status: status,
@@ -66,7 +67,7 @@ export function useLeaveConversionApi() {
     },
 
     // Update configuration
-    updateLeaveTypeConfig: async (id, updatedConfig, auditLogText) => {
+    updateLeaveTypeConfig: async (id: any, updatedConfig: any, auditLogText: any) => {
       const response = await http.post("api/timekeeping/leave-conversion/types/config", {
         id: id,
         updated: updatedConfig,
