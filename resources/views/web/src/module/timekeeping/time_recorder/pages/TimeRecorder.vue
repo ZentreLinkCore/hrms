@@ -198,7 +198,7 @@
 
 <script setup>
 import HeaderBanner from '@/src/components/HeaderBanner.vue';
-import { useTimeRecorder } from "../script/useTimeRecorder";
+import { useTimeRecorder } from "../composables/useTimeRecorder";
 import LoadingState from "@/src/components/LoadingState.vue";
 import TimeRecorderClock from "../components/TimeRecorderClock.vue";
 import EmployeeSearch from "../components/EmployeeSearch.vue";

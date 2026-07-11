@@ -215,7 +215,7 @@
 <script setup>
 import { computed } from "vue";
 import { useToast } from "primevue/usetoast";
-import { useNightPremium } from "./script/useNightPremium";
+import { useNightPremium } from "./composables/useNightPremium";
 import * as XLSX from "xlsx";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

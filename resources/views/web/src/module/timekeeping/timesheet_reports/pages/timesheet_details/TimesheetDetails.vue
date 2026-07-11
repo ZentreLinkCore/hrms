@@ -451,7 +451,7 @@
 <script setup>
 import { ref, inject, computed } from "vue";
 import { useToast } from "primevue/usetoast";
-import { useTimesheetDetails } from "./script/useTimesheetDetails";
+import { useTimesheetDetails } from "./composables/useTimesheetDetails";
 import { useInitialProfile } from '@/src/composables/useInitialProfile';
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

@@ -179,7 +179,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { useDutyRoster } from "./script/useDutyRoster";
+import { useDutyRoster } from "./composables/useDutyRoster";
 import DutyRosterHeader from "./components/DutyRosterHeader.vue";
 import DutyRosterStats from "./components/DutyRosterStats.vue";
 import DutyRosterGrid from "./components/DutyRosterGrid.vue";

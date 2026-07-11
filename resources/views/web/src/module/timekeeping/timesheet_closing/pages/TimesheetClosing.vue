@@ -157,7 +157,7 @@
 
 <script setup>
 import { useToast } from "primevue/usetoast";
-import { useTimesheetClosing } from "../script/useTimesheetClosing";
+import { useTimesheetClosing } from "../composables/useTimesheetClosing";
 import Modal from "@/src/components/Modal.vue";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

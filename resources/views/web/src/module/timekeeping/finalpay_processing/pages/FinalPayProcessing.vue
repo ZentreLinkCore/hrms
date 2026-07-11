@@ -308,7 +308,7 @@
 
 <script setup>
 import { computed } from "vue";
-import { useFinalpayProcessing } from "../script/useFinalpayProcessing";
+import { useFinalpayProcessing } from "../composables/useFinalpayProcessing";
 import Modal from "@/src/components/Modal.vue";
 import EmployeeProfileSummary from "../components/EmployeeProfileSummary.vue";
 import AttendanceValidationTab from "../components/AttendanceValidationTab.vue";

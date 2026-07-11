@@ -90,7 +90,7 @@
 </template>
 
 <script setup>
-import { useTransactionLogs } from "../script/useTransactionLogs";
+import { useTransactionLogs } from "../composables/useTransactionLogs";
 import LoadingState from "@/src/components/LoadingState.vue";
 import TransactionLogHeader from "../components/TransactionLogHeader.vue";
 import TransactionLogStats from "../components/TransactionLogStats.vue";

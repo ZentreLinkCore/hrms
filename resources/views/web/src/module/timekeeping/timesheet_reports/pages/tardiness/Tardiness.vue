@@ -215,7 +215,7 @@
 <script setup>
 import { computed } from "vue";
 import { useToast } from "primevue/usetoast";
-import { useTardiness } from "./script/useTardiness";
+import { useTardiness } from "./composables/useTardiness";
 import * as XLSX from "xlsx";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

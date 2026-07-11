@@ -86,7 +86,7 @@
 </template>
 
 <script setup>
-import { useDailyMonitoring } from "../script/useDailyMonitoring";
+import { useDailyMonitoring } from "../composables/useDailyMonitoring";
 import LoadingState from "@/src/components/LoadingState.vue";
 import DailyMonitoringHeader from "../components/DailyMonitoringHeader.vue";
 import DailyMonitoringDashboard from "../components/DailyMonitoringDashboard.vue";

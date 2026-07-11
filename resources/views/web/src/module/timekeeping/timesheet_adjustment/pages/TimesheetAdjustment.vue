@@ -259,7 +259,7 @@ import ConfirmAlert from "@/src/components/ConfirmAlert.vue";
 import TimesheetAdjustmentTable from "../components/TimesheetAdjustmentTable.vue";
 import AdjustmentDetailsModal from "../components/AdjustmentDetailsModal.vue";
 import NewAdjustmentModal from "../components/NewAdjustmentModal.vue";
-import { useTimesheetAdjustment } from "../script/useTimesheetAdjustment";
+import { useTimesheetAdjustment } from "../composables/useTimesheetAdjustment";
 
 const {
   currentTab,

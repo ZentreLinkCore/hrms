@@ -278,7 +278,7 @@
 <script setup>
 import { computed } from "vue";
 import { useToast } from "primevue/usetoast";
-import { useTimesheetProcessing } from "../script/useTimesheetProcessing";
+import { useTimesheetProcessing } from "../composables/useTimesheetProcessing";
 import * as XLSX from "xlsx";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

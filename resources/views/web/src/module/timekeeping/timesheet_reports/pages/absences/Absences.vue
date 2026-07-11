@@ -217,7 +217,7 @@
 <script setup>
 import { computed } from "vue";
 import { useToast } from "primevue/usetoast";
-import { useAbsences } from "./script/useAbsences";
+import { useAbsences } from "./composables/useAbsences";
 import * as XLSX from "xlsx";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

@@ -215,7 +215,7 @@
 <script setup>
 import { computed } from "vue";
 import { useToast } from "primevue/usetoast";
-import { useOvertime } from "./script/useOvertime";
+import { useOvertime } from "./composables/useOvertime";
 import * as XLSX from "xlsx";
 
 import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";

@@ -68,7 +68,7 @@ import ShiftScheduleHeader from '../components/ShiftScheduleHeader.vue';
 import ShiftTemplateList from '../components/ShiftTemplateList.vue';
 import ShiftPolicySettings from '../components/ShiftPolicySettings.vue';
 import ShiftTemplateModal from '../components/ShiftTemplateModal.vue';
-import { useShiftSchedule } from '../script/useShiftSchedule';
+import { useShiftSchedule } from '../composables/useShiftSchedule';
 
 const store = useShiftSchedule();
 </script>

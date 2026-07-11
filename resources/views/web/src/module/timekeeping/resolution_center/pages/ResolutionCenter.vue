@@ -148,7 +148,7 @@
 </template>
 
 <script setup>
-import { useResolutionCenter } from "../script/useResolutionCenter";
+import { useResolutionCenter } from "../composables/useResolutionCenter";
 import LoadingState from "@/src/components/LoadingState.vue";
 import ResolutionCenterHeader from "../components/ResolutionCenterHeader.vue";
 import ExceptionsTab from "../components/ExceptionsTab.vue";

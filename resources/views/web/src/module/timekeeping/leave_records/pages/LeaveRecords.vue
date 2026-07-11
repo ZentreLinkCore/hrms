@@ -133,7 +133,7 @@
 </template>
 
 <script setup>
-import { useLeaveRecords } from "../script/useLeaveRecords";
+import { useLeaveRecords } from "../composables/useLeaveRecords";
 import LoadingState from "@/src/components/LoadingState.vue";
 import LeaveRecordsHeader from "../components/LeaveRecordsHeader.vue";
 import LeaveBalanceReport from "../components/LeaveBalanceReport.vue";

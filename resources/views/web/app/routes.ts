@@ -3,7 +3,7 @@ import type { RouteRecordRaw, RouteMeta } from "vue-router";
 import { useAuthStore } from "@/app/store";
 import { getFromCache, saveToCache } from "@/app/cache";
 import adminRoutes from "@/src/module/admin/useApiWebRoute.js";
-import timekeepingRoutes from "@/src/module/timekeeping/useApiWebRoute.js";
+import timekeepingRoutes from "@/src/module/timekeeping/useApiWebRoute";
 import employeesRoutes from "@/src/module/employee/useApiWebRoute.js";
 import hrRoutes from "@/src/module/hr/useApiWebRoute";
 import managerRoutes from "@/src/module/manager/useApiWebRoute";

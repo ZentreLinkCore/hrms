@@ -109,7 +109,7 @@ import NightDifferentialHeader from '../components/NightDifferentialHeader.vue';
 import NightDifferentialLogs from '../components/NightDifferentialLogs.vue';
 import NightDifferentialSettings from '../components/NightDifferentialSettings.vue';
 import NsdOverrideModal from '../components/NsdOverrideModal.vue';
-import { useNightDifferential } from '../script/useNightDifferential';
+import { useNightDifferential } from '../composables/useNightDifferential';
 
 const store = useNightDifferential();
 </script>

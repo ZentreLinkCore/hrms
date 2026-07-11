@@ -77,7 +77,7 @@
 </template>
 
 <script setup>
-import { useHolidays } from "../script/useHolidays";
+import { useHolidays } from "../composables/useHolidays";
 import LoadingState from "@/src/components/LoadingState.vue";
 import HolidaysHeader from "../components/HolidaysHeader.vue";
 import HolidaysList from "../components/HolidaysList.vue";

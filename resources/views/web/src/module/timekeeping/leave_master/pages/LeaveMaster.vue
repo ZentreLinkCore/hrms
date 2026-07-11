@@ -77,7 +77,7 @@
 </template>
 
 <script setup>
-import { useLeaveMaster } from "../script/useLeaveMaster";
+import { useLeaveMaster } from "../composables/useLeaveMaster";
 import LoadingState from "@/src/components/LoadingState.vue";
 import LeaveMasterHeader from "../components/LeaveMasterHeader.vue";
 import LeaveMasterList from "../components/LeaveMasterList.vue";

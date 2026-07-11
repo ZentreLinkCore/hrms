@@ -94,7 +94,7 @@ import { computed } from 'vue';
 import HeaderBanner from '@/src/components/HeaderBanner.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 import CalendarComponent from '@/src/components/calendar/CalendarComponent.vue';
-import { useCalendarSchedule } from '../script/useCalendarSchedule';
+import { useCalendarSchedule } from '../composables/useCalendarSchedule';
 
 const store = useCalendarSchedule();
 

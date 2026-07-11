@@ -109,7 +109,7 @@ const timekeepingStat = computed(() => ({
   icon: 'users'
 }));
 
-import { useDashboard } from '../script/useDashboard';
+import { useDashboard } from '../composables/useDashboard';
 
 const toast = useToast();
 
