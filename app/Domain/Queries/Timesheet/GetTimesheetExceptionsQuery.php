@@ -3,47 +3,32 @@
 namespace App\Domain\Queries\Timesheet;
 
 use App\Domain\Queries\Query;
-use App\Models\PayPeriod;
 use App\Models\AppOvertime;
 use App\Models\AppChangeShift;
 use App\Models\AppLeave;
 use App\Models\AppAdjustment;
 use App\Models\AppOfficialBusinessTrip;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class GetTimesheetExceptionsQuery extends Query
 {
     public static function execute($params = [])
     {
-        $periodKey = $params['period_key'] ?? '';
-        
-        $start = null;
-        $end = null;
-        
-        if (str_contains($periodKey, '_')) {
-            $parts = explode('_', $periodKey);
-            $start = $parts[0];
-            $end = $parts[1];
-        } else {
-            $start = $params['from'] ?? null;
-            $end = $params['to'] ?? null;
+        // Accept the legacy period_key (start_end) by mapping it to from/to so the
+        // shared period resolver can handle it alongside prev/next/period navigation.
+        if (empty($params['from']) && empty($params['to'])
+            && !empty($params['period_key']) && str_contains($params['period_key'], '_')) {
+            [$params['from'], $params['to']] = explode('_', $params['period_key']);
         }
 
-        $payPeriod = null;
-        if ($start && $end) {
-            $payPeriod = PayPeriod::where('period_start', $start)
-                ->where('period_end', $end)
-                ->first();
-        }
+        // Resolve the cutoff the same way the processing roster does.
+        $cutoff = HandlePayPeriodQuery::handlePeriod($params);
 
-        if (!$payPeriod) {
-            $payPeriod = PayPeriod::where('status', 0)->first();
-        }
-
-        if (!$payPeriod) {
+        if (!is_array($cutoff) || empty($cutoff['id'])) {
             return [];
         }
 
-        $periodId = $payPeriod->id;
+        $periodId = $cutoff['id'];
         $exceptions = [];
 
         // 1. Pending Overtimes

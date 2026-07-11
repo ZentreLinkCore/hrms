@@ -3,7 +3,6 @@
 namespace App\Domain\Queries\Timesheet;
 
 use App\Domain\Queries\Query;
-use App\Models\PayPeriod;
 use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
 use App\Models\AppOvertime;
@@ -11,39 +10,24 @@ use App\Models\AppChangeShift;
 use App\Models\AppAdjustment;
 use App\Models\AppOfficialBusinessTrip;
 use App\Models\AppLeave;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class GetPeriodLockStatusQuery extends Query
 {
     public static function execute($params = [])
     {
-        $periodKey = $params['period_key'] ?? '';
-        
-        $start = null;
-        $end = null;
-        
-        if (str_contains($periodKey, '_')) {
-            $parts = explode('_', $periodKey);
-            $start = $parts[0];
-            $end = $parts[1];
-        } else {
-            // Fallback to dates in params if exists
-            $start = $params['from'] ?? null;
-            $end = $params['to'] ?? null;
+        // Accept the legacy period_key (start_end) by mapping it to from/to so the
+        // shared period resolver can handle it alongside prev/next/period navigation.
+        if (empty($params['from']) && empty($params['to'])
+            && !empty($params['period_key']) && str_contains($params['period_key'], '_')) {
+            [$params['from'], $params['to']] = explode('_', $params['period_key']);
         }
 
-        $payPeriod = null;
-        if ($start && $end) {
-            $payPeriod = PayPeriod::where('period_start', $start)
-                ->where('period_end', $end)
-                ->first();
-        }
+        // Resolve the cutoff the same way the processing roster does — this handles
+        // prev/next/period/reload/idperiod and falls back to the active period.
+        $cutoff = HandlePayPeriodQuery::handlePeriod($params);
 
-        if (!$payPeriod) {
-            // Fallback to active period
-            $payPeriod = PayPeriod::where('status', 0)->first();
-        }
-
-        if (!$payPeriod) {
+        if (!is_array($cutoff) || empty($cutoff['id'])) {
             return [
                 'status' => 'Open',
                 'exceptionsCount' => 0,
@@ -54,8 +38,8 @@ class GetPeriodLockStatusQuery extends Query
             ];
         }
 
-        $periodId = $payPeriod->id;
-        $status = $payPeriod->tk_process_status == 1 ? 'Locked' : 'Open';
+        $periodId = $cutoff['id'];
+        $status = ($cutoff['tk_process_status'] ?? 0) == 1 ? 'Locked' : 'Open';
 
         // Count active headcount
         $totalEmployees = AccountDetailVW::where('status', 1)->count();
@@ -87,10 +71,10 @@ class GetPeriodLockStatusQuery extends Query
             'processedCount' => $processedCount,
             'lockedCount' => $lockedCount,
             'period' => [
-                'id' => $payPeriod->id,
-                'period_start' => $payPeriod->period_start,
-                'period_end' => $payPeriod->period_end,
-                'tk_process_status' => $payPeriod->tk_process_status,
+                'id' => $cutoff['id'],
+                'period_start' => $cutoff['period_start'],
+                'period_end' => $cutoff['period_end'],
+                'tk_process_status' => $cutoff['tk_process_status'] ?? 0,
             ]
         ];
     }

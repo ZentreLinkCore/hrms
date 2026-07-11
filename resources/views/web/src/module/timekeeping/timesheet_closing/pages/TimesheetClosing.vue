@@ -169,11 +169,10 @@ import ClosingHistoryTable from "../components/ClosingHistoryTable.vue";
 const closingStore = useTimesheetClosing();
 const toast = useToast();
 
+// PeriodComponent emits raw params (prev/next/period/reload/idperiod).
+// loadPeriodData forwards them to the backend, which resolves the actual cutoff.
 const onPeriodChanged = async (params) => {
-  if (params && params.period_start) {
-    closingStore.period.value.period_start = params.period_start;
-    closingStore.period.value.period_end = params.period_end;
-  }
+  await closingStore.loadPeriodData(params);
 };
 
 const openLockDialog = () => {

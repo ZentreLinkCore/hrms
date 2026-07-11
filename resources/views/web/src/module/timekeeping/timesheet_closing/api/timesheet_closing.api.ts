@@ -2,16 +2,18 @@ import http from '@/app/axios/axiosInstance';
 import type { TimesheetClosingItem, TimesheetClosingFilters, ApiResponse } from '../types/types.timesheet_closing';
 export function useTimesheetClosingApi() {
   return {
-    getPeriodLockStatus: async (periodKey: any) => {
+    // Accepts the raw period params (from/to/idperiod/prev/next/period/reload) so the
+    // backend can resolve navigation, mirroring the timesheet processing roster.
+    getPeriodLockStatus: async (params: any = {}) => {
       const response = await http.get("api/timekeeping/timesheet-closing/status", {
-        params: { period_key: periodKey }
+        params
       });
       return response.data;
     },
 
-    getExceptions: async (periodKey: any) => {
+    getExceptions: async (params: any = {}) => {
       const response = await http.get("api/timekeeping/timesheet-closing/exceptions", {
-        params: { period_key: periodKey }
+        params
       });
       return response.data;
     },
