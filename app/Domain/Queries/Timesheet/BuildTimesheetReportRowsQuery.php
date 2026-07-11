@@ -76,9 +76,12 @@ class BuildTimesheetReportRowsQuery extends Query
                 ->keyBy('idacct');
         }
 
+        // Resolve period-scoped data (holidays + prior period) once for the whole batch.
+        $sharedPeriodData = HandleTimesheet::buildSharedPeriodData($cutoff_period);
+
         $rows = [];
         foreach ($activeEmployees as $employee) {
-            $details = HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
+            $details = HandleTimesheet::timesheet_details($cutoff_period, $employee->empid, $sharedPeriodData);
             $grandtotal = is_array($details) ? ($details['grandtotal'] ?? null) : null;
 
             // calculateGrandTotals returns a non-array (JsonResponse) when there

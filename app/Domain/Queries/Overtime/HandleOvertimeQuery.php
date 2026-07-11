@@ -10,7 +10,7 @@ use App\Models\AppOvertime;
 
 class HandleOvertimeQuery extends Query
 {
-    public static function getOvertimeByCutoff($idacct, $cutoff, $paginate = false) {        
+    public static function getOvertimeByCutoff($idacct, $cutoff, $paginate = false, $lightweight = false) {
        $overtime = AppOvertime::select(
                 'app_overtime.id', 
                 'accounts.fname',
@@ -40,14 +40,17 @@ class HandleOvertimeQuery extends Query
 
             $overtime = $paginate ? $overtime->paginate(3) : $overtime->get();
 
-            foreach ($overtime as $item) {
-                $item->approver = HandleGlobal::getApproverName($item->approvers);
-                $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-                $item->statusStr = $statusStr;
-                unset($item->approvers);
+            // Approver-name enrichment hits the DB per row; skip it for calculation-only
+            // callers (e.g. timesheet processing) that never read the approver/statusStr.
+            if (!$lightweight) {
+                foreach ($overtime as $item) {
+                    $item->approver = HandleGlobal::getApproverName($item->approvers);
+                    $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+                    $item->statusStr = $statusStr;
+                    unset($item->approvers);
+                }
             }
-            
-            
+
         return [
             'data' => $overtime,
         ];

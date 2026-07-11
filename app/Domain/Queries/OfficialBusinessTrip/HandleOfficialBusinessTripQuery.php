@@ -10,7 +10,7 @@ use App\Models\AppOfficialBusinessTrip;
 
 class HandleOfficialBusinessTripQuery extends Query
 {
-    public static function getOBTByCutoff($idacct, $cutoff, $paginate = false) {
+    public static function getOBTByCutoff($idacct, $cutoff, $paginate = false, $lightweight = false) {
         $obt = AppOfficialBusinessTrip::select(
             'app_obt.id',
             'accounts.fname',
@@ -38,12 +38,16 @@ class HandleOfficialBusinessTripQuery extends Query
             ->leftJoin('accounts', 'app_obt.idacct', '=', 'accounts.id');
             
          $obt = $paginate ? $obt->paginate(3) : $obt->get();
-            
-        foreach ($obt as $item) {
-            $item->approver = HandleGlobal::getApproverName($item->approvers);
-            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-            $item->statusStr = $statusStr;
-            unset($item->approvers);
+
+        // Approver-name enrichment hits the DB per row; skip it for calculation-only
+        // callers (e.g. timesheet processing) that never read the approver/statusStr.
+        if (!$lightweight) {
+            foreach ($obt as $item) {
+                $item->approver = HandleGlobal::getApproverName($item->approvers);
+                $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+                $item->statusStr = $statusStr;
+                unset($item->approvers);
+            }
         }
 
         return [

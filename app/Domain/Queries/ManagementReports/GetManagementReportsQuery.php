@@ -367,8 +367,11 @@ class GetManagementReportsQuery extends Query
 
         $allAbsences = collect();
 
+        // Period-scoped data (holidays + prior period) is the same for all employees; resolve once.
+        $sharedPeriodData = \App\Domain\Handlers\Timesheet\HandleTimesheet::buildSharedPeriodData($cutoff_period);
+
         foreach ($employees as $employee) {
-            $details = \App\Domain\Handlers\Timesheet\HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
+            $details = \App\Domain\Handlers\Timesheet\HandleTimesheet::timesheet_details($cutoff_period, $employee->empid, $sharedPeriodData);
             if (empty($details) || empty($details['timesheet_records'])) {
                 continue;
             }

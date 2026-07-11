@@ -209,7 +209,6 @@ export function useTimesheetProcessing() {
         
         processingLogs.value.push(`[SYSTEM] Starting execution for ${totalToProcess} employee(s).`);
         processingLogs.value.push(`[SYSTEM] Batching size configuration: ${chunkSize} per API request.`);
-        await new Promise(r => setTimeout(r, 600));
 
         // Iterate in chunks of 10
         for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
@@ -243,8 +242,7 @@ export function useTimesheetProcessing() {
             processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
 
             if (processedSoFar < totalToProcess) {
-                processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete. Pausing for API rate cooling...`);
-                await new Promise(r => setTimeout(r, 850)); // wait a bit between batch calls for realistic display
+                processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete.`);
             }
         }
 

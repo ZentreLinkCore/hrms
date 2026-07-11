@@ -27,7 +27,7 @@ class HandleChangeShiftQuery extends Query
         return $approved;
     }
     
-    public static function getShiftByCutoff($idacct, $cutoff, $paginate = false) {
+    public static function getShiftByCutoff($idacct, $cutoff, $paginate = false, $lightweight = false) {
         $query = AppChangeShift::select(
             'app_shift.*',
             'accounts.fname',
@@ -46,11 +46,15 @@ class HandleChangeShiftQuery extends Query
 
     $shift = $paginate ? $query->paginate(5) : $query->get();
 
-    foreach ($shift as $item) {
-        $item->approver = HandleGlobal::getApproverName($item->approvers);
-        $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-        $item->statusStr = $statusStr;
-        unset($item->approvers);
+    // Approver-name enrichment hits the DB per row; skip it for calculation-only
+    // callers (e.g. timesheet processing) that never read the approver/statusStr.
+    if (!$lightweight) {
+        foreach ($shift as $item) {
+            $item->approver = HandleGlobal::getApproverName($item->approvers);
+            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+            $item->statusStr = $statusStr;
+            unset($item->approvers);
+        }
     }
 
         return ['data' => $shift];

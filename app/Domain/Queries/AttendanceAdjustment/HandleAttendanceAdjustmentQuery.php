@@ -20,7 +20,7 @@ class HandleAttendanceAdjustmentQuery extends Query
         return $approved ?: null;
     }
     
-    public static function getAdjustmentByCutoff($idacct, $cutoff, $paginate = false) {
+    public static function getAdjustmentByCutoff($idacct, $cutoff, $paginate = false, $lightweight = false) {
         $adjustment = AppAdjustment::select(
             'app_adjustment.id', 
             'accounts.fname',
@@ -48,13 +48,17 @@ class HandleAttendanceAdjustmentQuery extends Query
 
         $adjustment = $paginate ? $adjustment->paginate(3) : $adjustment->get();
 
-        foreach ($adjustment as $item) {
-            $item->approver = HandleGlobal::getApproverName($item->approvers);
-            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-            $item->statusStr = $statusStr;
-            unset($item->approvers);
+        // Approver-name enrichment hits the DB per row; skip it for calculation-only
+        // callers (e.g. timesheet processing) that never read the approver/statusStr.
+        if (!$lightweight) {
+            foreach ($adjustment as $item) {
+                $item->approver = HandleGlobal::getApproverName($item->approvers);
+                $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+                $item->statusStr = $statusStr;
+                unset($item->approvers);
+            }
         }
-        
+
         return [
             'data' => $adjustment,
         ];

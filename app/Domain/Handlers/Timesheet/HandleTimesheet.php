@@ -4,7 +4,6 @@ namespace App\Domain\Handlers\Timesheet;
 
 use Carbon\Carbon;
 use App\Domain\Handlers\Handler;
-use Illuminate\Support\Facades\Log;
 use App\Domain\Queries\Leave\HandleLeavesQuery;
 use App\Domain\Queries\Holiday\HandleHolidayQuery;
 use App\Domain\Handlers\Shift\HandleShiftSchedule;
@@ -17,7 +16,7 @@ use App\Models\AccountDetailVW;
 
 class HandleTimesheet extends Handler
 {
-    public static function timesheet_details($period, $empid)
+    public static function timesheet_details($period, $empid, array $shared = [])
     {
 
         if (empty($empid)) {
@@ -31,8 +30,9 @@ class HandleTimesheet extends Handler
         $end   = Carbon::parse($period['period_end']);
         $dates = self::getPeriodDates($start, $end);
 
-        // Fetch all external data
-        $data = self::fetchAllData($employee->id, $period, $start, $end, $dates);
+        // Fetch all external data. Period-scoped data (holidays, prior period) can be
+        // supplied via $shared by batch callers to avoid re-querying it per employee.
+        $data = self::fetchAllData($employee->id, $period, $start, $end, $dates, $shared);
 
         $days = [];
         foreach ($dates as $date) {
@@ -76,35 +76,74 @@ class HandleTimesheet extends Handler
     |--------------------------------------------------------------------------
     */
 
-    private static function fetchAllData($employeeId, $period, $start, $end, $dates)
+    private static function fetchAllData($employeeId, $period, $start, $end, $dates, array $shared = [])
     {
-        // Resolve the immediately prior pay period for carryover leave lookup
-        $priorPeriod = null;
-        $priorPayPeriod = \App\Models\PayPeriod::where('period_end', '<', $period['period_start'])
-            ->orderBy('period_end', 'desc')
-            ->first();
-        if ($priorPayPeriod) {
-            $priorPeriod = [
-                'id'           => $priorPayPeriod->id,
-                'period_start' => $priorPayPeriod->period_start,
-                'period_end'   => $priorPayPeriod->period_end,
-            ];
-        }
+        // Period-scoped data (identical for every employee in the same cutoff).
+        // Reuse from $shared when a batch caller supplies it; otherwise resolve here
+        // so single-employee callers keep working unchanged.
+        $priorPeriod = array_key_exists('priorPeriod', $shared)
+            ? $shared['priorPeriod']
+            : self::resolvePriorPeriod($period);
+
+        $holidays = $shared['holidays']
+            ?? HandleHolidayQuery::getHolidays(['startDate' => $start->format('Y-m-d'), 'endDate' => $end->format('Y-m-d')]);
 
         return [
             'timelogs'        => HandleTimesheetQuery::getTimesheetByDate($employeeId, $dates),
-            'holidays'        => HandleHolidayQuery::getHolidays(['startDate' => $start->format('Y-m-d'), 'endDate' => $end->format('Y-m-d')]),
+            'holidays'        => $holidays,
             'schedule'        => HandleShiftSchedule::shiftSchedule($employeeId),
-            'adjustments'     => self::handleApplication(HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff($employeeId, $period)),
-            'changeShift'     => self::handleApplication(HandleChangeShiftQuery::getShiftByCutoff($employeeId, $period)),
-            'overtime'        => self::handleApplication(HandleOvertimeQuery::getOvertimeByCutoff($employeeId, $period)),
-            'obt'             => self::handleApplication(HandleOfficialBusinessTripQuery::getOBTByCutoff($employeeId, $period)),
-            'leaves'          => self::handleApplication(HandleLeavesQuery::getLeaveByCutoff($employeeId, $period)),
+            // $lightweight = true: skip per-row approver-name lookups. The timesheet
+            // calculation only needs hours/status/dates, not display enrichment.
+            'adjustments'     => self::handleApplication(HandleAttendanceAdjustmentQuery::getAdjustmentByCutoff($employeeId, $period, false, true)),
+            'changeShift'     => self::handleApplication(HandleChangeShiftQuery::getShiftByCutoff($employeeId, $period, false, true)),
+            'overtime'        => self::handleApplication(HandleOvertimeQuery::getOvertimeByCutoff($employeeId, $period, false, true)),
+            'obt'             => self::handleApplication(HandleOfficialBusinessTripQuery::getOBTByCutoff($employeeId, $period, false, true)),
+            'leaves'          => self::handleApplication(HandleLeavesQuery::getLeaveByCutoff($employeeId, $period, false, true)),
             // Late-approved applications from prior cutoff become current-cutoff adjustments.
             'carryover_adjustments' => HandleAttendanceAdjustmentQuery::getCarryoverAdjustmentsByCutoff($employeeId, $period, $priorPeriod),
             'carryover_overtime'    => HandleOvertimeQuery::getCarryoverOvertimeByCutoff($employeeId, $period, $priorPeriod),
             // Late-approved leaves from the immediately prior cutoff (carryover scenario)
             'carryover_leaves' => HandleLeavesQuery::getCarryoverLeavesByCutoff($employeeId, $period, $priorPeriod),
+        ];
+    }
+
+    /**
+     * Resolve the immediately prior pay period (for carryover lookups).
+     * Employee-independent — safe to compute once per cutoff.
+     */
+    private static function resolvePriorPeriod($period)
+    {
+        $priorPayPeriod = \App\Models\PayPeriod::where('period_end', '<', $period['period_start'])
+            ->orderBy('period_end', 'desc')
+            ->first();
+
+        if (!$priorPayPeriod) {
+            return null;
+        }
+
+        return [
+            'id'           => $priorPayPeriod->id,
+            'period_start' => $priorPayPeriod->period_start,
+            'period_end'   => $priorPayPeriod->period_end,
+        ];
+    }
+
+    /**
+     * Build the period-scoped context (holidays + prior period) that is identical
+     * for every employee in a cutoff. Batch callers should compute this ONCE and
+     * pass it into timesheet_details() as $shared to avoid re-querying per employee.
+     */
+    public static function buildSharedPeriodData($period): array
+    {
+        $start = Carbon::parse($period['period_start']);
+        $end   = Carbon::parse($period['period_end']);
+
+        return [
+            'priorPeriod' => self::resolvePriorPeriod($period),
+            'holidays'    => HandleHolidayQuery::getHolidays([
+                'startDate' => $start->format('Y-m-d'),
+                'endDate'   => $end->format('Y-m-d'),
+            ]),
         ];
     }
 
@@ -215,7 +254,6 @@ class HandleTimesheet extends Handler
 
         $holidayHrs = ($isSpecialHoliday || $isLegalHoliday || $isDoubleHoliday) ? min($actualHrsValue, is_numeric($reghrs) ? (float) $reghrs : 8.0) : 0.0;
 
-        Log::debug("Day: $date Absent: $halfday");
         return [
             'date'       => $date,
             'status'     => $status,

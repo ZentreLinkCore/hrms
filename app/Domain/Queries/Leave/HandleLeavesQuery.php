@@ -20,7 +20,7 @@ class HandleLeavesQuery extends Query
         return $appLeave;
     }
 
-    public static function getLeaveByCutoff($idacct, $cutoff, $paginate = false) {
+    public static function getLeaveByCutoff($idacct, $cutoff, $paginate = false, $lightweight = false) {
         $leave = AppLeave::select(
             'app_leave.id',
             'app_leave.idleave',          // needed for leave_breakdown keying
@@ -52,11 +52,15 @@ class HandleLeavesQuery extends Query
             ->leftJoin('accounts', 'app_leave.idacct', '=', 'accounts.id');
         $leave = $paginate ? $leave->paginate(3) : $leave->get();
 
-        foreach ($leave as $item) {
-            $item->approver = HandleGlobal::getApproverName($item->approvers);
-            $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-            $item->statusStr = $statusStr;
-            unset($item->approvers);
+        // Approver-name enrichment hits the DB per row; skip it for calculation-only
+        // callers (e.g. timesheet processing) that never read the approver/statusStr.
+        if (!$lightweight) {
+            foreach ($leave as $item) {
+                $item->approver = HandleGlobal::getApproverName($item->approvers);
+                $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+                $item->statusStr = $statusStr;
+                unset($item->approvers);
+            }
         }
 
         return [

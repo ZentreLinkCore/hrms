@@ -264,8 +264,19 @@
       </div>
     </div>
 
-    <!-- 5. Recalculation Progress Console Modal -->
-    <processing-progress-modal 
+    <!-- 5. Processing Confirmation Modal -->
+    <process-confirm-modal
+      :show="processConfirm.show"
+      :title="processConfirm.title"
+      :message="processConfirm.message"
+      :count="processConfirm.count"
+      :confirm-label="processConfirm.confirmLabel"
+      @confirm="onProcessConfirmed"
+      @cancel="onProcessCancelled"
+    />
+
+    <!-- 6. Recalculation Progress Console Modal -->
+    <processing-progress-modal
       :is-active="processingStore.isProcessingActive.value"
       :progress="processingStore.processingProgress.value"
       :logs="processingStore.processingLogs.value"
@@ -276,7 +287,7 @@
 </template>
 
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetProcessing } from "../composables/useTimesheetProcessing";
 import * as XLSX from "xlsx";
@@ -286,6 +297,7 @@ import CenterPagination from "@/src/components/custom/CenterPaginationComponent.
 import TimesheetProcessingHeader from "../components/TimesheetProcessingHeader.vue";
 import TimesheetProcessingTable from "../components/TimesheetProcessingTable.vue";
 import ProcessingProgressModal from "../components/ProcessingProgressModal.vue";
+import ProcessConfirmModal from "../components/ProcessConfirmModal.vue";
 import simplebar from "simplebar-vue";
 
 // Init Composable and Toast
@@ -331,43 +343,109 @@ const onPeriodChanged = async (params) => {
   await processingStore.fetchEmployeesList(params);
 };
 
+// Confirmation modal state. `pendingAction` holds the work to run once confirmed.
+const processConfirm = ref({
+  show: false,
+  title: "",
+  message: "",
+  count: 0,
+  confirmLabel: "Yes, Process"
+});
+let pendingAction = null;
+
+const requestProcessConfirm = ({ title, message, count, confirmLabel, action }) => {
+  processConfirm.value = {
+    show: true,
+    title,
+    message,
+    count,
+    confirmLabel: confirmLabel || "Yes, Process"
+  };
+  pendingAction = action;
+};
+
+const onProcessConfirmed = async () => {
+  processConfirm.value.show = false;
+  const action = pendingAction;
+  pendingAction = null;
+  if (action) await action();
+};
+
+const onProcessCancelled = () => {
+  processConfirm.value.show = false;
+  pendingAction = null;
+};
+
 // Processing actions
-const handleSingleProcess = async (empid) => {
-  await processingStore.processSelectedTimesheets([empid]);
-  toast.add({ 
-    severity: 'success', 
-    summary: 'Timesheet Processed', 
-    detail: 'Recalculation successfully written.', 
-    life: 3000 
+const handleSingleProcess = (empid) => {
+  requestProcessConfirm({
+    title: "Process Timesheet",
+    message: `This will recalculate and overwrite the timesheet totals for employee ${empid} for this period.`,
+    count: 1,
+    action: async () => {
+      await processingStore.processSelectedTimesheets([empid]);
+      toast.add({
+        severity: 'success',
+        summary: 'Timesheet Processed',
+        detail: 'Recalculation successfully written.',
+        life: 3000
+      });
+    }
   });
 };
 
-const handleProcessAll = async () => {
+const handleProcessAll = () => {
   const unlockedIds = processingStore.employees.value
     .filter(e => e.processing_status !== "Locked")
     .map(e => e.empid);
-  
+
   if (unlockedIds.length === 0) {
-    toast.add({ 
-      severity: 'warn', 
-      summary: 'Nothing to Process', 
-      detail: 'All employees in this period are locked.', 
-      life: 3000 
+    toast.add({
+      severity: 'warn',
+      summary: 'Nothing to Process',
+      detail: 'All employees in this period are locked.',
+      life: 3000
     });
     return;
   }
 
-  await processingStore.processSelectedTimesheets(unlockedIds);
+  requestProcessConfirm({
+    title: "Process All Timesheets",
+    message: "This will recalculate and overwrite the totals for all unlocked employees in this period.",
+    count: unlockedIds.length,
+    confirmLabel: "Process All",
+    action: async () => {
+      await processingStore.processSelectedTimesheets(unlockedIds);
+    }
+  });
 };
 
-const handleBulkProcess = async () => {
+const handleBulkProcess = () => {
   const ids = [...processingStore.selectedEmpIds.value];
-  await processingStore.processSelectedTimesheets(ids);
-  toast.add({ 
-    severity: 'success', 
-    summary: 'Batch Recalculation Complete', 
-    detail: `Successfully processed ${ids.length} timesheets.`, 
-    life: 3000 
+
+  if (ids.length === 0) {
+    toast.add({
+      severity: 'warn',
+      summary: 'No Selection',
+      detail: 'Select at least one employee to process.',
+      life: 3000
+    });
+    return;
+  }
+
+  requestProcessConfirm({
+    title: "Process Selected Timesheets",
+    message: "This will recalculate and overwrite the totals for the selected employees for this period.",
+    count: ids.length,
+    action: async () => {
+      await processingStore.processSelectedTimesheets(ids);
+      toast.add({
+        severity: 'success',
+        summary: 'Batch Recalculation Complete',
+        detail: `Successfully processed ${ids.length} timesheets.`,
+        life: 3000
+      });
+    }
   });
 };
 

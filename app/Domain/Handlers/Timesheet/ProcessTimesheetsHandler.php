@@ -9,18 +9,35 @@ use App\Models\TimesheetSummaryLeave;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Domain\Handlers\Timesheet\HandleTimesheet;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Exception;
 
 class ProcessTimesheetsHandler extends Handler
 {
     public static function execute($params = [])
     {
+        // --- Performance instrumentation -------------------------------------
+        // Wall-clock + DB usage for this processing run. Grep the log for
+        // "[TIMESHEET-PROCESS]" to see timing breakdowns.
+        $tStart = microtime(true);
+        $queryCount = 0;
+        $queryTimeMs = 0.0;
+        DB::listen(function ($q) use (&$queryCount, &$queryTimeMs) {
+            $queryCount++;
+            $queryTimeMs += $q->time; // milliseconds
+        });
+        // ---------------------------------------------------------------------
+
         $empIds = $params['emp_ids'] ?? [];
         $periodParams = $params['period'] ?? [];
 
         if (empty($empIds)) {
             throw new Exception("No employees specified for processing.");
         }
+
+        Log::info('[TIMESHEET-PROCESS] Start', [
+            'requested' => count($empIds),
+        ]);
 
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($periodParams);
         if (!$cutoff_period || empty($cutoff_period['id'])) {
@@ -32,6 +49,8 @@ class ProcessTimesheetsHandler extends Handler
         }
 
         $periodId = $cutoff_period['id'];
+
+        $tSetup = microtime(true);
 
         // Fetch active accounts matching empIds
         $employees = AccountDetailVW::whereIn('empid', $empIds)
@@ -53,16 +72,30 @@ class ProcessTimesheetsHandler extends Handler
             ->get()
             ->keyBy('idacct');
 
+        // Period-scoped data (holidays + prior period) is identical for every
+        // employee in this cutoff — resolve it once instead of per iteration.
+        $sharedPeriodData = HandleTimesheet::buildSharedPeriodData($cutoff_period);
+
+        $setupMs = round((microtime(true) - $tSetup) * 1000);
+
+        // Per-run counters/timings for the summary log.
+        $processed = 0;
+        $skippedLocked = 0;
+        $empTimings = []; // empid => ms spent calculating+saving
+
         // 3. Process inside a DB transaction to speed up disk commits
-        DB::transaction(function () use ($employees, $lockedEmployeeIds, $cutoff_period, $periodId, $existingSummaries) {
+        DB::transaction(function () use ($employees, $lockedEmployeeIds, $cutoff_period, $periodId, $existingSummaries, $sharedPeriodData, &$processed, &$skippedLocked, &$empTimings) {
             foreach ($employees as $employee) {
                 if (in_array($employee->id, $lockedEmployeeIds)) {
                     // Skip locked employee timesheets
+                    $skippedLocked++;
                     continue;
                 }
 
+                $tEmp = microtime(true);
+
                 // Calculate details using existing HandleTimesheet details routine
-                $timesheetDetails = HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
+                $timesheetDetails = HandleTimesheet::timesheet_details($cutoff_period, $employee->empid, $sharedPeriodData);
 
                 if (empty($timesheetDetails) || empty($timesheetDetails['grandtotal'])) {
                     continue;
@@ -123,8 +156,29 @@ class ProcessTimesheetsHandler extends Handler
                         'is_carryover' => (int) ($lb['is_carryover'] ?? 0),
                     ]);
                 }
+
+                $empTimings[$employee->empid] = round((microtime(true) - $tEmp) * 1000);
+                $processed++;
             }
         });
+
+        // --- Summary log -----------------------------------------------------
+        $totalMs = round((microtime(true) - $tStart) * 1000);
+        arsort($empTimings); // slowest first
+        $slowest = array_slice($empTimings, 0, 3, true);
+
+        Log::info('[TIMESHEET-PROCESS] Done', [
+            'requested'      => count($empIds),
+            'processed'      => $processed,
+            'skipped_locked' => $skippedLocked,
+            'total_ms'       => $totalMs,
+            'setup_ms'       => $setupMs,
+            'avg_per_emp_ms' => $processed > 0 ? round(array_sum($empTimings) / $processed) : 0,
+            'slowest_emp_ms' => $slowest,   // [empid => ms] top 3
+            'db_queries'     => $queryCount,
+            'db_time_ms'     => round($queryTimeMs),
+        ]);
+        // ---------------------------------------------------------------------
 
         return true;
     }
