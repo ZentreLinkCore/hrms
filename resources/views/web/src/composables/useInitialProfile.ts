@@ -1,5 +1,5 @@
 export function useInitialProfile() {
-    const getInitials = (fullname) => {
+    const getInitials = (fullname: string): string => {
         if (!fullname) return "";
         const names = fullname.split(" ").filter((n) => n.length > 0);
         if (names.length === 0) return "";
@@ -13,7 +13,7 @@ export function useInitialProfile() {
         return `${firstInitial}${lastInitial}`;
     };
 
-    const getProfileImage = (profile) => {
+    const getProfileImage = (profile: string | null): string => {
         if (!profile) return '/assets/images/profile/default.webp';
         if (profile.startsWith('http://') || profile.startsWith('https://') || profile.startsWith('/') || profile.startsWith('data:')) {
             return profile;
@@ -21,7 +21,7 @@ export function useInitialProfile() {
         return `/assets/images/profile/${profile}`;
     };
 
-    const hasCustomProfile = (profile) => {
+    const hasCustomProfile = (profile: string | null): boolean => {
         if (!profile) return false;
         const resolved = profile.toLowerCase();
         return resolved !== 'default.webp' && resolved !== '/assets/images/profile/default.webp';

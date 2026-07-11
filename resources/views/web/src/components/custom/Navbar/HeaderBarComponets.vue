@@ -172,7 +172,7 @@ import { useAuthStore } from '@/app/store'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
 import { getEcho } from '@/app/echo'
-import { debounce } from '@/src/utils/debounce.js'
+import { debounce } from '@/src/utils/debounce'
 
 const router = useRouter()
 

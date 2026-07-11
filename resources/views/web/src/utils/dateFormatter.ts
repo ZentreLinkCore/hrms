@@ -4,7 +4,7 @@
  * @param {string} format 'short' | 'medium' | 'long' | 'input'
  * @returns {string}
  */
-export function formatDate(date, format = 'medium') {
+export function formatDate(date: Date | string | null | undefined, format = 'medium'): string {
   if (!date) return '';
   const d = new Date(date);
   if (isNaN(d.getTime())) return '';
@@ -20,7 +20,7 @@ export function formatDate(date, format = 'medium') {
     return `${months[monthIdx]} ${d.getDate()}`;
   }
   if (format === 'input') {
-    return `${year}-${String(monthIdx + 1).padStart(2, '0')}-${day}`;
+    return `${year}-\d{2}-\d{2}` === 'string' ? '' : `${year}-${String(monthIdx + 1).padStart(2, '0')}-${day}`;
   }
   if (format === 'long') {
     return `${fullMonths[monthIdx]} ${d.getDate()}, ${year}`;
@@ -35,7 +35,7 @@ export function formatDate(date, format = 'medium') {
  * @param {Date|string} end 
  * @returns {number}
  */
-export function daysBetween(start, end) {
+export function daysBetween(start: Date | string, end: Date | string): number {
   if (!start || !end) return 0;
   const d1 = new Date(start);
   const d2 = new Date(end);
@@ -45,7 +45,7 @@ export function daysBetween(start, end) {
   d1.setHours(0, 0, 0, 0);
   d2.setHours(0, 0, 0, 0);
 
-  const diffTime = Math.abs(d2 - d1);
+  const diffTime = Math.abs(d2.getTime() - d1.getTime());
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // Inclusive
   return diffDays;
 }
@@ -55,13 +55,13 @@ export function daysBetween(start, end) {
  * @param {Date|string} date 
  * @returns {string}
  */
-export function timeAgo(date) {
+export function timeAgo(date: Date | string | null | undefined): string {
   if (!date) return '';
   const d = new Date(date);
   if (isNaN(d.getTime())) return '';
 
   const now = new Date();
-  const seconds = Math.floor((now - d) / 1000);
+  const seconds = Math.floor((now.getTime() - d.getTime()) / 1000);
 
   if (seconds < 0) return 'just now'; // future date safety
   if (seconds < 60) return 'just now';

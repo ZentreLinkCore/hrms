@@ -1,6 +1,8 @@
-export const printContent = (elementId) => {
+export const printContent = (elementId: string): void => {
     const printContent = document.getElementById(elementId);
+    if (!printContent) return;
     const newWindow = window.open('', '', 'width=1000,height=700');
+    if (!newWindow) return;
     const style = document.querySelector('style')?.outerHTML || '';
     const link = document.querySelector('link')?.outerHTML || '';
 

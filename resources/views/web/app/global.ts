@@ -2,23 +2,23 @@ import '@/app/axios/axiosInterceptors';
 import Swal from 'sweetalert2';
 import $ from 'jquery';
 import * as XLSX from "xlsx";
-import { startInactivityTimer, resetInactivityTimer, stopInactivityTimer } from '@/app/security/inactivity.js';
+import { startInactivityTimer, resetInactivityTimer } from '@/app/security/inactivity';
 
 const appElement = document.getElementById('app');
 if (appElement) {
     appElement.removeAttribute('aria-hidden');
 }
 
-window.Swal = Swal;
-window.$ = $;
-window.jQuery = $;
-window.XLSX = XLSX;
+(window as any).Swal = Swal;
+(window as any).$ = $;
+(window as any).jQuery = $;
+(window as any).XLSX = XLSX;
 
 // Start the inactivity timer when the app loads
 startInactivityTimer();
 
 // Throttle function to prevent excessive timer resets
-let throttleTimeout;
+let throttleTimeout: NodeJS.Timeout | null = null;
 function throttledResetTimer() {
     if (!throttleTimeout) {
         throttleTimeout = setTimeout(() => {

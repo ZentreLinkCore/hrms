@@ -56,8 +56,8 @@ export function useTimesheetClosing() {
 
     onMounted(() => {
         if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from;
-            period.value.period_end = route.query.to;
+            period.value.period_start = route.query.from as string;
+            period.value.period_end = route.query.to as string;
         }
         const sdate = period.value.period_start;
         const edate = period.value.period_end;

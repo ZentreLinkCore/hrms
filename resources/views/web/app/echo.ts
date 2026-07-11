@@ -1,51 +1,39 @@
-/**
- * echo.js — Laravel Echo + Reverb WebSocket singleton
- *
- * Import this ONCE at app bootstrap (main.js or global.js).
- * Exposes window.Echo as a global singleton.
- *
- * Usage anywhere in the app:
- *   import { getEcho } from '@/app/echo';
- *   const echo = getEcho();
- *   echo.private('conversation.5').listen('.MessageSent', handler);
- */
-
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
 // Pusher-js is the WebSocket adapter used by Reverb
-window.Pusher = Pusher;
+(window as any).Pusher = Pusher;
 
-let echoInstance = null;
+let echoInstance: Echo | null = null;
 
-export function getEcho() {
+export function getEcho(): Echo {
     if (echoInstance) return echoInstance;
 
     const broadcaster = import.meta.env.VITE_BROADCAST_CONNECTION ?? 'reverb';
 
-    const echoConfig = {
+    const echoConfig: any = {
         // Attach Bearer token from localStorage for channel authorization
-        authorizer: (channel) => ({
-            authorize: (socketId, callback) => {
+        authorizer: (channel: { name: string }) => ({
+            authorize: (socketId: string, callback: (error: boolean, data: any) => void) => {
                 const access = (() => {
                     try {
                         const raw = localStorage.getItem('access');
                         if (!raw) return null;
                         // eslint-disable-next-line no-undef
-                        return window.__decryptAccess ? window.__decryptAccess(raw) : JSON.parse(atob(raw));
+                        return (window as any).__decryptAccess ? (window as any).__decryptAccess(raw) : JSON.parse(atob(raw));
                     } catch { return null; }
                 })();
 
                 const token = access?.token ?? null;
 
-                window.http.post('/api/broadcasting/auth', {
+                (window as any).http.post('/api/broadcasting/auth', {
                     socket_id: socketId,
                     channel_name: channel.name,
                 }, {
                     headers: token ? { Authorization: `Bearer ${token}` } : {},
-                }).then(res => {
+                }).then((res: any) => {
                     callback(false, res.data);
-                }).catch(err => {
+                }).catch((err: any) => {
                     callback(true, err);
                 });
             }
@@ -78,7 +66,7 @@ export function getEcho() {
 /**
  * Call this during logout to cleanly disconnect WebSocket.
  */
-export function destroyEcho() {
+export function destroyEcho(): void {
     if (echoInstance) {
         echoInstance.disconnect();
         echoInstance = null;

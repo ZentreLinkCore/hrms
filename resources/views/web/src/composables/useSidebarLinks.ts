@@ -1,7 +1,23 @@
 import { ref } from 'vue';
 
+export interface SidebarItem {
+  name: string;
+  icon?: string;
+  route?: string;
+  id?: string;
+  routePrefix?: string;
+  startsWith?: string;
+  children?: { name: string; route: string }[];
+}
+
+export interface SidebarMenuSection {
+  name: string;
+  condition?: (user: any) => boolean;
+  items: SidebarItem[];
+}
+
 export function useSidebarLinks() {
-  const sidebarLinks = ref({
+  const sidebarLinks = ref<Record<string, { menu: SidebarMenuSection[] }>>({
     employee: {
       menu: [
         {
@@ -18,7 +34,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true,
+          condition: (user: any) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu",
@@ -74,7 +90,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true,
+          condition: (user: any) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu", icon: "fas fa-check-circle",
@@ -134,7 +150,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true,
+          condition: (user: any) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu",
@@ -210,7 +226,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true,
+          condition: (user: any) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu", icon: "fas fa-check-circle",
@@ -274,7 +290,7 @@ export function useSidebarLinks() {
         },
         {
           name: "Approvals List",
-          condition: (user) => user?.approver === true,
+          condition: (user: any) => user?.approver === true,
           items: [
             {
               name: "Approvers Menu", icon: "fas fa-check-circle",
@@ -362,14 +378,14 @@ export function useSidebarLinks() {
         {
           name: "Main",
           items: [
-            { name: "Dashboard", icon: "fas fa-home", route: "/admin/dashboard", pageKey: "dashboard" },
+            { name: "Dashboard", icon: "fas fa-home", route: "/admin/dashboard" },
           ]
         },
         {
           name: "Development",
           items: [
-            { name: "Components", icon: "fas fa-code", route: "/admin/examples", pageKey: "components" },
-            { name: "Database Migrations", icon: "fas fa-database", route: "/admin/migrations", pageKey: "migrations" },
+            { name: "Components", icon: "fas fa-code", route: "/admin/examples" },
+            { name: "Database Migrations", icon: "fas fa-database", route: "/admin/migrations" },
           ]
         }
       ]

@@ -12,7 +12,13 @@ export function useUndertime() {
     const employees = ref<UndertimeItem[]>([]);
     const isLoading = ref<boolean>(false);
     const selectedCutoffPeriod = ref<UndertimeItem[]>([]);
-    const period = ref({
+    const period = ref<{
+        id?: number | string;
+        period_start: string;
+        period_end: string;
+        check_period_flag?: boolean;
+        [key: string]: any;
+    }>({
         period_start: "2026-06-16",
         period_end: "2026-06-30",
         check_period_flag: true
@@ -74,8 +80,8 @@ export function useUndertime() {
 
     onMounted(() => {
         if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from;
-            period.value.period_end = route.query.to;
+            period.value.period_start = route.query.from as string;
+            period.value.period_end = route.query.to as string;
         }
         
         const sdate = period.value.period_start;

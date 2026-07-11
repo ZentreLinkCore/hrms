@@ -1,3 +1,5 @@
+import http from "@/app/axios/axiosInstance";
+
 export function useMessagesApi() {
   return {
     getConversations: async () => {
@@ -5,14 +7,14 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    getMessages: async (conversationId, sinceId = null) => {
+    getMessages: async (conversationId: any, sinceId = null) => {
       const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages`, {
         params: sinceId !== null ? { since_id: sinceId } : {}
       });
       return response.data;
     },
 
-    sendMessage: async (conversationId, text, replyTo = null, attachments = []) => {
+    sendMessage: async (conversationId: any, text: any, replyTo = null, attachments = []) => {
       const response = await http.post(`api/employee/messages/conversations/${conversationId}/messages`, {
         text,
         reply_to: replyTo,
@@ -21,7 +23,7 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    sendTypingEvent: async (conversationId) => {
+    sendTypingEvent: async (conversationId: any) => {
       const response = await http.post(`api/employee/messages/conversations/${conversationId}/typing`);
       return response.data;
     },
@@ -31,14 +33,14 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    createConversation: async (recipientId) => {
+    createConversation: async (recipientId: any) => {
       const response = await http.post("api/employee/messages/conversations", {
         recipient_id: recipientId
       });
       return response.data;
     },
 
-    getEmployeeProfile: async (employeeId) => {
+    getEmployeeProfile: async (employeeId: any) => {
       const response = await http.get(`api/employee/messages/employee-profile/${employeeId}`);
       return response.data;
     },
@@ -47,7 +49,7 @@ export function useMessagesApi() {
      * Toggle a reaction emoji on a message.
      * Returns the full updated reactions array (with reactors) from the server.
      */
-    toggleReaction: async (conversationId, messageId, emoji) => {
+    toggleReaction: async (conversationId: any, messageId: any, emoji: any) => {
       const response = await http.post(
         `api/employee/messages/conversations/${conversationId}/messages/${messageId}/reactions`,
         { emoji }
@@ -55,12 +57,12 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    markConversationAsRead: async (conversationId) => {
+    markConversationAsRead: async (conversationId: any) => {
       const response = await http.post(`api/employee/messages/conversations/${conversationId}/read`);
       return response.data;
     },
 
-    askAIAssistant: async (query) => {
+    askAIAssistant: async (query: any) => {
       // Retained as placeholder/mock fallback
       await new Promise(resolve => setTimeout(resolve, 800));
       return {

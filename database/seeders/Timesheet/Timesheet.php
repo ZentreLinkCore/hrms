@@ -62,14 +62,16 @@ class Timesheet extends Seeder
         $appObtRecords = [];
         $payPeriodId = $payPeriod ? $payPeriod->id : 1;
 
+        $jobs = AccountJob::leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
+            ->select('accountjob.idacct', 'shift.stime', 'shift.ftime', 'shift.id as shiftid', 'shift.shiftmon', 'shift.shifttue', 'shift.shiftwed', 'shift.shiftthu', 'shift.shiftfri', 'shift.shiftsat', 'shift.shiftsun')
+            ->get()
+            ->keyBy('idacct');
+
         foreach ($accounts as $acct) {
             foreach ($dates as $dateStr) {
                 $d = is_string($dateStr) ? Carbon::parse($dateStr) : $dateStr;
                 // determine employee assigned shift (wshift) and fallback
-                $job = AccountJob::where('idacct', $acct->id)
-                    ->leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
-                    ->select('shift.stime', 'shift.ftime', 'shift.id as shiftid', 'shift.shiftmon', 'shift.shifttue', 'shift.shiftwed', 'shift.shiftthu', 'shift.shiftfri', 'shift.shiftsat', 'shift.shiftsun')
-                    ->first();
+                $job = $jobs->get($acct->id);
 
                 $shiftId = $job->shiftid ?? 86;
                 $shiftStart = $job->stime ?? '08:00:00';

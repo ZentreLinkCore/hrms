@@ -1,7 +1,8 @@
+import { Directive } from 'vue';
 import * as bootstrap from "bootstrap";
 
-export default {
-  mounted(el) {
+const offcanvasBack: Directive = {
+  mounted(el: any) {
     const offcanvas = bootstrap.Offcanvas.getOrCreateInstance(el);
 
     const onShow = () => {
@@ -31,10 +32,12 @@ export default {
     // Save for cleanup
     el._offcanvasHandlers = { onShow, onHide, onPop };
   },
-  unmounted(el) {
+  unmounted(el: any) {
     const { onShow, onHide, onPop } = el._offcanvasHandlers || {};
     if (onShow) el.removeEventListener("shown.bs.offcanvas", onShow);
     if (onHide) el.removeEventListener("hidden.bs.offcanvas", onHide);
     if (onPop) window.removeEventListener("popstate", onPop);
   }
 };
+
+export default offcanvasBack;

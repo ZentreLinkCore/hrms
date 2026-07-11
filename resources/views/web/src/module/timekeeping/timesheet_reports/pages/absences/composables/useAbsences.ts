@@ -12,7 +12,13 @@ export function useAbsences() {
     const employees = ref<AbsencesItem[]>([]);
     const isLoading = ref<boolean>(false);
     const selectedCutoffPeriod = ref<AbsencesItem[]>([]);
-    const period = ref({
+    const period = ref<{
+        id?: number | string;
+        period_start: string;
+        period_end: string;
+        check_period_flag?: boolean;
+        [key: string]: any;
+    }>({
         period_start: "2026-06-16",
         period_end: "2026-06-30",
         check_period_flag: true
@@ -74,8 +80,8 @@ export function useAbsences() {
 
     onMounted(() => {
         if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from;
-            period.value.period_end = route.query.to;
+            period.value.period_start = route.query.from as string;
+            period.value.period_end = route.query.to as string;
         }
         
         const sdate = period.value.period_start;
@@ -173,7 +179,7 @@ export function useAbsences() {
     const leaveTypes = computed(() => {
         const seen = new Map();
         filteredEmployees.value.forEach(emp => {
-            (emp.leave_breakdown || []).forEach(lb => {
+            (emp.leave_breakdown || []).forEach((lb: { idleave: any; leave_alias: any; leave_type: any; }) => {
                 const key = lb.idleave ?? lb.leave_alias;
                 if (key && !seen.has(key)) {
                     seen.set(key, {

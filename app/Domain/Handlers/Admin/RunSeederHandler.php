@@ -25,6 +25,10 @@ class RunSeederHandler extends Handler
             throw new \Exception('Unauthorized', 403);
         }
 
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
         $class = $params['class'] ?? 'DatabaseSeeder';
 
         // Safety: Validate class name has only valid characters to prevent injection

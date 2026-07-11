@@ -18,7 +18,7 @@ export function useToggleMenu() {
 
       // Hover effect when collapsed
       ["mouseenter", "mouseleave"].forEach((event) => {
-        navbarHover.addEventListener(event, () => {
+        navbarHover!.addEventListener(event, () => {
           if (htmlElement.classList.contains("navbar-vertical-collapsed")) {
             htmlElement.classList.toggle(
               "navbar-vertical-collapsed-hover",

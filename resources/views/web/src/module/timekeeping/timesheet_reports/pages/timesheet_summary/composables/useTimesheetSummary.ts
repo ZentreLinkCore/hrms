@@ -13,7 +13,13 @@ export function useTimesheetSummary() {
     const employees = ref<TimesheetSummaryItem[]>([]);
     const isLoading = ref<boolean>(false);
     const selectedCutoffPeriod = ref<TimesheetSummaryItem[]>([]);
-    const period = ref({
+    const period = ref<{
+        id?: number | string;
+        period_start: string;
+        period_end: string;
+        check_period_flag?: boolean;
+        [key: string]: any;
+    }>({
         period_start: "2026-06-16",
         period_end: "2026-06-30",
         check_period_flag: true
@@ -49,7 +55,7 @@ export function useTimesheetSummary() {
             const res = await apiRequest.getProcessedSummaries(queryParams);
             // Timesheet Summary shows all Processed or Locked employees
             const roster = res.employees || [];
-            employees.value = roster.filter(e => e.processing_status === "Processed" || e.processing_status === "Locked");
+            employees.value = roster.filter((e: { processing_status: string; }) => e.processing_status === "Processed" || e.processing_status === "Locked");
 
             if (res.period) {
                 period.value = res.period;
@@ -70,8 +76,8 @@ export function useTimesheetSummary() {
 
     onMounted(() => {
         if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from;
-            period.value.period_end = route.query.to;
+            period.value.period_start = route.query.from as string;
+            period.value.period_end = route.query.to as string;
         }
         
         const sdate = period.value.period_start;
@@ -179,7 +185,7 @@ export function useTimesheetSummary() {
     const leaveTypes = computed(() => {
         const seen = new Map();
         filteredEmployees.value.forEach(emp => {
-            (emp.leave_breakdown || []).forEach(lb => {
+            (emp.leave_breakdown || []).forEach((lb: { idleave: any; leave_alias: any; leave_type: any; }) => {
                 const key = lb.idleave ?? lb.leave_alias;
                 if (key && !seen.has(key)) {
                     seen.set(key, {

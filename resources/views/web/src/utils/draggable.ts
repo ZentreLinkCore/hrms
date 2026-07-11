@@ -1,11 +1,11 @@
-const makeDraggable = (modal) => {
+const makeDraggable = (modal: HTMLElement | null): void => {
     if (!modal) return;
-    const header = modal.querySelector('.draggable-header');
+    const header = modal.querySelector('.draggable-header') as HTMLElement | null;
     if (!header) return;
     let isDragging = false;
-    let startX, startY, initialX, initialY;
+    let startX = 0, startY = 0, initialX = 0, initialY = 0;
 
-    header.addEventListener('mousedown', (e) => {
+    header.addEventListener('mousedown', (e: MouseEvent) => {
         isDragging = true;
         startX = e.clientX;
         startY = e.clientY;
@@ -13,7 +13,7 @@ const makeDraggable = (modal) => {
         initialY = modal.getBoundingClientRect().top;
     });
 
-    document.addEventListener('mousemove', (e) => {
+    document.addEventListener('mousemove', (e: MouseEvent) => {
         if (isDragging) {
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;

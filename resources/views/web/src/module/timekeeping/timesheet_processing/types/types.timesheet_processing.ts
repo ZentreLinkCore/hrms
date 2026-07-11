@@ -16,3 +16,12 @@ export interface ApiResponse<T> {
   message?: string;
   data: T;
 }
+
+export interface TimesheetPeriod {
+  id?: number | string;
+  period_start: string;
+  period_end: string;
+  check_period_flag?: boolean;
+  [key: string]: any;
+}
+

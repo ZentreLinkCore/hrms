@@ -2,19 +2,20 @@ import { ref, reactive, computed, inject, onMounted, watch } from 'vue';
 import { format, parse, parseISO } from 'date-fns';
 import { useTimesheetDetailsApi } from '../api/timesheet_details.api';
 import { STATUS_CONFIG } from '@/src/utils/constants';
+import type { TimesheetParams, EmployeeApplication, TimesheetRecord } from '../types/types.timesheet_details';
 
 export function useEmployeeTimesheet() {
     // Get the current user
-    const user = inject('user');
+    const user = inject<any>('user');
     
     // API request composable
     const apiRequest = useTimesheetDetailsApi();
     
     // State
     const isLoading = ref(false);
-    const timesheet = ref({});
-    const period = ref(null);
-    const selectedCutoffPeriod = ref([]);
+    const timesheet = ref<any>({});
+    const period = ref<{ period_start: string; period_end: string } | null>(null);
+    const selectedCutoffPeriod = ref<Date[]>([]);
     
     // Summary data (aligned with TimesheetDetailsTable tfoot)
     const summary = reactive({
@@ -30,10 +31,10 @@ export function useEmployeeTimesheet() {
     });
     
     // Timesheet records
-    const timesheetRecords = ref([]);
+    const timesheetRecords = ref<TimesheetRecord[]>([]);
     
     // Applications data
-    const applications = ref([]);
+    const applications = ref<EmployeeApplication[]>([]);
     
     // Computed: Current period display string
     const currentPeriod = computed(() => {
@@ -46,7 +47,7 @@ export function useEmployeeTimesheet() {
     });
     
     // Fetch timesheet details from backend
-    async function fetchTimesheetDetails(params = {}) {
+    async function fetchTimesheetDetails(params: TimesheetParams = {}) {
         isLoading.value = true;
         try {
             // Use the logged-in user's empid if not provided
@@ -75,7 +76,7 @@ export function useEmployeeTimesheet() {
             
             // Map timesheet records to mobile format
             if (data.timesheets?.timesheet_records) {
-                timesheetRecords.value = data.timesheets.timesheet_records.map(record => mapTimesheetRecord(record));
+                timesheetRecords.value = data.timesheets.timesheet_records.map((record: any) => mapTimesheetRecord(record));
             }
             
             // Update summary from grandtotal
@@ -94,7 +95,7 @@ export function useEmployeeTimesheet() {
     }
     
     // Map a single timesheet record to mobile format
-    function mapTimesheetRecord(record) {
+    function mapTimesheetRecord(record: { date: string; dayname: any; daynum: any; monthstr: any; status: any; shift: any; whrs: { hrs: any; }; timein: any; timeout: any; acthrs: { hrs: any; }; excess: { hrs: any; }; late: { hrs: any; }; ut: { hrs: any; }; np: { hrs: any; }; npot: { hrs: any; }; ot: { hrs: any; }; absent: any; application: any; }) {
         const dateObj = record.date ? parseISO(record.date) : new Date();
         
         return {
@@ -120,7 +121,7 @@ export function useEmployeeTimesheet() {
     }
     
     // Update summary from backend grandtotal
-    function updateSummary(grandtotal) {
+    function updateSummary(grandtotal: { reghrs: string; acthrs: string; excess: string; late: string; ut: string; np: string; npot: string; ot: string; absent: string; }) {
         summary.shiftHours = grandtotal.reghrs || '-';
         summary.actualHours = grandtotal.acthrs || '-';
         summary.excess = grandtotal.excess || '-';
@@ -133,10 +134,10 @@ export function useEmployeeTimesheet() {
     }
     
     // Extract applications from timesheet records
-    function extractApplications(records) {
-        const apps = [];
+    function extractApplications(records: any[]) {
+        const apps: EmployeeApplication[] = [];
         
-        records.forEach(record => {
+        records.forEach((record: { application: any; }) => {
             const app = record.application;
             if (!app) return;
             
@@ -217,7 +218,7 @@ export function useEmployeeTimesheet() {
     }
     
     // Helper: Format date for application display
-    function formatAppDate(dateStr) {
+    function formatAppDate(dateStr: string) {
         if (!dateStr) return '-';
         try {
             const date = parseISO(dateStr);
@@ -228,7 +229,7 @@ export function useEmployeeTimesheet() {
     }
     
     // Helper: Format time from HH:mm:ss to hh:mm a
-    function formatTime(timeStr) {
+    function formatTime(timeStr: string) {
         if (!timeStr) return '-';
         try {
             const time = parse(timeStr, 'HH:mm:ss', new Date());
@@ -239,7 +240,7 @@ export function useEmployeeTimesheet() {
     }
     
     // Change period
-    async function changePeriod(params) {
+    async function changePeriod(params: TimesheetParams) {
         await fetchTimesheetDetails({
             from: params.from,
             to: params.to

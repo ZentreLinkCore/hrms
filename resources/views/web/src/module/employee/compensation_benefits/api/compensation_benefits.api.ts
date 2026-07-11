@@ -89,7 +89,7 @@ export function useCompensationBenefitsApi() {
       };
     },
 
-    submitClaim: async (formData) => {
+    submitClaim: async (formData: any) => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       return {
         success: true,

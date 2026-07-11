@@ -60,7 +60,7 @@ class GetMigrationsAndSeedersQuery extends Query
                 'name' => $name,
                 'status' => $isApplied ? 'applied' : 'pending',
                 'batch' => $isApplied ? (int) $applied[$name] : null,
-                'path' => str_replace(base_path() . '/', '', $path),
+                'path' => str_replace(base_path() . DIRECTORY_SEPARATOR, '', $path),
             ];
         }
 
@@ -79,14 +79,16 @@ class GetMigrationsAndSeedersQuery extends Query
             foreach ($iterator as $file) {
                 if ($file->isFile() && $file->getExtension() === 'php') {
                     $filename = basename($file->getFilename(), '.php');
-                    $relativePath = str_replace(database_path('seeders') . '/', '', $file->getPathname());
+                    $normalizedPath = str_replace('\\', '/', $file->getPathname());
+                    $normalizedSeedersPath = str_replace('\\', '/', database_path('seeders') . '/');
+                    $relativePath = str_replace($normalizedSeedersPath, '', $normalizedPath);
                     $relativePath = str_replace('.php', '', $relativePath);
                     $fqcn = 'Database\\Seeders\\' . str_replace('/', '\\', $relativePath);
 
                     $seeders[] = [
                         'name' => $filename,
                         'class' => $fqcn,
-                        'path' => str_replace(base_path() . '/', '', $file->getPathname()),
+                        'path' => str_replace(base_path() . DIRECTORY_SEPARATOR, '', $file->getPathname()),
                     ];
                 }
             }

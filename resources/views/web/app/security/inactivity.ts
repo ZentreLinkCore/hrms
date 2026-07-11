@@ -1,9 +1,8 @@
-import router from '@/app/routes';
 import { useAuthStore } from '@/app/store';
 import { clearCache } from '@/app/cache';
 
-let logoutTimer;
-let checkTimer;
+let logoutTimer: NodeJS.Timeout | null = null;
+let checkTimer: NodeJS.Timeout | null = null;
 let isActive = false;
 const LAST_ACTIVITY_KEY = 'lastActivityTimestamp';
 const INACTIVITY_DURATION_KEY = 'inactivityDuration';
@@ -27,8 +26,8 @@ function checkInactivity() {
 }
 
 export function startInactivityTimer(duration = 30 * 60 * 1000) { // 30 minutes
-  clearTimeout(logoutTimer);
-  clearInterval(checkTimer);
+  if (logoutTimer) clearTimeout(logoutTimer);
+  if (checkTimer) clearInterval(checkTimer);
   isActive = true;
   
   // Store the duration for cross-tab checking
@@ -67,7 +66,7 @@ export function resetInactivityTimer(duration = 30 * 60 * 1000) { // 30 minutes
   // Update the last activity timestamp
   updateLastActivity();
   
-  clearTimeout(logoutTimer);
+  if (logoutTimer) clearTimeout(logoutTimer);
   logoutTimer = setTimeout(() => {
     if (isActive) {
       performLogout();
@@ -76,8 +75,8 @@ export function resetInactivityTimer(duration = 30 * 60 * 1000) { // 30 minutes
 }
 
 export function stopInactivityTimer() {
-  clearTimeout(logoutTimer);
-  clearInterval(checkTimer);
+  if (logoutTimer) clearTimeout(logoutTimer);
+  if (checkTimer) clearInterval(checkTimer);
   isActive = false;
   localStorage.removeItem(LAST_ACTIVITY_KEY);
   localStorage.removeItem(INACTIVITY_DURATION_KEY);

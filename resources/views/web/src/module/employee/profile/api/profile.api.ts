@@ -1,3 +1,5 @@
+import http from "@/app/axios/axiosInstance";
+
 export function useProfileApi() {
   return {
     /**
@@ -13,7 +15,7 @@ export function useProfileApi() {
      * POST api/employee/uploadProfileImage
      * Expects: FormData with `pic` field
      */
-    updateProfileImage: async (formData) => {
+    updateProfileImage: async (formData: any) => {
       const response = await http.post("api/employee/uploadProfileImage", formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
@@ -24,7 +26,7 @@ export function useProfileApi() {
      * POST api/employee/profileDetails
      * Expects: FormData with `changes`, `remarks`, and optional `file`
      */
-    submitChangeRequest: async (formData) => {
+    submitChangeRequest: async (formData: any) => {
       const response = await http.post("api/employee/profileDetails", formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });

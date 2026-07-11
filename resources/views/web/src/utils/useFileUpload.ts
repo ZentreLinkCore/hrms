@@ -5,7 +5,7 @@
  * @param {Object} params - Request parameters
  * @returns {FormData|Object} - FormData if file present, otherwise original params
  */
-export const prepareRequestData = (params) => {
+export const prepareRequestData = (params: Record<string, any>): FormData | Record<string, any> => {
   // Check if there's a file to upload
   if (params.file && params.file instanceof File) {
     const formData = new FormData();

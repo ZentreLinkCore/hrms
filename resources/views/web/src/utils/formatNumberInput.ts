@@ -1,6 +1,7 @@
-export function formatNumberInput(input) {
-    input.addEventListener("input", (e) => {
+export function formatNumberInput(input: HTMLInputElement): void {
+    input.addEventListener("input", () => {
         const { selectionStart } = input;
+        if (selectionStart === null) return;
 
         // remove all characters except digits and one dot
         let rawValue = input.value.replace(/[^0-9.]/g, "");
@@ -13,7 +14,7 @@ export function formatNumberInput(input) {
 
         // separate integer and decimal part
         let [integerPart, decimalPart] = rawValue.split(".");
-        integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ","); // add commas
+        integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ','); // add commas
         let formattedValue =
             decimalPart !== undefined ? `${integerPart}.${decimalPart}` : integerPart;
 

@@ -27,6 +27,6 @@
     </head>
     <body class="scrollbar">
         <div id="app"></div>
-        @vite('resources/views/web/main.js')
+        @vite('resources/views/web/main.ts')
     </body>
 </html>

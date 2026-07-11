@@ -20,6 +20,7 @@ import {
     STATUS_PENDING,
     TYPE_LABELS,
 } from "../utils/timekeeping_applications.utils";
+import Swal from "sweetalert2";
 
 export const useTimekeepingApplicationsStore = defineStore("employeeTimekeepingApplications", () => {
     const apiRequest = useTimekeepingApplicationsApi();
@@ -182,7 +183,7 @@ export const useTimekeepingApplicationsStore = defineStore("employeeTimekeepingA
             return;
         }
 
-        if ([APP_TYPES.CS, APP_TYPES.OBT, APP_TYPES.AA].includes(type)) {
+        if (([APP_TYPES.CS, APP_TYPES.OBT, APP_TYPES.AA] as EmployeeApplicationType[]).includes(type)) {
             showNewRequestForm.value = true;
             return;
         }

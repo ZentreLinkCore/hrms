@@ -6,11 +6,11 @@
  * @param {number} wait The number of milliseconds to throttle invocations to.
  * @returns {Function} Returns the new throttled function.
  */
-export function throttle(func, wait = 300) {
-  let timeout = null;
+export function throttle<T extends (...args: any[]) => any>(func: T, wait = 300) {
+  let timeout: NodeJS.Timeout | null = null;
   let previous = 0;
 
-  const throttled = function (...args) {
+  const throttled = function (this: any, ...args: Parameters<T>) {
     const now = Date.now();
     const remaining = wait - (now - previous);
     const context = this;

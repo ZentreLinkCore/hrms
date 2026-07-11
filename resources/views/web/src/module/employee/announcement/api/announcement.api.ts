@@ -1,6 +1,8 @@
+import type { AnnouncementItem } from "../types/types.announcement";
+
 export function useAnnouncementApi() {
   return {
-    getAnnouncements: async () => {
+    getAnnouncements: async (): Promise<{ data: AnnouncementItem[] }> => {
       // Return list of mock employee announcements
       return {
         data: [
@@ -137,7 +139,7 @@ export function useAnnouncementApi() {
       };
     },
 
-    markAsRead: async (id) => {
+    markAsRead: async (id: any) => {
       await new Promise(resolve => setTimeout(resolve, 300));
       return { success: true, id };
     },

@@ -5,8 +5,8 @@
  * @param {number} decimals Number of decimal places. Defaults to 2.
  * @returns {string} Formatted currency string.
  */
-export function formatCurrency(value, symbol = '₱', decimals = 2) {
-  const num = parseFloat(value);
+export function formatCurrency(value: number | string, symbol = '₱', decimals = 2): string {
+  const num = typeof value === 'string' ? parseFloat(value) : value;
   if (isNaN(num)) return `${symbol}0.00`;
 
   const formatted = num.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -15,10 +15,10 @@ export function formatCurrency(value, symbol = '₱', decimals = 2) {
 
 /**
  * Parses a currency string back to a float number.
- * @param {string} value Formatted currency string.
+ * @param {string|number} value Formatted currency string.
  * @returns {number} Float representation of currency.
  */
-export function parseCurrency(value) {
+export function parseCurrency(value: string | number): number {
   if (typeof value === 'number') return value;
   if (!value) return 0;
   const clean = value.replace(/[^0-9.-]+/g, '');

@@ -1,5 +1,5 @@
-import { sub } from "date-fns";
 import { prepareRequestData } from '@/src/utils/useFileUpload';
+import http from "@/app/axios/axiosInstance";
 
 export function useTimekeepingApplicationsApi() {
 
@@ -21,7 +21,10 @@ export function useTimekeepingApplicationsApi() {
       const response = await http.post("api/employee/submit_application", requestData);
       return response.data;
     },
-    cancelApplication: async (id, type) => {
+    cancelApplication: async (
+      id: string | number | { type: any; id: any } | null | undefined,
+      type?: any
+    ) => {
       if (typeof id === 'object' && id !== null) {
         type = id.type;
         id = id.id;
@@ -41,7 +44,7 @@ export function useTimekeepingApplicationsApi() {
       const response = await http.get("api/employee/application-status", { params });
       return response.data;
     },
-    getApplicationDetails: async (id, type) => {
+    getApplicationDetails: async (id: any, type: any) => {
       const response = await http.post("api/employee/application-details", { app_id: id, type });
       return response.data;
     },

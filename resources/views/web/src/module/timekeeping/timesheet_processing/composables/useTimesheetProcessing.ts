@@ -1,4 +1,4 @@
-import type { TimesheetProcessingItem, TimesheetProcessingFilters } from '../types/types.timesheet_processing';
+import type { TimesheetProcessingItem, TimesheetProcessingFilters, TimesheetPeriod } from '../types/types.timesheet_processing';
 import { onMounted, ref, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useTimesheetProcessingApi } from '../api/timesheet_processing.api';
@@ -12,15 +12,15 @@ export function useTimesheetProcessing() {
 
     const employees = ref<TimesheetProcessingItem[]>([]);
     const isLoading = ref<boolean>(false);
-    const selectedCutoffPeriod = ref<TimesheetProcessingItem[]>([]);
-    const period = ref({
+    const selectedCutoffPeriod = ref<Date[]>([]);
+    const period = ref<TimesheetPeriod>({
         period_start: "2026-06-16",
         period_end: "2026-06-30",
         check_period_flag: true
     });
 
     // Selection
-    const selectedEmpIds = ref<TimesheetProcessingItem[]>([]);
+    const selectedEmpIds = ref<(string | number)[]>([]);
 
     // Filter refs
     const searchQuery = ref("");
@@ -41,7 +41,7 @@ export function useTimesheetProcessing() {
     // Processing modal refs
     const isProcessingActive = ref<boolean>(false);
     const processingProgress = ref(0);
-    const processingLogs = ref<TimesheetProcessingItem[]>([]);
+    const processingLogs = ref<string[]>([]);
     const processingSuccess = ref<boolean>(false);
     const isPeriodLocked = ref<boolean>(false);
 
@@ -87,8 +87,8 @@ export function useTimesheetProcessing() {
 
     onMounted(() => {
         if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from;
-            period.value.period_end = route.query.to;
+            period.value.period_start = route.query.from as string;
+            period.value.period_end = route.query.to as string;
         }
         // Initialize cutoff period dates based on period ref
         const sdate = period.value.period_start;
@@ -196,7 +196,7 @@ export function useTimesheetProcessing() {
     }
 
     // Process actions with batch chunking (by 10)
-    async function processSelectedTimesheets(empIds) {
+    async function processSelectedTimesheets(empIds: string | any[]) {
         if (!empIds || empIds.length === 0) return;
 
         isProcessingActive.value = true;
@@ -259,7 +259,7 @@ export function useTimesheetProcessing() {
     }
 
     // Lock actions
-    async function toggleLockStatus(empIds, isLocked) {
+    async function toggleLockStatus(empIds: any, isLocked: any) {
         isLoading.value = true;
         try {
             await apiRequest.toggleLockStatus(empIds, isLocked);

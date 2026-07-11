@@ -1,6 +1,6 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 
-const isMobile = ref(window.innerWidth <= 768);
+const isMobile = ref<boolean>(window.innerWidth <= 768);
 
 function useDevice() {
   const updateWidth = () => {

@@ -212,7 +212,7 @@ router.beforeEach(async (to, _from, next) => {
             }
         }
 
-        if (Array.isArray(to.meta.roles) && !to.meta.roles.includes(userRole)) {
+        if (Array.isArray(to.meta.roles) && (userRole === null || !to.meta.roles.includes(userRole))) {
             const portalAccessKey = "portalAccess";
             let portalAccess = getFromCache(portalAccessKey);
 
@@ -245,7 +245,7 @@ router.beforeEach(async (to, _from, next) => {
             7: "admin_dashboard",
         };
 
-        const redirectTo = dashboardRoutes[userRole];
+        const redirectTo = userRole !== null ? dashboardRoutes[userRole] : undefined;
         if (redirectTo) {
             return next({ name: redirectTo });
         }

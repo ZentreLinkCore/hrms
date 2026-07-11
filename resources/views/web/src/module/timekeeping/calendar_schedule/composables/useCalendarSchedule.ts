@@ -66,7 +66,7 @@ export function useCalendarSchedule() {
     }
   }
 
-  function selectDay(day) {
+  function selectDay(day: { date: CalendarScheduleItem | { [x: string]: any; id?: number | string | undefined; } | null; }) {
     selectedDate.value = day.date;
   }
 

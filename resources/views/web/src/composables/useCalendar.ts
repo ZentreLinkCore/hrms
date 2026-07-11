@@ -1,15 +1,31 @@
 import { ref, computed } from 'vue'
 
+export interface CalendarEvent {
+  id: string | number;
+  title: string;
+  start: string;
+  end?: string;
+  backgroundColor?: string;
+  extendedProps?: Record<string, any>;
+  [key: string]: any;
+}
+
+export interface CalendarEventSource {
+  events: CalendarEvent[];
+  color?: string;
+  [key: string]: any;
+}
+
 /**
  * Calendar Composable
  * Provides reusable calendar state and methods
  */
 export function useCalendar() {
   // State
-  const calendarEvents = ref([])
-  const eventSources = ref([])
-  const loading = ref(false)
-  const selectedDate = ref({
+  const calendarEvents = ref<CalendarEvent[]>([])
+  const eventSources = ref<CalendarEventSource[]>([])
+  const loading = ref<boolean>(false)
+  const selectedDate = ref<{ startDate: string | null; endDate: string | null }>({
     startDate: null,
     endDate: null
   })
@@ -34,37 +50,37 @@ export function useCalendar() {
   ]
 
   // Methods
-  const setEvents = (events) => {
+  const setEvents = (events: CalendarEvent[]) => {
     calendarEvents.value = events
   }
 
-  const addEvent = (event) => {
+  const addEvent = (event: CalendarEvent) => {
     calendarEvents.value.push(event)
   }
 
-  const removeEvent = (eventId) => {
+  const removeEvent = (eventId: string | number) => {
     const index = calendarEvents.value.findIndex(event => event.id === eventId)
     if (index > -1) {
       calendarEvents.value.splice(index, 1)
     }
   }
 
-  const updateEvent = (eventId, updates) => {
+  const updateEvent = (eventId: string | number, updates: Partial<CalendarEvent>) => {
     const index = calendarEvents.value.findIndex(event => event.id === eventId)
     if (index > -1) {
       calendarEvents.value[index] = { ...calendarEvents.value[index], ...updates }
     }
   }
 
-  const setEventSources = (sources) => {
+  const setEventSources = (sources: CalendarEventSource[]) => {
     eventSources.value = sources
   }
 
-  const addEventSource = (source) => {
+  const addEventSource = (source: CalendarEventSource) => {
     eventSources.value.push(source)
   }
 
-  const removeEventSource = (sourceIndex) => {
+  const removeEventSource = (sourceIndex: number) => {
     if (sourceIndex >= 0 && sourceIndex < eventSources.value.length) {
       eventSources.value.splice(sourceIndex, 1)
     }
@@ -75,7 +91,7 @@ export function useCalendar() {
     eventSources.value = []
   }
 
-  const setSelectedDate = (start, end = null) => {
+  const setSelectedDate = (start: string | null, end: string | null = null) => {
     selectedDate.value = {
       startDate: start,
       endDate: end || start
@@ -89,13 +105,13 @@ export function useCalendar() {
     }
   }
 
-  const setLoading = (state) => {
+  const setLoading = (state: boolean) => {
     loading.value = state
   }
 
   // Utility methods for date validation
-  const createDateValidator = (cutoffPeriod = null, allowedDateRange = null) => {
-    return (dateInfo) => {
+  const createDateValidator = (cutoffPeriod: any = null, allowedDateRange: any = null) => {
+    return (dateInfo: { startStr: string }) => {
       const selectedDate = new Date(dateInfo.startStr)
       
       // Check cutoff period if provided
@@ -118,8 +134,8 @@ export function useCalendar() {
   }
 
   // Event content renderer for common use cases
-  const createEventContentRenderer = (options = {}) => {
-    return (arg) => {
+  const createEventContentRenderer = (options: any = {}) => {
+    return (arg: { event: CalendarEvent }) => {
       const { showIcons = true, customClass = '' } = options
       
       if (showIcons && arg.event.extendedProps && arg.event.extendedProps.icon) {

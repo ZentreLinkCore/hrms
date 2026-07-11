@@ -1,5 +1,7 @@
-export default {
-    mounted(el, binding) {
+import { Directive } from 'vue';
+
+const validateDirective: Directive = {
+    mounted(el: any, binding: any) {
         const validate = () => {
             const value = el.value;
             const rules = binding.value;
@@ -38,7 +40,7 @@ export default {
                 el.classList.add("is-invalid");
             }
 
-            function createErrorMessage(message) {
+            function createErrorMessage(message: string) {
                 const errorElement = document.createElement("div");
                 errorElement.classList.add("error-message", "text-danger");
                 errorElement.textContent = message;
@@ -50,8 +52,10 @@ export default {
 
         el.__validate__ = validate;
     },
-    beforeUnmount(el) {
+    beforeUnmount(el: any) {
         el.removeEventListener("input", el.__validate__);
         delete el.__validate__;
     },
 };
+
+export default validateDirective;

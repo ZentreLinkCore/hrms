@@ -60,7 +60,7 @@ export function useLoansApi() {
       };
     },
     
-    submitLoan: async (formData) => {
+    submitLoan: async (formData: any) => {
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 1000));
       return {

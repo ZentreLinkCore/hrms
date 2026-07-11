@@ -11,8 +11,8 @@ import Loading from "@/src/components/Preloader/Loading.vue";
 import PrimeVue from "primevue/config";
 import Aura from "@primeuix/themes/aura";
 import DatePicker from "vue-datepicker-next";
-import makeDraggable from "@/src/utils/draggable.js";
-import { printContent } from "@/src/utils/print-content.js";
+import makeDraggable from "@/src/utils/draggable";
+import { printContent } from "@/src/utils/print-content";
 import { exportTable } from "@/src/components/js/exportExcel.js";
 import ToastService from "primevue/toastservice";
 import offcanvasBack from "@/src/directives/offcanvasBack";
@@ -25,8 +25,8 @@ import { MotionPlugin } from "@vueuse/motion";
 
 const app = createApp(App);
 
-app.config.globalProperties.$makeDraggable = makeDraggable;
-app.config.globalProperties.$exportTable = exportTable;
+(app.config.globalProperties as any).$makeDraggable = makeDraggable;
+(app.config.globalProperties as any).$exportTable = exportTable;
 
 app.provide("printContent", printContent);
 app.component("CSelect", CSelect);

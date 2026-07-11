@@ -12,7 +12,13 @@ export function useNightPremium() {
     const employees = ref<NightPremiumItem[]>([]);
     const isLoading = ref<boolean>(false);
     const selectedCutoffPeriod = ref<NightPremiumItem[]>([]);
-    const period = ref({
+    const period = ref<{
+        id?: number | string;
+        period_start: string;
+        period_end: string;
+        check_period_flag?: boolean;
+        [key: string]: any;
+    }>({
         period_start: "2026-06-16",
         period_end: "2026-06-30",
         check_period_flag: true
@@ -74,8 +80,8 @@ export function useNightPremium() {
 
     onMounted(() => {
         if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from;
-            period.value.period_end = route.query.to;
+            period.value.period_start = route.query.from as string;
+            period.value.period_end = route.query.to as string;
         }
         
         const sdate = period.value.period_start;
@@ -100,11 +106,11 @@ export function useNightPremium() {
     });
 
     // Helper to calculate total NP or NPOT for an employee
-    function getEmployeeNPHrs(emp) {
+    function getEmployeeNPHrs(emp: { [x: string]: any; id?: number | string | undefined; }) {
         return (emp.np_npreg || 0) + (emp.np_rd || 0) + (emp.np_sh || 0) + (emp.np_shrd || 0) + (emp.np_lh || 0) + (emp.np_lhrd || 0) + (emp.np_lsh || 0) + (emp.np_lshrd || 0);
     }
 
-    function getEmployeeNPOTHrs(emp) {
+    function getEmployeeNPOTHrs(emp: { [x: string]: any; id?: number | string | undefined; }) {
         return (emp.npot_npot || 0) + (emp.npot_rd || 0) + (emp.npot_sh || 0) + (emp.npot_shrd || 0) + (emp.npot_lh || 0) + (emp.npot_lhrd || 0) + (emp.npot_lsh || 0) + (emp.npot_lshrd || 0);
     }
 

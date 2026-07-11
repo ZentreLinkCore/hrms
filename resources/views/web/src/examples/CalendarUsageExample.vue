@@ -102,7 +102,7 @@
 import { ref, onMounted } from 'vue'
 import { Modal } from 'bootstrap'
 import CalendarComponent from '@/src/components/calendar/CalendarComponent.vue'
-import { useCalendar } from '@/src/composables/useCalendar.js'
+import { useCalendar } from '@/src/composables/useCalendar'
 import { format } from 'date-fns'
 
 // Initialize calendar composable

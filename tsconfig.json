@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "lib": ["ESNext", "DOM"],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["resources/views/web/*"],
+      "@mobile/*": ["resources/views/mobile/*"],
+      "@public/*": ["public/*"]
+    }
+  },
+  "include": [
+    "resources/views/web/src/**/*.ts",
+    "resources/views/web/src/**/*.d.ts",
+    "resources/views/web/src/**/*.tsx",
+    "resources/views/web/src/**/*.vue",
+    "resources/views/web/app/**/*.ts",
+    "resources/views/web/app/**/*.d.ts",
+    "resources/views/web/app/**/*.vue",
+    "resources/views/mobile/src/**/*.ts",
+    "resources/views/mobile/src/**/*.d.ts",
+    "resources/views/mobile/src/**/*.tsx",
+    "resources/views/mobile/src/**/*.vue"
+  ],
+  "exclude": ["node_modules", "public/build"]
+}
