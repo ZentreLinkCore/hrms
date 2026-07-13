@@ -6,18 +6,18 @@
           <th class="py-3 px-4 text-left border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Employee</th>
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Employment Type</th>
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-purple-700 dark:text-purple-400 bg-purple-500/5" rowspan="2">Total OT Hours</th>
-          <th class="py-2.5 px-4 border-b border-slate-200 dark:border-slate-700 bg-purple-500/5 text-purple-700 dark:text-purple-400 text-center font-bold text-xs" colspan="8">Overtime Breakdown (Hours)</th>
+          <th v-if="visibleOtColspan > 0" class="py-2.5 px-4 border-b border-slate-200 dark:border-slate-700 bg-purple-500/5 text-purple-700 dark:text-purple-400 text-center font-bold text-xs" :colspan="visibleOtColspan">Overtime Breakdown (Hours)</th>
           <th class="py-3 px-4 border-l border-slate-200/50 dark:border-slate-800" rowspan="2">Status</th>
         </tr>
-        <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[9px] md:text-[10px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-wider text-center">
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular OT">Reg</th>
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day OT">RD</th>
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday OT">SH</th>
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day OT">SHRD</th>
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday OT">LH</th>
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day OT">LHRD</th>
-          <th class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday OT">LSH</th>
-          <th class="py-2 px-2 bg-purple-500/5" title="Double Holiday Rest Day OT">LSHRD</th>
+        <tr v-if="visibleOtColspan > 0" class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[9px] md:text-[10px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-wider text-center">
+          <th v-if="isColVisible('ot_reg')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular OT">Reg</th>
+          <th v-if="isColVisible('ot_rd')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day OT">RD</th>
+          <th v-if="isColVisible('ot_sh')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday OT">SH</th>
+          <th v-if="isColVisible('ot_shrd')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day OT">SHRD</th>
+          <th v-if="isColVisible('ot_lh')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday OT">LH</th>
+          <th v-if="isColVisible('ot_lhrd')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day OT">LHRD</th>
+          <th v-if="isColVisible('ot_lsh')" class="py-2 px-2 bg-purple-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday OT">LSH</th>
+          <th v-if="isColVisible('ot_lshrd')" class="py-2 px-2 bg-purple-500/5" title="Double Holiday Rest Day OT">LSHRD</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80 text-xs">
@@ -61,42 +61,42 @@
           </td>
 
           <!-- Regular OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_reg')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_reg) }}
           </td>
 
           <!-- Rest Day OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_rd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_rd) }}
           </td>
 
           <!-- Special Holiday OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_sh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_sh) }}
           </td>
 
           <!-- Special Holiday Rest Day OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_shrd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_shrd) }}
           </td>
 
           <!-- Regular Holiday OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_lh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_lh) }}
           </td>
 
           <!-- Regular Holiday Rest Day OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_lhrd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_lhrd) }}
           </td>
 
           <!-- Double Holiday OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_lsh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_lsh) }}
           </td>
 
           <!-- Double Holiday Rest Day OT -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/50 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('ot_lshrd')" class="py-3 px-2 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/50 bg-purple-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.ot_lshrd) }}
           </td>
 
@@ -116,7 +116,7 @@
 
         <!-- Empty State -->
         <tr v-if="employees.length === 0">
-          <td colspan="12" class="py-12 text-center text-slate-450">
+          <td :colspan="totalVisibleColumns" class="py-12 text-center text-slate-450">
             <div class="flex flex-col items-center gap-2">
               <i class="mdi mdi-account-question-outline text-4xl text-slate-300"></i>
               <span class="text-sm font-semibold">No records matches active filters</span>
@@ -129,6 +129,8 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
+
 const props = defineProps({
   employees: {
     type: Array,
@@ -140,6 +142,30 @@ function formatHours(val) {
   if (!val || val === 0) return "-";
   return val.toFixed(2);
 }
+
+const isColVisible = (field) => {
+  if (!Array.isArray(props.employees) || props.employees.length === 0) return false;
+  return props.employees.some(emp => {
+    const val = parseFloat(emp[field]);
+    return !isNaN(val) && val > 0;
+  });
+};
+
+const visibleOtColspan = computed(() => {
+  let count = 0;
+  const fields = ['ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd'];
+  fields.forEach(field => {
+    if (isColVisible(field)) count++;
+  });
+  return count;
+});
+
+const totalVisibleColumns = computed(() => {
+  // Employee (1) + EmpType (1) + Total OT (1) + Status (1) = 4
+  let count = 4;
+  count += visibleOtColspan.value;
+  return count;
+});
 </script>
 
 <style scoped>

@@ -19,9 +19,9 @@ export function useOvertime() {
         check_period_flag?: boolean;
         [key: string]: any;
     }>({
-        period_start: "2026-06-16",
-        period_end: "2026-06-30",
-        check_period_flag: true
+        period_start: "",
+        period_end: "",
+        check_period_flag: false
     });
 
     // Filter refs
@@ -79,18 +79,21 @@ export function useOvertime() {
     }
 
     onMounted(() => {
+        const queryParams: Record<string, any> = {};
         if (route.query.from && route.query.to) {
             period.value.period_start = route.query.from as string;
             period.value.period_end = route.query.to as string;
+            queryParams.from = route.query.from;
+            queryParams.to = route.query.to;
+
+            const sdate = period.value.period_start;
+            const edate = period.value.period_end;
+            selectedCutoffPeriod.value = [
+                new Date(`${sdate}T00:00:00+08:00`),
+                new Date(`${edate}T00:00:00+08:00`)
+            ];
         }
-        
-        const sdate = period.value.period_start;
-        const edate = period.value.period_end;
-        selectedCutoffPeriod.value = [
-            new Date(`${sdate}T00:00:00+08:00`),
-            new Date(`${edate}T00:00:00+08:00`)
-        ];
-        fetchSummaries();
+        fetchSummaries(queryParams);
     });
 
     // Unique departments

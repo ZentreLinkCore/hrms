@@ -47,6 +47,7 @@ class Timesheet extends Seeder
             DB::table('app_adjustment')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
             DB::table('app_overtime')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
             DB::table('app_obt')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
+            DB::table('app_shift')->whereIn('idacct', $acctIds)->whereIn('date', $dateStrings)->delete();
             // remove any existing timesheet summaries for payperiod 1 for these accounts if tables exist
             if (Schema::hasTable('timesheet_summary_leave')) {
                 DB::table('timesheet_summary_leave')->whereIn('idacct', $acctIds)->where('idpayperiod', 1)->delete();
@@ -60,12 +61,21 @@ class Timesheet extends Seeder
         $appAdjustmentRecords = [];
         $appOvertimeRecords = [];
         $appObtRecords = [];
+        $appShiftRecords = [];
         $payPeriodId = $payPeriod ? $payPeriod->id : 1;
 
         $jobs = AccountJob::leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
             ->select('accountjob.idacct', 'shift.stime', 'shift.ftime', 'shift.id as shiftid', 'shift.shiftmon', 'shift.shifttue', 'shift.shiftwed', 'shift.shiftthu', 'shift.shiftfri', 'shift.shiftsat', 'shift.shiftsun')
             ->get()
             ->keyBy('idacct');
+
+        // lookup of shifts keyed by start time so a shifted work window can be
+        // matched to a real shift when a Change Shift (CS) is filed
+        $shiftsByStime = Shift::whereNotNull('stime')
+            ->get()
+            ->keyBy(function ($s) {
+                return Carbon::parse($s->stime)->format('H:i:s');
+            });
 
         foreach ($accounts as $acct) {
             foreach ($dates as $dateStr) {
@@ -195,6 +205,8 @@ class Timesheet extends Seeder
                     $excess = '0.00';
                     $np = '0.00';
                     $hasOT = false;
+                    // shift used to compute the timesheet; overridden when a CS is filed
+                    $effectiveShiftId = $shiftId;
 
                     // 15% chance: Overtime (OT) - must extend timeout by 1-3 hours
                     if (rand(1, 100) <= 15) {
@@ -203,8 +215,8 @@ class Timesheet extends Seeder
                         $excess = number_format($otHours, 2);
                         $hasOT = true;
                     } else {
-                        // randomize minor deviations: on-time, late, early_out, night_shift
-                        $scenario = \collect(['on_time', 'late', 'early_out', 'night_shift'])->random();
+                        // randomize minor deviations: on-time, late, early_out, night_shift, change_shift
+                        $scenario = \collect(['on_time', 'late', 'early_out', 'night_shift', 'change_shift'])->random();
                         if ($scenario === 'late') {
                             // add 10-30 minutes late
                             $timein = Carbon::parse($timein)->addMinutes(rand(10, 30))->format('H:i:s');
@@ -220,6 +232,45 @@ class Timesheet extends Seeder
                             $timein = '22:00:00';
                             $timeout = '06:00:00';
                             $np = '8.00';
+                        }
+                        if ($scenario === 'change_shift') {
+                            // Actual timein/out is shifted well off the assigned shift
+                            // (would otherwise read as a big late/undertime). The employee
+                            // files a Change Shift (CS) to a shift matching the actual window,
+                            // so late/UT stay 0 once approved.
+                            $offsetHours = rand(1, 3) * (rand(0, 1) ? 1 : -1);
+                            $newStart = Carbon::parse($shiftStart)->addHours($offsetHours);
+                            $newEnd = Carbon::parse($shiftEnd)->addHours($offsetHours);
+                            $newStartStr = $newStart->format('H:i:s');
+                            $matchShift = $shiftsByStime->get($newStartStr);
+
+                            if ($matchShift && $matchShift->id != $shiftId) {
+                                // matched a real shift -> CS resolves the discrepancy
+                                $timein = $newStartStr;
+                                $timeout = $newEnd->format('H:i:s');
+                                $effectiveShiftId = $matchShift->id;
+
+                                $appShiftRecords[] = [
+                                    'docnumber' => 'CS-' . $d->format('Ymd') . '-' . $acct->id,
+                                    'idacct' => $acct->id,
+                                    'oldshiftid' => $shiftId,
+                                    'newshiftid' => $matchShift->id,
+                                    'date' => $d->toDateString(),
+                                    'remarks' => 'Seeded Change Shift (' . ($offsetHours > 0 ? '+' : '') . $offsetHours . 'h)',
+                                    'file' => null,
+                                    'idpayperiod' => $payPeriodId,
+                                    'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                                    'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
+                                    'status' => 1,
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ];
+                            } else {
+                                // no matching shift -> unresolved big late (45-90 mins)
+                                $bigLate = rand(45, 90);
+                                $timein = Carbon::parse($timein)->addMinutes($bigLate)->format('H:i:s');
+                                $late = number_format(($bigLate / 60), 2);
+                            }
                         }
                     }
 
@@ -242,7 +293,7 @@ class Timesheet extends Seeder
                         'idacct' => $acct->id,
                         'day' => $d->format('l'),
                         'date' => $d->toDateString(),
-                        'idshift' => $shiftId,
+                        'idshift' => $effectiveShiftId,
                         'date_in' => $d->toDateString(),
                         'timein' => $timein,
                         'date_out' => $dateOut->toDateString(),
@@ -326,6 +377,12 @@ class Timesheet extends Seeder
         if (!empty($appObtRecords)) {
             foreach (array_chunk($appObtRecords, 200) as $chunk) {
                 DB::table('app_obt')->insert($chunk);
+            }
+        }
+
+        if (!empty($appShiftRecords)) {
+            foreach (array_chunk($appShiftRecords, 200) as $chunk) {
+                DB::table('app_shift')->insert($chunk);
             }
         }
     }

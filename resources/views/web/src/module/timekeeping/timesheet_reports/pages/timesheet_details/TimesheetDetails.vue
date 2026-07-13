@@ -449,7 +449,7 @@
 </template>
 
 <script setup>
-import { ref, inject, computed } from "vue";
+import { ref, inject, computed, watch } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./composables/useTimesheetDetails";
 import { useInitialProfile } from '@/src/composables/useInitialProfile';
@@ -566,6 +566,16 @@ const printTimesheet = () => {
     window.print();
   }
 };
+
+watch(
+  () => timesheetStore.employees.value,
+  (newEmployees) => {
+    if (!route.query.empid && newEmployees && newEmployees.length > 0) {
+      handleSelectEmployee(newEmployees[0]);
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss">

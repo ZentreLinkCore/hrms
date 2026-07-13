@@ -49,14 +49,13 @@ class HandleAttendanceAdjustmentQuery extends Query
         $adjustment = $paginate ? $adjustment->paginate(3) : $adjustment->get();
 
         // Approver-name enrichment hits the DB per row; skip it for calculation-only
-        // callers (e.g. timesheet processing) that never read the approver/statusStr.
-        if (!$lightweight) {
-            foreach ($adjustment as $item) {
+        // callers (e.g. timesheet processing) that never read the approver.
+        foreach ($adjustment as $item) {
+            if (!$lightweight) {
                 $item->approver = HandleGlobal::getApproverName($item->approvers);
-                $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-                $item->statusStr = $statusStr;
                 unset($item->approvers);
             }
+            $item->statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
         }
 
         return [
@@ -73,7 +72,7 @@ class HandleAttendanceAdjustmentQuery extends Query
             return collect();
         }
 
-        return AppAdjustment::select(
+        $adjustments = AppAdjustment::select(
             'app_adjustment.id',
             'app_adjustment.date',
             'app_adjustment.stime',
@@ -96,6 +95,12 @@ class HandleAttendanceAdjustmentQuery extends Query
                   ->orWhereNull('app_adjustment.date_approve');
             })
             ->get();
+
+        foreach ($adjustments as $item) {
+            $item->statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+        }
+
+        return $adjustments;
     }
     
     public static function getAdjustmentDetails($id) {

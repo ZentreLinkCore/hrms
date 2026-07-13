@@ -5,9 +5,9 @@
         <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-900 text-[10px] md:text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">
           <th class="py-3 px-4 text-left border-r border-slate-200/50 dark:border-slate-800">Employee</th>
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800">Employment Type</th>
-          <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800">Regular Hours</th>
-          <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800">Worked Hours</th>
-          <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-orange-655 dark:text-orange-400 bg-orange-500/5">Undertime Hours</th>
+          <th v-if="isColVisible('reg_hrs')" class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800">Regular Hours</th>
+          <th v-if="isColVisible('worked_hrs')" class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800">Worked Hours</th>
+          <th v-if="isColVisible('ut_hrs')" class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-orange-655 dark:text-orange-400 bg-orange-500/5">Undertime Hours</th>
           <th class="py-3 px-4">Status</th>
         </tr>
       </thead>
@@ -44,17 +44,18 @@
           </td>
 
           <!-- Regular Hours -->
-          <td class="py-3 px-4 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('reg_hrs')" class="py-3 px-4 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.reg_hrs) }}
           </td>
 
           <!-- Worked Hours -->
-          <td class="py-3 px-4 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 text-slate-850 dark:text-slate-200">
+          <td v-if="isColVisible('worked_hrs')" class="py-3 px-4 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 text-slate-850 dark:text-slate-200">
             {{ formatHours(emp.worked_hrs) }}
           </td>
 
           <!-- Undertime Hours -->
           <td 
+            v-if="isColVisible('ut_hrs')"
             class="py-3 px-4 text-center font-mono border-r border-slate-100 dark:border-slate-800/30"
             :class="emp.ut_hrs > 0 ? 'text-orange-600 dark:text-orange-400 font-bold bg-orange-500/5' : 'text-slate-400 dark:text-slate-600'"
           >
@@ -77,7 +78,7 @@
 
         <!-- Empty State -->
         <tr v-if="employees.length === 0">
-          <td colspan="6" class="py-12 text-center text-slate-450">
+          <td :colspan="3 + visibleColumnsCount" class="py-12 text-center text-slate-450">
             <div class="flex flex-col items-center gap-2">
               <i class="mdi mdi-account-question-outline text-4xl text-slate-300"></i>
               <span class="text-sm font-semibold">No records matches active filters</span>
@@ -90,6 +91,8 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
+
 const props = defineProps({
   employees: {
     type: Array,
@@ -101,6 +104,22 @@ function formatHours(val) {
   if (!val || val === 0) return "-";
   return val.toFixed(2);
 }
+
+const isColVisible = (field) => {
+  if (!Array.isArray(props.employees) || props.employees.length === 0) return false;
+  return props.employees.some(emp => {
+    const val = parseFloat(emp[field]);
+    return !isNaN(val) && val > 0;
+  });
+};
+
+const visibleColumnsCount = computed(() => {
+  let count = 0;
+  if (isColVisible('reg_hrs')) count++;
+  if (isColVisible('worked_hrs')) count++;
+  if (isColVisible('ut_hrs')) count++;
+  return count;
+});
 </script>
 
 <style scoped>

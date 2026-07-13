@@ -8,31 +8,31 @@
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800" rowspan="2">Employment Type</th>
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-sky-700 dark:text-sky-400 bg-sky-500/5" rowspan="2">Total NP Hours</th>
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-teal-700 dark:text-teal-400 bg-teal-500/5" rowspan="2">Total NP OT Hours</th>
-          <th class="py-2 px-4 border-b border-slate-200 dark:border-slate-700 bg-sky-500/5 text-sky-700 dark:text-sky-400 text-center font-bold text-xs" colspan="8">Night Premium Breakdown (Hours)</th>
-          <th class="py-2 px-4 border-b border-slate-200 dark:border-slate-700 bg-teal-500/5 text-teal-700 dark:text-teal-400 text-center font-bold text-xs" colspan="8">Night Premium OT Breakdown (Hours)</th>
+          <th v-if="visibleNpColspan > 0" class="py-2 px-4 border-b border-slate-200 dark:border-slate-700 bg-sky-500/5 text-sky-700 dark:text-sky-400 text-center font-bold text-xs" :colspan="visibleNpColspan">Night Premium Breakdown (Hours)</th>
+          <th v-if="visibleNpotColspan > 0" class="py-2 px-4 border-b border-slate-200 dark:border-slate-700 bg-teal-500/5 text-teal-700 dark:text-teal-400 text-center font-bold text-xs" :colspan="visibleNpotColspan">Night Premium OT Breakdown (Hours)</th>
           <th class="py-3 px-4" rowspan="2">Status</th>
         </tr>
         <!-- Sub-headers Row -->
         <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[9px] md:text-[10px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-wider text-center">
           <!-- NP Breakdown -->
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Night Premium">Reg</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day Night Premium">RD</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Night Premium">SH</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day Night Premium">SHRD</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Night Premium">LH</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium">LHRD</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium">LSH</th>
-          <th class="py-2 px-2 bg-sky-500/5 border-r border-slate-200/50 dark:border-slate-800" title="Double Holiday Rest Day Night Premium">LSHRD</th>
+          <th v-if="isColVisible('np_npreg')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Night Premium">Reg</th>
+          <th v-if="isColVisible('np_rd')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day Night Premium">RD</th>
+          <th v-if="isColVisible('np_sh')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Night Premium">SH</th>
+          <th v-if="isColVisible('np_shrd')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day Night Premium">SHRD</th>
+          <th v-if="isColVisible('np_lh')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Night Premium">LH</th>
+          <th v-if="isColVisible('np_lhrd')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium">LHRD</th>
+          <th v-if="isColVisible('np_lsh')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium">LSH</th>
+          <th v-if="isColVisible('np_lshrd')" class="py-2 px-2 bg-sky-500/5 border-r border-slate-200/50 dark:border-slate-800" title="Double Holiday Rest Day Night Premium">LSHRD</th>
 
           <!-- NPOT Breakdown -->
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Night Premium OT">Reg</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day Night Premium OT">RD</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Night Premium OT">SH</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day Night Premium OT">SHRD</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Night Premium OT">LH</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium OT">LHRD</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium OT">LSH</th>
-          <th class="py-2 px-2 bg-teal-500/5 border-r border-slate-200/50 dark:border-slate-800" title="Double Holiday Rest Day Night Premium OT">LSHRD</th>
+          <th v-if="isColVisible('npot_npot')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Night Premium OT">Reg</th>
+          <th v-if="isColVisible('npot_rd')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Rest Day Night Premium OT">RD</th>
+          <th v-if="isColVisible('npot_sh')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Night Premium OT">SH</th>
+          <th v-if="isColVisible('npot_shrd')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Special Holiday Rest Day Night Premium OT">SHRD</th>
+          <th v-if="isColVisible('npot_lh')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Night Premium OT">LH</th>
+          <th v-if="isColVisible('npot_lhrd')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Regular Holiday Rest Day Night Premium OT">LHRD</th>
+          <th v-if="isColVisible('npot_lsh')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-100 dark:border-slate-800/50" title="Double Holiday Night Premium OT">LSH</th>
+          <th v-if="isColVisible('npot_lshrd')" class="py-2 px-2 bg-teal-500/5 border-r border-slate-200/50 dark:border-slate-800" title="Double Holiday Rest Day Night Premium OT">LSHRD</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80 text-xs">
@@ -84,54 +84,54 @@
           </td>
 
           <!-- NP Breakdown details -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_npreg')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_npreg) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_rd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_rd) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_sh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_sh) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_shrd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_shrd) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_lh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_lh) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_lhrd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_lhrd) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_lsh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_lsh) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/50 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('np_lshrd')" class="py-3 px-2 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/50 bg-sky-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.np_lshrd) }}
           </td>
 
           <!-- NPOT Breakdown details -->
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_npot')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_npot) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_rd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_rd) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_sh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_sh) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_shrd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_shrd) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_lh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_lh) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_lhrd')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_lhrd) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_lsh')" class="py-3 px-2 text-center font-mono border-r border-slate-100 dark:border-slate-850 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_lsh) }}
           </td>
-          <td class="py-3 px-2 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/50 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
+          <td v-if="isColVisible('npot_lshrd')" class="py-3 px-2 text-center font-mono border-r border-slate-200/50 dark:border-slate-800/50 bg-teal-500/5/30 text-slate-700 dark:text-slate-350">
             {{ formatHours(emp.npot_lshrd) }}
           </td>
 
@@ -151,7 +151,7 @@
 
         <!-- Empty State -->
         <tr v-if="employees.length === 0">
-          <td colspan="21" class="py-12 text-center text-slate-455">
+          <td :colspan="totalVisibleColumns" class="py-12 text-center text-slate-455">
             <div class="flex flex-col items-center gap-2">
               <i class="mdi mdi-account-question-outline text-4xl text-slate-300"></i>
               <span class="text-sm font-semibold">No records matches active filters</span>
@@ -164,6 +164,8 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
+
 const props = defineProps({
   employees: {
     type: Array,
@@ -183,6 +185,39 @@ function formatHours(val) {
   if (!val || val === 0) return "-";
   return val.toFixed(2);
 }
+
+const isColVisible = (field) => {
+  if (!Array.isArray(props.employees) || props.employees.length === 0) return false;
+  return props.employees.some(emp => {
+    const val = parseFloat(emp[field]);
+    return !isNaN(val) && val > 0;
+  });
+};
+
+const visibleNpColspan = computed(() => {
+  let count = 0;
+  const fields = ['np_npreg', 'np_rd', 'np_sh', 'np_shrd', 'np_lh', 'np_lhrd', 'np_lsh', 'np_lshrd'];
+  fields.forEach(field => {
+    if (isColVisible(field)) count++;
+  });
+  return count;
+});
+
+const visibleNpotColspan = computed(() => {
+  let count = 0;
+  const fields = ['npot_npot', 'npot_rd', 'npot_sh', 'npot_shrd', 'npot_lh', 'npot_lhrd', 'npot_lsh', 'npot_lshrd'];
+  fields.forEach(field => {
+    if (isColVisible(field)) count++;
+  });
+  return count;
+});
+
+const totalVisibleColumns = computed(() => {
+  let count = 5;
+  count += visibleNpColspan.value;
+  count += visibleNpotColspan.value;
+  return count;
+});
 </script>
 
 <style scoped>

@@ -41,14 +41,13 @@ class HandleOvertimeQuery extends Query
             $overtime = $paginate ? $overtime->paginate(3) : $overtime->get();
 
             // Approver-name enrichment hits the DB per row; skip it for calculation-only
-            // callers (e.g. timesheet processing) that never read the approver/statusStr.
-            if (!$lightweight) {
-                foreach ($overtime as $item) {
+            // callers (e.g. timesheet processing) that never read the approver.
+            foreach ($overtime as $item) {
+                if (!$lightweight) {
                     $item->approver = HandleGlobal::getApproverName($item->approvers);
-                    $statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
-                    $item->statusStr = $statusStr;
                     unset($item->approvers);
                 }
+                $item->statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
             }
 
         return [
@@ -65,7 +64,7 @@ class HandleOvertimeQuery extends Query
             return collect();
         }
 
-        return AppOvertime::select(
+        $overtimes = AppOvertime::select(
             'app_overtime.id',
             'app_overtime.date',
             'app_overtime.stime',
@@ -89,6 +88,12 @@ class HandleOvertimeQuery extends Query
                   ->orWhereNull('app_overtime.date_approve');
             })
             ->get();
+
+        foreach ($overtimes as $item) {
+            $item->statusStr = $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Disapproved' : 'Pending');
+        }
+
+        return $overtimes;
     }
     
     public static function getOvertimeDetails($id) {

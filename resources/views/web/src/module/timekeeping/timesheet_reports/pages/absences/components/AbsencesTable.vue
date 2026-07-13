@@ -8,23 +8,24 @@
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-rose-600 dark:text-rose-400 bg-rose-500/5" rowspan="2">Absent Days</th>
           <th class="py-3 px-4 border-r border-slate-200/50 dark:border-slate-800 text-blue-600 dark:text-blue-400 bg-blue-500/5" rowspan="2">Total Leaves</th>
           <th 
-            v-if="leaveTypes.length > 0"
-            class="py-2.5 px-4 border-b border-slate-200 dark:border-slate-700 bg-blue-500/5 text-blue-600 dark:text-blue-400 text-center font-bold"
-            :colspan="leaveTypes.length"
+            v-if="visibleLeavesColspan > 0"
+            class="py-2.5 px-4 border-b border-slate-200 dark:border-slate-700 bg-blue-500/5 text-blue-605 dark:text-blue-400 text-center font-bold"
+            :colspan="visibleLeavesColspan"
           >
             Leave Breakdown (Days)
           </th>
           <th class="py-3 px-4" rowspan="2">Status</th>
         </tr>
-        <tr v-if="leaveTypes.length > 0" class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[9px] md:text-[10px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-wider text-center">
-          <th 
-            v-for="lt in leaveTypes" 
-            :key="lt.idleave ?? lt.leave_alias"
-            class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50 bg-blue-500/5 text-blue-700 dark:text-blue-400"
-            :title="lt.leave_type"
-          >
-            {{ lt.leave_alias }}
-          </th>
+        <tr v-if="visibleLeavesColspan > 0" class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/20 text-[9px] md:text-[10px] font-bold text-slate-455 dark:text-slate-500 uppercase tracking-wider text-center">
+          <template v-for="lt in leaveTypes" :key="lt.idleave ?? lt.leave_alias">
+            <th 
+              v-if="isLeaveColVisible(lt)"
+              class="py-2 px-3 border-r border-slate-100 dark:border-slate-800/50 bg-blue-500/5 text-blue-700 dark:text-blue-400"
+              :title="lt.leave_type"
+            >
+              {{ lt.leave_alias }}
+            </th>
+          </template>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700/80 text-xs">
@@ -76,14 +77,15 @@
           </td>
 
           <!-- Dynamic leave type values -->
-          <td 
-            v-for="lt in leaveTypes" 
-            :key="lt.idleave ?? lt.leave_alias"
-            class="py-3 px-3 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-blue-500/5/30"
-            :class="getLeaveDays(emp, lt) > 0 ? 'text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-300 dark:text-slate-700'"
-          >
-            {{ formatDays(getLeaveDays(emp, lt)) }}
-          </td>
+          <template v-for="lt in leaveTypes" :key="lt.idleave ?? lt.leave_alias">
+            <td 
+              v-if="isLeaveColVisible(lt)"
+              class="py-3 px-3 text-center font-mono border-r border-slate-100 dark:border-slate-800/30 bg-blue-500/5/30"
+              :class="getLeaveDays(emp, lt) > 0 ? 'text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-355 dark:text-slate-600'"
+            >
+              {{ formatDays(getLeaveDays(emp, lt)) }}
+            </td>
+          </template>
 
           <!-- Status badge -->
           <td class="py-3 px-4 text-center">
@@ -101,7 +103,7 @@
 
         <!-- Empty State -->
         <tr v-if="employees.length === 0">
-          <td :colspan="5 + leaveTypes.length" class="py-12 text-center text-slate-450">
+          <td :colspan="5 + visibleLeavesColspan" class="py-12 text-center text-slate-450">
             <div class="flex flex-col items-center gap-2">
               <i class="mdi mdi-account-question-outline text-4xl text-slate-300"></i>
               <span class="text-sm font-semibold">No records matches active filters</span>
@@ -114,6 +116,8 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
+
 const props = defineProps({
   employees: {
     type: Array,
@@ -140,6 +144,19 @@ function formatDays(val) {
   if (!val || val === 0) return "-";
   return val.toFixed(2);
 }
+
+const isLeaveColVisible = (lt) => {
+  if (!Array.isArray(props.employees) || props.employees.length === 0) return false;
+  return props.employees.some(emp => getLeaveDays(emp, lt) > 0);
+};
+
+const visibleLeavesColspan = computed(() => {
+  let count = 0;
+  props.leaveTypes.forEach(lt => {
+    if (isLeaveColVisible(lt)) count++;
+  });
+  return count;
+});
 </script>
 
 <style scoped>
