@@ -321,6 +321,7 @@ export function useSidebarLinks() {
           name: "Payroll Processing",
           items: [
             { name: "Regular Cycle", icon: "fas fa-sync-alt", route: "/payroll/regular-cycle" },
+            { name: "Payroll Closing", icon: "fas fa-lock", route: "/payroll/payroll-closing" },
             { name: "Special Pay", icon: "fas fa-gift", route: "/payroll/special-pay" },
             { name: "13th Month Pay", icon: "fas fa-calendar-check", route: "/payroll/13th-month-pay" },
             { name: "Retro Active", icon: "fas fa-history", route: "/payroll/retro-active" },

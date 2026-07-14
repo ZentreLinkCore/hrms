@@ -40,6 +40,7 @@ use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\payroll\PayrollProcessingController;
+use App\Http\Controllers\payroll\PayrollClosingController;
 use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\MasterFileReportController;
@@ -459,6 +460,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // payroll processing
         Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
         Route::post('/payroll-processing/process', [PayrollProcessingController::class, 'process']);
+
+        // payroll closing
+        Route::get('/payroll-closing/status', [PayrollClosingController::class, 'status']);
+        Route::get('/payroll-closing/periods', [PayrollClosingController::class, 'periods']);
+        Route::get('/payroll-closing/exceptions', [PayrollClosingController::class, 'exceptions']);
+        Route::get('/payroll-closing/history', [PayrollClosingController::class, 'lockHistory']);
+        Route::post('/payroll-closing/lock', [PayrollClosingController::class, 'lockPeriod']);
+        Route::post('/payroll-closing/unlock', [PayrollClosingController::class, 'unlockPeriod']);
     });
 
     // AI Chatbot Routes
