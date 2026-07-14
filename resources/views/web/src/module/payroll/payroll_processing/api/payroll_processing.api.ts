@@ -20,6 +20,14 @@ export function usePayrollProcessingApi() {
         emp_ids: empIds
       });
       return response.data;
+    },
+
+    /**
+     * Fetch list of periods for dropdown filter
+     */
+    getPeriodsList: async (): Promise<any> => {
+      const response = await http.get('api/payroll/payroll-closing/periods');
+      return response.data;
     }
   };
 }

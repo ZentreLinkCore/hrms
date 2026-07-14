@@ -184,15 +184,26 @@
 
         <div class="flex w-full sm:w-auto justify-end ml-auto">
           <div class="flex justify-end">
-            <!-- PeriodPicker selection -->
-            <period-component
-              :change_period_flag="period.check_period_flag" 
-              :data="{
-                period: period,
-                selectedCutoffPeriod: selectedCutoffPeriod
-              }" 
-              @periodChanged="onPeriodChanged" 
-            />
+            <!-- Period Dropdown: only shows TK-closed periods -->
+            <div class="relative">
+              <select
+                id="payroll-period-select"
+                class="appearance-none pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                :disabled="periodsList.length === 0"
+                :value="period.id"
+                @change="onPeriodSelect($event.target.value)"
+              >
+                <option v-if="periodsList.length === 0" value="">No closed TK periods available</option>
+                <option
+                  v-for="p in periodsList"
+                  :key="p.id"
+                  :value="p.id"
+                >
+                  {{ p.period_start }} to {{ p.period_end }}
+                </option>
+              </select>
+              <i class="mdi mdi-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base"></i>
+            </div>
           </div>
         </div>
       </div>
@@ -308,7 +319,6 @@ import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
 import { formatCurrency } from "@/src/utils/currency";
 
 // Components imports
-import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import PayrollProcessingHeader from "../../components/PayrollProcessingHeader.vue";
 import PayrollProcessingTable from "../../components/PayrollProcessingTable.vue";
@@ -340,6 +350,7 @@ const {
   uniqueEmployeeTypes,
   filteredEmployees,
   stats,
+  periodsList,
   fetchRoster,
   resetFilters,
   processSelectedPayroll,
@@ -368,10 +379,17 @@ const hasActiveFilters = computed(() => {
          selectedEmployeeType.value !== "";
 });
 
-// Period navigations
-const onPeriodChanged = async (params) => {
+// Period dropdown: load the selected TK-closed period into the roster
+const onPeriodSelect = async (periodId: string | number) => {
+  const selected = periodsList.value.find(p => String(p.id) === String(periodId));
+  if (!selected) return;
+  period.value.id = selected.id;
+  period.value.period_start = selected.period_start;
+  period.value.period_end = selected.period_end;
   await fetchRoster({
-    ...params,
+    idperiod: selected.id,
+    from: selected.period_start,
+    to: selected.period_end,
     tk_open: simulateTkOpen.value,
     pay_closed: simulatePayClosed.value
   });
