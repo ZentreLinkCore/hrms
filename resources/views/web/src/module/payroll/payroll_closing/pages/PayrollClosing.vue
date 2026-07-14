@@ -228,10 +228,12 @@ const toast = useToast();
 // Period dropdown selection state
 const selectedPeriodId = ref(null);
 const periodsOptions = computed(() =>
-  closingStore.periodsList.value.map(p => ({
-    value: p.id,
-    label: `${p.period_start} to ${p.period_end}`
-  }))
+  closingStore.periodsList.value
+    .filter(p => p.pay_process_status == 0)
+    .map(p => ({
+      value: p.id,
+      label: `${p.period_start} to ${p.period_end}`
+    }))
 );
 
 const onPeriodSelect = async (val) => {
