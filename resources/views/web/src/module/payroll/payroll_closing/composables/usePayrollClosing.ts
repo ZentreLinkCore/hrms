@@ -52,6 +52,9 @@ export function usePayrollClosing() {
   });
 
   async function loadPeriodData(params: Record<string, any> = {}) {
+    if (!period.value.id && !params.idperiod && !period.value.period_start) {
+      return;
+    }
     isLoading.value = true;
     try {
       const query: Record<string, any> = {
@@ -106,7 +109,9 @@ export function usePayrollClosing() {
     }
   }
 
-  onMounted(() => {
+  onMounted(async () => {
+    isLoading.value = true;
+    await fetchPeriodsList(activeYear.value);
     if (route.query.from && route.query.to) {
       period.value.period_start = route.query.from as string;
       period.value.period_end = route.query.to as string;
@@ -116,19 +121,31 @@ export function usePayrollClosing() {
         new Date(`${sdate}T00:00:00+08:00`),
         new Date(`${edate}T00:00:00+08:00`)
       ];
+      const match = periodsList.value.find(p => p.period_start === sdate && p.period_end === edate);
+      if (match) {
+        period.value.id = match.id;
+        await loadPeriodData();
+      } else {
+        isLoading.value = false;
+      }
+    } else {
+      isLoading.value = false;
     }
-    loadPeriodData();
   });
 
   watch(
     () => route.query,
-    (newQuery) => {
+    async (newQuery) => {
       const routeFrom = newQuery.from as string || "";
       const routeTo = newQuery.to as string || "";
       if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
         period.value.period_start = routeFrom;
         period.value.period_end = routeTo;
         period.value.id = null; // re-resolve ID
+        const match = periodsList.value.find(p => p.period_start === routeFrom && p.period_end === routeTo);
+        if (match) {
+          period.value.id = match.id;
+        }
         if (routeFrom && routeTo) {
           selectedCutoffPeriod.value = [
             new Date(`${routeFrom}T00:00:00+08:00`),
@@ -137,7 +154,7 @@ export function usePayrollClosing() {
         } else {
           selectedCutoffPeriod.value = [];
         }
-        loadPeriodData();
+        await loadPeriodData();
       }
     },
     { deep: true }

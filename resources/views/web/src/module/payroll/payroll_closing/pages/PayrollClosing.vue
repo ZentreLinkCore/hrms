@@ -42,42 +42,55 @@
       </div>
 
       <!-- Center Period selector component -->
-      <div class="flex justify-center w-full sm:w-auto">
-        <period-component
-          :change_period_flag="closingStore.period.value.check_period_flag" 
-          :data="{
-            period: closingStore.period.value,
-            selectedCutoffPeriod: closingStore.selectedCutoffPeriod.value
-          }" 
-          @periodChanged="onPeriodChanged" 
+      <div class="flex justify-end min-w-[220px]">
+        <c-select
+          v-model="selectedPeriodId"
+          :options="periodsOptions"
+          placeholder="-- Select Period --"
+          :disabled="periodsOptions.length === 0"
+          :searchable="false"
+          @change="onPeriodSelect"
         />
       </div>
-
-      <div class="hidden sm:block w-32"></div>
     </div>
 
-    <!-- 3. Period Status Panel -->
-    <period-status-card 
-      :period="closingStore.period.value"
-      :status-data="closingStore.statusData.value"
-      @openLockModal="openLockDialog"
-      @openUnlockModal="openUnlockDialog"
-    />
-
-    <!-- 4. Grid of Exceptions and Audit History Logs -->
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-      <!-- Exception Validation list -->
-      <exception-tracker :exceptions="closingStore.exceptions.value" />
-
-      <!-- Lock history logs list -->
-      <closing-history-table 
-        :history="closingStore.history.value" 
-        :periods="closingStore.periodsList.value"
-        :years="closingStore.availableYears.value"
-        :active-year="closingStore.activeYear.value"
-        @select-period="onPeriodChanged"
-        @change-year="onYearChanged"
+    <!-- 3. Period Status Panel & Grid (Visible only after a period is selected) -->
+    <template v-if="closingStore.period.value.id">
+      <period-status-card 
+        :period="closingStore.period.value"
+        :status-data="closingStore.statusData.value"
+        @openLockModal="openLockDialog"
+        @openUnlockModal="openUnlockDialog"
       />
+
+      <!-- 4. Grid of Exceptions and Audit History Logs -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Exception Validation list -->
+        <exception-tracker :exceptions="closingStore.exceptions.value" />
+
+        <!-- Lock history logs list -->
+        <closing-history-table 
+          :history="closingStore.history.value" 
+          :periods="closingStore.periodsList.value"
+          :years="closingStore.availableYears.value"
+          :active-year="closingStore.activeYear.value"
+          @select-period="onPeriodChanged"
+          @change-year="onYearChanged"
+        />
+      </div>
+    </template>
+
+    <!-- Empty State Placeholder when no period is active -->
+    <div v-else class="flex min-h-[350px] items-center justify-center p-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all">
+      <div class="max-w-sm rounded-3xl border border-dashed border-slate-250 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+          <i class="mdi mdi-calendar-clock text-2xl"></i>
+        </div>
+        <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No Period Selected</h3>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Please select a processed payroll period from the dropdown filter above to inspect validation warnings and run lock/unlock actions.
+        </p>
+      </div>
     </div>
 
     <!-- 5. Lock Confirmation Modal Dialog -->
@@ -189,12 +202,12 @@
 </template>
 
 <script setup>
+import { computed, ref, watch } from "vue";
 import { useToast } from "primevue/usetoast";
 import { usePayrollClosing } from "../composables/usePayrollClosing";
 import Modal from "@/src/components/Modal.vue";
 import LoadingState from "@/src/components/LoadingState.vue";
 
-import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import PayrollClosingHeader from "../components/PayrollClosingHeader.vue";
 import PeriodStatusCard from "../components/PeriodStatusCard.vue";
 import ExceptionTracker from "../components/ExceptionTracker.vue";
@@ -203,9 +216,33 @@ import ClosingHistoryTable from "../components/ClosingHistoryTable.vue";
 const closingStore = usePayrollClosing();
 const toast = useToast();
 
+// Period dropdown selection state
+const selectedPeriodId = ref(null);
+const periodsOptions = computed(() =>
+  closingStore.periodsList.value.map(p => ({
+    value: p.id,
+    label: `${p.period_start} to ${p.period_end}`
+  }))
+);
+
+const onPeriodSelect = async (val) => {
+  const periodId = val && typeof val === 'object' ? val.value : val;
+  const selected = closingStore.periodsList.value.find(p => String(p.id) === String(periodId));
+  if (!selected) return;
+  closingStore.period.value.id = selected.id;
+  closingStore.period.value.period_start = selected.period_start;
+  closingStore.period.value.period_end = selected.period_end;
+  await closingStore.loadPeriodData();
+};
+
 const onPeriodChanged = async (params) => {
   await closingStore.loadPeriodData(params);
 };
+
+// Sync selector value if store period ID is changed dynamically (e.g. from history click)
+watch(() => closingStore.period.value.id, (newVal) => {
+  selectedPeriodId.value = newVal;
+}, { immediate: true });
 
 const onYearChanged = async (year) => {
   await closingStore.fetchPeriodsList(year);
