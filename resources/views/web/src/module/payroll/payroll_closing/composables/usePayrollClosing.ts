@@ -97,10 +97,7 @@ export function usePayrollClosing() {
       });
       exceptions.value = exceptionsRes;
 
-      // History
-      const historyRes = await apiRequest.getLockHistory();
-      history.value = historyRes;
-
+      await fetchHistoryLogs();
       await fetchPeriodsList(activeYear.value);
     } catch (err) {
       console.error("Failed to load payroll closing period details", err);
@@ -112,6 +109,7 @@ export function usePayrollClosing() {
   onMounted(async () => {
     isLoading.value = true;
     await fetchPeriodsList(activeYear.value);
+    await fetchHistoryLogs();
     if (route.query.from && route.query.to) {
       period.value.period_start = route.query.from as string;
       period.value.period_end = route.query.to as string;
@@ -171,6 +169,15 @@ export function usePayrollClosing() {
     }
   }
 
+  async function fetchHistoryLogs() {
+    try {
+      const historyRes = await apiRequest.getLockHistory();
+      history.value = historyRes;
+    } catch (err) {
+      console.error("Failed to fetch history logs", err);
+    }
+  }
+
   async function handleLockPeriod() {
     isLoading.value = true;
     try {
@@ -178,6 +185,7 @@ export function usePayrollClosing() {
       commentsText.value = "";
       isLockModalActive.value = false;
       await loadPeriodData();
+      await fetchHistoryLogs();
     } catch (err) {
       console.error("Lock payroll period submit error", err);
     } finally {
@@ -192,6 +200,7 @@ export function usePayrollClosing() {
       commentsText.value = "";
       isUnlockModalActive.value = false;
       await loadPeriodData();
+      await fetchHistoryLogs();
     } catch (err) {
       console.error("Unlock payroll period submit error", err);
     } finally {
