@@ -183,27 +183,16 @@
         </div>
 
         <div class="flex w-full sm:w-auto justify-end ml-auto">
-          <div class="flex justify-end">
-            <!-- Period Dropdown: only shows TK-closed periods -->
-            <div class="relative">
-              <select
-                id="payroll-period-select"
-                class="appearance-none pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                :disabled="periodsList.length === 0"
-                :value="period.id ?? ''"
-                @change="onPeriodSelect($event.target.value)"
-              >
-                <option value="" disabled>{{ periodsList.length === 0 ? 'No closed TK periods' : '-- Select Period --' }}</option>
-                <option
-                  v-for="p in periodsList"
-                  :key="p.id"
-                  :value="p.id"
-                >
-                  {{ p.period_start }} to {{ p.period_end }}
-                </option>
-              </select>
-              <i class="mdi mdi-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base"></i>
-            </div>
+          <div class="flex justify-end min-w-[220px]">
+            <!-- Period Dropdown: only shows TK-closed, payroll-open periods -->
+            <c-select
+              v-model="selectedPeriodId"
+              :options="periodsOptions"
+              placeholder="-- Select Period --"
+              :disabled="periodsOptions.length === 0"
+              :searchable="false"
+              @change="onPeriodSelect"
+            />
           </div>
         </div>
       </div>
@@ -379,9 +368,18 @@ const hasActiveFilters = computed(() => {
          selectedEmployeeType.value !== "";
 });
 
-// Period dropdown: load the selected TK-closed period into the roster
-const onPeriodSelect = async (periodId) => {
-  const selected = periodsList.value.find(p => String(p.id) === String(periodId));
+// Period dropdown state
+const selectedPeriodId = ref(null);
+const periodsOptions = computed(() =>
+  periodsList.value.map(p => ({
+    value: p.id,
+    label: `${p.period_start} to ${p.period_end}`
+  }))
+);
+
+// Load roster when a period is picked from the dropdown
+const onPeriodSelect = async (val) => {
+  const selected = periodsList.value.find(p => String(p.id) === String(val));
   if (!selected) return;
   period.value.id = selected.id;
   period.value.period_start = selected.period_start;
