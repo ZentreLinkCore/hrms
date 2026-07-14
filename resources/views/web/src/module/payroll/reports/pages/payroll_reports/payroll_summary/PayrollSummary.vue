@@ -8,6 +8,18 @@
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <!-- Filters list -->
         <div class="flex flex-wrap items-center gap-3 grow">
+          <!-- Period selector filter -->
+          <div class="w-full sm:w-56">
+            <c-select
+              v-model="selectedPeriodId"
+              :options="periodsOptions"
+              placeholder="-- Select Period --"
+              :disabled="periodsOptions.length === 0"
+              :searchable="false"
+              @change="onPeriodSelect"
+            />
+          </div>
+
           <!-- Search input -->
           <div class="relative w-full sm:w-72">
             <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
@@ -136,7 +148,7 @@
       </div>
 
       <!-- Cutoff Period selector row -->
-      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
             Payroll Summary Register
@@ -146,24 +158,11 @@
           </span>
           <!-- Status Badge (Final vs Draft) -->
           <StatusBadge 
+            v-if="summaryStore.period.value.id"
             :status="summaryStore.period.value.pay_process_status === 1 ? 'Closed' : 'Draft'"
             :custom-label="summaryStore.period.value.pay_process_status === 1 ? 'Final' : 'Draft'"
           />
         </div>
-
-        <!-- Period selector component -->
-        <div class="flex justify-end min-w-[220px]">
-          <c-select
-            v-model="selectedPeriodId"
-            :options="periodsOptions"
-            placeholder="-- Select Period --"
-            :disabled="periodsOptions.length === 0"
-            :searchable="false"
-            @change="onPeriodSelect"
-          />
-        </div>
-
-        <div class="hidden sm:block w-32"></div>
       </div>
 
       <!-- Main report table -->
