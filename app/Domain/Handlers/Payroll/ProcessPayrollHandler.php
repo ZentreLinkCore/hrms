@@ -7,6 +7,7 @@ use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
+use App\Models\PayPeriod;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -37,23 +38,41 @@ class ProcessPayrollHandler extends Handler
             'requested' => count($empIds),
         ]);
 
+        // Map frontend parameters to the expected backend format
+        if (isset($periodParams['id']) && !isset($periodParams['idperiod'])) {
+            $periodParams['idperiod'] = $periodParams['id'];
+        }
+        if (isset($periodParams['period_start']) && !isset($periodParams['from'])) {
+            $periodParams['from'] = $periodParams['period_start'];
+        }
+        if (isset($periodParams['period_end']) && !isset($periodParams['to'])) {
+            $periodParams['to'] = $periodParams['period_end'];
+        }
+
         // Resolve pay period
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($periodParams);
         if (!$cutoff_period || empty($cutoff_period['id'])) {
             throw new Exception("Target pay period not found.");
         }
 
+        $periodId = $cutoff_period['id'];
+
+        // Retrieve actual database columns for gating
+        $payPeriod = PayPeriod::find($periodId);
+        if (!$payPeriod) {
+            throw new Exception("Target pay period not found in database.");
+        }
+
         // Gate: Timekeeping must be closed/locked
-        if (!isset($cutoff_period['tk_process_status']) || $cutoff_period['tk_process_status'] != 1) {
+        if ($payPeriod->tk_process_status != 1) {
             throw new Exception("Timekeeping for this period is not yet closed. Payroll cannot be processed.");
         }
 
         // Gate: Reject if payroll is finalized/closed
-        if (isset($cutoff_period['pay_process_status']) && $cutoff_period['pay_process_status'] == 1) {
+        if ($payPeriod->pay_process_status == 1) {
             throw new Exception("This pay period's payroll is already closed and locked.");
         }
 
-        $periodId = $cutoff_period['id'];
         $periodType = (int) ($cutoff_period['period_type'] ?? 1); // 1 = 1st half, 2 = 2nd half, 3 = monthly
 
         $tSetup = microtime(true);
