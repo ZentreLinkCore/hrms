@@ -44,6 +44,7 @@ class GetPayrollClosingPeriodsQuery extends Query
                   ->from('payroll_run')
                   ->where('cycle', 'regular');
             })
+            ->where('pay_process_status', 0)
             ->orderBy('id', 'desc');
 
         if ($year) {
