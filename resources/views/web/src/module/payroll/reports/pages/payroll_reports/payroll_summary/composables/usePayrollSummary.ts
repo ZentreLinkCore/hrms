@@ -1,17 +1,15 @@
 import type { PayrollSummaryRow, PayrollSummaryTotals, PayrollSummaryPeriod } from '../types/types.payroll_summary';
 import { onMounted, ref, watch, computed, onUnmounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import { usePayrollSummaryApi } from '../api/payroll_summary.api';
 import { useDebounce } from '@vueuse/core';
 
 export function usePayrollSummary() {
   const api = usePayrollSummaryApi();
-  const route = useRoute();
-  const router = useRouter();
 
   const employees = ref<PayrollSummaryRow[]>([]);
   const isLoading = ref<boolean>(false);
   const selectedCutoffPeriod = ref<Date[]>([]);
+  const periodsList = ref<any[]>([]);
   const run = ref<{ id: number; cycle: string; status: string }>({ id: 0, cycle: 'regular', status: 'draft' });
   const period = ref<PayrollSummaryPeriod>({
     period_start: '',
@@ -65,47 +63,20 @@ export function usePayrollSummary() {
     }
   }
 
-  onMounted(() => {
-    const queryParams: Record<string, any> = {};
-    if (route.query.from && route.query.to) {
-      period.value.period_start = route.query.from as string;
-      period.value.period_end = route.query.to as string;
-      queryParams.from = route.query.from;
-      queryParams.to = route.query.to;
-
-      const sdate = period.value.period_start;
-      const edate = period.value.period_end;
-      selectedCutoffPeriod.value = [
-        new Date(`${sdate}T00:00:00+08:00`),
-        new Date(`${edate}T00:00:00+08:00`)
-      ];
+  async function fetchPeriods() {
+    try {
+      const res = await api.getPeriodsList();
+      // Filter: only periods where payroll is closed/locked (pay_process_status == 1)
+      periodsList.value = (res.periods || []).filter((p: any) => p.pay_process_status == 1);
+    } catch (err) {
+      console.error('Failed to fetch closed payroll periods list', err);
     }
-    fetchSummary(queryParams);
+  }
+
+  onMounted(async () => {
+    await fetchPeriods();
+    // No auto-select or summary fetch — user must pick a period from the dropdown
   });
-
-  watch(
-    () => route.query,
-    (newQuery) => {
-      const routeFrom = newQuery.from as string || '';
-      const routeTo = newQuery.to as string || '';
-      if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
-        period.value.period_start = routeFrom;
-        period.value.period_end = routeTo;
-        period.value.id = undefined;
-
-        if (routeFrom && routeTo) {
-          selectedCutoffPeriod.value = [
-            new Date(`${routeFrom}T00:00:00+08:00`),
-            new Date(`${routeTo}T00:00:00+08:00`)
-          ];
-        } else {
-          selectedCutoffPeriod.value = [];
-        }
-
-        fetchSummary();
-      }
-    }
-  );
 
   // Unique departments from list
   const uniqueDepartments = computed(() => {
@@ -226,6 +197,8 @@ export function usePayrollSummary() {
     perPage,
     totalPages,
     paginationData,
+    periodsList,
+    fetchPeriods,
     fetchSummary,
     fetchSummaries: fetchSummary, // Alias for fetchSummaries
     resetFilters

@@ -152,14 +152,14 @@
         </div>
 
         <!-- Period selector component -->
-        <div class="flex justify-center w-full sm:w-auto">
-          <period-component
-            :change_period_flag="summaryStore.period.value.check_period_flag" 
-            :data="{
-              period: summaryStore.period.value,
-              selectedCutoffPeriod: summaryStore.selectedCutoffPeriod.value
-            }" 
-            @periodChanged="onPeriodChanged" 
+        <div class="flex justify-end min-w-[220px]">
+          <c-select
+            v-model="selectedPeriodId"
+            :options="periodsOptions"
+            placeholder="-- Select Period --"
+            :disabled="periodsOptions.length === 0"
+            :searchable="false"
+            @change="onPeriodSelect"
           />
         </div>
 
@@ -223,7 +223,6 @@ import { usePayrollSummary } from "./composables/usePayrollSummary";
 import { formatCurrency } from "@/src/utils/currency";
 import * as XLSX from "xlsx";
 
-import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import PayrollSummaryHeader from "./components/PayrollSummaryHeader.vue";
 import PayrollSummaryTable from "./components/PayrollSummaryTable.vue";
@@ -241,9 +240,27 @@ const hasActiveFilters = computed(() => {
          summaryStore.selectedEmployeeType.value !== "";
 });
 
-// Period changed trigger
-const onPeriodChanged = async (params) => {
-  await summaryStore.fetchSummary(params);
+// Period dropdown state
+const selectedPeriodId = ref(null);
+const periodsOptions = computed(() =>
+  summaryStore.periodsList.value.map(p => ({
+    value: p.id,
+    label: `${p.period_start} to ${p.period_end}`
+  }))
+);
+
+// Load report summary when a period is picked from the dropdown
+const onPeriodSelect = async (val) => {
+  const selected = summaryStore.periodsList.value.find(p => String(p.id) === String(val));
+  if (!selected) return;
+  summaryStore.period.value.id = selected.id;
+  summaryStore.period.value.period_start = selected.period_start;
+  summaryStore.period.value.period_end = selected.period_end;
+  await summaryStore.fetchSummary({
+    idperiod: selected.id,
+    from: selected.period_start,
+    to: selected.period_end
+  });
 };
 
 // Modal handlers
