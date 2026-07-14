@@ -251,7 +251,8 @@ const periodsOptions = computed(() =>
 
 // Load report summary when a period is picked from the dropdown
 const onPeriodSelect = async (val) => {
-  const selected = summaryStore.periodsList.value.find(p => String(p.id) === String(val));
+  const periodId = val && typeof val === 'object' ? val.value : val;
+  const selected = summaryStore.periodsList.value.find(p => String(p.id) === String(periodId));
   if (!selected) return;
   summaryStore.period.value.id = selected.id;
   summaryStore.period.value.period_start = selected.period_start;

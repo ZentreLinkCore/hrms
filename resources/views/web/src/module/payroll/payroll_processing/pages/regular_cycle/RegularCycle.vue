@@ -379,7 +379,8 @@ const periodsOptions = computed(() =>
 
 // Load roster when a period is picked from the dropdown
 const onPeriodSelect = async (val) => {
-  const selected = periodsList.value.find(p => String(p.id) === String(val));
+  const periodId = val && typeof val === 'object' ? val.value : val;
+  const selected = periodsList.value.find(p => String(p.id) === String(periodId));
   if (!selected) return;
   period.value.id = selected.id;
   period.value.period_start = selected.period_start;
