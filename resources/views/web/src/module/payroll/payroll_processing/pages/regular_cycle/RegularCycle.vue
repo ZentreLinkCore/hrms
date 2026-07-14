@@ -1,5 +1,492 @@
 <template>
-    <div>
-        <h1>Regular Cycle</h1>
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none bg-slate-50/70 dark:bg-slate-950/40">
+    <payroll-processing-header />
+
+    <!-- Mock Simulation Toggle Panel (for Design-First Review) -->
+    <div class="bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200/50 dark:border-cyan-800/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h5 class="text-xs font-black text-cyan-800 dark:text-cyan-400 uppercase tracking-wider">
+          <i class="mdi mdi-flask-outline mr-1"></i> Mock Simulation Console
+        </h5>
+        <p class="text-[10px] text-cyan-600 dark:text-cyan-500 mt-0.5">
+          Toggle gates to preview the warning banners, disabled states, and status changes defined in the spec.
+        </p>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" v-model="simulateTkOpen"
+            class="rounded border-slate-300 dark:border-slate-700 text-cyan-650 focus:ring-cyan-500/20" />
+          <span>Simulate Timekeeping Open (Open banner)</span>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" v-model="simulatePayClosed"
+            class="rounded border-slate-300 dark:border-slate-700 text-cyan-650 focus:ring-cyan-500/20" />
+          <span>Simulate Payroll Closed (Finalized read-only)</span>
+        </label>
+      </div>
     </div>
+
+    <!-- Filters & Action Bar Card -->
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl border border-slate-200/70 dark:border-slate-700/80 shadow-sm p-4 space-y-4 backdrop-blur-sm">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <!-- Search and Filter dropdowns -->
+        <div class="flex flex-wrap items-center gap-3 grow">
+          <div class="relative w-full sm:w-72">
+            <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+            <input 
+              v-model="searchQuery" 
+              type="text" 
+              placeholder="Search employee name, ID..." 
+              class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-250 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm"
+            />
+          </div>
+
+          <div class="w-full sm:w-48">
+            <c-select 
+              v-model="selectedDepartment"
+              :options="uniqueDepartments"
+              placeholder="All Departments"
+              clearable
+            />
+          </div>
+
+          <div class="w-full sm:w-40">
+            <c-select 
+              v-model="selectedEmployeeType"
+              :options="uniqueEmployeeTypes"
+              placeholder="All Types"
+              clearable
+            />
+          </div>
+
+          <div class="w-full sm:w-40">
+            <c-select 
+              v-model="selectedStatus"
+              :options="['Pending', 'Processed', 'Closed', 'No Rate', 'No Timesheet']"
+              placeholder="All Statuses"
+              clearable
+            />
+          </div>
+
+          <button 
+            v-if="hasActiveFilters"
+            type="button"
+            class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+            @click="resetFilters"
+          >
+            <i class="mdi mdi-restore text-sm"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <!-- Processing action controls -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button 
+            type="button"
+            class="px-4 py-2 bg-linear-to-r from-cyan-600 to-teal-555 hover:from-cyan-700 hover:to-teal-650 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            :disabled="!gates.tk_closed || gates.pay_processed || (stats.pending + stats.processed) === 0"
+            @click="handleProcessAll"
+            title="Calculate payroll for all eligible employees in chunks of 10"
+          >
+            <i class="mdi mdi-calculator text-base"></i>
+            <span>Process All ({{ stats.pending + stats.processed }})</span>
+          </button>
+
+          <button 
+            type="button"
+            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-cyan-600 disabled:cursor-not-allowed cursor-pointer"
+            :disabled="!gates.tk_closed || gates.pay_processed || selectedEmpIds.length === 0"
+            @click="handleBulkProcess"
+            title="Calculate payroll for selected employees"
+          >
+            <i class="mdi mdi-calculator-variant text-base" :class="{ 'animate-pulse': selectedEmpIds.length > 0 }"></i>
+            <span>Process Selected ({{ selectedEmpIds.length }})</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Panel Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+          <i class="mdi mdi-account-group text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+            {{ stats.total }} <span class="text-xs font-normal text-slate-400">({{ stats.withTimesheet }} Active)</span>
+          </p>
+          <p class="text-[10px] font-bold text-slate-455 uppercase tracking-wider truncate mt-0.5">Headcount Summary</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-450 flex items-center justify-center shrink-0">
+          <i class="mdi mdi-timer-sand text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+            {{ stats.pending }} <span class="text-xs font-normal text-slate-450">Pending</span>
+          </p>
+          <p class="text-[10px] font-bold text-slate-455 uppercase tracking-wider truncate mt-0.5">Calculations Queue</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <i class="mdi mdi-trending-up text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
+            {{ formatCurrency(stats.totalGross) }}
+          </p>
+          <p class="text-[10px] font-bold text-slate-455 uppercase tracking-wider truncate mt-0.5">Total Gross Pay</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow">
+        <div class="w-10 h-10 rounded-xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-655 dark:text-teal-400 flex items-center justify-center shrink-0">
+          <i class="mdi mdi-cash-multiple text-xl"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
+            {{ formatCurrency(stats.totalNet) }}
+          </p>
+          <p class="text-[10px] font-bold text-slate-455 uppercase tracking-wider truncate mt-0.5">Total Net Pay</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Data Table Container Card -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col min-h-[520px]">
+      
+      <!-- Loading Spinner Overlay -->
+      <div 
+        v-if="isLoading" 
+        class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/60 dark:bg-slate-900/60 backdrop-blur-[2px] rounded-2xl transition-all duration-300"
+      >
+        <div class="flex flex-col items-center gap-3">
+          <div class="w-10 h-10 rounded-full border-4 border-cyan-500/20 border-t-cyan-500 border-r-cyan-500 animate-spin"></div>
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest animate-pulse">Loading Roster...</span>
+        </div>
+      </div>
+
+      <!-- Table Sub-Header Banner -->
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
+            Payroll Processing Roster
+          </h5>
+          <span class="bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 px-2.5 py-0.5 rounded-lg text-[10px] font-black font-mono">
+            {{ filteredEmployees.length }} active rows
+          </span>
+        </div>
+
+        <div class="flex w-full sm:w-auto justify-end ml-auto">
+          <div class="flex justify-end">
+            <!-- PeriodPicker selection -->
+            <period-component
+              :change_period_flag="period.check_period_flag" 
+              :data="{
+                period: period,
+                selectedCutoffPeriod: selectedCutoffPeriod
+              }" 
+              @periodChanged="onPeriodChanged" 
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Spec warning gate banner: Timekeeping not locked -->
+      <div v-if="!gates.tk_closed" class="px-5 py-3.5 bg-rose-500/5 dark:bg-rose-950/10 border-b border-rose-100 dark:border-rose-800/40 text-rose-700 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
+        <i class="mdi mdi-alert-circle text-base"></i>
+        <span>Timekeeping for this period is not yet closed. Payroll processing is disabled.</span>
+      </div>
+
+      <!-- Spec warning gate banner: Payroll already closed/finalized -->
+      <div v-else-if="gates.pay_processed || stats.closed > 0" class="px-5 py-3.5 bg-rose-500/5 dark:bg-rose-950/10 border-b border-rose-100 dark:border-rose-800/40 text-rose-700 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
+        <i class="mdi mdi-lock text-base"></i>
+        <span>Payroll has been closed and locked for this period. Calculations are read-only.</span>
+      </div>
+
+      <!-- Spec info banner: Ready to Lock -->
+      <div v-else-if="stats.pending === 0 && filteredEmployees.length > 0" class="px-5 py-3.5 bg-emerald-500/5 dark:bg-emerald-950/10 border-b border-emerald-100 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-450 text-xs font-semibold flex items-center gap-2">
+        <i class="mdi mdi-checkbox-marked-circle-outline text-base animate-pulse"></i>
+        <span>All employee calculations completed! Roster is ready to be locked and finalized.</span>
+      </div>
+
+      <!-- simplebar Scroll wrapper around table -->
+      <div class="grow flex flex-col">
+        <simplebar style="max-height: 600px; overflow-y: auto;" class="grow">
+          <template v-if="filteredEmployees.length > 0">
+            <payroll-processing-table 
+              :employees="paginatedEmployees"
+              v-model:selectedEmpIds="selectedEmpIds"
+              @singleProcess="handleSingleProcess"
+              @viewBreakdown="handleViewBreakdown"
+            />
+          </template>
+          
+          <!-- Empty State -->
+          <div v-else class="flex min-h-[320px] items-center justify-center p-8">
+            <div class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
+              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+                <i class="mdi mdi-account-search-outline text-2xl"></i>
+              </div>
+              <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No records found</h3>
+              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                Adjust search queries, filter values, or change the selected date period above to view payroll processing rows.
+              </p>
+            </div>
+          </div>
+        </simplebar>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div v-if="filteredEmployees.length > 0" class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <!-- Left Side: Page Sizes -->
+        <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+          <select 
+            v-model="perPage" 
+            class="px-2.5 py-1 text-xs border border-slate-250 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer"
+          >
+            <option :value="10">10</option>
+            <option :value="20">20</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+        </div>
+
+        <!-- Right Side: Pagination selectors -->
+        <div class="flex-1 w-full sm:order-2 order-1">
+          <center-pagination 
+            :data="paginationData"
+            :current-page="currentPage"
+            :total-pages="totalPages"
+            :limit="3"
+            :is-loading="isLoading"
+            @page-changed="(page) => currentPage = page"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Calculation Drilldown breakdown modal -->
+    <payslip-breakdown-modal
+      :show="drilldownModal.show"
+      :employee="drilldownModal.employee"
+      @close="drilldownModal.show = false"
+    />
+
+    <!-- 2. Calculation Confirmation Prompt -->
+    <process-confirm-modal
+      :show="confirmModal.show"
+      :title="confirmModal.title"
+      :message="confirmModal.message"
+      :count="confirmModal.count"
+      :confirm-label="confirmModal.confirmLabel"
+      @confirm="onProcessConfirmed"
+      @cancel="confirmModal.show = false"
+    />
+
+    <!-- 3. Terminal Run Progress Modal -->
+    <processing-progress-modal
+      :is-active="isProcessingActive"
+      :progress="processingProgress"
+      :logs="processingLogs"
+      :success="processingSuccess"
+      @close="isProcessingActive = false"
+    />
+  </div>
 </template>
+
+<script setup>
+import { computed, ref, watch } from "vue";
+import { useToast } from "primevue/usetoast";
+import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
+import { formatCurrency } from "@/src/utils/currency";
+
+// Components imports
+import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import PayrollProcessingHeader from "../../components/PayrollProcessingHeader.vue";
+import PayrollProcessingTable from "../../components/PayrollProcessingTable.vue";
+import PayslipBreakdownModal from "../../components/PayslipBreakdownModal.vue";
+import ProcessConfirmModal from "../../components/ProcessConfirmModal.vue";
+import ProcessingProgressModal from "../../components/ProcessingProgressModal.vue";
+import simplebar from "simplebar-vue";
+
+// Init Composable and Toast
+const store = usePayrollProcessing();
+const toast = useToast();
+
+const {
+  employees,
+  isLoading,
+  selectedCutoffPeriod,
+  period,
+  gates,
+  selectedEmpIds,
+  searchQuery,
+  selectedDepartment,
+  selectedStatus,
+  selectedEmployeeType,
+  isProcessingActive,
+  processingProgress,
+  processingLogs,
+  processingSuccess,
+  uniqueDepartments,
+  uniqueEmployeeTypes,
+  filteredEmployees,
+  stats,
+  fetchRoster,
+  resetFilters,
+  processSelectedPayroll,
+  currentPage,
+  perPage,
+  paginatedEmployees,
+  totalPages,
+  paginationData
+} = store;
+
+// Simulation settings toggles for design review
+const simulateTkOpen = ref(false);
+const simulatePayClosed = ref(false);
+
+watch([simulateTkOpen, simulatePayClosed], () => {
+  fetchRoster({
+    tk_open: simulateTkOpen.value,
+    pay_closed: simulatePayClosed.value
+  });
+});
+
+const hasActiveFilters = computed(() => {
+  return searchQuery.value !== "" ||
+         selectedDepartment.value !== "" ||
+         selectedStatus.value !== "" ||
+         selectedEmployeeType.value !== "";
+});
+
+// Period navigations
+const onPeriodChanged = async (params) => {
+  await fetchRoster({
+    ...params,
+    tk_open: simulateTkOpen.value,
+    pay_closed: simulatePayClosed.value
+  });
+};
+
+// Confirmation modal states
+const confirmModal = ref({
+  show: false,
+  title: "",
+  message: "",
+  count: 0,
+  confirmLabel: "Yes, Compute"
+});
+let pendingAction = null;
+
+const requestProcessConfirm = ({ title, message, count, confirmLabel, action }) => {
+  confirmModal.value = {
+    show: true,
+    title,
+    message,
+    count,
+    confirmLabel: confirmLabel || "Yes, Process"
+  };
+  pendingAction = action;
+};
+
+const onProcessConfirmed = async () => {
+  confirmModal.value.show = false;
+  const action = pendingAction;
+  pendingAction = null;
+  if (action) {
+    await action();
+  }
+};
+
+// Drilldown details states
+const drilldownModal = ref({
+  show: false,
+  employee: null
+});
+
+const handleViewBreakdown = (emp) => {
+  drilldownModal.value = {
+    show: true,
+    employee: emp
+  };
+};
+
+// Actions triggers
+const handleSingleProcess = (empid) => {
+  requestProcessConfirm({
+    title: "Process Payroll Calculation",
+    message: `This will compute basic rates, night differentials, OT adjustments, and tax deductions for employee ${empid}.`,
+    count: 1,
+    action: async () => {
+      await processSelectedPayroll([empid]);
+      toast.add({
+        severity: 'success',
+        summary: 'Payroll Computed',
+        detail: `Successfully processed pay entries for employee ${empid}.`,
+        life: 3000
+      });
+    }
+  });
+};
+
+const handleProcessAll = () => {
+  const eligibleIds = employees.value
+    .filter(e => e.payroll_status === 'Pending' || e.payroll_status === 'Processed')
+    .map(e => e.empid);
+
+  if (eligibleIds.length === 0) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Nothing to Process',
+      detail: 'No eligible employees found in this cutoff period.',
+      life: 3000
+    });
+    return;
+  }
+
+  requestProcessConfirm({
+    title: "Process All Eligible Employees",
+    message: "This will run batch payroll computations for all eligible (pending/processed) employees matching this cutoff period.",
+    count: eligibleIds.length,
+    confirmLabel: "Compute All",
+    action: async () => {
+      await processSelectedPayroll(eligibleIds);
+      toast.add({
+        severity: 'success',
+        summary: 'Batch Run Complete',
+        detail: `Payroll processed for ${eligibleIds.length} employees.`,
+        life: 3000
+      });
+    }
+  });
+};
+
+const handleBulkProcess = () => {
+  const ids = [...selectedEmpIds.value];
+  if (ids.length === 0) return;
+
+  requestProcessConfirm({
+    title: "Process Selected Roster Lines",
+    message: "This will calculate gross and net totals for the selected employees.",
+    count: ids.length,
+    action: async () => {
+      await processSelectedPayroll(ids);
+      toast.add({
+        severity: 'success',
+        summary: 'Selected Processing Complete',
+        detail: `Successfully processed ${ids.length} employee records.`,
+        life: 3000
+      });
+    }
+  });
+};
+</script>
