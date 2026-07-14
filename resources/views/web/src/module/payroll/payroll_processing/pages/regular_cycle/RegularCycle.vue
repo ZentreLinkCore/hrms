@@ -380,7 +380,7 @@ const hasActiveFilters = computed(() => {
 });
 
 // Period dropdown: load the selected TK-closed period into the roster
-const onPeriodSelect = async (periodId: string | number) => {
+const onPeriodSelect = async (periodId) => {
   const selected = periodsList.value.find(p => String(p.id) === String(periodId));
   if (!selected) return;
   period.value.id = selected.id;
