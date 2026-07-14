@@ -1,0 +1,209 @@
+import type { PayrollClosingItem, PayrollException } from '../types/types.payroll_closing';
+import { onMounted, ref, computed, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { usePayrollClosingApi } from '../api/payroll_closing.api';
+
+export function usePayrollClosing() {
+  const apiRequest = usePayrollClosingApi();
+  const route = useRoute();
+  const router = useRouter();
+
+  const selectedCutoffPeriod = ref<Date[]>([]);
+  const period = ref<{
+    id: number | null;
+    period_start: string;
+    period_end: string;
+    check_period_flag: boolean;
+  }>({
+    id: null,
+    period_start: "",
+    period_end: "",
+    check_period_flag: true
+  });
+
+  const statusData = ref({
+    status: "Open",
+    tk_status: "Closed",
+    totalEmployees: 0,
+    processedCount: 0,
+    pendingCount: 0,
+    exceptionsCount: 0,
+    totalGross: 0,
+    totalNet: 0
+  });
+
+  const exceptions = ref<PayrollException[]>([]);
+  const history = ref<PayrollClosingItem[]>([]);
+  const periodsList = ref<any[]>([]);
+  const availableYears = ref<string[]>([]);
+  const activeYear = ref<string>('');
+  const isLoading = ref<boolean>(true);
+
+  // Simulation settings toggles for design review
+  const simulateTkOpen = ref(false);
+
+  // Modal refs
+  const isLockModalActive = ref<boolean>(false);
+  const isUnlockModalActive = ref<boolean>(false);
+  const commentsText = ref("");
+
+  const periodKey = computed(() => {
+    return `${period.value.period_start}_${period.value.period_end}`;
+  });
+
+  async function loadPeriodData(params: Record<string, any> = {}) {
+    isLoading.value = true;
+    try {
+      const query: Record<string, any> = {
+        ...(period.value.period_start && period.value.period_end
+          ? { from: period.value.period_start, to: period.value.period_end }
+          : {}),
+        ...(period.value.id ? { idperiod: period.value.id } : {}),
+        tk_open: simulateTkOpen.value,
+        ...params
+      };
+
+      const statusRes = await apiRequest.getPeriodLockStatus(query);
+      statusData.value = statusRes;
+
+      if (statusRes.period) {
+        period.value = {
+          ...period.value,
+          id: statusRes.period.id,
+          period_start: statusRes.period.period_start,
+          period_end: statusRes.period.period_end
+        };
+        const sdate = statusRes.period.period_start;
+        const edate = statusRes.period.period_end;
+        selectedCutoffPeriod.value = [
+          new Date(`${sdate}T00:00:00+08:00`),
+          new Date(`${edate}T00:00:00+08:00`)
+        ];
+
+        // Keep URL in sync with resolved period
+        if (route.query.from !== sdate || route.query.to !== edate) {
+          router.push({ query: { from: sdate, to: edate } });
+        }
+      }
+
+      // Exceptions
+      const exceptionsRes = await apiRequest.getExceptions({
+        from: period.value.period_start,
+        to: period.value.period_end,
+        tk_open: simulateTkOpen.value
+      });
+      exceptions.value = exceptionsRes;
+
+      // History
+      const historyRes = await apiRequest.getLockHistory();
+      history.value = historyRes;
+
+      await fetchPeriodsList(activeYear.value);
+    } catch (err) {
+      console.error("Failed to load payroll closing period details", err);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  onMounted(() => {
+    if (route.query.from && route.query.to) {
+      period.value.period_start = route.query.from as string;
+      period.value.period_end = route.query.to as string;
+      const sdate = period.value.period_start;
+      const edate = period.value.period_end;
+      selectedCutoffPeriod.value = [
+        new Date(`${sdate}T00:00:00+08:00`),
+        new Date(`${edate}T00:00:00+08:00`)
+      ];
+    }
+    loadPeriodData();
+  });
+
+  watch(
+    () => route.query,
+    (newQuery) => {
+      const routeFrom = newQuery.from as string || "";
+      const routeTo = newQuery.to as string || "";
+      if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
+        period.value.period_start = routeFrom;
+        period.value.period_end = routeTo;
+        period.value.id = null; // re-resolve ID
+        if (routeFrom && routeTo) {
+          selectedCutoffPeriod.value = [
+            new Date(`${routeFrom}T00:00:00+08:00`),
+            new Date(`${routeTo}T00:00:00+08:00`)
+          ];
+        } else {
+          selectedCutoffPeriod.value = [];
+        }
+        loadPeriodData();
+      }
+    },
+    { deep: true }
+  );
+
+  async function fetchPeriodsList(year?: string) {
+    try {
+      const res = await apiRequest.getPeriodsList(year);
+      periodsList.value = res.periods || [];
+      availableYears.value = res.years || [];
+      activeYear.value = res.selected_year || year || '';
+    } catch (err) {
+      console.error("Failed to fetch periods list", err);
+    }
+  }
+
+  async function handleLockPeriod() {
+    isLoading.value = true;
+    try {
+      await apiRequest.lockPeriod(periodKey.value, commentsText.value);
+      commentsText.value = "";
+      isLockModalActive.value = false;
+      await loadPeriodData();
+    } catch (err) {
+      console.error("Lock payroll period submit error", err);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  async function handleUnlockPeriod() {
+    isLoading.value = true;
+    try {
+      await apiRequest.unlockPeriod(periodKey.value, commentsText.value);
+      commentsText.value = "";
+      isUnlockModalActive.value = false;
+      await loadPeriodData();
+    } catch (err) {
+      console.error("Unlock payroll period submit error", err);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Trigger reload when simulation setting changes
+  watch(simulateTkOpen, () => {
+    loadPeriodData();
+  });
+
+  return {
+    selectedCutoffPeriod,
+    period,
+    statusData,
+    exceptions,
+    history,
+    periodsList,
+    availableYears,
+    activeYear,
+    fetchPeriodsList,
+    isLoading,
+    isLockModalActive,
+    isUnlockModalActive,
+    commentsText,
+    simulateTkOpen,
+    loadPeriodData,
+    handleLockPeriod,
+    handleUnlockPeriod
+  };
+}
