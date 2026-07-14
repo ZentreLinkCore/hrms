@@ -54,43 +54,52 @@
       </div>
     </div>
 
-    <!-- 3. Period Status Panel & Grid (Visible only after a period is selected) -->
-    <template v-if="closingStore.period.value.id">
-      <period-status-card 
-        :period="closingStore.period.value"
-        :status-data="closingStore.statusData.value"
-        @openLockModal="openLockDialog"
-        @openUnlockModal="openUnlockDialog"
+    <!-- 3. Period Status Panel (Visible only after a period is selected) -->
+    <period-status-card 
+      v-if="closingStore.period.value.id"
+      :period="closingStore.period.value"
+      :status-data="closingStore.statusData.value"
+      @openLockModal="openLockDialog"
+      @openUnlockModal="openUnlockDialog"
+    />
+
+    <!-- 4. Grid of Exceptions and Audit History Logs (Always Visible) -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <!-- Exception Validation list -->
+      <exception-tracker 
+        v-if="closingStore.period.value.id" 
+        :exceptions="closingStore.exceptions.value" 
       />
-
-      <!-- 4. Grid of Exceptions and Audit History Logs -->
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <!-- Exception Validation list -->
-        <exception-tracker :exceptions="closingStore.exceptions.value" />
-
-        <!-- Lock history logs list -->
-        <closing-history-table 
-          :history="closingStore.history.value" 
-          :periods="closingStore.periodsList.value"
-          :years="closingStore.availableYears.value"
-          :active-year="closingStore.activeYear.value"
-          @select-period="onPeriodChanged"
-          @change-year="onYearChanged"
-        />
-      </div>
-    </template>
-
-    <!-- Empty State Placeholder when no period is active -->
-    <div v-else class="flex min-h-[350px] items-center justify-center p-8 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all">
-      <div class="max-w-sm rounded-3xl border border-dashed border-slate-250 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-          <i class="mdi mdi-calendar-clock text-2xl"></i>
+      <!-- Empty placeholder for Exception Validation when no period is selected -->
+      <div v-else class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col min-h-[300px]">
+        <div class="p-4 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center">
+          <i class="mdi mdi-alert-circle-outline text-lg text-slate-400 dark:text-slate-500 mr-2"></i>
+          <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
+            Exception Validation Tracker
+          </h5>
         </div>
-        <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No Period Selected</h3>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Please select a processed payroll period from the dropdown filter above to inspect validation warnings and run lock/unlock actions.
-        </p>
+        <div class="grow flex flex-col items-center justify-center py-10 p-6 text-center select-none" style="min-height: 250px;">
+          <div class="w-12 h-12 bg-slate-500/10 dark:bg-slate-500/25 text-slate-500 dark:text-slate-400 rounded-2xl flex items-center justify-center text-2xl mb-3 border border-slate-250/20 dark:border-slate-800/30">
+            <i class="mdi mdi-calendar-clock"></i>
+          </div>
+          <h6 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider mb-1">
+            No Period Selected
+          </h6>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-xs font-semibold leading-relaxed">
+            Please select a processed payroll period from the dropdown filter above to inspect validation warnings.
+          </p>
+        </div>
       </div>
+
+      <!-- Lock history logs list -->
+      <closing-history-table 
+        :history="closingStore.history.value" 
+        :periods="closingStore.periodsList.value"
+        :years="closingStore.availableYears.value"
+        :active-year="closingStore.activeYear.value"
+        @select-period="onPeriodChanged"
+        @change-year="onYearChanged"
+      />
     </div>
 
     <!-- 5. Lock Confirmation Modal Dialog -->
