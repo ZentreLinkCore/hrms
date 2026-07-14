@@ -88,8 +88,8 @@ export function usePayrollProcessing() {
   async function fetchPeriods() {
     try {
       const res = await apiRequest.getPeriodsList();
-      // Filter: only periods where timekeeping is closed (tk_process_status == 1)
-      periodsList.value = (res.periods || []).filter((p: any) => p.tk_process_status == 1);
+      // Filter: TK must be closed (1) and payroll must NOT be closed yet (0)
+      periodsList.value = (res.periods || []).filter((p) => p.tk_process_status == 1 && p.pay_process_status == 0);
     } catch (err) {
       console.error("Failed to fetch closed timekeeping periods list", err);
     }
