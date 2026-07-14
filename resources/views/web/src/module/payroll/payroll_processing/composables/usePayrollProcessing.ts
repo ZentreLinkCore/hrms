@@ -1,17 +1,15 @@
 import type { PayrollProcessingItem, PayrollPeriod, PayrollGates } from '../types/types.payroll_processing';
 import { onMounted, ref, watch, computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
 import { usePayrollProcessingApi } from '../api/payroll_processing.api';
 import { useDebounce } from "@vueuse/core";
 
 export function usePayrollProcessing() {
   const apiRequest = usePayrollProcessingApi();
-  const route = useRoute();
-  const router = useRouter();
 
   const employees = ref<PayrollProcessingItem[]>([]);
   const isLoading = ref<boolean>(false);
   const selectedCutoffPeriod = ref<Date[]>([]);
+  const periodsList = ref<any[]>([]);
   
   const period = ref<PayrollPeriod>({
     period_start: "",
@@ -87,42 +85,23 @@ export function usePayrollProcessing() {
     }
   }
 
-  onMounted(() => {
-    if (route.query.from && route.query.to) {
-      period.value.period_start = route.query.from as string;
-      period.value.period_end = route.query.to as string;
-      const sdate = period.value.period_start;
-      const edate = period.value.period_end;
-      selectedCutoffPeriod.value = [
-        new Date(`${sdate}T00:00:00+08:00`),
-        new Date(`${edate}T00:00:00+08:00`)
-      ];
+  async function fetchPeriods() {
+    try {
+      const res = await apiRequest.getPeriodsList();
+      // Filter: TK must be closed (1) and payroll must NOT be closed yet (0)
+      periodsList.value = (res.periods || []).filter((p) => p.tk_process_status == 1 && p.pay_process_status == 0);
+    } catch (err) {
+      console.error("Failed to fetch closed timekeeping periods list", err);
     }
-    fetchRoster();
+  }
+
+  onMounted(async () => {
+    await fetchPeriods();
+    // No auto-select or roster fetch — user must pick a period from the dropdown
   });
 
-  watch(
-    () => route.query,
-    (newQuery) => {
-      const routeFrom = newQuery.from as string || "";
-      const routeTo = newQuery.to as string || "";
-      if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
-        period.value.period_start = routeFrom;
-        period.value.period_end = routeTo;
-        period.value.id = undefined; // reset period ID to re-resolve
-        if (routeFrom && routeTo) {
-          selectedCutoffPeriod.value = [
-            new Date(`${routeFrom}T00:00:00+08:00`),
-            new Date(`${routeTo}T00:00:00+08:00`)
-          ];
-        } else {
-          selectedCutoffPeriod.value = [];
-        }
-        fetchRoster();
-      }
-    },
-    { deep: true }
-  );
+
+
 
   // Unique filter sources
   const uniqueDepartments = computed(() => {
@@ -385,6 +364,8 @@ export function usePayrollProcessing() {
     filteredEmployees,
     stats,
     isAllSelected,
+    periodsList,
+    fetchPeriods,
     fetchRoster,
     resetFilters,
     processSelectedPayroll,

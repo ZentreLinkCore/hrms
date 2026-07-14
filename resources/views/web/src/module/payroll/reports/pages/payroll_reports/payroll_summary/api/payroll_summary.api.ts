@@ -12,6 +12,11 @@ export function usePayrollSummaryApi() {
     }> => {
       const response = await http.get('api/payroll/payroll-reports/payroll-summary', { params });
       return response.data;
+    },
+
+    getPeriodsList: async (): Promise<any> => {
+      const response = await http.get('api/payroll/payroll-closing/periods');
+      return response.data;
     }
   };
 }

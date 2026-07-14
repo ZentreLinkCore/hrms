@@ -8,6 +8,7 @@ use App\Models\TimesheetSummary;
 use App\Models\TimesheetSummaryLeave;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
+use App\Models\PayPeriod;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 use Illuminate\Support\Facades\DB;
 
@@ -27,8 +28,21 @@ class GetPayrollProcessingRosterQuery extends Query
         }
 
         $periodId = $cutoff_period['id'];
-        $tk_closed = isset($cutoff_period['tk_process_status']) && $cutoff_period['tk_process_status'] == 1;
-        $pay_processed = isset($cutoff_period['pay_process_status']) && $cutoff_period['pay_process_status'] == 1;
+
+        // Retrieve actual database columns for gating
+        $payPeriod = PayPeriod::find($periodId);
+        $tk_closed = $payPeriod && (int) $payPeriod->tk_process_status === 1;
+        $pay_processed = $payPeriod && (int) $payPeriod->pay_process_status === 1;
+
+        // If timekeeping is not closed, hide roster details to protect integrity
+        if (!$tk_closed) {
+            return [
+                'period' => $cutoff_period,
+                'gates' => ['tk_closed' => false, 'pay_processed' => $pay_processed],
+                'employees' => [],
+                'count' => 0
+            ];
+        }
 
         // 2. Fetch active employees
         $activeEmployees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')

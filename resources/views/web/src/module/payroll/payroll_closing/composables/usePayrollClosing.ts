@@ -52,6 +52,9 @@ export function usePayrollClosing() {
   });
 
   async function loadPeriodData(params: Record<string, any> = {}) {
+    if (!period.value.id && !params.idperiod && !period.value.period_start) {
+      return;
+    }
     isLoading.value = true;
     try {
       const query: Record<string, any> = {
@@ -94,10 +97,7 @@ export function usePayrollClosing() {
       });
       exceptions.value = exceptionsRes;
 
-      // History
-      const historyRes = await apiRequest.getLockHistory();
-      history.value = historyRes;
-
+      await fetchHistoryLogs();
       await fetchPeriodsList(activeYear.value);
     } catch (err) {
       console.error("Failed to load payroll closing period details", err);
@@ -106,7 +106,10 @@ export function usePayrollClosing() {
     }
   }
 
-  onMounted(() => {
+  onMounted(async () => {
+    isLoading.value = true;
+    await fetchPeriodsList(activeYear.value);
+    await fetchHistoryLogs();
     if (route.query.from && route.query.to) {
       period.value.period_start = route.query.from as string;
       period.value.period_end = route.query.to as string;
@@ -116,19 +119,31 @@ export function usePayrollClosing() {
         new Date(`${sdate}T00:00:00+08:00`),
         new Date(`${edate}T00:00:00+08:00`)
       ];
+      const match = periodsList.value.find(p => p.period_start === sdate && p.period_end === edate);
+      if (match) {
+        period.value.id = match.id;
+        await loadPeriodData();
+      } else {
+        isLoading.value = false;
+      }
+    } else {
+      isLoading.value = false;
     }
-    loadPeriodData();
   });
 
   watch(
     () => route.query,
-    (newQuery) => {
+    async (newQuery) => {
       const routeFrom = newQuery.from as string || "";
       const routeTo = newQuery.to as string || "";
       if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
         period.value.period_start = routeFrom;
         period.value.period_end = routeTo;
         period.value.id = null; // re-resolve ID
+        const match = periodsList.value.find(p => p.period_start === routeFrom && p.period_end === routeTo);
+        if (match) {
+          period.value.id = match.id;
+        }
         if (routeFrom && routeTo) {
           selectedCutoffPeriod.value = [
             new Date(`${routeFrom}T00:00:00+08:00`),
@@ -137,7 +152,7 @@ export function usePayrollClosing() {
         } else {
           selectedCutoffPeriod.value = [];
         }
-        loadPeriodData();
+        await loadPeriodData();
       }
     },
     { deep: true }
@@ -154,6 +169,15 @@ export function usePayrollClosing() {
     }
   }
 
+  async function fetchHistoryLogs() {
+    try {
+      const historyRes = await apiRequest.getLockHistory();
+      history.value = historyRes;
+    } catch (err) {
+      console.error("Failed to fetch history logs", err);
+    }
+  }
+
   async function handleLockPeriod() {
     isLoading.value = true;
     try {
@@ -161,6 +185,7 @@ export function usePayrollClosing() {
       commentsText.value = "";
       isLockModalActive.value = false;
       await loadPeriodData();
+      await fetchHistoryLogs();
     } catch (err) {
       console.error("Lock payroll period submit error", err);
     } finally {
@@ -175,6 +200,7 @@ export function usePayrollClosing() {
       commentsText.value = "";
       isUnlockModalActive.value = false;
       await loadPeriodData();
+      await fetchHistoryLogs();
     } catch (err) {
       console.error("Unlock payroll period submit error", err);
     } finally {

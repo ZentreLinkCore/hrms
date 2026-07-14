@@ -183,15 +183,15 @@
         </div>
 
         <div class="flex w-full sm:w-auto justify-end ml-auto">
-          <div class="flex justify-end">
-            <!-- PeriodPicker selection -->
-            <period-component
-              :change_period_flag="period.check_period_flag" 
-              :data="{
-                period: period,
-                selectedCutoffPeriod: selectedCutoffPeriod
-              }" 
-              @periodChanged="onPeriodChanged" 
+          <div class="flex justify-end min-w-[220px]">
+            <!-- Period Dropdown: only shows TK-closed, payroll-open periods -->
+            <c-select
+              v-model="selectedPeriodId"
+              :options="periodsOptions"
+              placeholder="-- Select Period --"
+              :disabled="periodsOptions.length === 0"
+              :searchable="false"
+              @change="onPeriodSelect"
             />
           </div>
         </div>
@@ -308,7 +308,6 @@ import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
 import { formatCurrency } from "@/src/utils/currency";
 
 // Components imports
-import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import PayrollProcessingHeader from "../../components/PayrollProcessingHeader.vue";
 import PayrollProcessingTable from "../../components/PayrollProcessingTable.vue";
@@ -340,6 +339,7 @@ const {
   uniqueEmployeeTypes,
   filteredEmployees,
   stats,
+  periodsList,
   fetchRoster,
   resetFilters,
   processSelectedPayroll,
@@ -368,10 +368,27 @@ const hasActiveFilters = computed(() => {
          selectedEmployeeType.value !== "";
 });
 
-// Period navigations
-const onPeriodChanged = async (params) => {
+// Period dropdown state
+const selectedPeriodId = ref(null);
+const periodsOptions = computed(() =>
+  periodsList.value.map(p => ({
+    value: p.id,
+    label: `${p.period_start} to ${p.period_end}`
+  }))
+);
+
+// Load roster when a period is picked from the dropdown
+const onPeriodSelect = async (val) => {
+  const periodId = val && typeof val === 'object' ? val.value : val;
+  const selected = periodsList.value.find(p => String(p.id) === String(periodId));
+  if (!selected) return;
+  period.value.id = selected.id;
+  period.value.period_start = selected.period_start;
+  period.value.period_end = selected.period_end;
   await fetchRoster({
-    ...params,
+    idperiod: selected.id,
+    from: selected.period_start,
+    to: selected.period_end,
     tk_open: simulateTkOpen.value,
     pay_closed: simulatePayClosed.value
   });
