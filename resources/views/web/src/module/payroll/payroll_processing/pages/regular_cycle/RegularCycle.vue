@@ -190,10 +190,10 @@
                 id="payroll-period-select"
                 class="appearance-none pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 :disabled="periodsList.length === 0"
-                :value="period.id"
+                :value="period.id ?? ''"
                 @change="onPeriodSelect($event.target.value)"
               >
-                <option v-if="periodsList.length === 0" value="">No closed TK periods available</option>
+                <option value="" disabled>{{ periodsList.length === 0 ? 'No closed TK periods' : '-- Select Period --' }}</option>
                 <option
                   v-for="p in periodsList"
                   :key="p.id"

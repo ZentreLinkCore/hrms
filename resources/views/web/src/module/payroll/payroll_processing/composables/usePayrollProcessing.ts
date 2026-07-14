@@ -1,13 +1,10 @@
 import type { PayrollProcessingItem, PayrollPeriod, PayrollGates } from '../types/types.payroll_processing';
 import { onMounted, ref, watch, computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
 import { usePayrollProcessingApi } from '../api/payroll_processing.api';
 import { useDebounce } from "@vueuse/core";
 
 export function usePayrollProcessing() {
   const apiRequest = usePayrollProcessingApi();
-  const route = useRoute();
-  const router = useRouter();
 
   const employees = ref<PayrollProcessingItem[]>([]);
   const isLoading = ref<boolean>(false);
@@ -99,61 +96,12 @@ export function usePayrollProcessing() {
   }
 
   onMounted(async () => {
-    isLoading.value = true;
     await fetchPeriods();
-    if (route.query.from && route.query.to) {
-      period.value.period_start = route.query.from as string;
-      period.value.period_end = route.query.to as string;
-      const sdate = period.value.period_start;
-      const edate = period.value.period_end;
-      selectedCutoffPeriod.value = [
-        new Date(`${sdate}T00:00:00+08:00`),
-        new Date(`${edate}T00:00:00+08:00`)
-      ];
-      const match = periodsList.value.find(p => p.period_start === sdate && p.period_end === edate);
-      if (match) {
-        period.value.id = match.id;
-      }
-    } else if (periodsList.value.length > 0) {
-      const latest = periodsList.value[0];
-      period.value.id = latest.id;
-      period.value.period_start = latest.period_start;
-      period.value.period_end = latest.period_end;
-      selectedCutoffPeriod.value = [
-        new Date(`${latest.period_start}T00:00:00+08:00`),
-        new Date(`${latest.period_end}T00:00:00+08:00`)
-      ];
-      router.push({ query: { from: latest.period_start, to: latest.period_end } });
-    }
-    fetchRoster();
+    // No auto-select or roster fetch — user must pick a period from the dropdown
   });
 
-  watch(
-    () => route.query,
-    (newQuery) => {
-      const routeFrom = newQuery.from as string || "";
-      const routeTo = newQuery.to as string || "";
-      if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
-        period.value.period_start = routeFrom;
-        period.value.period_end = routeTo;
-        period.value.id = undefined; // reset period ID to re-resolve
-        const match = periodsList.value.find(p => p.period_start === routeFrom && p.period_end === routeTo);
-        if (match) {
-          period.value.id = match.id;
-        }
-        if (routeFrom && routeTo) {
-          selectedCutoffPeriod.value = [
-            new Date(`${routeFrom}T00:00:00+08:00`),
-            new Date(`${routeTo}T00:00:00+08:00`)
-          ];
-        } else {
-          selectedCutoffPeriod.value = [];
-        }
-        fetchRoster();
-      }
-    },
-    { deep: true }
-  );
+
+
 
   // Unique filter sources
   const uniqueDepartments = computed(() => {
