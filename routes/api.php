@@ -39,6 +39,7 @@ use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\hr\CompanyProfileController;
 use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayPeriodController;
+use App\Http\Controllers\payroll\PayrollProcessingController;
 use App\Http\Controllers\hr\ActivityorEventController;
 use App\Http\Controllers\hr\DailyTemperatureController;
 use App\Http\Controllers\hr\MasterFileReportController;
@@ -454,6 +455,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
         // overtime rates
         Route::apiResource('overtimeRate', OvertimeRateController::class);
         Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
+
+        // payroll processing
+        Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
+        Route::post('/payroll-processing/process', [PayrollProcessingController::class, 'process']);
     });
 
     // AI Chatbot Routes
