@@ -45,8 +45,35 @@ class GetPayrollClosingPeriodsQuery extends Query
         // keeps its year-scoped behavior.
         $allYears = !empty($params['all_years']) && $params['all_years'] !== 'false';
         $onlyProcessed = !empty($params['only_processed']) && $params['only_processed'] !== 'false';
+        $onlyFinalized = !empty($params['only_finalized']) && $params['only_finalized'] !== 'false';
+        $forClosing = !empty($params['for_closing']) && $params['for_closing'] !== 'false';
+        $forProcessing = !empty($params['for_processing']) && $params['for_processing'] !== 'false';
 
-        if ($onlyProcessed || $allYears) {
+        if ($onlyFinalized) {
+            $periodsQuery->where('tk_process_status', 1)
+                ->where(function($query) {
+                    $query->where('pay_process_status', 1)
+                          ->orWhere(function($q) {
+                              $q->where('pay_process_status', 0)
+                                ->whereIn('id', function($sub) {
+                                    $sub->select('idpayperiod')
+                                        ->from('payroll_run')
+                                        ->where('cycle', 'regular');
+                                });
+                          });
+                });
+        } elseif ($forClosing) {
+            $periodsQuery->where('tk_process_status', 1)
+                ->where('pay_process_status', 0)
+                ->whereIn('id', function($q) {
+                    $q->select('idpayperiod')
+                      ->from('payroll_run')
+                      ->where('cycle', 'regular');
+                });
+        } elseif ($forProcessing) {
+            $periodsQuery->where('tk_process_status', 1)
+                ->where('pay_process_status', 0);
+        } elseif ($onlyProcessed || $allYears) {
             $periodsQuery->where(function($query) {
                 $query->where('pay_process_status', 1)
                       ->orWhereIn('id', function($q) {

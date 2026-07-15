@@ -26,7 +26,11 @@ export function usePayrollProcessingApi() {
      * Fetch list of periods for dropdown filter
      */
     getPeriodsList: async (): Promise<any> => {
-      const response = await http.get('api/payroll/payroll-closing/periods');
+      const response = await http.get('api/payroll/payroll-closing/periods', {
+        params: {
+          for_processing: 1
+        }
+      });
       return response.data;
     }
   };

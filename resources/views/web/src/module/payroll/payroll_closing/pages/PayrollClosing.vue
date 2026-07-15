@@ -41,16 +41,8 @@
         </span>
       </div>
 
-      <!-- Center Period selector component -->
-      <div class="flex justify-end min-w-[220px]">
-        <c-select
-          v-model="selectedPeriodId"
-          :options="periodsOptions"
-          placeholder="-- Select Period --"
-          :disabled="periodsOptions.length === 0"
-          :searchable="false"
-          @change="onPeriodSelect"
-        />
+      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+        Active Cutoff: <span class="font-bold text-cyan-600 dark:text-cyan-400 font-mono">{{ closingStore.period.value.id ? `${closingStore.period.value.period_start} to ${closingStore.period.value.period_end}` : 'None' }}</span>
       </div>
     </div>
 
@@ -225,35 +217,9 @@ import ClosingHistoryTable from "../components/ClosingHistoryTable.vue";
 const closingStore = usePayrollClosing();
 const toast = useToast();
 
-// Period dropdown selection state
-const selectedPeriodId = ref(null);
-const periodsOptions = computed(() =>
-  closingStore.periodsList.value
-    .filter(p => p.pay_process_status == 0)
-    .map(p => ({
-      value: p.id,
-      label: `${p.period_start} to ${p.period_end}`
-    }))
-);
-
-const onPeriodSelect = async (val) => {
-  const periodId = val && typeof val === 'object' ? val.value : val;
-  const selected = closingStore.periodsList.value.find(p => String(p.id) === String(periodId));
-  if (!selected) return;
-  closingStore.period.value.id = selected.id;
-  closingStore.period.value.period_start = selected.period_start;
-  closingStore.period.value.period_end = selected.period_end;
-  await closingStore.loadPeriodData();
-};
-
 const onPeriodChanged = async (params) => {
   await closingStore.loadPeriodData(params);
 };
-
-// Sync selector value if store period ID is changed dynamically (e.g. from history click)
-watch(() => closingStore.period.value.id, (newVal) => {
-  selectedPeriodId.value = newVal;
-}, { immediate: true });
 
 const onYearChanged = async (year) => {
   await closingStore.fetchPeriodsList(year);
