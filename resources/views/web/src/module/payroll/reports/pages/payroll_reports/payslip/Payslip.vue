@@ -36,15 +36,17 @@
         </div>
       </div>
       <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+        <div class="flex items-center gap-2 shrink-0 w-full sm:w-44">
           <label class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Year:</label>
-          <select 
-            v-model="selectedYear"
-            @change="onYearChange"
-            class="w-full sm:w-auto px-3 py-2 text-xs font-bold border border-slate-250 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-550 transition-colors shadow-sm cursor-pointer"
-          >
-            <option v-for="y in availableYears" :key="y" :value="y">{{ y }}</option>
-          </select>
+          <div class="w-full">
+            <c-select 
+              v-model="selectedYear"
+              :options="yearsOptions"
+              placeholder="Select Year"
+              :searchable="false"
+              @change="onYearChange"
+            />
+          </div>
         </div>
         <div class="w-full sm:w-64">
           <c-select 
@@ -138,6 +140,7 @@ const {
   onPeriodSelect,
   selectedYear,
   availableYears,
+  yearsOptions,
   onYearChange
 } = usePayrollPayslip();
 </script>

@@ -15,7 +15,12 @@ export function usePayrollRegisterApi() {
     },
 
     getPeriodsList: async (): Promise<any> => {
-      const response = await http.get('api/payroll/payroll-closing/periods', { params: { all_years: 1 } });
+      const response = await http.get('api/payroll/payroll-closing/periods', {
+        params: {
+          only_finalized: 1,
+          all_years: 1
+        }
+      });
       return response.data;
     }
   };

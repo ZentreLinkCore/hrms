@@ -32,10 +32,17 @@ export function usePayrollPayslip() {
     }))
   );
 
+  const yearsOptions = computed(() =>
+    availableYears.value.map(y => ({
+      value: y,
+      label: y
+    }))
+  );
+
   async function fetchPeriods(year?: string) {
     try {
       const res = await api.getPeriodsList(year);
-      periodsList.value = (res.periods || []).filter((p: any) => p.pay_process_status == 1);
+      periodsList.value = res.periods || [];
       availableYears.value = res.years || [];
       selectedYear.value = res.selected_year || year || '';
     } catch (err) {
@@ -288,6 +295,7 @@ export function usePayrollPayslip() {
     fetchPeriods,
     selectedYear,
     availableYears,
+    yearsOptions,
     onYearChange
   };
 }

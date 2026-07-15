@@ -106,9 +106,25 @@ export function usePayrollClosing() {
     }
   }
 
+  const activeCutoff = ref<any>(null);
+
+  async function fetchActiveCutoff() {
+    try {
+      const res = await apiRequest.getPeriodsList(undefined, { for_closing: 1 });
+      if (res.periods && res.periods.length > 0) {
+        activeCutoff.value = res.periods[0];
+      } else {
+        activeCutoff.value = null;
+      }
+    } catch (err) {
+      console.error("Failed to fetch active cutoff", err);
+    }
+  }
+
   onMounted(async () => {
     isLoading.value = true;
     await fetchPeriodsList(activeYear.value);
+    await fetchActiveCutoff();
     await fetchHistoryLogs();
     if (route.query.from && route.query.to) {
       period.value.period_start = route.query.from as string;
@@ -127,7 +143,18 @@ export function usePayrollClosing() {
         isLoading.value = false;
       }
     } else {
-      isLoading.value = false;
+      if (activeCutoff.value) {
+        period.value.id = activeCutoff.value.id;
+        period.value.period_start = activeCutoff.value.period_start;
+        period.value.period_end = activeCutoff.value.period_end;
+        selectedCutoffPeriod.value = [
+          new Date(`${activeCutoff.value.period_start}T00:00:00+08:00`),
+          new Date(`${activeCutoff.value.period_end}T00:00:00+08:00`)
+        ];
+        await loadPeriodData();
+      } else {
+        isLoading.value = false;
+      }
     }
   });
 
