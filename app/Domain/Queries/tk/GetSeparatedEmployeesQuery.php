@@ -113,7 +113,7 @@ class GetSeparatedEmployeesQuery extends Query
                 ->leftJoin('leaves AS c', 'a.idleave', '=', 'c.id')
                 ->select(
                     'c.alias as code',
-                    'c.name',
+                    'c.type as name',
                     'c.is_final_pay_convertible as eligible',
                     'a.entitle',
                     DB::raw('a.entitle - IFNULL(lc.used, 0) AS balance')
