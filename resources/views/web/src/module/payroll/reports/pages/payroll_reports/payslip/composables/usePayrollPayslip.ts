@@ -22,6 +22,8 @@ export function usePayrollPayslip() {
 
   const periodsList = ref<any[]>([]);
   const selectedPeriodId = ref<number | null>(null);
+  const selectedYear = ref<string>('');
+  const availableYears = ref<string[]>([]);
 
   const periodsOptions = computed(() =>
     periodsList.value.map(p => ({
@@ -30,14 +32,27 @@ export function usePayrollPayslip() {
     }))
   );
 
-  async function fetchPeriods() {
+  async function fetchPeriods(year?: string) {
     try {
-      const res = await api.getPeriodsList();
+      const res = await api.getPeriodsList(year);
       periodsList.value = (res.periods || []).filter((p: any) => p.pay_process_status == 1);
+      availableYears.value = res.years || [];
+      selectedYear.value = res.selected_year || year || '';
     } catch (err) {
       console.error('Failed to fetch closed payroll periods list', err);
     }
   }
+
+  const onYearChange = async () => {
+    selectedPeriodId.value = null;
+    period.id = 0;
+    period.period_start = '';
+    period.period_end = '';
+    periodStart.value = '';
+    periodEnd.value = '';
+    roster.value = [];
+    await fetchPeriods(selectedYear.value);
+  };
 
   const onPeriodSelect = async (val: any) => {
     const periodId = val && typeof val === 'object' ? val.value : val;
@@ -270,6 +285,9 @@ export function usePayrollPayslip() {
     selectedPeriodId,
     periodsOptions,
     onPeriodSelect,
-    fetchPeriods
+    fetchPeriods,
+    selectedYear,
+    availableYears,
+    onYearChange
   };
 }
