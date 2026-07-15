@@ -38,18 +38,23 @@ class GetPayrollClosingPeriodsQuery extends Query
                 'tk_process_status',
                 'pay_process_status',
                 'status'
-            )
-            ->whereIn('id', function($q) {
-                $q->select('idpayperiod')
-                  ->from('payroll_run')
-                  ->where('cycle', 'regular');
-            })
-            ->orderBy('id', 'desc');
+            );
 
         // Reports (payroll summary / register) have no year picker, so they request
         // every processed period across all years via all_years=1. The closing page
         // keeps its year-scoped behavior.
         $allYears = !empty($params['all_years']) && $params['all_years'] !== 'false';
+        $onlyProcessed = !empty($params['only_processed']) && $params['only_processed'] !== 'false';
+
+        if ($onlyProcessed || $allYears) {
+            $periodsQuery->whereIn('id', function($q) {
+                $q->select('idpayperiod')
+                  ->from('payroll_run')
+                  ->where('cycle', 'regular');
+            });
+        }
+
+        $periodsQuery->orderBy('id', 'desc');
 
         if ($year && !$allYears) {
             $periodsQuery->where('year_end', $year);
