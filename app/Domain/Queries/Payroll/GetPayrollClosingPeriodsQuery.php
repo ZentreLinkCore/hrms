@@ -46,7 +46,12 @@ class GetPayrollClosingPeriodsQuery extends Query
             })
             ->orderBy('id', 'desc');
 
-        if ($year) {
+        // Reports (payroll summary / register) have no year picker, so they request
+        // every processed period across all years via all_years=1. The closing page
+        // keeps its year-scoped behavior.
+        $allYears = !empty($params['all_years']) && $params['all_years'] !== 'false';
+
+        if ($year && !$allYears) {
             $periodsQuery->where('year_end', $year);
         }
 
