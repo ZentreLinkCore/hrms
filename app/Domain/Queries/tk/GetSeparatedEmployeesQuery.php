@@ -230,8 +230,10 @@ class GetSeparatedEmployeesQuery extends Query
                 'checklist' => $checklist,
                 'attendance' => $attendance,
                 'leaves' => [
-                    'breakdown' => $leaveBalances,
-                    'history' => $leaveLedger,
+                    'balances' => $leaveBalances,
+                    'usageHistory' => $leaveLedger,
+                    'pendingRequests' => $pendingLeaves,
+                    'approvedRequests' => AppLeave::where('idacct', $accountId)->where('status', 1)->count(),
                 ],
                 'payroll' => $payroll,
                 'auditTrail' => $auditLogs,
