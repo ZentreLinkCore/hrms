@@ -1,7 +1,7 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
-    <!-- Spinner Loader -->
-    <Spinner v-if="isLoading" :isVisible="isLoading" />
+    <!-- Loading State -->
+    <LoadingState :isVisible="isLoading" message="Retrieving final pay audit records..." />
 
     <!-- Header Banner -->
     <HeaderBanner
@@ -65,6 +65,7 @@ import HeaderBanner from "@/src/components/HeaderBanner.vue";
 import SeparatedEmployeeList from "../components/SeparatedEmployeeList.vue";
 import ValidationWorkspace from "../components/ValidationWorkspace.vue";
 import WorkflowActionModal from "../components/WorkflowActionModal.vue";
+import LoadingState from "@/src/components/LoadingState.vue";
 
 const {
   isLoading,
