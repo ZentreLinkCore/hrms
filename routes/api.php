@@ -23,6 +23,7 @@ use App\Http\Controllers\tk\NsdController;
 use App\Http\Controllers\tk\LeaveRecordsController;
 use App\Http\Controllers\tk\TimesheetAdjustmentController;
 use App\Http\Controllers\tk\TimesheetReportsController;
+use App\Http\Controllers\tk\FinalPayProcessingController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\hr\EducAttainController;
 use App\Http\Controllers\hr\EmpHistoryController;
@@ -423,6 +424,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/timesheet-adjustments/save', [TimesheetAdjustmentController::class, 'store']);
         Route::post('/timesheet-adjustments/{id}/approve', [TimesheetAdjustmentController::class, 'approve']);
         Route::post('/timesheet-adjustments/{id}/reject', [TimesheetAdjustmentController::class, 'reject']);
+
+        // Final Pay Processing Routes
+        Route::get('/final-pay/employees', [FinalPayProcessingController::class, 'index']);
+        Route::post('/final-pay/checklist', [FinalPayProcessingController::class, 'updateChecklist']);
+        Route::post('/final-pay/workflow', [FinalPayProcessingController::class, 'updateWorkflow']);
+        Route::get('/final-pay/export/{empid}', [FinalPayProcessingController::class, 'export']);
     });
 
     // Payroll Controllers
