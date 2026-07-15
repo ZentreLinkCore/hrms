@@ -47,10 +47,13 @@ class GetPayrollClosingPeriodsQuery extends Query
         $onlyProcessed = !empty($params['only_processed']) && $params['only_processed'] !== 'false';
 
         if ($onlyProcessed || $allYears) {
-            $periodsQuery->whereIn('id', function($q) {
-                $q->select('idpayperiod')
-                  ->from('payroll_run')
-                  ->where('cycle', 'regular');
+            $periodsQuery->where(function($query) {
+                $query->where('pay_process_status', 1)
+                      ->orWhereIn('id', function($q) {
+                          $q->select('idpayperiod')
+                            ->from('payroll_run')
+                            ->where('cycle', 'regular');
+                      });
             });
         }
 

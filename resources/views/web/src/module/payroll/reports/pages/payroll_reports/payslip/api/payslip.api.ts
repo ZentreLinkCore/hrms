@@ -17,8 +17,13 @@ export function usePayslipApi() {
       return response.data;
     },
 
-    getPeriodsList: async (): Promise<any> => {
-      const response = await http.get('api/payroll/payroll-closing/periods');
+    getPeriodsList: async (year?: string): Promise<any> => {
+      const response = await http.get('api/payroll/payroll-closing/periods', {
+        params: {
+          only_processed: 1,
+          ...(year ? { year } : {})
+        }
+      });
       return response.data;
     }
   };

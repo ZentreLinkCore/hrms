@@ -25,7 +25,7 @@
     </HeaderBanner>
 
     <!-- ── 2. Active Pay Period Dropdown Selector ── -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-calendar-range text-xl"></i>
@@ -35,15 +35,27 @@
           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Select a pay period from the dropdown to list payslips.</p>
         </div>
       </div>
-      <div class="w-full sm:w-64">
-        <c-select 
-          v-model="selectedPeriodId" 
-          :options="periodsOptions" 
-          placeholder="-- Select Period --"
-          :disabled="periodsOptions.length === 0"
-          :searchable="false"
-          @change="onPeriodSelect"
-        />
+      <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+          <label class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Year:</label>
+          <select 
+            v-model="selectedYear"
+            @change="onYearChange"
+            class="w-full sm:w-auto px-3 py-2 text-xs font-bold border border-slate-250 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-550 transition-colors shadow-sm cursor-pointer"
+          >
+            <option v-for="y in availableYears" :key="y" :value="y">{{ y }}</option>
+          </select>
+        </div>
+        <div class="w-full sm:w-64">
+          <c-select 
+            v-model="selectedPeriodId" 
+            :options="periodsOptions" 
+            placeholder="-- Select Period --"
+            :disabled="periodsOptions.length === 0"
+            :searchable="false"
+            @change="onPeriodSelect"
+          />
+        </div>
       </div>
     </div>
 
@@ -123,6 +135,9 @@ const {
   periodsList,
   selectedPeriodId,
   periodsOptions,
-  onPeriodSelect
+  onPeriodSelect,
+  selectedYear,
+  availableYears,
+  onYearChange
 } = usePayrollPayslip();
 </script>
