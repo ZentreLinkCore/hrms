@@ -5,13 +5,13 @@
     <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div class="flex items-center gap-4">
         <!-- Initials Avatar -->
-        <div class="w-12 h-12 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center shrink-0 font-extrabold text-sm uppercase">
+        <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0 font-extrabold text-sm uppercase">
           {{ getInitials(employee.fullname) }}
         </div>
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-base font-black text-white tracking-tight">{{ employee.fullname }}</h2>
-            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-700 text-slate-350 tracking-wider">
+            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-slate-700 text-slate-300 tracking-wider">
               {{ employee.empid }}
             </span>
           </div>
@@ -31,21 +31,17 @@
           </div>
         </div>
         <div>
-          <span class="text-[9px] uppercase font-bold text-slate-450 tracking-wider">Last Work Day</span>
+          <span class="text-[9px] uppercase font-bold text-slate-455 tracking-wider">Last Work Day</span>
           <p class="font-extrabold text-slate-200 mt-1">{{ formatDate(employee.lastWorkingDate) }}</p>
         </div>
         <div>
-          <span class="text-[9px] uppercase font-bold text-slate-450 tracking-wider">Effective Date</span>
+          <span class="text-[9px] uppercase font-bold text-slate-455 tracking-wider">Effective Date</span>
           <p class="font-extrabold text-slate-200 mt-1">{{ formatDate(employee.effectiveDate) }}</p>
         </div>
         <div>
-          <span class="text-[9px] uppercase font-bold text-slate-450 tracking-wider">Workflow Status</span>
-          <div class="mt-1">
-            <span class="px-2.5 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider border inline-flex items-center gap-1"
-                  :class="getStatusClass(employee.status)">
-              <i class="mdi mdi-circle text-[6px]"></i>
-              {{ employee.status }}
-            </span>
+          <span class="text-[9px] uppercase text-slate-455 tracking-wider font-extrabold block">Workflow Status</span>
+          <div class="mt-1.5">
+            <StatusBadge :status="getMappedStatus(employee.status)" :customLabel="employee.status" />
           </div>
         </div>
       </div>
@@ -53,20 +49,23 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import { computed } from "vue";
+import type { FinalpayProcessingItem } from "../types/types.finalpay_processing";
+
 defineProps({
   employee: {
-    type: Object,
+    type: Object as () => FinalpayProcessingItem,
     required: true
   }
 });
 
-function getInitials(name) {
+function getInitials(name?: string) {
   if (!name) return "";
   return name.split(" ").map(n => n[0]).join("").slice(0, 2);
 }
 
-function formatDate(dateStr) {
+function formatDate(dateStr?: string) {
   if (!dateStr) return "-";
   return new Date(dateStr).toLocaleDateString(undefined, {
     month: "short",
@@ -75,33 +74,33 @@ function formatDate(dateStr) {
   });
 }
 
-function getSeparationClass(type) {
+function getSeparationClass(type: string) {
   switch (type) {
     case "Resignation":
-      return "bg-teal-500/10 text-teal-400 border border-teal-500/20";
-    case "Termination":
-      return "bg-rose-500/10 text-rose-455 border border-rose-500/20";
-    case "Retirement":
       return "bg-blue-500/10 text-blue-400 border border-blue-500/20";
+    case "Termination":
+      return "bg-rose-500/10 text-rose-400 border border-rose-500/20";
+    case "Retirement":
+      return "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20";
     default:
-      return "bg-slate-500/10 text-slate-400 border border-slate-500/20";
+      return "bg-slate-700 text-slate-300 border border-slate-600";
   }
 }
 
-function getStatusClass(status) {
+function getMappedStatus(status: string): string {
   switch (status) {
     case "Completed":
-      return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+      return "success";
     case "Endorsed to Payroll":
-      return "bg-purple-500/10 text-purple-400 border-purple-500/20";
+      return "ongoing";
     case "Validated":
-      return "bg-teal-500/10 text-teal-400 border-teal-500/20";
+      return "info";
     case "Under Review":
-      return "bg-amber-500/10 text-amber-400 border-amber-500/20";
+      return "warning";
     case "Returned for Correction":
-      return "bg-rose-500/10 text-rose-455 border border-rose-500/20";
+      return "rejected";
     default:
-      return "bg-slate-500/10 text-slate-400 border-slate-500/20";
+      return "draft";
   }
 }
 </script>
