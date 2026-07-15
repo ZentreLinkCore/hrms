@@ -63,6 +63,7 @@ use App\Http\Controllers\payroll\TransactionTypesController;
 use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\ChangeShiftStatusController;
 use App\Http\Controllers\employee\DashboardController;
+use App\Http\Controllers\employee\EmployeePayslipController;
 use App\Http\Controllers\BiometricController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\hr\OrgStructureController;
@@ -163,6 +164,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
             Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
         });
+
+        // Payslips
+        Route::get('/payslips', [EmployeePayslipController::class, 'index']);
+        Route::get('/payslip/detail', [EmployeePayslipController::class, 'payslipDetail']);
     });
     
     //Manager Controllers
@@ -472,6 +477,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
         // payroll reports
         Route::get('/payroll-reports/payroll-summary', [PayrollReportsController::class, 'payrollSummary']);
+        Route::get('/payroll-reports/payroll-register', [PayrollReportsController::class, 'payrollRegister']);
+        Route::get('/payroll-reports/payslip/roster', [PayrollReportsController::class, 'payslipRoster']);
+        Route::get('/payroll-reports/payslip/detail', [PayrollReportsController::class, 'payslip']);
+        Route::post('/payroll-reports/payslip/release', [PayrollReportsController::class, 'releasePayslips']);
     });
 
     // AI Chatbot Routes

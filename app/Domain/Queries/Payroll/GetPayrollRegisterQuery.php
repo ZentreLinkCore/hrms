@@ -1,0 +1,268 @@
+<?php
+
+namespace App\Domain\Queries\Payroll;
+
+use App\Domain\Queries\Query;
+use App\Models\PayrollRun;
+use App\Models\PayrollRunDetail;
+use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Detailed payroll register (prooflist). Assembles one row per employee with
+ * the full per-category earnings breakdown (hours + amount), sourced from the
+ * payroll snapshot: payroll_run_detail (+ breakdown_json), timesheet_summary_leaves.
+ */
+class GetPayrollRegisterQuery extends Query
+{
+    // Fixed category column order (mirrors ProcessPayrollHandler + the register design)
+    private const OT_COLS = ['ot_reg', 'ot_rd', 'ot_sh', 'ot_shrd', 'ot_lh', 'ot_lhrd', 'ot_lsh', 'ot_lshrd'];
+    private const NIGHT_COLS = ['np_npreg', 'np_rd', 'np_sh', 'np_lh', 'npot_npot', 'npot_rd', 'npot_sh', 'npot_lh'];
+    private const HOLIDAY_COLS = ['h_sh', 'h_shrd', 'h_lh', 'h_lhrd', 'h_lsh', 'h_lshrd'];
+
+    public static function execute($params = [])
+    {
+        $cutoff_period = HandlePayPeriodQuery::handlePeriod($params);
+        if ($cutoff_period instanceof \Illuminate\Http\JsonResponse || !$cutoff_period || empty($cutoff_period['id'])) {
+            return self::emptyResult($params);
+        }
+
+        $periodId = $cutoff_period['id'];
+        $cycle = $params['cycle'] ?? 'regular';
+
+        $run = PayrollRun::where('idpayperiod', $periodId)->where('cycle', $cycle)->first();
+        if (!$run) {
+            return array_merge(['period' => $cutoff_period], self::emptyPayload());
+        }
+
+        $details = PayrollRunDetail::where('payroll_run_detail.idpayrun', $run->id)
+            ->join('vw_accounts_details', 'payroll_run_detail.idacct', '=', 'vw_accounts_details.id')
+            ->leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+            ->select(
+                'payroll_run_detail.*',
+                'vw_accounts_details.empid',
+                'vw_accounts_details.fullname',
+                'vw_accounts_details.position',
+                'vw_accounts_details.unit',
+                'vw_accounts_details.status as employee_status',
+                'employee_status.type as employee_type'
+            )
+            ->get();
+
+        // Per-leave-type breakdown (Days) from the timesheet snapshot.
+        $acctIds = $details->pluck('idacct')->filter()->unique()->values()->all();
+        $leaveRows = collect();
+        if (!empty($acctIds)) {
+            $leaveRows = DB::table('timesheet_summary_leaves')
+                ->where('idpayperiod', $periodId)
+                ->whereIn('idacct', $acctIds)
+                ->get();
+        }
+
+        $leavesByAcct = [];
+        $leaveTypeLabels = [];
+        foreach ($leaveRows as $lr) {
+            $alias = $lr->leave_alias ?: ($lr->leave_type ?: 'LEAVE');
+            $leavesByAcct[$lr->idacct][$alias] = ($leavesByAcct[$lr->idacct][$alias] ?? 0) + (float) $lr->days;
+            if (!isset($leaveTypeLabels[$alias])) {
+                $leaveTypeLabels[$alias] = $lr->leave_type ?: $alias;
+            }
+        }
+
+        $preferredOrder = ['SL', 'VL', 'BDL', 'CL', 'ML', 'SPL', 'PL', 'LWOP', 'OBT'];
+        $aliases = array_keys($leaveTypeLabels);
+        usort($aliases, function ($a, $b) use ($preferredOrder) {
+            $ia = array_search($a, $preferredOrder);
+            $ib = array_search($b, $preferredOrder);
+            $ia = $ia === false ? PHP_INT_MAX : $ia;
+            $ib = $ib === false ? PHP_INT_MAX : $ib;
+            return $ia === $ib ? strcmp($a, $b) : $ia <=> $ib;
+        });
+        $leaveTypes = array_map(fn($a) => ['alias' => $a, 'label' => $leaveTypeLabels[$a]], $aliases);
+
+        $rows = [];
+        foreach ($details as $detail) {
+            $dailyRate = round((float) $detail->daily_rate, 2);
+            $bj = is_array($detail->breakdown_json) ? $detail->breakdown_json : [];
+            $cats = $bj['categories'] ?? [];
+
+            // Per-type leaves (amount = days * daily rate; unpaid types show 0)
+            $leaves = [];
+            foreach (($leavesByAcct[$detail->idacct] ?? []) as $alias => $days) {
+                $days = round((float) $days, 2);
+                $amount = self::isUnpaidLeave($alias, $leaveTypeLabels[$alias] ?? $alias)
+                    ? 0.00
+                    : round($days * $dailyRate, 2);
+                $leaves[$alias] = ['days' => $days, 'amount' => $amount];
+            }
+
+            $rows[] = [
+                // Identity
+                'empid' => $detail->empid,
+                'fullname' => $detail->fullname,
+                'position' => $detail->position ?? 'N/A',
+                'unit' => $detail->unit ?? 'General',
+                'employee_type' => $detail->employee_type ?? 'Regular',
+
+                // Base / rate
+                'salary' => round((float) $detail->salary, 2),
+                'daily_rate' => $dailyRate,
+                'worked_hrs' => round((float) $detail->worked_hrs, 2),
+                'worked_amount' => round((float) $detail->basic_pay, 2),
+                'late_hrs' => round((float) $detail->late_hrs, 2),
+                'late_amount' => round((float) $detail->late_deduction, 2),
+                'ut_hrs' => round((float) $detail->ut_hrs, 2),
+                'ut_amount' => round((float) $detail->undertime_deduction, 2),
+                'absent_days' => round((float) $detail->absent_days, 2),
+                'absent_amount' => round((float) $detail->absent_deduction, 2),
+
+                // Leaves (dynamic per type)
+                'leaves' => (object) $leaves,
+
+                // Per-category earnings (hrs + amt)
+                'ot' => (object) self::pickCategories($cats['ot'] ?? [], self::OT_COLS),
+                'night' => (object) self::pickCategories($cats['night'] ?? [], self::NIGHT_COLS),
+                'holiday' => (object) self::pickCategories($cats['holiday'] ?? [], self::HOLIDAY_COLS),
+
+                // Other earnings — no dedicated source yet (placeholders / adjustments)
+                'service_charge' => 0.00,
+                'incentives' => 0.00,
+                'adjustment' => round((float) $detail->adjustments, 2),
+
+                'gross_pay' => round((float) $detail->gross_pay, 2),
+
+                // Statutory
+                'sss' => round((float) $detail->sss, 2),
+                'sss_wisp' => round((float) $detail->sss_wisp, 2),
+                'hdmf' => round((float) $detail->pagibig, 2),
+                'phic' => round((float) $detail->philhealth, 2),
+                'withholding_tax' => round((float) $detail->withholding_tax, 2),
+
+                // Loans (split; no source yet)
+                'hdmf_loan' => round((float) $detail->hdmf_loan, 2),
+                'sss_loan' => round((float) $detail->sss_loan, 2),
+
+                'total_deductions' => round((float) $detail->total_deductions, 2),
+                'net_pay' => round((float) $detail->net_pay, 2),
+            ];
+        }
+
+        // Filter options (built from the full period set, before pagination)
+        $departments = array_values(array_unique(array_filter(array_map(fn($r) => $r['unit'], $rows))));
+        $employeeTypes = array_values(array_unique(array_filter(array_map(fn($r) => $r['employee_type'], $rows))));
+        sort($departments);
+        sort($employeeTypes);
+
+        // Server-side filtering
+        $search = strtolower(trim((string) ($params['search'] ?? '')));
+        $dept = (string) ($params['department'] ?? '');
+        $empType = (string) ($params['employee_type'] ?? '');
+
+        $filtered = array_values(array_filter($rows, function ($r) use ($search, $dept, $empType) {
+            if ($search !== '') {
+                $hit = str_contains(strtolower((string) $r['fullname']), $search)
+                    || str_contains(strtolower((string) $r['empid']), $search)
+                    || str_contains(strtolower((string) $r['position']), $search);
+                if (!$hit) {
+                    return false;
+                }
+            }
+            if ($dept !== '' && $r['unit'] !== $dept) {
+                return false;
+            }
+            if ($empType !== '' && $r['employee_type'] !== $empType) {
+                return false;
+            }
+            return true;
+        }));
+
+        // Aggregate totals over the full filtered set (for metric cards / footer)
+        $totals = [
+            'headcount' => count($filtered),
+            'gross' => round(array_sum(array_map(fn($r) => $r['gross_pay'], $filtered)), 2),
+            'deductions' => round(array_sum(array_map(fn($r) => $r['total_deductions'], $filtered)), 2),
+            'net' => round(array_sum(array_map(fn($r) => $r['net_pay'], $filtered)), 2),
+        ];
+
+        // Pagination
+        $total = count($filtered);
+        $perPage = (int) ($params['per_page'] ?? 20);
+        if ($perPage < 1) {
+            $perPage = 20;
+        }
+        $page = max(1, (int) ($params['page'] ?? 1));
+        $pageRows = array_slice($filtered, ($page - 1) * $perPage, $perPage);
+
+        return [
+            'period' => $cutoff_period,
+            'run' => [
+                'id' => $run->id,
+                'cycle' => $run->cycle,
+                'status' => $run->status == 1 ? 'final' : 'draft',
+            ],
+            'employees' => $pageRows,
+            'leave_types' => $leaveTypes,
+            'departments' => $departments,
+            'employee_types' => $employeeTypes,
+            'totals' => $totals,
+            'total' => $total,
+            'per_page' => $perPage,
+            'page' => $page,
+            'count' => count($pageRows),
+        ];
+    }
+
+    /**
+     * Normalize a stored category map to the fixed column set, defaulting
+     * missing categories to zero hours/amount.
+     */
+    private static function pickCategories(array $stored, array $cols)
+    {
+        $out = [];
+        foreach ($cols as $col) {
+            $entry = $stored[$col] ?? null;
+            $out[$col] = [
+                'hrs' => isset($entry['hrs']) ? round((float) $entry['hrs'], 2) : 0.00,
+                'amt' => isset($entry['amt']) ? round((float) $entry['amt'], 2) : 0.00,
+            ];
+        }
+        return $out;
+    }
+
+    private static function isUnpaidLeave($alias, $label)
+    {
+        $unpaidAliases = ['LWOP', 'AWOL', 'WOP'];
+        if (in_array(strtoupper((string) $alias), $unpaidAliases, true)) {
+            return true;
+        }
+        return str_contains(strtolower((string) $label), 'without pay');
+    }
+
+    private static function emptyResult($params)
+    {
+        return array_merge([
+            'period' => [
+                'id' => 0,
+                'period_start' => $params['from'] ?? '',
+                'period_end' => $params['to'] ?? '',
+                'pay_process_status' => 0,
+            ],
+        ], self::emptyPayload());
+    }
+
+    private static function emptyPayload()
+    {
+        return [
+            'run' => null,
+            'employees' => [],
+            'leave_types' => [],
+            'departments' => [],
+            'employee_types' => [],
+            'totals' => ['headcount' => 0, 'gross' => 0.00, 'deductions' => 0.00, 'net' => 0.00],
+            'total' => 0,
+            'per_page' => (int) 20,
+            'page' => 1,
+            'count' => 0,
+        ];
+    }
+}

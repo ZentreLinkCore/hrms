@@ -1,832 +1,237 @@
-<style scoped>
-.avatar-md {
-    height: 5rem;
-    width: 5rem;
-}
-
-.img-thumbnail {
-    padding: 0.25rem;
-    background-color: #f1f3f7;
-    border: 1px solid #eff0f2;
-    border-radius: 0.75rem;
-}
-
-.avatar-title {
-    align-items: center;
-    background-color: #3b76e1;
-    color: #fff;
-    display: flex;
-    font-weight: 500;
-    height: 100%;
-    justify-content: center;
-    width: 100%;
-}
-
-.active-dot {
-  color: green;
-}
-
-.inactive-dot {
-  color: grey;
-}
-
-.resign-dot {
-  color: red;
-}
-</style>
-
 <template>
-    <div class="page-content">
-        <nav class="page-breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="#">Payroll's Access</a></li>
-                <li class="breadcrumb-item"><a href="#">Payroll Reports</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Payroll Register</li>
-            </ol>
-        </nav>
-        <div class="row">
-            <div class="col-lg-12 grid-margin stretch-card">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-baseline mb-3">
-                            <h6 class="card-title mb-0">Payroll Register</h6>
-                            <div class="dropdown">
-                                <button class="btn btn-link p-0" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Action">
-                                    <i class="icon-lg text-muted pb-3px mdi mdi-dots-horizontal"></i>
-                                </button>
-                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="printTable"><span class="mdi mdi-printer-outline"></span> &nbsp; Print</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportTable"><span class="mdi mdi-export-variant"></span> &nbsp; Export to Excel</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" @click="exportToPDF"><span class="mdi mdi-file-pdf-box"></span> &nbsp; Export to PDF</a>
-                                    <a class="dropdown-item d-flex align-items-center" href="javascript:;" data-bs-toggle="modal" data-bs-target="#varyingModal" data-bs-whatever="@getbootstrap">
-                                        <span class="mdi mdi-magnify"></span> &nbsp; Search
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal fade" id="varyingModal" tabindex="-1" aria-labelledby="varyingModalLabel" aria-hidden="true">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="varyingModalLabel">Search : Payroll Register</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="btn-close"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <form>
-                                    <div class="mb-3">
-                                        <label for="employee-name" class="form-label">Employee Name:</label>
-                                        <input type="search" class="form-control" id="employee-name">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="position" class="form-label">Position</label>
-                                        <input type="search" class="form-control" id="position">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="classification" class="form-label">Classification</label>
-                                        <input type="search" class="form-control" id="classification">
-                                    </div>
-                                    </form>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-danger" data-bs-dismiss="modal">
-                                        <i class="btn-icon-prepend" data-feather="x-circle"></i>
-                                        Close
-                                    </button>
-                                    <button type="button" class="btn btn-primary btn-icon-text btn-success">
-                                        <i class="btn-icon-prepend" data-feather="search"></i>
-                                        Search
-                                    </button>
-                                </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex">
-                            <div class="d-flex align-items-center">
-                                <select v-model="entriesPerPage" @change="updateEntries" class="form-select form-select-sm">
-                                    <option value="10">10</option>
-                                    <option value="20">20</option>
-                                    <option value="30">30</option>
-                                    <option value="50">50</option>
-                                    <option value="all">All</option>
-                                </select>
-                                <label class="ms-2">entries</label>
-                            </div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover" id="printTable">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>EmpID</th>
-                                        <th>Employee Name</th>
-                                        <th>Department</th>
-                                        <th>Section</th>
-                                        <th style="color: royalblue;">Salary</th>
-                                        <th style="color: royalblue;">Daily Rate</th>
-                                        <th style="color: royalblue;">Whrs</th>
-                                        <th style="color: royalblue;">Whrs Amount</th>
-                                        <th style="color: royalblue;">Late</th>
-                                        <th style="color: royalblue;">Late Amount</th>
-                                        <th style="color: royalblue;">Undertime</th>
-                                        <th style="color: royalblue;">Undertime Amount</th>
-                                        <th style="color: royalblue;">Absent</th>
-                                        <th style="color: royalblue;">Absent Amount</th>
-                                        <th style="color: #ad00ff;">SL<br>(Days)</th>
-                                        <th style="color: #ad00ff;">SL Amount</th>
-                                        <th style="color: #ad00ff;">VL<br>(Days)</th>
-                                        <th style="color: #ad00ff;">VL Amount</th>
-                                        <th style="color: #ad00ff;">BDL<br>(Days)</th>
-                                        <th style="color: #ad00ff;">BDL Amount</th>
-                                        <th style="color: #ad00ff;">CL<br>(Days)</th>
-                                        <th style="color: #ad00ff;">CL Amount</th>
-                                        <th style="color: #ad00ff;">ML<br>(Days)</th>
-                                        <th style="color: #ad00ff;">ML Amount</th>
-                                        <th style="color: #ad00ff;">SPL<br>(Days)</th>
-                                        <th style="color: #ad00ff;">SPL Amount</th>
-                                        <th style="color: #ad00ff;">LWOP<br>(Days)</th>
-                                        <th style="color: #ad00ff;">LWOP Amount</th>
-                                        <th style="color: #ad00ff;">OBT</th>
-                                        <th style="color: #ad00ff;">OBT Amount</th>
-                                        <th style="color: #096e35;">Reg. OT</th>
-                                        <th style="color: #096e35;">Reg. OT Amount</th>
-                                        <th style="color: #096e35;">RD Hrs</th>
-                                        <th style="color: #096e35;">RD Amount</th>
-                                        <th style="color: #096e35;">RDOT Hrs</th>
-                                        <th style="color: #096e35;">RDOT Amount</th>
-                                        <th style="color: #938b4f;">SH Hrs</th>
-                                        <th style="color: #938b4f;">SH Amount</th>
-                                        <th style="color: #938b4f;">SH RD Hrs</th>
-                                        <th style="color: #938b4f;">SH RD Amount</th>
-                                        <th style="color: #938b4f;">LH Hrs</th>
-                                        <th style="color: #938b4f;">LH Amount</th>
-                                        <th style="color: #938b4f;">LH RD Hrs</th>
-                                        <th style="color: #938b4f;">LH RD Amount</th>
-                                        <th style="color: #ad5eb5;">SH OT Hrs</th>
-                                        <th style="color: #ad5eb5;">SH OT Amount</th>
-                                        <th style="color: #ad5eb5;">SH RD OT Hrs</th>
-                                        <th style="color: #ad5eb5;">SH RD OT Amount</th>
-                                        <th style="color: #ad5eb5;">LH OT Hrs</th>
-                                        <th style="color: #ad5eb5;">LH OT Amount</th>
-                                        <th style="color: #ad5eb5;">LH RD OT Hrs</th>
-                                        <th style="color: #ad5eb5;">LH RD OT Amount</th>
-                                        <th style="color: #14a000;">NP Reg.</th>
-                                        <th style="color: #14a000;">NP Reg. Amount</th>
-                                        <th style="color: #14a000;">NP RD Hrs</th>
-                                        <th style="color: #14a000;">NP RD Amount</th>
-                                        <th style="color: #14a000;">NP SH Hrs</th>
-                                        <th style="color: #14a000;">NP SH Amount</th>
-                                        <th style="color: #14a000;">NP SH RD Hrs</th>
-                                        <th style="color: #14a000;">NP SH RD Amount</th>
-                                        <th style="color: #14a000;">NP LH Hrs</th>
-                                        <th style="color: #14a000;">NP LH Amount</th>
-                                        <th style="color: #14a000;">NP LH RD Hrs</th>
-                                        <th style="color: #14a000;">NP LH RD Amount</th>
-                                        <th style="color: #a72daf;">NPOT Hrs</th>
-                                        <th style="color: #a72daf;">NPOT Amount</th>
-                                        <th style="color: #a72daf;">NPOT RD Hrs</th>
-                                        <th style="color: #a72daf;">NPOT RD Amount</th>
-                                        <th style="color: #a72daf;">NPOT SH Hrs</th>
-                                        <th style="color: #a72daf;">NPOT SH amount</th>
-                                        <th style="color: #a72daf;">NPOT SH RD Hrs</th>
-                                        <th style="color: #a72daf;">NPOT SH RD Amount</th>
-                                        <th style="color: #a72daf;">NPOT LH Hrs</th>
-                                        <th style="color: #a72daf;">NPOT LH Amount</th>
-                                        <th style="color: #a72daf;">NPOT LH RD Hrs</th>
-                                        <th style="color: #a72daf;">NPOT LH RD Amount</th>
-                                        <th style="color: #0076ff;">Service Charge</th>
-                                        <th style="color: #0076ff;">Incentives</th>
-                                        <th style="color: #0076ff;">Adjustment</th>
-                                        <th style="color: #887777;">Total Gross</th>
-                                        <th style="color: #cc0c20;">SSS EE Share</th>
-                                        <th style="color: #cc0c20;">SSS WISP EE Share</th>
-                                        <th style="color: #cc0c20;">HDMF EE Share</th>
-                                        <th style="color: #cc0c20;">PHIC EE Share</th>
-                                        <th style="color: #cc0c20;">Withholding Tax</th>
-                                        <th style="color: #bf5418;">HDMF Loans</th>
-                                        <th style="color: #bf5418;">SSS Salary Loan</th>
-                                        <th style="color: #05a34a;">Net Pay</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>IT</td>
-                                        <td>Software</td>
-                                        <td style="color: royalblue">20000</td>
-                                        <td style="color: royalblue">800</td> 
-                                        <td style="color: royalblue">104</td> 
-                                        <td style="color: royalblue">10000</td>
-                                        <td style="color: royalblue">0.80</td>
-                                        <td style="color: royalblue">35.80</td>
-                                        <td style="color: royalblue">2.00</td>
-                                        <td style="color: royalblue">200.00</td>
-                                        <td style="color: royalblue">1.00</td>
-                                        <td style="color: royalblue">104</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #0076ff;">7890.78</td>
-                                        <td style="color: #0076ff;">4546.99</td>
-                                        <td style="color: #0076ff;">786.00</td>
-                                        <td style="color: #887777">987789.00</td>
-                                        <td style="color: #cc0c20;">950.00</td>
-                                        <td style="color: #cc0c20;">450.00</td>
-                                        <td style="color: #cc0c20;">200.00</td>
-                                        <td style="color: #cc0c20;">678.00</td>
-                                        <td style="color: #cc0c20;">70098.00</td>
-                                        <td style="color: #bf5418">890.00</td>
-                                        <td style="color: #bf5418">678.00</td>
-                                        <td style="color: #05a34a;">67798.00</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>IT</td>
-                                        <td>Software</td>
-                                        <td style="color: royalblue">20000</td>
-                                        <td style="color: royalblue">800</td> 
-                                        <td style="color: royalblue">104</td> 
-                                        <td style="color: royalblue">10000</td>
-                                        <td style="color: royalblue">0.80</td>
-                                        <td style="color: royalblue">35.80</td>
-                                        <td style="color: royalblue">2.00</td>
-                                        <td style="color: royalblue">200.00</td>
-                                        <td style="color: royalblue">1.00</td>
-                                        <td style="color: royalblue">104</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #0076ff;">7890.78</td>
-                                        <td style="color: #0076ff;">4546.99</td>
-                                        <td style="color: #0076ff;">786.00</td>
-                                        <td style="color: #887777">987789.00</td>
-                                        <td style="color: #cc0c20;">950.00</td>
-                                        <td style="color: #cc0c20;">450.00</td>
-                                        <td style="color: #cc0c20;">200.00</td>
-                                        <td style="color: #cc0c20;">678.00</td>
-                                        <td style="color: #cc0c20;">70098.00</td>
-                                        <td style="color: #bf5418">890.00</td>
-                                        <td style="color: #bf5418">678.00</td>
-                                        <td style="color: #05a34a;">67798.00</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>IT</td>
-                                        <td>Software</td>
-                                        <td style="color: royalblue">20000</td>
-                                        <td style="color: royalblue">800</td> 
-                                        <td style="color: royalblue">104</td> 
-                                        <td style="color: royalblue">10000</td>
-                                        <td style="color: royalblue">0.80</td>
-                                        <td style="color: royalblue">35.80</td>
-                                        <td style="color: royalblue">2.00</td>
-                                        <td style="color: royalblue">200.00</td>
-                                        <td style="color: royalblue">1.00</td>
-                                        <td style="color: royalblue">104</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #0076ff;">7890.78</td>
-                                        <td style="color: #0076ff;">4546.99</td>
-                                        <td style="color: #0076ff;">786.00</td>
-                                        <td style="color: #887777">987789.00</td>
-                                        <td style="color: #cc0c20;">950.00</td>
-                                        <td style="color: #cc0c20;">450.00</td>
-                                        <td style="color: #cc0c20;">200.00</td>
-                                        <td style="color: #cc0c20;">678.00</td>
-                                        <td style="color: #cc0c20;">70098.00</td>
-                                        <td style="color: #bf5418">890.00</td>
-                                        <td style="color: #bf5418">678.00</td>
-                                        <td style="color: #05a34a;">67798.00</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>IT</td>
-                                        <td>Software</td>
-                                        <td style="color: royalblue">20000</td>
-                                        <td style="color: royalblue">800</td> 
-                                        <td style="color: royalblue">104</td> 
-                                        <td style="color: royalblue">10000</td>
-                                        <td style="color: royalblue">0.80</td>
-                                        <td style="color: royalblue">35.80</td>
-                                        <td style="color: royalblue">2.00</td>
-                                        <td style="color: royalblue">200.00</td>
-                                        <td style="color: royalblue">1.00</td>
-                                        <td style="color: royalblue">104</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #0076ff;">7890.78</td>
-                                        <td style="color: #0076ff;">4546.99</td>
-                                        <td style="color: #0076ff;">786.00</td>
-                                        <td style="color: #887777">987789.00</td>
-                                        <td style="color: #cc0c20;">950.00</td>
-                                        <td style="color: #cc0c20;">450.00</td>
-                                        <td style="color: #cc0c20;">200.00</td>
-                                        <td style="color: #cc0c20;">678.00</td>
-                                        <td style="color: #cc0c20;">70098.00</td>
-                                        <td style="color: #bf5418">890.00</td>
-                                        <td style="color: #bf5418">678.00</td>
-                                        <td style="color: #05a34a;">67798.00</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>IT</td>
-                                        <td>Software</td>
-                                        <td style="color: royalblue">20000</td>
-                                        <td style="color: royalblue">800</td> 
-                                        <td style="color: royalblue">104</td> 
-                                        <td style="color: royalblue">10000</td>
-                                        <td style="color: royalblue">0.80</td>
-                                        <td style="color: royalblue">35.80</td>
-                                        <td style="color: royalblue">2.00</td>
-                                        <td style="color: royalblue">200.00</td>
-                                        <td style="color: royalblue">1.00</td>
-                                        <td style="color: royalblue">104</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #0076ff;">7890.78</td>
-                                        <td style="color: #0076ff;">4546.99</td>
-                                        <td style="color: #0076ff;">786.00</td>
-                                        <td style="color: #887777">987789.00</td>
-                                        <td style="color: #cc0c20;">950.00</td>
-                                        <td style="color: #cc0c20;">450.00</td>
-                                        <td style="color: #cc0c20;">200.00</td>
-                                        <td style="color: #cc0c20;">678.00</td>
-                                        <td style="color: #cc0c20;">70098.00</td>
-                                        <td style="color: #bf5418">890.00</td>
-                                        <td style="color: #bf5418">678.00</td>
-                                        <td style="color: #05a34a;">67798.00</td>
-                                    </tr>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>0001</td>
-                                        <td>Test, Admin D.</td>
-                                        <td>IT</td>
-                                        <td>Software</td>
-                                        <td style="color: royalblue">20000</td>
-                                        <td style="color: royalblue">800</td> 
-                                        <td style="color: royalblue">104</td> 
-                                        <td style="color: royalblue">10000</td>
-                                        <td style="color: royalblue">0.80</td>
-                                        <td style="color: royalblue">35.80</td>
-                                        <td style="color: royalblue">2.00</td>
-                                        <td style="color: royalblue">200.00</td>
-                                        <td style="color: royalblue">1.00</td>
-                                        <td style="color: royalblue">104</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #ad00ff;">1.00</td>
-                                        <td style="color: #ad00ff;">800.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #096e35;">4.00</td>
-                                        <td style="color: #096e35;">590.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #938b4f;">1.00</td>
-                                        <td style="color: #938b4f;">300.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #ad5eb5;">2.00</td>
-                                        <td style="color: #ad5eb5;">340.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #14a000">2.00</td>
-                                        <td style="color: #14a000">140.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #a72daf;">3.00</td>
-                                        <td style="color: #a72daf;">456.00</td>
-                                        <td style="color: #0076ff;">7890.78</td>
-                                        <td style="color: #0076ff;">4546.99</td>
-                                        <td style="color: #0076ff;">786.00</td>
-                                        <td style="color: #887777">987789.00</td>
-                                        <td style="color: #cc0c20;">950.00</td>
-                                        <td style="color: #cc0c20;">450.00</td>
-                                        <td style="color: #cc0c20;">200.00</td>
-                                        <td style="color: #cc0c20;">678.00</td>
-                                        <td style="color: #cc0c20;">70098.00</td>
-                                        <td style="color: #bf5418">890.00</td>
-                                        <td style="color: #bf5418">678.00</td>
-                                        <td style="color: #05a34a;">67798.00</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row g-0 align-items-center pb-4">
-            <div class="col-sm-6">
-                <div><p class="mb-sm-0">Showing 1 to 10 of 57 entries</p></div>
-            </div>
-            <div class="col-sm-6">
-                <div class="float-sm-end">
-                    <ul class="pagination mb-sm-0">
-                        <li class="page-item disabled">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-left"></i></a>
-                        </li>
-                        <li class="page-item active"><a href="#" class="page-link">1</a></li>
-                        <li class="page-item"><a href="#" class="page-link">2</a></li>
-                        <li class="page-item"><a href="#" class="page-link">3</a></li>
-                        <li class="page-item"><a href="#" class="page-link">4</a></li>
-                        <li class="page-item"><a href="#" class="page-link">5</a></li>
-                        <li class="page-item">
-                            <a href="#" class="page-link"><i class="mdi mdi-chevron-right"></i></a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-black text-slate-900 dark:text-white">Payroll Register</h1>
+        <p class="text-xs font-semibold text-slate-450 mt-0.5">Detailed prooflist — full earnings &amp; deductions breakdown</p>
+      </div>
+      <StatusBadge v-if="register.period.value.id"
+        :status="register.period.value.pay_process_status === 1 ? 'Closed' : 'Draft'"
+        :custom-label="register.period.value.pay_process_status === 1 ? 'Final' : 'Draft'" />
     </div>
+
+    <!-- Filters & Export -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 grow">
+          <div class="relative w-full sm:w-72">
+            <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+            <input v-model="register.searchQuery.value" type="text" placeholder="Search name, ID, position..."
+              class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-250 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm" />
+          </div>
+          <div class="w-full sm:w-56">
+            <c-select v-model="selectedPeriodId" :options="periodsOptions" placeholder="-- Select Period --"
+              :disabled="periodsOptions.length === 0" :searchable="false" @change="onPeriodSelect" />
+          </div>
+          <div class="w-full sm:w-48">
+            <c-select v-model="register.selectedDepartment.value" :options="register.departments.value"
+              placeholder="All Departments" clearable />
+          </div>
+          <div class="w-full sm:w-44">
+            <c-select v-model="register.selectedEmployeeType.value" :options="register.employeeTypes.value"
+              placeholder="All Employment Types" clearable />
+          </div>
+          <button v-if="hasActiveFilters" type="button"
+            class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+            @click="register.resetFilters">
+            <i class="mdi mdi-restore text-sm"></i><span>Reset</span>
+          </button>
+        </div>
+        <div class="shrink-0">
+          <button type="button"
+            class="px-4 py-2 bg-gradient-to-r from-cyan-650 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            @click="exportToExcel" :disabled="register.total.value === 0 || exporting">
+            <i class="mdi text-base" :class="exporting ? 'mdi-loading mdi-spin' : 'mdi-export-variant'"></i>
+            <span>Export ({{ register.total.value }})</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metric cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div v-for="m in metrics" :key="m.label"
+        class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
+        <div :class="['w-10 h-10 rounded-xl flex items-center justify-center shrink-0', m.bg]">
+          <i :class="['mdi text-xl', m.icon]"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{ m.value }}</p>
+          <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">{{ m.label }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table card -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col min-h-[500px]">
+      <div v-if="register.isLoading.value"
+        class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/60 dark:bg-slate-900/60 backdrop-blur-[2px] rounded-2xl">
+        <div class="w-10 h-10 rounded-full border-4 border-cyan-500/20 border-t-cyan-500 border-r-cyan-500 animate-spin"></div>
+        <span class="mt-3 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest animate-pulse">Loading Register...</span>
+      </div>
+
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center gap-3">
+        <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Payroll Register Prooflist</h5>
+        <span class="bg-slate-200/65 dark:bg-slate-900 text-slate-650 dark:text-slate-450 px-2 py-0.5 rounded-lg text-[10px] font-black font-mono">
+          {{ register.total.value }} rows
+        </span>
+      </div>
+
+      <div class="grow flex flex-col">
+        <!-- Data table -->
+        <simplebar v-if="register.employees.value.length > 0" style="max-height: 620px;" class="grow">
+          <payroll-register-table :employees="register.employees.value" :leave-types="register.leaveTypes.value" />
+        </simplebar>
+
+        <!-- Empty state -->
+        <div v-else-if="!register.isLoading.value"
+          class="flex-1 flex flex-col items-center justify-center py-20 px-6 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mb-4">
+            <i :class="['mdi text-3xl text-slate-400 dark:text-slate-500', register.period.value.id ? 'mdi-file-search-outline' : 'mdi-calendar-clock']"></i>
+          </div>
+          <p class="text-sm font-black text-slate-700 dark:text-slate-300">
+            {{ register.period.value.id ? 'No payroll records found' : 'No period selected' }}
+          </p>
+          <p class="text-xs font-semibold text-slate-450 mt-1 max-w-sm">
+            {{ register.period.value.id
+              ? 'This period has no processed payroll matching your filters.'
+              : 'Select a payroll period above to load the register.' }}
+          </p>
+        </div>
+      </div>
+
+      <div v-if="register.total.value > 0"
+        class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+          <select v-model="register.perPage.value"
+            class="px-2.5 py-1 text-xs border border-slate-205 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 shadow-sm cursor-pointer">
+            <option :value="20">20</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+        </div>
+        <div class="flex-1 w-full sm:order-2 order-1">
+          <center-pagination :data="register.paginationData.value" :current-page="register.currentPage.value"
+            :total-pages="register.totalPages.value" :limit="3" :is-loading="register.isLoading.value"
+            @page-changed="(page) => register.goToPage(page)" />
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
+import { useToast } from "primevue/usetoast";
+import { usePayrollRegister } from "./composables/usePayrollRegister";
+import { formatCurrency } from "@/src/utils/currency";
 import * as XLSX from "xlsx";
-import jsPDF from "jspdf";  // Import jsPDF
-import html2canvas from "html2canvas";  // Import html2canvas to capture HTML
 
-const entriesPerPage = ref('10');
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import PayrollRegisterTable from "./components/PayrollRegisterTable.vue";
+import StatusBadge from "@/src/components/StatusBadge.vue";
+import simplebar from "simplebar-vue";
 
-const printTable = () => {
-    window.print();
+const register = usePayrollRegister();
+const toast = useToast();
+
+const hasActiveFilters = computed(() =>
+  register.searchQuery.value !== "" ||
+  register.selectedDepartment.value !== "" ||
+  register.selectedEmployeeType.value !== ""
+);
+
+const selectedPeriodId = ref(null);
+const periodsOptions = computed(() =>
+  register.periodsList.value.map(p => ({ value: p.id, label: `${p.period_start} to ${p.period_end}` }))
+);
+
+const onPeriodSelect = async (val) => {
+  const periodId = val && typeof val === "object" ? val.value : val;
+  const selected = register.periodsList.value.find(p => String(p.id) === String(periodId));
+  if (!selected) return;
+  register.period.value.id = selected.id;
+  register.period.value.period_start = selected.period_start;
+  register.period.value.period_end = selected.period_end;
+  register.currentPage.value = 1;
+  await register.fetchRegister({ idperiod: selected.id, from: selected.period_start, to: selected.period_end });
 };
 
-const exportTable = () => {
-    const table = document.getElementById("printTable");
+const metrics = computed(() => [
+  { label: "Headcount", value: register.totals.value.headcount, icon: "mdi-account-group text-blue-650 dark:text-blue-400", bg: "bg-blue-500/10 dark:bg-blue-500/20" },
+  { label: "Total Gross", value: formatCurrency(register.totals.value.gross), icon: "mdi-trending-up text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-500/10 dark:bg-emerald-500/20" },
+  { label: "Total Deductions", value: formatCurrency(register.totals.value.deductions), icon: "mdi-trending-down text-rose-600 dark:text-rose-450", bg: "bg-rose-500/10 dark:bg-rose-500/20" },
+  { label: "Total Net Pay", value: formatCurrency(register.totals.value.net), icon: "mdi-wallet-outline text-cyan-600 dark:text-cyan-400", bg: "bg-cyan-500/10 dark:bg-cyan-500/20" },
+]);
 
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "My Team Attendance" });
-        
-        XLSX.writeFile(workbook, "myteamattendance.xlsx");
-    } else {
-        console.error("Table element not found!");
-    }
-};
+// Excel export — pulls the full filtered set from the server (all pages)
+const exporting = ref(false);
+const exportToExcel = async () => {
+  exporting.value = true;
+  try {
+    const list = await register.fetchAllForExport();
+    const leaveTypes = register.leaveTypes.value || [];
+    const otCats = [["ot_reg","Reg OT"],["ot_rd","RD OT"],["ot_sh","SH OT"],["ot_shrd","SH+RD OT"],["ot_lh","LH OT"],["ot_lhrd","LH+RD OT"],["ot_lsh","2xHol OT"],["ot_lshrd","2xHol+RD OT"]];
+    const holCats = [["h_sh","SH"],["h_shrd","SH+RD"],["h_lh","LH"],["h_lhrd","LH+RD"],["h_lsh","2xHol"],["h_lshrd","2xHol+RD"]];
+    const nightCats = [["np_npreg","NP Reg"],["np_rd","NP RD"],["np_sh","NP SH"],["np_lh","NP LH"],["npot_npot","NPOT Reg"],["npot_rd","NPOT RD"],["npot_sh","NPOT SH"],["npot_lh","NPOT LH"]];
 
-const exportToPDF = () => {
-    const table = document.getElementById("printTable");
-
-    // Capture the table as an image using html2canvas
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
-
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const pageHeight = pdf.internal.pageSize.getHeight();
-
-        // Calculate dimensions to fit the image within PDF page
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
-
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("myteamattendance.pdf");
+    const data = list.map(e => {
+      const row = {
+        "Emp No": e.empid,
+        "Employee Name": e.fullname,
+        "Department": e.unit,
+        "Salary": e.salary,
+        "Daily Rate": e.daily_rate,
+        "Whrs": e.worked_hrs,
+        "Whrs Amt": e.worked_amount,
+        "Late": e.late_hrs,
+        "Late Amt": e.late_amount,
+        "UT": e.ut_hrs,
+        "UT Amt": e.ut_amount,
+        "Absent": e.absent_days,
+        "Absent Amt": e.absent_amount,
+      };
+      leaveTypes.forEach(lt => {
+        const b = e.leaves?.[lt.alias] || { days: 0, amount: 0 };
+        row[`${lt.label} Days`] = b.days || 0;
+        row[`${lt.label} Amt`] = b.amount || 0;
+      });
+      otCats.forEach(([k, l]) => { row[`${l} Hrs`] = e.ot?.[k]?.hrs || 0; row[`${l} Amt`] = e.ot?.[k]?.amt || 0; });
+      holCats.forEach(([k, l]) => { row[`${l} Hrs`] = e.holiday?.[k]?.hrs || 0; row[`${l} Amt`] = e.holiday?.[k]?.amt || 0; });
+      nightCats.forEach(([k, l]) => { row[`${l} Hrs`] = e.night?.[k]?.hrs || 0; row[`${l} Amt`] = e.night?.[k]?.amt || 0; });
+      Object.assign(row, {
+        "Service Charge": e.service_charge,
+        "Incentives": e.incentives,
+        "Adjustment": e.adjustment,
+        "Gross Income": e.gross_pay,
+        "SSS": e.sss,
+        "WISP": e.sss_wisp,
+        "HDMF": e.hdmf,
+        "PHIC": e.phic,
+        "Withholding Tax": e.withholding_tax,
+        "HDMF Loan": e.hdmf_loan,
+        "SSS Salary Loan": e.sss_loan,
+        "Total Deduction": e.total_deductions,
+        "Net Pay": e.net_pay,
+      });
+      return row;
     });
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Payroll Register");
+    const p = register.period.value;
+    XLSX.writeFile(workbook, `Payroll_Register_${p.period_start}_to_${p.period_end}.xlsx`);
+    toast.add({ severity: "success", summary: "Export Successful", detail: "Payroll register downloaded.", life: 3000 });
+  } catch (err) {
+    console.error("Export register error", err);
+    toast.add({ severity: "error", summary: "Export Failed", detail: "An error occurred during Excel generation.", life: 3000 });
+  } finally {
+    exporting.value = false;
+  }
 };
 </script>
+
+<style scoped></style>

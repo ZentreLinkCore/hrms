@@ -12,9 +12,17 @@ class PayrollRunDetail extends Model
         'idpayrun',
         'idpayperiod',
         'idacct',
+        'salary',
         'daily_rate',
         'hourly_rate',
-        
+
+        // Attendance quantities
+        'worked_hrs',
+        'late_hrs',
+        'ut_hrs',
+        'absent_days',
+        'leave_days',
+
         // Earnings
         'basic_pay',
         'ot_pay',
@@ -31,27 +39,39 @@ class PayrollRunDetail extends Model
         
         // Statutory
         'sss',
+        'sss_wisp',
         'philhealth',
         'pagibig',
         'withholding_tax',
 
         // Other
         'loans',
+        'hdmf_loan',
+        'sss_loan',
         'other_deductions',
         'total_deductions',
 
         // Summary
         'net_pay',
         'breakdown_json',
+        'released_at',
+        'released_by',
     ];
 
     protected $casts = [
         'idpayrun' => 'integer',
         'idpayperiod' => 'integer',
         'idacct' => 'integer',
+        'salary' => 'decimal:5',
         'daily_rate' => 'decimal:4',
         'hourly_rate' => 'decimal:4',
-        
+
+        'worked_hrs' => 'decimal:2',
+        'late_hrs' => 'decimal:2',
+        'ut_hrs' => 'decimal:2',
+        'absent_days' => 'decimal:2',
+        'leave_days' => 'decimal:2',
+
         'basic_pay' => 'decimal:2',
         'ot_pay' => 'decimal:2',
         'night_diff_pay' => 'decimal:2',
@@ -65,16 +85,21 @@ class PayrollRunDetail extends Model
         'absent_deduction' => 'decimal:2',
 
         'sss' => 'decimal:2',
+        'sss_wisp' => 'decimal:2',
         'philhealth' => 'decimal:2',
         'pagibig' => 'decimal:2',
         'withholding_tax' => 'decimal:2',
 
         'loans' => 'decimal:2',
+        'hdmf_loan' => 'decimal:2',
+        'sss_loan' => 'decimal:2',
         'other_deductions' => 'decimal:2',
         'total_deductions' => 'decimal:2',
 
         'net_pay' => 'decimal:2',
         'breakdown_json' => 'array',
+        'released_at' => 'datetime',
+        'released_by' => 'integer',
     ];
 
     /**

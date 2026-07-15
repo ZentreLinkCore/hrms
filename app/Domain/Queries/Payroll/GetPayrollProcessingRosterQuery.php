@@ -18,9 +18,14 @@ class GetPayrollProcessingRosterQuery extends Query
     {
         // 1. Resolve payroll period
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($params);
-        if (!$cutoff_period || empty($cutoff_period['id'])) {
+        if ($cutoff_period instanceof \Illuminate\Http\JsonResponse || !$cutoff_period || empty($cutoff_period['id'])) {
             return [
-                'period' => $cutoff_period,
+                'period' => [
+                    'id' => 0,
+                    'period_start' => $params['from'] ?? '',
+                    'period_end' => $params['to'] ?? '',
+                    'pay_process_status' => 0
+                ],
                 'gates' => ['tk_closed' => false, 'pay_processed' => false],
                 'employees' => [],
                 'count' => 0

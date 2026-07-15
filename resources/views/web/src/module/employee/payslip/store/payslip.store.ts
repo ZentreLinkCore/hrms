@@ -1,14 +1,28 @@
 import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import type { PayslipYearSummary } from "../types/types.payslip";
-import { PAYSLIP_PERIODS } from "../utils/payslip.utils";
+import { computed, ref, watch } from "vue";
+import type { PayslipYearSummary, PayslipPeriod } from "../types/types.payslip";
+import { useEmployeePayslipApi } from "../api/payslip.api";
 
 export const usePayslipStore = defineStore("employeePayslip", () => {
+    const api = useEmployeePayslipApi();
     const selectedYear = ref("2026");
+    const periods = ref<PayslipPeriod[]>([]);
+    const isLoading = ref(false);
 
-    const filteredPeriods = computed(() =>
-        PAYSLIP_PERIODS.filter((period) => period.year === selectedYear.value)
-    );
+    async function fetchPeriods() {
+        isLoading.value = true;
+        try {
+            periods.value = await api.getPayslips({ year: selectedYear.value });
+        } catch (e) {
+            console.error("Failed to fetch employee payslips:", e);
+        } finally {
+            isLoading.value = false;
+        }
+    }
+
+    watch(selectedYear, fetchPeriods, { immediate: true });
+
+    const filteredPeriods = computed(() => periods.value);
 
     const ytd = computed<PayslipYearSummary>(() => {
         const rows = filteredPeriods.value;
@@ -23,5 +37,7 @@ export const usePayslipStore = defineStore("employeePayslip", () => {
         selectedYear,
         filteredPeriods,
         ytd,
+        isLoading,
+        fetchPeriods,
     };
 });

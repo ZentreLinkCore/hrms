@@ -1,0 +1,25 @@
+import http from '@/app/axios/axiosInstance';
+
+export function usePayslipApi() {
+  return {
+    getRoster: async (params: Record<string, any> = {}): Promise<any> => {
+      const response = await http.get('api/payroll/payroll-reports/payslip/roster', { params });
+      return response.data;
+    },
+    
+    getPayslip: async (params: { empid: string; period_id?: string }): Promise<any> => {
+      const response = await http.get('api/payroll/payroll-reports/payslip/detail', { params });
+      return response.data;
+    },
+    
+    release: async (payload: { period_id: string; employee_ids?: string[] }): Promise<any> => {
+      const response = await http.post('api/payroll/payroll-reports/payslip/release', payload);
+      return response.data;
+    },
+
+    getPeriodsList: async (): Promise<any> => {
+      const response = await http.get('api/payroll/payroll-closing/periods');
+      return response.data;
+    }
+  };
+}

@@ -1,61 +1,65 @@
 import type { PayrollSummaryRow, PayrollSummaryTotals, PayrollSummaryPeriod } from '../types/types.payroll_summary';
-import { onMounted, ref, watch, computed, onUnmounted } from 'vue';
+import { onMounted, ref, watch, computed } from 'vue';
 import { usePayrollSummaryApi } from '../api/payroll_summary.api';
 import { useDebounce } from '@vueuse/core';
+
+const ZERO_TOTALS: PayrollSummaryTotals = {
+  headcount: 0, basic_pay: 0, misc: 0, ot_pay: 0, total_taxable: 0, non_taxable: 0,
+  total_gross: 0, total_deductions: 0, total_net: 0, sss: 0, sss_wisp: 0, philhealth: 0,
+  pagibig: 0, withholding_tax: 0, loans: 0, hdmf_loan: 0, sss_loan: 0, other_deductions: 0,
+};
 
 export function usePayrollSummary() {
   const api = usePayrollSummaryApi();
 
-  const employees = ref<PayrollSummaryRow[]>([]);
+  const employees = ref<PayrollSummaryRow[]>([]);   // current page only
+  const departments = ref<string[]>([]);
+  const employeeTypes = ref<string[]>([]);
+  const totals = ref<PayrollSummaryTotals>({ ...ZERO_TOTALS });
+  const total = ref<number>(0);                     // filtered row count (server)
   const isLoading = ref<boolean>(false);
-  const selectedCutoffPeriod = ref<Date[]>([]);
   const periodsList = ref<any[]>([]);
   const run = ref<{ id: number; cycle: string; status: string }>({ id: 0, cycle: 'regular', status: 'draft' });
-  const period = ref<PayrollSummaryPeriod>({
-    period_start: '',
-    period_end: '',
-    check_period_flag: false
-  });
+  const period = ref<PayrollSummaryPeriod>({ period_start: '', period_end: '', check_period_flag: false });
 
-  // Filter refs
+  // Filters
   const searchQuery = ref('');
   const debouncedQuery = useDebounce(searchQuery, 300);
   const selectedDepartment = ref('');
   const selectedEmployeeType = ref('');
 
-  // Pagination refs
+  // Pagination
   const currentPage = ref(1);
   const perPage = ref(10);
 
-  // Watch filters and page limits to reset page to 1
-  watch([searchQuery, selectedDepartment, selectedEmployeeType, perPage], () => {
-    currentPage.value = 1;
-  });
+  const hasPeriod = () => !!(period.value.id || period.value.period_start);
 
-  async function fetchSummary(params: Record<string, any> = {}) {
+  function buildParams(extra: Record<string, any> = {}) {
+    return {
+      ...(period.value.period_start ? { from: period.value.period_start } : {}),
+      ...(period.value.period_end ? { to: period.value.period_end } : {}),
+      ...(period.value.id ? { idperiod: period.value.id } : {}),
+      search: debouncedQuery.value || '',
+      department: selectedDepartment.value || '',
+      employee_type: selectedEmployeeType.value || '',
+      page: currentPage.value,
+      per_page: perPage.value,
+      ...extra
+    };
+  }
+
+  async function fetchSummary(extra: Record<string, any> = {}) {
+    if (!hasPeriod() && !extra.idperiod && !extra.from) return;
     isLoading.value = true;
     try {
-      const queryParams = {
-        ...(period.value.period_start ? { from: period.value.period_start } : {}),
-        ...(period.value.period_end ? { to: period.value.period_end } : {}),
-        ...(period.value.id ? { idperiod: period.value.id } : {}),
-        ...params
-      };
-
-      const res = await api.getPayrollSummary(queryParams);
+      const res = await api.getPayrollSummary(buildParams(extra));
       employees.value = res.employees || [];
+      departments.value = (res as any).departments || [];
+      employeeTypes.value = (res as any).employee_types || [];
+      totals.value = res.totals || { ...ZERO_TOTALS };
+      total.value = (res as any).total || 0;
       run.value = res.run || { id: 0, cycle: 'regular', status: 'draft' };
-
-      if (res.period) {
-        period.value = res.period;
-        const sdate = res.period.period_start;
-        const edate = res.period.period_end;
-        selectedCutoffPeriod.value = [
-          new Date(`${sdate}T00:00:00+08:00`),
-          new Date(`${edate}T00:00:00+08:00`)
-        ];
-        router.push({ query: { from: sdate, to: edate } });
-      }
+      if (res.period) period.value = res.period;
     } catch (err) {
       console.error('Failed to load payroll summary', err);
     } finally {
@@ -63,110 +67,43 @@ export function usePayrollSummary() {
     }
   }
 
+  // Every filtered row (ignores pagination) — used only for Excel export.
+  async function fetchAllForExport(): Promise<PayrollSummaryRow[]> {
+    if (!hasPeriod()) return [];
+    const res = await api.getPayrollSummary(buildParams({ page: 1, per_page: 100000 }));
+    return res.employees || [];
+  }
+
   async function fetchPeriods() {
     try {
       const res = await api.getPeriodsList();
-      // Filter: only periods where payroll is closed/locked (pay_process_status == 1)
-      periodsList.value = (res.periods || []).filter((p: any) => p.pay_process_status == 1);
+      // Endpoint already returns only processed periods (those with a payroll_run).
+      periodsList.value = res.periods || [];
     } catch (err) {
-      console.error('Failed to fetch closed payroll periods list', err);
+      console.error('Failed to fetch payroll periods list', err);
     }
   }
 
-  onMounted(async () => {
-    await fetchPeriods();
-    // No auto-select or summary fetch — user must pick a period from the dropdown
+  onMounted(fetchPeriods);
+
+  watch([debouncedQuery, selectedDepartment, selectedEmployeeType, perPage], () => {
+    if (!hasPeriod()) return;
+    currentPage.value = 1;
+    fetchSummary();
   });
 
-  // Unique departments from list
-  const uniqueDepartments = computed(() => {
-    const set = new Set(employees.value.map(emp => emp.unit).filter(Boolean));
-    return Array.from(set).sort();
-  });
+  function goToPage(page: number) {
+    currentPage.value = page;
+    fetchSummary();
+  }
 
-  // Unique employee types from list
-  const uniqueEmployeeTypes = computed(() => {
-    const set = new Set(employees.value.map(emp => emp.employee_type).filter(Boolean));
-    return Array.from(set).sort();
-  });
-
-  // Filter Logic
-  const filteredEmployees = computed(() => {
-    let result = employees.value;
-
-    if (debouncedQuery.value) {
-      const s = debouncedQuery.value.toLowerCase();
-      result = result.filter(
-        emp =>
-          emp.fullname.toLowerCase().includes(s) ||
-          emp.empid.toLowerCase().includes(s) ||
-          emp.position.toLowerCase().includes(s)
-      );
-    }
-
-    if (selectedDepartment.value) {
-      result = result.filter(emp => emp.unit === selectedDepartment.value);
-    }
-
-    if (selectedEmployeeType.value) {
-      result = result.filter(emp => emp.employee_type === selectedEmployeeType.value);
-    }
-
-    return result;
-  });
-
-  // Pagination computations
-  const paginatedEmployees = computed(() => {
-    const start = (currentPage.value - 1) * perPage.value;
-    const end = start + perPage.value;
-    return filteredEmployees.value.slice(start, end);
-  });
-
-  const totalPages = computed(() => {
-    return Math.ceil(filteredEmployees.value.length / perPage.value) || 1;
-  });
+  const totalPages = computed(() => Math.ceil(total.value / perPage.value) || 1);
 
   const paginationData = computed(() => {
-    const total = filteredEmployees.value.length;
-    const from = total ? (currentPage.value - 1) * perPage.value + 1 : 0;
-    const to = Math.min(currentPage.value * perPage.value, total);
-    return { from, to, total };
-  });
-
-  // Aggregated totals of the filtered entries
-  const totals = computed<PayrollSummaryTotals>(() => {
-    let headcount = filteredEmployees.value.length;
-    let total_gross = 0;
-    let total_deductions = 0;
-    let total_net = 0;
-    let sss = 0;
-    let philhealth = 0;
-    let pagibig = 0;
-    let withholding_tax = 0;
-    let loans = 0;
-
-    filteredEmployees.value.forEach(emp => {
-      total_gross += emp.gross_pay || 0;
-      total_deductions += emp.total_deductions || 0;
-      total_net += emp.net_pay || 0;
-      sss += emp.sss || 0;
-      philhealth += emp.philhealth || 0;
-      pagibig += emp.pagibig || 0;
-      withholding_tax += emp.withholding_tax || 0;
-      loans += emp.loans || 0;
-    });
-
-    return {
-      headcount,
-      total_gross: Math.round(total_gross * 100) / 100,
-      total_deductions: Math.round(total_deductions * 100) / 100,
-      total_net: Math.round(total_net * 100) / 100,
-      sss: Math.round(sss * 100) / 100,
-      philhealth: Math.round(philhealth * 100) / 100,
-      pagibig: Math.round(pagibig * 100) / 100,
-      withholding_tax: Math.round(withholding_tax * 100) / 100,
-      loans: Math.round(loans * 100) / 100,
-    };
+    const t = total.value;
+    const from = t ? (currentPage.value - 1) * perPage.value + 1 : 0;
+    const to = Math.min(currentPage.value * perPage.value, t);
+    return { from, to, total: t };
   });
 
   function resetFilters() {
@@ -177,30 +114,25 @@ export function usePayrollSummary() {
 
   return {
     employees,
-    rows: employees, // Alias to support rows
+    departments,
+    employeeTypes,
+    totals,
+    total,
     isLoading,
-    selectedCutoffPeriod,
     run,
     period,
+    periodsList,
     searchQuery,
     selectedDepartment,
     selectedEmployeeType,
-    uniqueDepartments,
-    uniqueEmployeeTypes,
-    filteredEmployees,
-    filteredRows: filteredEmployees, // Alias to support filteredRows
-    paginatedEmployees,
-    paginatedRows: paginatedEmployees, // Alias to support paginatedRows
-    totals,
-    stats: totals, // Alias for stats
     currentPage,
     perPage,
     totalPages,
     paginationData,
-    periodsList,
     fetchPeriods,
     fetchSummary,
-    fetchSummaries: fetchSummary, // Alias for fetchSummaries
+    fetchAllForExport,
+    goToPage,
     resetFilters
   };
 }

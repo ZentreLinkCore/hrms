@@ -16,6 +16,14 @@ export interface PayslipPeriod {
     status: string;
     earnings: PayslipLineItem[];
     deduction_items: PayslipLineItem[];
+    summary?: {
+        reg_hrs?: number;
+        ot_hrs?: number;
+        leave_days?: number;
+        lates_mins?: number;
+        undertime_mins?: number;
+        absent_days?: number;
+    };
 }
 
 export interface PayslipYearSummary {

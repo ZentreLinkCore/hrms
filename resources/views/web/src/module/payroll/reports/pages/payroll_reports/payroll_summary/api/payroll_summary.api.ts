@@ -1,5 +1,5 @@
 import http from '@/app/axios/axiosInstance';
-import type { PayrollSummaryRow, PayrollSummaryTotals, PayrollSummaryPeriod } from '../types/types.payroll_summary';
+import type { PayrollSummaryRow, PayrollSummaryTotals, PayrollSummaryPeriod, PayrollLeaveType } from '../types/types.payroll_summary';
 
 export function usePayrollSummaryApi() {
   return {
@@ -8,6 +8,7 @@ export function usePayrollSummaryApi() {
       run: { id: number; cycle: string; status: string };
       employees: PayrollSummaryRow[];
       totals: PayrollSummaryTotals;
+      leave_types: PayrollLeaveType[];
       count: number;
     }> => {
       const response = await http.get('api/payroll/payroll-reports/payroll-summary', { params });

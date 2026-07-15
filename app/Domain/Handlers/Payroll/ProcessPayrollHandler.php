@@ -150,39 +150,68 @@ class ProcessPayrollHandler extends Handler
                     $basic_pay = round(($worked_hrs / $reg_hrs) * $semiMonthlyBasic, 2);
                 }
 
-                // 3. Overtime Pay calculations (using hourly rate & standard multipliers)
-                $ot_pay = 0.00;
-                $ot_pay += ((float) $summary->ot_reg + (float) $summary->adj_ot_reg) * $hourlyRate * 1.25;
-                $ot_pay += ((float) $summary->ot_rd + (float) $summary->adj_ot_rd) * $hourlyRate * 1.30;
-                $ot_pay += ((float) $summary->ot_sh + (float) $summary->adj_ot_sh) * $hourlyRate * 1.30;
-                $ot_pay += ((float) $summary->ot_shrd + (float) $summary->adj_ot_shrd) * $hourlyRate * 1.50;
-                $ot_pay += ((float) $summary->ot_lh + (float) $summary->adj_ot_lh) * $hourlyRate * 2.00;
-                $ot_pay += ((float) $summary->ot_lhrd + (float) $summary->adj_ot_lhrd) * $hourlyRate * 2.60;
-                $ot_pay += ((float) $summary->ot_lsh + (float) $summary->adj_ot_lsh) * $hourlyRate * 3.00;
-                $ot_pay += ((float) $summary->ot_lshrd + (float) $summary->adj_ot_lshrd) * $hourlyRate * 3.90;
-                $ot_pay = round($ot_pay, 2);
+                // 3. Overtime Pay calculations (using hourly rate & standard multipliers).
+                //    Each category is recorded (hrs + amount) for the payroll register;
+                //    the total is summed raw then rounded once (identical to before).
+                $otSpec = [
+                    'ot_reg' => ['adj' => 'adj_ot_reg', 'mult' => 1.25],
+                    'ot_rd' => ['adj' => 'adj_ot_rd', 'mult' => 1.30],
+                    'ot_sh' => ['adj' => 'adj_ot_sh', 'mult' => 1.30],
+                    'ot_shrd' => ['adj' => 'adj_ot_shrd', 'mult' => 1.50],
+                    'ot_lh' => ['adj' => 'adj_ot_lh', 'mult' => 2.00],
+                    'ot_lhrd' => ['adj' => 'adj_ot_lhrd', 'mult' => 2.60],
+                    'ot_lsh' => ['adj' => 'adj_ot_lsh', 'mult' => 3.00],
+                    'ot_lshrd' => ['adj' => 'adj_ot_lshrd', 'mult' => 3.90],
+                ];
+                $otCats = [];
+                $ot_pay_raw = 0.0;
+                foreach ($otSpec as $col => $cfg) {
+                    $hrs = (float) $summary->$col + (float) $summary->{$cfg['adj']};
+                    $raw = $hrs * $hourlyRate * $cfg['mult'];
+                    $ot_pay_raw += $raw;
+                    $otCats[$col] = ['hrs' => round($hrs, 2), 'amt' => round($raw, 2)];
+                }
+                $ot_pay = round($ot_pay_raw, 2);
 
                 // 4. Night Differential Premium calculations (10% premium multiplier)
-                $night_diff_pay = 0.00;
-                $night_diff_pay += ((float) $summary->np_npreg + (float) $summary->adj_np_reg) * $hourlyRate * 0.10;
-                $night_diff_pay += ((float) $summary->np_rd + (float) $summary->adj_np_rd) * $hourlyRate * 1.30 * 0.10;
-                $night_diff_pay += ((float) $summary->np_sh + (float) $summary->adj_np_sh) * $hourlyRate * 1.30 * 0.10;
-                $night_diff_pay += ((float) $summary->np_lh + (float) $summary->adj_np_lh) * $hourlyRate * 2.00 * 0.10;
-                $night_diff_pay += ((float) $summary->npot_npot + (float) $summary->adj_npot_reg) * $hourlyRate * 1.25 * 0.10;
-                $night_diff_pay += ((float) $summary->npot_rd + (float) $summary->adj_npot_rd) * $hourlyRate * 1.30 * 1.25 * 0.10;
-                $night_diff_pay += ((float) $summary->npot_sh + (float) $summary->adj_npot_sh) * $hourlyRate * 1.30 * 1.25 * 0.10;
-                $night_diff_pay += ((float) $summary->npot_lh + (float) $summary->adj_npot_lh) * $hourlyRate * 2.00 * 1.25 * 0.10;
-                $night_diff_pay = round($night_diff_pay, 2);
+                $npSpec = [
+                    'np_npreg' => ['adj' => 'adj_np_reg', 'mult' => 0.10],
+                    'np_rd' => ['adj' => 'adj_np_rd', 'mult' => 1.30 * 0.10],
+                    'np_sh' => ['adj' => 'adj_np_sh', 'mult' => 1.30 * 0.10],
+                    'np_lh' => ['adj' => 'adj_np_lh', 'mult' => 2.00 * 0.10],
+                    'npot_npot' => ['adj' => 'adj_npot_reg', 'mult' => 1.25 * 0.10],
+                    'npot_rd' => ['adj' => 'adj_npot_rd', 'mult' => 1.30 * 1.25 * 0.10],
+                    'npot_sh' => ['adj' => 'adj_npot_sh', 'mult' => 1.30 * 1.25 * 0.10],
+                    'npot_lh' => ['adj' => 'adj_npot_lh', 'mult' => 2.00 * 1.25 * 0.10],
+                ];
+                $npCats = [];
+                $night_diff_raw = 0.0;
+                foreach ($npSpec as $col => $cfg) {
+                    $hrs = (float) $summary->$col + (float) $summary->{$cfg['adj']};
+                    $raw = $hrs * $hourlyRate * $cfg['mult'];
+                    $night_diff_raw += $raw;
+                    $npCats[$col] = ['hrs' => round($hrs, 2), 'amt' => round($raw, 2)];
+                }
+                $night_diff_pay = round($night_diff_raw, 2);
 
                 // 5. Holiday Premiums ( Special = 30%, Legal = 100% )
-                $holiday_pay = 0.00;
-                $holiday_pay += ((float) $summary->h_sh + (float) $summary->adj_aa_sh) * $hourlyRate * 0.30;
-                $holiday_pay += ((float) $summary->h_shrd + (float) $summary->adj_aa_shrd) * $hourlyRate * 0.50;
-                $holiday_pay += ((float) $summary->h_lh + (float) $summary->adj_aa_lh) * $hourlyRate * 1.00;
-                $holiday_pay += ((float) $summary->h_lhrd + (float) $summary->adj_aa_lhrd) * $hourlyRate * 1.50;
-                $holiday_pay += ((float) $summary->h_lsh + (float) $summary->adj_aa_lsh) * $hourlyRate * 2.00;
-                $holiday_pay += ((float) $summary->h_lshrd + (float) $summary->adj_aa_lshrd) * $hourlyRate * 2.50;
-                $holiday_pay = round($holiday_pay, 2);
+                $holSpec = [
+                    'h_sh' => ['adj' => 'adj_aa_sh', 'mult' => 0.30],
+                    'h_shrd' => ['adj' => 'adj_aa_shrd', 'mult' => 0.50],
+                    'h_lh' => ['adj' => 'adj_aa_lh', 'mult' => 1.00],
+                    'h_lhrd' => ['adj' => 'adj_aa_lhrd', 'mult' => 1.50],
+                    'h_lsh' => ['adj' => 'adj_aa_lsh', 'mult' => 2.00],
+                    'h_lshrd' => ['adj' => 'adj_aa_lshrd', 'mult' => 2.50],
+                ];
+                $holCats = [];
+                $holiday_raw = 0.0;
+                foreach ($holSpec as $col => $cfg) {
+                    $hrs = (float) $summary->$col + (float) $summary->{$cfg['adj']};
+                    $raw = $hrs * $hourlyRate * $cfg['mult'];
+                    $holiday_raw += $raw;
+                    $holCats[$col] = ['hrs' => round($hrs, 2), 'amt' => round($raw, 2)];
+                }
+                $holiday_pay = round($holiday_raw, 2);
 
                 // 6. Leaves Pay
                 $leave_pay = round($leaves_count * $dailyRate, 2);
@@ -239,14 +268,22 @@ class ProcessPayrollHandler extends Handler
                 }
                 $withholding_tax = round($withholding_tax, 2);
 
+                // 11b. Statutory split — WISP (MPF) employee share.
+                // No WISP source configured yet (accountjob stores a single flat sss_amount),
+                // so this stays 0.00 until a WISP contribution rule/field feeds it.
+                $sss_wisp = 0.00;
+
                 // 12. Loans & Other Deductions
-                $loans = 0.00; // Standalone entries defaults
+                // No loans module/source yet — split columns stay 0.00 until fed.
+                $hdmf_loan = 0.00; // Pag-IBIG (HDMF) loan amortization
+                $sss_loan = 0.00;  // SSS salary loan amortization
+                $loans = round($hdmf_loan + $sss_loan, 2); // Aggregate loan amortizations
                 $other_deductions = 0.00;
 
                 // 13. Summary Totals
                 $total_deductions = round(
                     $late_deduction + $undertime_deduction + $absent_deduction +
-                    $sss + $philhealth + $pagibig + $withholding_tax + $loans + $other_deductions,
+                    $sss + $sss_wisp + $philhealth + $pagibig + $withholding_tax + $loans + $other_deductions,
                     2
                 );
                 
@@ -257,8 +294,14 @@ class ProcessPayrollHandler extends Handler
                     ['idpayrun' => $run->id, 'idacct' => $employee->id],
                     [
                         'idpayperiod' => $periodId,
+                        'salary' => $salary,
                         'daily_rate' => $dailyRate,
                         'hourly_rate' => $hourlyRate,
+                        'worked_hrs' => round($worked_hrs, 2),
+                        'late_hrs' => round($late_hrs, 2),
+                        'ut_hrs' => round($ut_hrs, 2),
+                        'absent_days' => round($absents, 2),
+                        'leave_days' => round($leaves_count, 2),
                         'basic_pay' => $basic_pay,
                         'ot_pay' => $ot_pay,
                         'night_diff_pay' => $night_diff_pay,
@@ -270,14 +313,30 @@ class ProcessPayrollHandler extends Handler
                         'undertime_deduction' => $undertime_deduction,
                         'absent_deduction' => $absent_deduction,
                         'sss' => $sss,
+                        'sss_wisp' => $sss_wisp,
                         'philhealth' => $philhealth,
                         'pagibig' => $pagibig,
                         'withholding_tax' => $withholding_tax,
                         'loans' => $loans,
+                        'hdmf_loan' => $hdmf_loan,
+                        'sss_loan' => $sss_loan,
                         'other_deductions' => $other_deductions,
                         'total_deductions' => $total_deductions,
                         'net_pay' => $net_pay,
                         'breakdown_json' => [
+                            'attendance' => [
+                                'worked_hrs' => round($worked_hrs, 2),
+                                'late_hrs' => round($late_hrs, 2),
+                                'ut_hrs' => round($ut_hrs, 2),
+                                'absent_days' => round($absents, 2),
+                                'leave_days' => round($leaves_count, 2)
+                            ],
+                            // Per-category hours + amounts for the detailed payroll register
+                            'categories' => [
+                                'ot' => $otCats,
+                                'night' => $npCats,
+                                'holiday' => $holCats,
+                            ],
                             'earnings' => [
                                 'basic_pay' => $basic_pay,
                                 'ot_pay' => $ot_pay,
@@ -292,10 +351,13 @@ class ProcessPayrollHandler extends Handler
                                 'undertime_deduction' => $undertime_deduction,
                                 'absent_deduction' => $absent_deduction,
                                 'sss' => $sss,
+                                'sss_wisp' => $sss_wisp,
                                 'philhealth' => $philhealth,
                                 'pagibig' => $pagibig,
                                 'withholding_tax' => $withholding_tax,
                                 'loans' => $loans,
+                                'hdmf_loan' => $hdmf_loan,
+                                'sss_loan' => $sss_loan,
                                 'other_deductions' => $other_deductions,
                                 'total_deductions' => $total_deductions
                             ],

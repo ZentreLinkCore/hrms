@@ -25,14 +25,14 @@
 
           <!-- Department select filter -->
           <div class="w-full sm:w-48">
-            <c-select v-model="summaryStore.selectedDepartment.value" :options="summaryStore.uniqueDepartments.value"
+            <c-select v-model="summaryStore.selectedDepartment.value" :options="summaryStore.departments.value"
               placeholder="All Departments" clearable />
           </div>
 
           <!-- Employee Type select filter -->
           <div class="w-full sm:w-44">
             <c-select v-model="summaryStore.selectedEmployeeType.value"
-              :options="summaryStore.uniqueEmployeeTypes.value" placeholder="All Employment Types" clearable />
+              :options="summaryStore.employeeTypes.value" placeholder="All Employment Types" clearable />
           </div>
 
           <!-- Reset Filter Button -->
@@ -49,9 +49,9 @@
           <button type="button"
             class="px-4 py-2 bg-gradient-to-r from-cyan-650 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             @click="exportToExcel" title="Export filtered records to Excel"
-            :disabled="summaryStore.filteredEmployees.value.length === 0">
-            <i class="mdi mdi-export-variant text-base"></i>
-            <span>Export Register ({{ summaryStore.filteredEmployees.value.length }} rows)</span>
+            :disabled="summaryStore.total.value === 0 || exporting">
+            <i class="mdi text-base" :class="exporting ? 'mdi-loading mdi-spin' : 'mdi-export-variant'"></i>
+            <span>Export Register ({{ summaryStore.total.value }} rows)</span>
           </button>
         </div>
       </div>
@@ -145,7 +145,7 @@
           </h5>
           <span
             class="bg-slate-200/65 dark:bg-slate-900 text-slate-650 dark:text-slate-450 px-2 py-0.5 rounded-lg text-[10px] font-black font-mono">
-            {{ summaryStore.filteredEmployees.value.length }} rows
+            {{ summaryStore.total.value }} rows
           </span>
           <!-- Status Badge (Final vs Draft) -->
           <StatusBadge v-if="summaryStore.period.value.id"
@@ -156,14 +156,30 @@
 
       <!-- Main report table -->
       <div class="grow flex flex-col">
-        <simplebar style="max-height: 580px; overflow-y: auto;" class="grow">
-          <payroll-summary-table :employees="summaryStore.paginatedEmployees.value" :totals="summaryStore.totals.value"
+        <simplebar v-if="summaryStore.employees.value.length > 0" style="max-height: 580px; overflow-y: auto;" class="grow">
+          <payroll-summary-table :employees="summaryStore.employees.value" :totals="summaryStore.totals.value"
             @show-breakdown="openBreakdownModal" />
         </simplebar>
+
+        <!-- Empty state -->
+        <div v-else-if="!summaryStore.isLoading.value"
+          class="flex-1 flex flex-col items-center justify-center py-20 px-6 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mb-4">
+            <i :class="['mdi text-3xl text-slate-400 dark:text-slate-500', summaryStore.period.value.id ? 'mdi-file-search-outline' : 'mdi-calendar-clock']"></i>
+          </div>
+          <p class="text-sm font-black text-slate-700 dark:text-slate-300">
+            {{ summaryStore.period.value.id ? 'No payroll records found' : 'No period selected' }}
+          </p>
+          <p class="text-xs font-semibold text-slate-450 mt-1 max-w-sm">
+            {{ summaryStore.period.value.id
+              ? 'This period has no processed payroll matching your filters.'
+              : 'Select a payroll period above to load the summary.' }}
+          </p>
+        </div>
       </div>
 
       <!-- Pagination Footer -->
-      <div v-if="summaryStore.filteredEmployees.value.length > 0"
+      <div v-if="summaryStore.total.value > 0"
         class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <!-- Left Side: Rows selector -->
         <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
@@ -181,12 +197,12 @@
         <div class="flex-1 w-full sm:order-2 order-1">
           <center-pagination :data="summaryStore.paginationData.value" :current-page="summaryStore.currentPage.value"
             :total-pages="summaryStore.totalPages.value" :limit="3" :is-loading="summaryStore.isLoading.value"
-            @page-changed="(page) => summaryStore.currentPage.value = page" />
+            @page-changed="(page) => summaryStore.goToPage(page)" />
         </div>
       </div>
     </div>
 
-    <!-- 5. Calculation Drilldown Modal -->
+    <!-- Payslip Breakdown Modal -->
     <PayslipBreakdownModal :show="isBreakdownOpen" :employee="selectedEmployee" @close="closeBreakdownModal" />
   </div>
 </template>
@@ -208,6 +224,18 @@ import simplebar from "simplebar-vue";
 // Init Composable and Toast
 const summaryStore = usePayrollSummary();
 const toast = useToast();
+
+// Payslip breakdown modal
+const isBreakdownOpen = ref(false);
+const selectedEmployee = ref(null);
+const openBreakdownModal = (emp) => {
+  selectedEmployee.value = emp;
+  isBreakdownOpen.value = true;
+};
+const closeBreakdownModal = () => {
+  selectedEmployee.value = null;
+  isBreakdownOpen.value = false;
+};
 
 const hasActiveFilters = computed(() => {
   return summaryStore.searchQuery.value !== "" ||
@@ -232,6 +260,7 @@ const onPeriodSelect = async (val) => {
   summaryStore.period.value.id = selected.id;
   summaryStore.period.value.period_start = selected.period_start;
   summaryStore.period.value.period_end = selected.period_end;
+  summaryStore.currentPage.value = 1;
   await summaryStore.fetchSummary({
     idperiod: selected.id,
     from: selected.period_start,
@@ -239,87 +268,47 @@ const onPeriodSelect = async (val) => {
   });
 };
 
-// Modal handlers
-const isBreakdownOpen = ref(false);
-const selectedEmployee = ref(null);
-
-const openBreakdownModal = (emp) => {
-  selectedEmployee.value = emp;
-  isBreakdownOpen.value = true;
-};
-
-const closeBreakdownModal = () => {
-  selectedEmployee.value = null;
-  isBreakdownOpen.value = false;
-};
-
-// Excel Sheet Exporting
-const exportToExcel = () => {
+// Excel Sheet Exporting — pulls the full filtered set from the server (all pages)
+const exporting = ref(false);
+const exportToExcel = async () => {
+  exporting.value = true;
   try {
-    const list = summaryStore.filteredEmployees.value;
+    const list = await summaryStore.fetchAllForExport();
     const formattedData = list.map(emp => ({
-      "Employee ID": emp.empid,
+      "Emp No": emp.empid,
       "Employee Name": emp.fullname,
-      "Position": emp.position,
       "Department": emp.unit,
-      "Employment Type": emp.employee_type,
-      "Daily Rate": emp.daily_rate,
+      "Tax Status": emp.tax_status || "",
       "Basic Salary": emp.basic_pay,
-      "Overtime Pay": emp.ot_pay,
-      "Night Differential": emp.night_diff_pay,
-      "Holiday Premium": emp.holiday_pay,
-      "Paid Leaves": emp.leave_pay,
-      "Adjustments": emp.adjustments,
-      "Gross Earnings": emp.gross_pay,
-      "Late Deductions": emp.late_deduction,
-      "Undertime Deductions": emp.undertime_deduction,
-      "Absence Deductions": emp.absent_deduction,
-      "SSS Contribution": emp.sss,
-      "PhilHealth Contribution": emp.philhealth,
-      "Pag-IBIG Contribution": emp.pagibig,
+      "Misc.": emp.misc,
+      "Overtime": emp.ot_pay,
+      "Total Taxable Income": emp.total_taxable,
+      "Non-Taxable": emp.non_taxable,
+      "Gross Income": emp.gross_pay,
+      "SSS": emp.sss,
+      "WISP": emp.sss_wisp,
+      "HDMF": emp.pagibig,
+      "PHIC": emp.philhealth,
       "Withholding Tax": emp.withholding_tax,
-      "Loan Amortizations": emp.loans,
+      "Loans": emp.loans,
       "Other Deductions": emp.other_deductions,
-      "Total Deductions": emp.total_deductions,
-      "Net Pay": emp.net_pay,
-      "Status": summaryStore.period.value.pay_process_status === 1 ? "Final" : "Draft",
-      "Calculated At": emp.last_processed || "N/A"
+      "Total Deduction": emp.total_deductions,
+      "Net Pay": emp.net_pay
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Payroll Summary");
 
-    // Set columns width
-    const max_width = formattedData.reduce((w, r) => Math.max(w, r["Employee Name"].length), 15);
-    worksheet["!cols"] = [
-      { wch: 12 }, // ID
-      { wch: max_width }, // Name
-      { wch: 22 }, // Position
-      { wch: 15 }, // Dept
-      { wch: 15 }, // Employment Type
-      { wch: 12 }, // Daily Rate
-      { wch: 12 }, // Basic
-      { wch: 12 }, // OT
-      { wch: 12 }, // Night Diff
-      { wch: 12 }, // Holiday
-      { wch: 12 }, // Leave
-      { wch: 12 }, // Adjustments
-      { wch: 12 }, // Gross
-      { wch: 12 }, // Late
-      { wch: 12 }, // UT
-      { wch: 12 }, // Absent
-      { wch: 12 }, // SSS
-      { wch: 12 }, // PhilHealth
-      { wch: 12 }, // Pag-IBIG
-      { wch: 12 }, // Tax
-      { wch: 12 }, // Loans
-      { wch: 12 }, // Other
-      { wch: 12 }, // Total Ded
-      { wch: 12 }, // Net Pay
-      { wch: 12 }, // Status
-      { wch: 20 }  // Timestamp
-    ];
+    // Set column widths
+    const max_width = formattedData.reduce((w, r) => Math.max(w, (r["Employee Name"] || "").length), 15);
+    const headerKeys = formattedData.length ? Object.keys(formattedData[0]) : [];
+    worksheet["!cols"] = headerKeys.map(key => {
+      if (key === "Employee Name") return { wch: max_width };
+      if (key === "Total Taxable Income") return { wch: 18 };
+      if (key === "Department" || key === "Section" || key === "Remarks" || key === "Withholding Tax") return { wch: 16 };
+      return { wch: 13 };
+    });
 
     const periodStr = `${summaryStore.period.value.period_start}_to_${summaryStore.period.value.period_end}`;
     XLSX.writeFile(workbook, `Payroll_Summary_Report_${periodStr}.xlsx`);
@@ -338,6 +327,8 @@ const exportToExcel = () => {
       detail: 'An error occurred during Excel generating.',
       life: 3000
     });
+  } finally {
+    exporting.value = false;
   }
 };
 </script>

@@ -22,7 +22,7 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Year:</label>
                     <select v-model="selectedYear"
-                        class="px-3 py-2 text-sm border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-sm">
+                        class="px-3 py-2 text-sm border border-slate-205 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-sm">
                         <option value="2026">2026</option>
                         <option value="2025">2025</option>
                         <option value="2024">2024</option>
@@ -39,10 +39,15 @@
             />
         </div>
 
-        <!-- Payslip viewer modal -->
-        <PayslipModal
+        <!-- Payslip viewer modal (shared component, themed emerald) -->
+        <PayslipDocumentModal
             v-model:show="showModal"
             :period="selected"
+            :employee="employeeInfo"
+            :company="companyInfo"
+            :signatories="signatoriesInfo"
+            accent="emerald"
+            :ytd="payslipYtd"
         />
     </div>
 </template>
@@ -50,16 +55,36 @@
 <script setup>
 import { ref } from 'vue';
 import { usePayslip } from '../composables/usePayslip';
+import { useEmployeePayslipApi } from '../api/payslip.api';
 import PayslipList  from '../components/PayslipList.vue';
-import PayslipModal from '../components/PayslipModal.vue';
+import PayslipDocumentModal from '@/src/components/payslip/PayslipDocumentModal.vue';
 
 const { selectedYear, filteredPeriods, ytd } = usePayslip();
+const api = useEmployeePayslipApi();
 
 const showModal = ref(false);
 const selected  = ref(null);
+const employeeInfo = ref(null);
+const companyInfo = ref(null);
+const signatoriesInfo = ref([]);
+const payslipYtd = ref(null);
+const isLoadingDetail = ref(false);
 
-const openPayslip = (period) => {
-    selected.value  = period;
-    showModal.value = true;
+const openPayslip = async (period) => {
+    isLoadingDetail.value = true;
+    try {
+        const response = await api.getPayslipDetail({ id: period.id });
+        selected.value = response.period;
+        employeeInfo.value = response.employee;
+        companyInfo.value = response.company;
+        signatoriesInfo.value = response.signatories;
+        payslipYtd.value = response.ytd;
+        showModal.value = true;
+    } catch (e) {
+        console.error("Failed to load payslip detail:", e);
+    } finally {
+        isLoadingDetail.value = false;
+    }
 };
 </script>
+

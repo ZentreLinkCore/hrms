@@ -304,20 +304,6 @@ export function useSidebarLinks() {
           ]
         },
         {
-          name: "Payroll Setup",
-          items: [
-            { name: "Banks", icon: "fas fa-university", route: "/payroll/banks" },
-            { name: "Chart of Accounts", icon: "fas fa-list-alt", route: "/payroll/chart-of-accounts" },
-            { name: "Transaction Types", icon: "fas fa-exchange-alt", route: "/payroll/transaction-types" },
-            { name: "Transaction Classes", icon: "fas fa-folder-open", route: "/payroll/transaction-classes" },
-            { name: "Pay Groups", icon: "fas fa-users", route: "/payroll/pay-groups" },
-            { name: "Pay Periods", icon: "fas fa-calendar-check", route: "/payroll/pay-periods" },
-            { name: "Overtime Rates", icon: "fas fa-clock", route: "/payroll/overtime-rates" },
-            { name: "SAP Codes", icon: "fas fa-tag", route: "/payroll/sap-codes" },
-            { name: "Loan Types", icon: "fas fa-hand-holding-usd", route: "/payroll/loan-types" },
-          ]
-        },
-        {
           name: "Payroll Processing",
           items: [
             { name: "Regular Cycle", icon: "fas fa-sync-alt", route: "/payroll/regular-cycle" },
@@ -385,7 +371,6 @@ export function useSidebarLinks() {
         {
           name: "Development",
           items: [
-            { name: "Components", icon: "fas fa-code", route: "/admin/examples" },
             { name: "Database Migrations", icon: "fas fa-database", route: "/admin/migrations" },
           ]
         }
