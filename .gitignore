@@ -31,3 +31,4 @@ stderr.log
 app.js
 /resources/views/mobapp
 /.agents
+/.claude
