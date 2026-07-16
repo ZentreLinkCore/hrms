@@ -6,6 +6,7 @@ use App\Domain\Handlers\Handler;
 use App\Models\AccountDetailVW;
 use App\Models\TkFinalPayAudit;
 use App\Models\TkFinalPayAuditTrail;
+use App\Models\EmployeeSeparation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 
@@ -56,6 +57,15 @@ class UpdateFinalPayWorkflowStatusHandler extends Handler
                 'timestamp' => now(),
                 'remarks' => $remarks,
             ]);
+
+            // Advance the HR separation when TK endorses the file to Payroll
+            // (Cleared → Endorsed). Don't downgrade an already-Completed separation.
+            if ($nextStatus === 'Endorsed to Payroll') {
+                $sep = EmployeeSeparation::where('idacct', $account->id)->latest('id')->first();
+                if ($sep && in_array($sep->status, ['Approved', 'For Clearance', 'Cleared'], true)) {
+                    $sep->update(['status' => 'Endorsed']);
+                }
+            }
 
             return [
                 'success' => true,

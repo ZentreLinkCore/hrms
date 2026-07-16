@@ -3,8 +3,11 @@ import { usePayslipApi } from '../api/payslip.api';
 import { debounce } from '@/src/utils/debounce';
 import type { RosterEmployee } from '../types/types.payslip';
 
-export function usePayrollPayslip() {
+export function usePayrollPayslip(initialCycle: string = 'regular') {
   const api = usePayslipApi();
+
+  // 'regular' (default) | 'final' — final payslips read/release from the cycle='final' run.
+  const cycle = ref(initialCycle);
 
   const isLoading = ref(false);
   const isActionLoading = ref(false);
@@ -39,16 +42,34 @@ export function usePayrollPayslip() {
     }))
   );
 
+  const cycleOptions = [
+    { value: 'regular', label: 'Regular' },
+    { value: 'final', label: 'Final Pay' }
+  ];
+
   async function fetchPeriods(year?: string) {
     try {
-      const res = await api.getPeriodsList(year);
+      const res = await api.getPeriodsList(year, cycle.value);
       periodsList.value = res.periods || [];
       availableYears.value = res.years || [];
       selectedYear.value = res.selected_year || year || '';
     } catch (err) {
-      console.error('Failed to fetch closed payroll periods list', err);
+      console.error('Failed to fetch payroll periods list', err);
     }
   }
+
+  // Switch cycle (Regular / Final Pay): reset selection + reload the periods that
+  // apply to the chosen cycle, then clear the roster until a period is picked.
+  const onCycleChange = async () => {
+    selectedPeriodId.value = null;
+    period.id = 0;
+    period.period_start = '';
+    period.period_end = '';
+    periodStart.value = '';
+    periodEnd.value = '';
+    roster.value = [];
+    await fetchPeriods(selectedYear.value);
+  };
 
   const onYearChange = async () => {
     selectedPeriodId.value = null;
@@ -104,7 +125,8 @@ export function usePayrollPayslip() {
         search: searchQuery.value,
         department: selectedDepartment.value,
         from: periodStart.value,
-        to: periodEnd.value
+        to: periodEnd.value,
+        cycle: cycle.value
       });
       
       // Update period properties
@@ -150,7 +172,8 @@ export function usePayrollPayslip() {
     try {
       const res = await api.getPayslip({
         empid: emp.empid,
-        period_id: String(period.id)
+        period_id: String(period.id),
+        cycle: cycle.value
       });
       payslipData.value = res;
       showPreview.value = true;
@@ -191,7 +214,8 @@ export function usePayrollPayslip() {
 
       await api.release({
         period_id: String(period.id),
-        employee_ids: unreleasedIds
+        employee_ids: unreleasedIds,
+        cycle: cycle.value
       });
 
       // Update roster locally to show all released
@@ -266,6 +290,9 @@ export function usePayrollPayslip() {
   });
 
   return {
+    cycle,
+    cycleOptions,
+    onCycleChange,
     isLoading,
     isActionLoading,
     periodStart,

@@ -48,8 +48,18 @@ class GetPayrollClosingPeriodsQuery extends Query
         $onlyFinalized = !empty($params['only_finalized']) && $params['only_finalized'] !== 'false';
         $forClosing = !empty($params['for_closing']) && $params['for_closing'] !== 'false';
         $forProcessing = !empty($params['for_processing']) && $params['for_processing'] !== 'false';
+        $cycle = $params['cycle'] ?? 'regular';
 
-        if ($onlyFinalized) {
+        if ($cycle === 'final') {
+            // Final payslip: list only periods that already have a PROCESSED final-pay run
+            // (period-independent — not gated by the regular period lock).
+            $periodsQuery->whereIn('id', function ($sub) {
+                $sub->select('idpayperiod')
+                    ->from('payroll_run')
+                    ->where('cycle', 'final')
+                    ->whereNotNull('processed_at');
+            });
+        } elseif ($onlyFinalized) {
             $periodsQuery->where('tk_process_status', 1)
                 ->where(function($query) {
                     $query->where('pay_process_status', 1)

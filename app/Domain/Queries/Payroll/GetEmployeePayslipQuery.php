@@ -15,6 +15,10 @@ class GetEmployeePayslipQuery extends Query
     {
         $query = PayrollRunDetail::with(['payrollRun.payPeriod']);
 
+        // Cycle scope for period-based lookups (id lookups are already unique).
+        $cycle = $params['cycle'] ?? 'regular';
+        $scopeCycle = fn ($q) => $q->whereHas('payrollRun', fn ($r) => $r->where('cycle', $cycle));
+
         if (!empty($params['id'])) {
             $query->where('id', $params['id']);
         } elseif (!empty($params['empid']) && !empty($params['period_id'])) {
@@ -22,9 +26,11 @@ class GetEmployeePayslipQuery extends Query
                   ->whereIn('idacct', function ($sub) use ($params) {
                       $sub->select('id')->from('accounts')->where('empid', $params['empid']);
                   });
+            $scopeCycle($query);
         } elseif (!empty($params['period_id']) && !empty($params['idacct'])) {
             $query->where('idpayperiod', $params['period_id'])
                   ->where('idacct', $params['idacct']);
+            $scopeCycle($query);
         } else {
             throw new Exception("Missing payslip parameters.");
         }

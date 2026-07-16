@@ -11,6 +11,7 @@ use App\Models\AppLeave;
 use App\Models\PayPeriod;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
+use App\Models\EmployeeSeparation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Exception;
@@ -355,6 +356,12 @@ class ProcessFinalPayHandler extends Handler
                         ],
                     ]
                 );
+
+                // Close the HR loop: final pay committed → separation 'Completed'.
+                $sep = EmployeeSeparation::where('idacct', $employee->id)->latest('id')->first();
+                if ($sep && $sep->status !== 'Completed') {
+                    $sep->update(['status' => 'Completed']);
+                }
 
                 $empTimings[$employee->empid] = round((microtime(true) - $tEmp) * 1000);
                 $processed++;

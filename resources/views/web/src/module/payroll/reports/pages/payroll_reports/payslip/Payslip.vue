@@ -36,10 +36,22 @@
         </div>
       </div>
       <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+        <div class="flex items-center gap-2 shrink-0 w-full sm:w-48">
+          <label class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Cycle:</label>
+          <div class="w-full">
+            <c-select
+              v-model="cycle"
+              :options="cycleOptions"
+              placeholder="Cycle"
+              :searchable="false"
+              @change="onCycleChange"
+            />
+          </div>
+        </div>
         <div class="flex items-center gap-2 shrink-0 w-full sm:w-44">
           <label class="text-xs font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap">Year:</label>
           <div class="w-full">
-            <c-select 
+            <c-select
               v-model="selectedYear"
               :options="yearsOptions"
               placeholder="Select Year"
@@ -113,6 +125,9 @@ import PayslipDocumentModal from '@/src/components/payslip/PayslipDocumentModal.
 
 const toast = useToast();
 const {
+  cycle,
+  cycleOptions,
+  onCycleChange,
   isLoading,
   isActionLoading,
   periodStart,

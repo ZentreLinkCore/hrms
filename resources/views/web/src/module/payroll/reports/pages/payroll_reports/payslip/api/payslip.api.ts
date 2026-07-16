@@ -7,20 +7,21 @@ export function usePayslipApi() {
       return response.data;
     },
     
-    getPayslip: async (params: { empid: string; period_id?: string }): Promise<any> => {
+    getPayslip: async (params: { empid: string; period_id?: string; cycle?: string }): Promise<any> => {
       const response = await http.get('api/payroll/payroll-reports/payslip/detail', { params });
       return response.data;
     },
-    
-    release: async (payload: { period_id: string; employee_ids?: string[] }): Promise<any> => {
+
+    release: async (payload: { period_id: string; employee_ids?: string[]; cycle?: string }): Promise<any> => {
       const response = await http.post('api/payroll/payroll-reports/payslip/release', payload);
       return response.data;
     },
 
-    getPeriodsList: async (year?: string): Promise<any> => {
+    getPeriodsList: async (year?: string, cycle: string = 'regular'): Promise<any> => {
       const response = await http.get('api/payroll/payroll-closing/periods', {
         params: {
           only_finalized: 1,
+          cycle,
           ...(year ? { year } : {})
         }
       });

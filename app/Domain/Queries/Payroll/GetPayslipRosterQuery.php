@@ -4,6 +4,7 @@ namespace App\Domain\Queries\Payroll;
 
 use App\Domain\Queries\Query;
 use App\Models\PayrollRunDetail;
+use App\Models\PayrollRun;
 use App\Models\PayPeriod;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
 
@@ -27,12 +28,23 @@ class GetPayslipRosterQuery extends Query
         }
 
         $periodId = $cutoff_period['id'];
+        $cycle = $params['cycle'] ?? 'regular';
         $payPeriodRecord = PayPeriod::find($periodId);
-        $cutoff_period['pay_process_status'] = $payPeriodRecord ? (int)$payPeriodRecord->pay_process_status : 0;
 
-        // 2. Query payroll run details joined to vw_accounts_details
+        // Release-readiness differs by cycle: regular follows the period lock;
+        // final is period-independent, "releasable" once its run is processed.
+        if ($cycle === 'final') {
+            $finalRun = PayrollRun::where('idpayperiod', $periodId)->where('cycle', 'final')->first();
+            $cutoff_period['pay_process_status'] = ($finalRun && !empty($finalRun->processed_at)) ? 1 : 0;
+        } else {
+            $cutoff_period['pay_process_status'] = $payPeriodRecord ? (int)$payPeriodRecord->pay_process_status : 0;
+        }
+
+        // 2. Query payroll run details joined to vw_accounts_details, scoped to the cycle's run
         $query = PayrollRunDetail::query()
             ->join('vw_accounts_details', 'payroll_run_detail.idacct', '=', 'vw_accounts_details.id')
+            ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+            ->where('payroll_run.cycle', $cycle)
             ->where('payroll_run_detail.idpayperiod', $periodId);
 
         // 3. Apply search filter
