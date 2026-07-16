@@ -11,12 +11,10 @@
                             :class="{
                                 'bg-emerald-100 dark:bg-emerald-900/50': statusForm.status === 1,
                                 'bg-amber-100 dark:bg-amber-900/50': statusForm.status === 2,
-                                'bg-red-100 dark:bg-red-900/50': statusForm.status === 3,
                             }">
                             <i class="fa text-base transition-all duration-300" :class="{
                                 'fa-user-check text-emerald-600 dark:text-emerald-400': statusForm.status === 1,
                                 'fa-user-clock text-amber-600 dark:text-amber-400': statusForm.status === 2,
-                                'fa-user-times text-red-600 dark:text-red-400': statusForm.status === 3,
                             }"></i>
                         </div>
                         <div>
@@ -58,41 +56,17 @@
                     </div>
                 </button>
 
-                <!-- Resignation Date -->
-                <Transition enter-active-class="transition-all duration-300 ease-out"
-                    enter-from-class="opacity-0 max-h-0" enter-to-class="opacity-100 max-h-40"
-                    leave-active-class="transition-all duration-200 ease-in" leave-from-class="opacity-100 max-h-40"
-                    leave-to-class="opacity-0 max-h-0">
-                    <div v-if="statusForm.status === 3" class="overflow-hidden">
-                        <div class="pt-1 pb-1">
-                            <div
-                                class="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40">
-                                <label
-                                    class="block text-[11px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider mb-2">
-                                    <i class="fa fa-calendar-alt mr-1"></i>Resignation / Last Working Date
-                                </label>
-                                <v-date-picker v-model:value="statusForm.resignation_date" format="YYYY-MM-DD"
-                                    valueType="format" placeholder="Select Resignation Date" class="w-full v-datepicker"
-                                    :inputClass="'w-full px-3 py-2 rounded-xl border transition-all duration-200 bg-slate-50 dark:bg-slate-900/40 ' + (statusFormErrors.resignation_date
-                                        ? 'border-2 border-rose-500 dark:border-rose-500 focus:ring-rose-500'
-                                        : 'border border-red-200 dark:border-red-700 focus:ring-red-500')">
-                                </v-date-picker>
-                                <Transition enter-active-class="transition-all duration-200 ease-out"
-                                    enter-from-class="opacity-0 -translate-y-1"
-                                    enter-to-class="opacity-100 translate-y-0"
-                                    leave-active-class="transition-all duration-150 ease-in"
-                                    leave-from-class="opacity-100 translate-y-0"
-                                    leave-to-class="opacity-0 -translate-y-1">
-                                    <p v-if="statusFormErrors.resignation_date"
-                                        class="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
-                                        <i class="fa fa-exclamation-circle text-[10px]"></i>
-                                        {{ statusFormErrors.resignation_date }}
-                                    </p>
-                                </Transition>
-                            </div>
-                        </div>
+                <!-- Separation notice -->
+                <div class="pt-1">
+                    <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700">
+                        <i class="fa fa-info-circle text-slate-400 dark:text-slate-500 text-sm mt-0.5"></i>
+                        <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                            To mark an employee as <span class="font-semibold text-slate-600 dark:text-slate-300">resigned or separated</span>,
+                            file it through <span class="font-semibold text-teal-600 dark:text-teal-400">HR → Separation</span>.
+                            That workflow handles clearance and final-pay accountabilities.
+                        </p>
                     </div>
-                </Transition>
+                </div>
             </div>
 
             <!-- Footer -->
@@ -105,7 +79,7 @@
                     class="flex-1 py-2.5 text-sm font-medium text-white rounded-xl transition-all duration-300" :class="{
                         'bg-emerald-500 hover:bg-emerald-600': statusForm.status === 1,
                         'bg-amber-500 hover:bg-amber-600': statusForm.status === 2,
-                        'bg-red-500 hover:bg-red-600': statusForm.status === 3,
+                        'bg-slate-500 hover:bg-slate-600': statusForm.status !== 1 && statusForm.status !== 2,
                     }">
                     <i class="fa fa-check mr-1.5"></i>Save Changes
                 </button>
@@ -135,20 +109,14 @@ const { handleUpdateDetails } = useEmployeesDetails();
 const emit = defineEmits(['update:show', 'success']);
 
 const statusForm = ref({
-    status: 1,
-    resignation_date: ''
+    status: 1
 });
 
 watch(() => props.data.employee, (newVal) => {
     if (newVal) {
         statusForm.value.status = newVal.status || 1;
-        statusForm.value.resignation_date = newVal.separation_date || '';
     }
 }, { immediate: true });
-
-const statusFormErrors = ref({
-    resignation_date: ''
-});
 
 // Sync visibility with prop
 const isEmployeeStatusModalVisible = computed({
@@ -159,10 +127,8 @@ const isEmployeeStatusModalVisible = computed({
 watch(isEmployeeStatusModalVisible, (val) => {
     if (val) {
         statusForm.value = {
-            status: props.data.employee?.status || 1,
-            resignation_date: props.data.employee?.separation_date || ''
+            status: props.data.employee?.status || 1
         };
-        statusFormErrors.value = { resignation_date: '' };
     }
 });
 
@@ -191,38 +157,17 @@ const statusOptions = [
         radioActive: 'border-amber-500',
         radioDot: 'bg-amber-500',
     },
-    {
-        value: 3,
-        label: 'Resigned',
-        desc: 'Employment has been terminated',
-        activeClass: 'border-red-400 dark:border-red-600 bg-red-50 dark:bg-red-900/20',
-        iconBg: 'bg-red-100 dark:bg-red-900/50',
-        iconClass: 'fa-user-times text-red-600 dark:text-red-400',
-        iconClassInactive: 'fa-user-times text-slate-400',
-        labelActive: 'text-red-700 dark:text-red-400',
-        radioActive: 'border-red-500',
-        radioDot: 'bg-red-500',
-    },
 ];
 
 const selectStatus = (value) => {
     statusForm.value.status = value;
-    if (value !== 3) {
-        statusForm.value.resignation_date = props.data.employee.separation_date || '';
-        statusFormErrors.value.resignation_date = '';
-    }
 };
 
 const saveStatusUpdate = async () => {
-    if (statusForm.value.status === 3 && !statusForm.value.resignation_date) {
-        statusFormErrors.value.resignation_date = 'Resignation date is required.';
-        return;
-    }
-
     const payload = {
         id: props.data.employee.id,
         status: statusForm.value.status,
-        separation_date: statusForm.value.status === 3 ? statusForm.value.resignation_date : null,
+        separation_date: null,
         type: 'status_update'
     };
     

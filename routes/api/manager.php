@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\manager\ApprovalRequestController;
+use App\Http\Controllers\manager\MyTeamController;
+use App\Http\Controllers\manager\ManagementReportsController;
+
+/*
+| Manager portal routes — loaded from routes/api.php inside the
+| auth:sanctum group under the `manager` prefix (URLs: /api/manager/...).
+*/
+
+Route::get('/getApprovalRequest', [ApprovalRequestController::class, 'index']);
+Route::post('/approveRequest', [ApprovalRequestController::class, 'store']);
+Route::get('/getCancellationRequest', [ApprovalRequestController::class, 'getCancellations']);
+Route::post('/approveCancellation', [ApprovalRequestController::class, 'approveCancellation']);
+
+// My Team Dashboard Routes
+Route::get('/myteam/attendance', [MyTeamController::class, 'getAttendanceToday']);
+Route::get('/myteam/employees', [MyTeamController::class, 'getEmployeesList']);
+Route::get('/myteam/timesheet', [MyTeamController::class, 'getTimesheetDetails']);
+Route::get('/myteam/recent-filings', [MyTeamController::class, 'getRecentFilings']);
+Route::get('/myteam/leaves-credit', [MyTeamController::class, 'getLeavesCredit']);
+Route::post('/myteam/file-behalf', [MyTeamController::class, 'submitFilingOnBehalf']);
+
+// Management Reports
+Route::prefix('management-reports')->group(function() {
+    Route::get('/tardiness', [ManagementReportsController::class, 'getTardiness']);
+    Route::get('/undertime', [ManagementReportsController::class, 'getUndertime']);
+    Route::get('/absences', [ManagementReportsController::class, 'getAbsences']);
+    Route::get('/resolutions', [ManagementReportsController::class, 'getResolutions']);
+    Route::post('/resolve-ticket', [ManagementReportsController::class, 'resolveTicket']);
+    Route::post('/file-waiver', [ManagementReportsController::class, 'fileWaiver']);
+    Route::get('/ytd', [ManagementReportsController::class, 'getYTD']);
+});

@@ -1,1 +1,53 @@
 DB::table('ai_audit_logs')->orderBy('id', 'desc')->first()
+use Illuminate\Support\Facades\DB;
+
+$emp = DB::table('vw_accounts_details')
+    ->where('empid', '00005')
+    ->first();
+
+if (!$emp) {
+    echo "WALAY account nga empid=00005\n";
+
+    foreach (DB::table('vw_accounts_details')->limit(5)->pluck('empid') as $e) {
+        echo "  $e\n";
+    }
+
+    return;
+}
+
+$id = $emp->id;
+
+echo "== Employee 00005 ==\n";
+echo "idacct: {$id} | {$emp->fullname}\n";
+echo "accounts.status: {$emp->status}\n";
+echo "separation_date: " . ($emp->separation_date ?? 'NULL') . "\n";
+
+$sep = DB::table('employee_separation')
+    ->where('idacct', $id)
+    ->whereNull('deleted_at')
+    ->orderByDesc('id')
+    ->first();
+
+echo "employee_separation: " .
+    ($sep ? "status={$sep->status}, effective={$sep->effective_date}" : "NONE")
+    . "\n";
+
+echo "-- attendance source --\n";
+
+echo "timesheet_summary rows: " .
+    DB::table('timesheet_summary')->where('idacct', $id)->count()
+    . "\n";
+
+$s = DB::table('timesheet_summary')
+    ->where('idacct', $id)
+    ->selectRaw('SUM(late_hrs) late, SUM(ut_hrs) ut, SUM(absents) abs, SUM(ot_hrs) ot')
+    ->first();
+
+echo "late={$s->late} ut={$s->ut} absents={$s->abs} ot={$s->ot}\n";
+
+echo "attendance_exceptions (unresolved): " .
+    DB::table('attendance_exceptions')
+        ->where('idacct', $id)
+        ->whereNull('resolved_at')
+        ->count()
+    . "\n";

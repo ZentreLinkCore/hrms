@@ -149,6 +149,12 @@ export function useSidebarLinks() {
           ]
         },
         {
+          name: "Employee Records",
+          items: [
+            { name: "Separation", icon: "fas fa-user-slash", route: "/hr/separations" },
+          ]
+        },
+        {
           name: "Approvals List",
           condition: (user: any) => user?.approver === true,
           items: [

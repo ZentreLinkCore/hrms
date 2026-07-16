@@ -46,7 +46,7 @@
         <div>
           <span class="text-[9px] uppercase font-bold text-slate-400 dark:text-slate-500 block">Missing Logs</span>
           <span class="text-xs font-black mt-0.5 block"
-                :class="attendance.missingLogs > 0 ? 'text-rose-600 dark:text-rose-455' : 'text-slate-800 dark:text-white'">
+                :class="attendance.missingLogs > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-800 dark:text-white'">
             {{ attendance.missingLogs }} Gaps
           </span>
         </div>
@@ -106,7 +106,7 @@
 
       <!-- Card: LWOP Days -->
       <div class="bg-slate-50 dark:bg-slate-900/10 border border-slate-200/50 dark:border-slate-800 p-4 rounded-xl flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-red-500/10 text-red-650 dark:text-red-400 flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-account-minus text-lg"></i>
         </div>
         <div>
@@ -129,7 +129,7 @@
             <th class="px-4 py-3 text-right">Computed Status</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-600 dark:text-slate-350">
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-600 dark:text-slate-300">
           <tr>
             <td class="px-4 py-3 font-semibold text-slate-800 dark:text-white">Overtime Hours (OT)</td>
             <td class="px-4 py-3 text-right font-black text-slate-800 dark:text-white">{{ attendance.overtime }} Hrs</td>
@@ -151,13 +151,75 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Daily Time Records (DTR) — actual time-in/out per day -->
+    <div class="mt-6">
+      <div class="flex items-center justify-between mb-2 gap-2 flex-wrap">
+        <h4 class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <i class="mdi mdi-clock-time-four-outline text-sm"></i> Daily Time Records
+          <span v-if="attendance.cutoffStart" class="normal-case font-semibold text-slate-400 dark:text-slate-500 tracking-normal">
+            · Final cutoff {{ formatDate(attendance.cutoffStart) }} – {{ formatDate(attendance.lastWorkingDay || attendance.cutoffEnd) }}
+          </span>
+        </h4>
+        <div class="flex items-center gap-1.5 text-[10px]">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400 font-bold">
+            <i class="mdi mdi-briefcase-check-outline"></i> {{ dtrSummary.workedDays }} worked
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-400 font-bold">
+            <i class="mdi mdi-clock-outline"></i> {{ dtrSummary.totalHours.toFixed(2) }} hrs
+          </span>
+          <span v-if="dtrSummary.absentDays" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400 font-bold">
+            <i class="mdi mdi-account-cancel-outline"></i> {{ dtrSummary.absentDays }} absent
+          </span>
+        </div>
+      </div>
+
+      <div v-if="dailyLogs.length" class="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
+        <div class="max-h-80 overflow-y-auto overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 z-10">
+              <tr class="bg-slate-50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400 font-extrabold border-b border-slate-100 dark:border-slate-800 uppercase tracking-wider text-[9.5px]">
+                <th class="px-3 py-2.5">Date</th>
+                <th class="px-3 py-2.5">Day</th>
+                <th class="px-3 py-2.5 text-center">Time In</th>
+                <th class="px-3 py-2.5 text-center">Time Out</th>
+                <th class="px-3 py-2.5 text-right">Hours</th>
+                <th class="px-3 py-2.5 text-right">Late</th>
+                <th class="px-3 py-2.5 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/40 text-slate-600 dark:text-slate-300">
+              <tr v-for="(log, i) in dailyLogs" :key="i" class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                <td class="px-3 py-2.5 font-semibold text-slate-800 dark:text-white whitespace-nowrap">{{ formatDate(log.date) }}</td>
+                <td class="px-3 py-2.5 text-slate-500 dark:text-slate-400">{{ log.day || '-' }}</td>
+                <td class="px-3 py-2.5 text-center tabular-nums" :class="log.timeIn ? 'text-slate-700 dark:text-slate-200' : 'text-rose-500'">{{ log.timeIn || '— —' }}</td>
+                <td class="px-3 py-2.5 text-center tabular-nums" :class="log.timeOut ? 'text-slate-700 dark:text-slate-200' : 'text-rose-500'">{{ log.timeOut || '— —' }}</td>
+                <td class="px-3 py-2.5 text-right font-bold tabular-nums text-slate-800 dark:text-white">{{ log.actualHours.toFixed(2) }}</td>
+                <td class="px-3 py-2.5 text-right tabular-nums" :class="log.late > 0 ? 'text-orange-500 font-semibold' : 'text-slate-400'">{{ log.late > 0 ? log.late.toFixed(2) : '-' }}</td>
+                <td class="px-3 py-2.5 text-center">
+                  <span v-if="log.absent > 0" class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">Absent</span>
+                  <span v-else-if="!log.timeIn || !log.timeOut" class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">Incomplete</span>
+                  <span v-else class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">Present</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div v-else class="border border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        <i class="mdi mdi-clock-remove-outline text-2xl block mb-1 opacity-60"></i>
+        No time records found for this employee.
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { AttendanceInfo } from "../types/types.finalpay_processing";
+import { computed } from "vue";
+import type { AttendanceInfo, DailyLog } from "../types/types.finalpay_processing";
 
-defineProps({
+const props = defineProps({
   attendance: {
     type: Object as () => AttendanceInfo,
     required: true
@@ -168,7 +230,19 @@ defineProps({
   }
 });
 
-function formatDate(dateStr?: string) {
+const dailyLogs = computed<DailyLog[]>(() => props.attendance?.dailyLogs ?? []);
+
+// Worked days/hours for the final cutoff — the basis for the last unpaid salary.
+const dtrSummary = computed(() => {
+  const logs = dailyLogs.value;
+  return {
+    workedDays: logs.filter((l) => l.timeIn && l.timeOut).length,
+    totalHours: logs.reduce((s, l) => s + (l.actualHours || 0), 0),
+    absentDays: logs.filter((l) => l.absent > 0).length,
+  };
+});
+
+function formatDate(dateStr?: string | null) {
   if (!dateStr) return "-";
   return new Date(dateStr).toLocaleDateString(undefined, {
     month: "short",
