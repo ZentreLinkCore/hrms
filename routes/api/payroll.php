@@ -63,6 +63,11 @@ Route::post('/payroll-processing/process', [PayrollProcessingController::class, 
 Route::get('/final-pay/roster', [PayrollProcessingController::class, 'finalPayRoster']);
 Route::post('/final-pay/process', [PayrollProcessingController::class, 'processFinalPay']);
 
+// 13th month pay processing (cycle='13th')
+Route::get('/13th-month/roster', [PayrollProcessingController::class, 'thirteenthMonthRoster']);
+Route::post('/13th-month/process', [PayrollProcessingController::class, 'processThirteenthMonth']);
+Route::get('/13th-month/years', [PayrollProcessingController::class, 'years']);
+
 
 // payroll closing
 Route::get('/payroll-closing/status', [PayrollClosingController::class, 'status']);

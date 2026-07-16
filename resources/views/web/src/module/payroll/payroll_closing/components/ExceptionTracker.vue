@@ -36,7 +36,7 @@
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
           <tr 
-            v-for="(item, idx) in exceptions" 
+            v-for="(item, idx) in paginatedExceptions" 
             :key="item.empid || idx"
             class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors"
           >
@@ -102,6 +102,34 @@
         </tbody>
       </table>
 
+      <!-- Pagination Footer -->
+      <div 
+        v-if="exceptions.length > 0" 
+        class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+          <select 
+            v-model="perPage" 
+            class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer"
+          >
+            <option :value="5">5</option>
+            <option :value="10">10</option>
+            <option :value="20">20</option>
+          </select>
+        </div>
+
+        <div class="flex-1 w-full sm:order-2 order-1">
+          <center-pagination 
+            :data="paginationData"
+            :current-page="currentPage"
+            :total-pages="totalPages"
+            :limit="3"
+            @page-changed="(page) => currentPage = page"
+          />
+        </div>
+      </div>
+
       <!-- Empty State: No exceptions -->
       <div v-else class="grow flex flex-col items-center justify-center py-10 p-6 text-center select-none" style="min-height: 250px;">
         <div class="w-12 h-12 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-3 shadow-sm border border-emerald-250/20 dark:border-emerald-800/30">
@@ -119,9 +147,11 @@
 </template>
 
 <script setup>
+import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 
-defineProps({
+const props = defineProps({
   exceptions: {
     type: Array,
     required: true,
@@ -130,6 +160,24 @@ defineProps({
 });
 
 const router = useRouter();
+const currentPage = ref(1);
+const perPage = ref(5);
+
+const totalPages = computed(() => {
+  return Math.ceil(props.exceptions.length / perPage.value) || 1;
+});
+
+const paginatedExceptions = computed(() => {
+  const start = (currentPage.value - 1) * perPage.value;
+  return props.exceptions.slice(start, start + perPage.value);
+});
+
+const paginationData = computed(() => {
+  const total = props.exceptions.length;
+  const from = total ? (currentPage.value - 1) * perPage.value + 1 : 0;
+  const to = Math.min(currentPage.value * perPage.value, total);
+  return { from, to, total };
+});
 
 function resolveException(route) {
   router.push(route);

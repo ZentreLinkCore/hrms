@@ -8,6 +8,8 @@ use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
 use App\Models\PayPeriod;
 use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Models\ThirteenthMonthPeriod;
+use Carbon\Carbon;
 
 class GetPayrollClosingStatusQuery extends Query
 {
@@ -17,6 +19,58 @@ class GetPayrollClosingStatusQuery extends Query
         if (empty($params['from']) && empty($params['to'])
             && !empty($params['period_key']) && str_contains($params['period_key'], '_')) {
             [$params['from'], $params['to']] = explode('_', $params['period_key']);
+        }
+
+        $cycle = $params['cycle'] ?? 'regular';
+
+        if ($cycle === '13th') {
+            $year = date('Y');
+            if (!empty($params['from'])) {
+                $year = Carbon::parse($params['from'])->year;
+            } elseif (!empty($params['year'])) {
+                $year = (int)$params['year'];
+            }
+
+            $payPeriod = ThirteenthMonthPeriod::where('year', $year)->first();
+            if (!$payPeriod) {
+                return [
+                    'status' => 'Open',
+                    'tk_status' => 'Closed',
+                    'totalEmployees' => 0,
+                    'processedCount' => 0,
+                    'pendingCount' => 0,
+                    'exceptionsCount' => 0,
+                    'totalGross' => 0,
+                    'totalNet' => 0,
+                    'period' => null
+                ];
+            }
+
+            $activeCount = AccountDetailVW::where('status', 1)->count();
+            $run = PayrollRun::where('idpayperiod', $payPeriod->id)
+                ->where('cycle', '13th')
+                ->first();
+
+            $processedCount = $run ? $run->headcount : 0;
+            $payProcessStatus = (int) $payPeriod->pay_process_status;
+
+            return [
+                'status' => $payProcessStatus == 1 ? 'Closed' : 'Open',
+                'tk_status' => 'Closed',
+                'totalEmployees' => $activeCount,
+                'processedCount' => $processedCount,
+                'pendingCount' => max(0, $activeCount - $processedCount),
+                'exceptionsCount' => 0,
+                'totalGross' => $run ? (float) $run->total_gross : 0.00,
+                'totalNet' => $run ? (float) $run->total_net : 0.00,
+                'period' => [
+                    'id' => $payPeriod->id,
+                    'period_start' => $payPeriod->period_start,
+                    'period_end' => $payPeriod->period_end,
+                    'tk_process_status' => 1,
+                    'pay_process_status' => $payProcessStatus,
+                ]
+            ];
         }
 
         // 2. Handle cutoff period resolution

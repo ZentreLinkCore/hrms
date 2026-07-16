@@ -8,6 +8,7 @@ export function usePayrollClosing() {
   const route = useRoute();
   const router = useRouter();
 
+  const activeTab = ref<'regular' | '13th'>('regular');
   const selectedCutoffPeriod = ref<Date[]>([]);
   const period = ref<{
     id: number | null;
@@ -33,6 +34,9 @@ export function usePayrollClosing() {
   });
 
   const exceptions = ref<PayrollException[]>([]);
+  const exceptionsPage = ref(1);
+  const exceptionsPerPage = ref(5);
+  const exceptionsTotalCount = ref(0);
   const history = ref<PayrollClosingItem[]>([]);
   const periodsList = ref<any[]>([]);
   const availableYears = ref<string[]>([]);
@@ -55,6 +59,8 @@ export function usePayrollClosing() {
     if (!period.value.id && !params.idperiod && !period.value.period_start) {
       return;
     }
+    // Reset exceptions page when loading a new period
+    exceptionsPage.value = 1;
     isLoading.value = true;
     try {
       const query: Record<string, any> = {
@@ -63,6 +69,7 @@ export function usePayrollClosing() {
           : {}),
         ...(period.value.id ? { idperiod: period.value.id } : {}),
         tk_open: simulateTkOpen.value,
+        cycle: activeTab.value,
         ...params
       };
 
@@ -90,12 +97,7 @@ export function usePayrollClosing() {
       }
 
       // Exceptions
-      const exceptionsRes = await apiRequest.getExceptions({
-        from: period.value.period_start,
-        to: period.value.period_end,
-        tk_open: simulateTkOpen.value
-      });
-      exceptions.value = exceptionsRes;
+      await fetchExceptionsList();
 
       await fetchHistoryLogs();
       await fetchPeriodsList(activeYear.value);
@@ -110,7 +112,7 @@ export function usePayrollClosing() {
 
   async function fetchActiveCutoff() {
     try {
-      const res = await apiRequest.getPeriodsList(undefined, { for_closing: 1 });
+      const res = await apiRequest.getPeriodsList(undefined, { for_closing: 1, cycle: activeTab.value });
       if (res.periods && res.periods.length > 0) {
         activeCutoff.value = res.periods[0];
       } else {
@@ -187,7 +189,7 @@ export function usePayrollClosing() {
 
   async function fetchPeriodsList(year?: string) {
     try {
-      const res = await apiRequest.getPeriodsList(year);
+      const res = await apiRequest.getPeriodsList(year, { cycle: activeTab.value });
       periodsList.value = res.periods || [];
       availableYears.value = res.years || [];
       activeYear.value = res.selected_year || year || '';
@@ -208,7 +210,7 @@ export function usePayrollClosing() {
   async function handleLockPeriod() {
     isLoading.value = true;
     try {
-      await apiRequest.lockPeriod(periodKey.value, commentsText.value);
+      await apiRequest.lockPeriod(periodKey.value, commentsText.value, activeTab.value);
       commentsText.value = "";
       isLockModalActive.value = false;
       await loadPeriodData();
@@ -223,7 +225,7 @@ export function usePayrollClosing() {
   async function handleUnlockPeriod() {
     isLoading.value = true;
     try {
-      await apiRequest.unlockPeriod(periodKey.value, commentsText.value);
+      await apiRequest.unlockPeriod(periodKey.value, commentsText.value, activeTab.value);
       commentsText.value = "";
       isUnlockModalActive.value = false;
       await loadPeriodData();
@@ -235,16 +237,87 @@ export function usePayrollClosing() {
     }
   }
 
+  async function fetchExceptionsList() {
+    if (!period.value.period_start) return;
+    try {
+      const res = await apiRequest.getExceptions({
+        from: period.value.period_start,
+        to: period.value.period_end,
+        tk_open: simulateTkOpen.value,
+        cycle: activeTab.value,
+        page: exceptionsPage.value,
+        per_page: exceptionsPerPage.value
+      });
+      if (res && typeof res === 'object' && 'data' in res) {
+        exceptions.value = res.data ?? [];
+        exceptionsTotalCount.value = res.total ?? 0;
+      } else {
+        exceptions.value = res ?? [];
+        exceptionsTotalCount.value = res ? res.length : 0;
+      }
+    } catch (err) {
+      console.error("Failed to fetch paginated exceptions", err);
+    }
+  }
+
+  // Watch exceptions page/limit to refetch exceptions
+  watch([exceptionsPage, exceptionsPerPage], async () => {
+    await fetchExceptionsList();
+  });
+
   // Trigger reload when simulation setting changes
   watch(simulateTkOpen, () => {
     loadPeriodData();
   });
 
+  // Watch activeTab to reload all periods list and reset period context
+  watch(activeTab, async () => {
+    isLoading.value = true;
+    period.value = {
+      id: null,
+      period_start: "",
+      period_end: "",
+      check_period_flag: true
+    };
+    selectedCutoffPeriod.value = [];
+    statusData.value = {
+      status: "Open",
+      tk_status: "Closed",
+      totalEmployees: 0,
+      processedCount: 0,
+      pendingCount: 0,
+      exceptionsCount: 0,
+      totalGross: 0,
+      totalNet: 0
+    };
+    exceptions.value = [];
+
+    await fetchPeriodsList();
+    await fetchActiveCutoff();
+    if (activeCutoff.value) {
+      period.value.id = activeCutoff.value.id;
+      period.value.period_start = activeCutoff.value.period_start;
+      period.value.period_end = activeCutoff.value.period_end;
+      selectedCutoffPeriod.value = [
+        new Date(`${activeCutoff.value.period_start}T00:00:00+08:00`),
+        new Date(`${activeCutoff.value.period_end}T00:00:00+08:00`)
+      ];
+      await loadPeriodData();
+    } else {
+      isLoading.value = false;
+      router.push({ query: {} });
+    }
+  });
+
   return {
+    activeTab,
     selectedCutoffPeriod,
     period,
     statusData,
     exceptions,
+    exceptionsPage,
+    exceptionsPerPage,
+    exceptionsTotalCount,
     history,
     periodsList,
     availableYears,

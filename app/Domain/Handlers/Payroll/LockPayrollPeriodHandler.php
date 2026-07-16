@@ -35,6 +35,41 @@ class LockPayrollPeriodHandler extends Handler
             throw new Exception("Invalid period dates.");
         }
 
+        $cycle = $params['cycle'] ?? 'regular';
+
+        if ($cycle === '13th') {
+            $year = Carbon::parse($start)->year;
+            $payPeriod = \App\Models\ThirteenthMonthPeriod::where('year', $year)->first();
+            
+            if (!$payPeriod) {
+                throw new Exception("Target 13th month period not found.");
+            }
+
+            return DB::transaction(function () use ($payPeriod, $userId, $comments) {
+                $payPeriod->update([
+                    'pay_process_status' => 1,
+                    'pay_process_idacct' => $userId,
+                    'pay_process_date' => Carbon::now(),
+                    'status' => 1
+                ]);
+
+                PayrollRun::where('idpayperiod', $payPeriod->id)
+                    ->where('cycle', '13th')
+                    ->update([
+                        'status' => 1
+                    ]);
+
+                PayPeriodLockHistory::create([
+                    'idpayperiod' => $payPeriod->id,
+                    'action' => 'Locked (13th Month)',
+                    'comments' => $comments ?: 'Closed 13th month payroll period.',
+                    'created_by' => $userId
+                ]);
+
+                return true;
+            });
+        }
+
         $payPeriod = PayPeriod::where('period_start', $start)
             ->where('period_end', $end)
             ->first();

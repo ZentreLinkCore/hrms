@@ -31,6 +31,10 @@ class PayrollRunDetail extends Model
         'leave_pay',
         'adjustments',
         'gross_pay',
+        'last_salary',
+        'thirteenth_month_prorated',
+        'leave_conversion',
+        'separation_pay',
 
         // Deductions
         'late_deduction',
@@ -50,6 +54,8 @@ class PayrollRunDetail extends Model
         'sss_loan',
         'other_deductions',
         'total_deductions',
+        'loan_payoff',
+        'accountability_deduction',
 
         // Summary
         'net_pay',
@@ -79,6 +85,10 @@ class PayrollRunDetail extends Model
         'leave_pay' => 'decimal:2',
         'adjustments' => 'decimal:2',
         'gross_pay' => 'decimal:2',
+        'last_salary' => 'decimal:2',
+        'thirteenth_month_prorated' => 'decimal:2',
+        'leave_conversion' => 'decimal:2',
+        'separation_pay' => 'decimal:2',
 
         'late_deduction' => 'decimal:2',
         'undertime_deduction' => 'decimal:2',
@@ -95,6 +105,8 @@ class PayrollRunDetail extends Model
         'sss_loan' => 'decimal:2',
         'other_deductions' => 'decimal:2',
         'total_deductions' => 'decimal:2',
+        'loan_payoff' => 'decimal:2',
+        'accountability_deduction' => 'decimal:2',
 
         'net_pay' => 'decimal:2',
         'breakdown_json' => 'array',

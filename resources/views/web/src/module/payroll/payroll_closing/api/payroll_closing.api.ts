@@ -24,10 +24,7 @@ export function usePayrollClosingApi() {
       return response.data;
     },
 
-    /**
-     * Fetch active pre-close exceptions
-     */
-    getExceptions: async (params: any = {}): Promise<PayrollException[]> => {
+    getExceptions: async (params: any = {}): Promise<any> => {
       const response = await http.get('api/payroll/payroll-closing/exceptions', { params });
       return response.data;
     },
@@ -43,10 +40,11 @@ export function usePayrollClosingApi() {
     /**
      * Finalize and lock the resolved payroll period
      */
-    lockPeriod: async (periodKey: string, comments: string): Promise<any> => {
+    lockPeriod: async (periodKey: string, comments: string, cycle: string = 'regular'): Promise<any> => {
       const response = await http.post('api/payroll/payroll-closing/lock', {
         period_key: periodKey,
-        comments
+        comments,
+        cycle
       });
       return response.data;
     },
@@ -54,10 +52,11 @@ export function usePayrollClosingApi() {
     /**
      * Unlock the resolved payroll period for corrections
      */
-    unlockPeriod: async (periodKey: string, comments: string): Promise<any> => {
+    unlockPeriod: async (periodKey: string, comments: string, cycle: string = 'regular'): Promise<any> => {
       const response = await http.post('api/payroll/payroll-closing/unlock', {
         period_key: periodKey,
-        comments
+        comments,
+        cycle
       });
       return response.data;
     }

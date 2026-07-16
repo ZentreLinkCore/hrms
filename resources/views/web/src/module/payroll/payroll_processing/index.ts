@@ -7,3 +7,8 @@ export * from './types/types.payroll_processing';
 export { useFinalPay } from './composables/useFinalPay';
 export { useFinalPayApi } from './api/final_pay.api';
 export * from './types/types.final_pay';
+
+// 13th Month Pay cycle
+export { use13thMonthPay } from './composables/use13thMonthPay';
+export { use13thMonthPayApi } from './api/13th_month_pay.api';
+export * from './types/types.13th_month_pay';

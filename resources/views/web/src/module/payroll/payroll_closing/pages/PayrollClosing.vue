@@ -11,6 +11,30 @@
     <!-- 1. Header Banner -->
     <payroll-closing-header />
 
+    <!-- Cycle Selector Tabs -->
+    <div class="flex border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-2xl p-1.5 shadow-sm border border-slate-250/20 max-w-md">
+      <button
+        @click="closingStore.activeTab.value = 'regular'"
+        class="flex-1 py-2 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+        :class="closingStore.activeTab.value === 'regular'
+          ? 'bg-cyan-600 text-white shadow-sm'
+          : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+      >
+        <i class="mdi mdi-clock-outline text-sm"></i>
+        <span>Regular Cycle</span>
+      </button>
+      <button
+        @click="closingStore.activeTab.value = '13th'"
+        class="flex-1 py-2 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+        :class="closingStore.activeTab.value === '13th'
+          ? 'bg-cyan-600 text-white shadow-sm'
+          : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+      >
+        <i class="mdi mdi-gift-outline text-sm"></i>
+        <span>13th Month Pay</span>
+      </button>
+    </div>
+
     <!-- Mock Simulation Toggle Panel (for Design-First Review) -->
     <div class="bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200/50 dark:border-cyan-800/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
       <div>
@@ -61,6 +85,9 @@
       <exception-tracker 
         v-if="closingStore.period.value.id" 
         :exceptions="closingStore.exceptions.value" 
+        :total-exceptions="closingStore.exceptionsTotalCount.value"
+        v-model:current-page="closingStore.exceptionsPage"
+        v-model:per-page="closingStore.exceptionsPerPage"
       />
       <!-- Empty placeholder for Exception Validation when no period is selected -->
       <div v-else class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col min-h-[300px]">

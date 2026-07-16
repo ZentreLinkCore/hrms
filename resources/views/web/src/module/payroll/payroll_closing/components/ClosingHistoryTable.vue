@@ -67,7 +67,7 @@
             </td>
             <td class="p-3 text-center">
               <span :class="getActionBadgeClass(log.action)">
-                <i class="mdi text-[11px] mr-1" :class="log.action === 'Locked' ? 'mdi-lock' : 'mdi-lock-open-variant'"></i>
+                <i class="mdi text-[11px] mr-1" :class="log.action && log.action.includes('Locked') ? 'mdi-lock' : 'mdi-lock-open-variant'"></i>
                 <span>{{ log.action }}</span>
               </span>
             </td>
@@ -103,7 +103,7 @@
           >
             <!-- Period No -->
             <td class="p-3 font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
-              #{{ p.period }}
+              {{ isNaN(Number(p.period)) ? p.period : '#' + p.period }}
             </td>
             <!-- Dates -->
             <td class="p-3 font-mono text-xs font-bold text-slate-750 dark:text-slate-200">
@@ -255,7 +255,7 @@ const paginationData = computed(() => {
 
 function getActionBadgeClass(action) {
   const base = "inline-flex items-center text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ";
-  if (action === 'Locked') {
+  if (action && action.includes('Locked')) {
     return base + "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/25";
   } else {
     return base + "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/25";

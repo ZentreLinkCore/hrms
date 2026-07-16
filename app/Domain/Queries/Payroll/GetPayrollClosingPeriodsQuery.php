@@ -50,6 +50,77 @@ class GetPayrollClosingPeriodsQuery extends Query
         $forProcessing = !empty($params['for_processing']) && $params['for_processing'] !== 'false';
         $cycle = $params['cycle'] ?? 'regular';
 
+        $explicitYear = !empty($params['year']);
+
+        if ($cycle === '13th') {
+            // Fetch distinct years for the filter dropdown using the year column in the ThirteenthMonthPeriod table
+            $years = \App\Models\ThirteenthMonthPeriod::select('year')
+                ->distinct()
+                ->orderBy('year', 'desc')
+                ->pluck('year')
+                ->map(fn($y) => (string) $y)
+                ->all();
+
+            // Find the latest open period across all years if we are in closing mode and year isn't explicitly requested
+            if ($forClosing && !$explicitYear) {
+                $firstOpen = \App\Models\ThirteenthMonthPeriod::where('pay_process_status', 0)
+                    ->orderBy('year', 'desc')
+                    ->first();
+                if ($firstOpen) {
+                    $year = (string) $firstOpen->year;
+                }
+            }
+
+            if (!$year) {
+                $currentYearStr = date('Y');
+                if (in_array($currentYearStr, $years)) {
+                    $year = $currentYearStr;
+                } elseif (!empty($years)) {
+                    $year = $years[0];
+                }
+            }
+
+            $periodsQuery = \App\Models\ThirteenthMonthPeriod::select(
+                'id',
+                \Illuminate\Support\Facades\DB::raw('CONCAT("13th Month Pay ", year) as period'),
+                'period_start',
+                'period_end',
+                'paydate',
+                \Illuminate\Support\Facades\DB::raw('1 as tk_process_status'),
+                'pay_process_status',
+                'status'
+            );
+
+            if ($forClosing) {
+                $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+                if ($hasOpen) {
+                    $periodsQuery->where('pay_process_status', 0);
+                }
+            }
+
+            if ($year) {
+                $periodsQuery->where('year', $year);
+            }
+
+            $periods = $periodsQuery->get();
+
+            return [
+                'periods' => $periods,
+                'years' => $years,
+                'selected_year' => $year
+            ];
+        }
+
+        // Find the latest open regular period across all years if we are in closing mode and year isn't explicitly requested
+        if ($forClosing && !$explicitYear) {
+            $firstOpen = PayPeriod::where('pay_process_status', 0)
+                ->orderBy('id', 'desc')
+                ->first();
+            if ($firstOpen) {
+                $year = (string) $firstOpen->year_end;
+            }
+        }
+
         if ($cycle === 'final') {
             // Final payslip: list only periods that already have a PROCESSED final-pay run
             // (period-independent — not gated by the regular period lock).
@@ -73,13 +144,10 @@ class GetPayrollClosingPeriodsQuery extends Query
                           });
                 });
         } elseif ($forClosing) {
-            $periodsQuery->where('tk_process_status', 1)
-                ->where('pay_process_status', 0)
-                ->whereIn('id', function($q) {
-                    $q->select('idpayperiod')
-                      ->from('payroll_run')
-                      ->where('cycle', 'regular');
-                });
+            $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+            if ($hasOpen) {
+                $periodsQuery->where('pay_process_status', 0);
+            }
         } elseif ($forProcessing) {
             $periodsQuery->where('tk_process_status', 1)
                 ->where('pay_process_status', 0);
