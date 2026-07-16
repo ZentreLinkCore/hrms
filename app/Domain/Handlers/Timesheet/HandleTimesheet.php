@@ -217,9 +217,18 @@ class HandleTimesheet extends Handler
             $ftime ? Carbon::parse($date . ' ' . $ftime) : null,
         );
         
-        if (!empty($data['changeShift'][$date]) && $data['changeShift'][$date]['status'] === 1) {
-            if($data['changeShift'][$date]['newshift_str'] !== 'Restday') {
-                $status = 'A';
+        if (!$holiday && !empty($data['changeShift'][$date]) && $data['changeShift'][$date]['status'] === 1) {
+            if ($data['changeShift'][$date]['newshift_str'] !== 'Restday') {
+                if (!empty($timein) && !empty($timeout)) {
+                    $status = 'W';
+                    $absent = null;
+                } else {
+                    $status = 'A';
+                    $absent = 1;
+                }
+            } else {
+                $status = 'N';
+                $absent = null;
             }
         }
         

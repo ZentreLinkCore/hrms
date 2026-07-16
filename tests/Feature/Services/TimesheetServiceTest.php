@@ -62,6 +62,110 @@ class TimesheetServiceTest extends TestCase
     }
 
     /**
+     * Test buildDayRecord when change shift is approved and employee worked.
+     */
+    public function test_build_day_record_with_change_shift_worked()
+    {
+        $date = '2024-06-03'; // Monday
+        
+        // Mock weekly schedule
+        $schedule = [
+            'Monday' => [
+                'stime' => '08:00:00',
+                'ftime' => '17:00:00',
+                'reghrs' => 8,
+                'type' => 'Regular'
+            ]
+        ];
+
+        // Mock approved change shift
+        $changeShift = [
+            '2024-06-03' => [
+                'status' => 1,
+                'newshift_str' => 'CWW 11:30PM - 8:30AM',
+                'new_stime' => '23:30:00',
+                'new_ftime' => '08:30:00'
+            ]
+        ];
+
+        // Mock timelogs (employee actually worked)
+        $timelog = (object)[
+            'date_in' => '2024-06-03',
+            'date_out' => '2024-06-04',
+            'timein' => '23:30:00',
+            'timeout' => '08:30:00'
+        ];
+        $timelogs = collect([$date => $timelog]);
+
+        $data = [
+            'timelogs' => $timelogs,
+            'schedule' => $schedule,
+            'changeShift' => $changeShift,
+            'holidays' => [],
+            'adjustments' => [],
+            'obt' => [],
+            'leaves' => [],
+            'carryover_adjustments' => collect(),
+            'carryover_overtime' => collect(),
+            'carryover_leaves' => collect(),
+        ];
+
+        $result = $this->invokePrivateMethod('buildDayRecord', [$date, $data]);
+        
+        $this->assertEquals('W', $result['status']);
+        $this->assertEquals('-', $result['absent']);
+    }
+
+    /**
+     * Test buildDayRecord when change shift is approved but employee did not work.
+     */
+    public function test_build_day_record_with_change_shift_absent()
+    {
+        $date = '2024-06-03'; // Monday
+        
+        // Mock weekly schedule
+        $schedule = [
+            'Monday' => [
+                'stime' => '08:00:00',
+                'ftime' => '17:00:00',
+                'reghrs' => 8,
+                'type' => 'Regular'
+            ]
+        ];
+
+        // Mock approved change shift
+        $changeShift = [
+            '2024-06-03' => [
+                'status' => 1,
+                'newshift_str' => 'CWW 11:30PM - 8:30AM',
+                'new_stime' => '23:30:00',
+                'new_ftime' => '08:30:00'
+            ]
+        ];
+
+        // Empty timelogs (employee did not work)
+        $timelogs = collect();
+
+        $data = [
+            'timelogs' => $timelogs,
+            'schedule' => $schedule,
+            'changeShift' => $changeShift,
+            'holidays' => [],
+            'adjustments' => [],
+            'obt' => [],
+            'leaves' => [],
+            'carryover_adjustments' => collect(),
+            'carryover_overtime' => collect(),
+            'carryover_leaves' => collect(),
+        ];
+
+        $result = $this->invokePrivateMethod('buildDayRecord', [$date, $data]);
+        
+        $this->assertEquals('A', $result['status']);
+        $this->assertEquals(1, $result['absent']);
+    }
+
+    /**
      * Helper to invoke private/protected static methods.
      */
     private function invokePrivateMethod($method, $args = [])

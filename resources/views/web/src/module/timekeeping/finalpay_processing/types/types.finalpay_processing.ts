@@ -1,5 +1,21 @@
+export interface DailyLog {
+  date: string | null;
+  day: string | null;
+  timeIn: string | null;
+  timeOut: string | null;
+  timeIn2: string | null;
+  timeOut2: string | null;
+  actualHours: number;
+  late: number;
+  undertime: number;
+  absent: number;
+}
+
 export interface AttendanceInfo {
   lastAttendanceDate: string;
+  cutoffStart?: string | null;
+  cutoffEnd?: string | null;
+  lastWorkingDay?: string | null;
   missingLogs: number;
   exceptions: number;
   tardiness: number;
@@ -8,6 +24,7 @@ export interface AttendanceInfo {
   overtime: number;
   nightDiff: number;
   holidayWork: number;
+  dailyLogs?: DailyLog[];
 }
 
 export interface LeaveBalance {

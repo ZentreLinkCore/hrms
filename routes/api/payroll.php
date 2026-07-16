@@ -1,0 +1,75 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\payroll\ChartofAccountController;
+use App\Http\Controllers\payroll\SAPCodeController;
+use App\Http\Controllers\payroll\TransactionClassController;
+use App\Http\Controllers\payroll\TransactionTypesController;
+use App\Http\Controllers\payroll\LoanTypeController;
+use App\Http\Controllers\payroll\BankSetupController;
+use App\Http\Controllers\payroll\PayGroupController;
+use App\Http\Controllers\payroll\PayPeriodController;
+use App\Http\Controllers\payroll\OvertimeRateController;
+use App\Http\Controllers\payroll\PayrollProcessingController;
+use App\Http\Controllers\payroll\PayrollClosingController;
+use App\Http\Controllers\payroll\PayrollReportsController;
+
+/*
+| Payroll portal routes — loaded from routes/api.php inside the
+| auth:sanctum group under the `payroll` prefix (URLs: /api/payroll/...).
+*/
+
+// chart of accounts
+Route::apiResource('chartOfAccount', ChartofAccountController::class);
+Route::post('/uploadChartOfAccount', [ChartofAccountController::class, 'uploadChartOfAccount']); // Uploader
+
+//sap codes
+Route::apiResource('sapCodes', SAPCodeController::class);
+Route::post('/uploadSapCodes', [SAPCodeController::class, 'uploadSapCodes']); // Uploader
+
+// transaction class
+Route::apiResource('transactionClass', TransactionClassController::class);
+Route::post('/uploadTransactionClass', [TransactionClassController::class, 'uploadTransactionClass']); // Uploader
+
+// transaction types
+Route::apiResource('transactionTypes', TransactionTypesController::class);
+Route::post('/uploadTransactionType', [TransactionTypesController::class, 'uploadTransactionType']); // Uploader
+
+// loan types
+Route::apiResource('loanTypes', LoanTypeController::class);
+Route::post('/uploadLoanTypes', [LoanTypeController::class, 'uploadLoanType']); // Uploader
+
+// bank list
+Route::apiResource('bankList', BankSetupController::class);
+Route::post('/uploadBankList', [BankSetupController::class, 'uploadBankList']); // Uploader
+
+// pay group
+Route::apiResource('payGroup', PayGroupController::class);
+Route::post('/uploadPayGroup', [PayGroupController::class, 'uploadPayGroup']); // Uploader
+
+// pay period
+Route::apiResource('payPeriod', PayPeriodController::class);
+Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod']); // Uploader
+
+// overtime rates
+Route::apiResource('overtimeRate', OvertimeRateController::class);
+Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
+
+// payroll processing
+Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
+Route::post('/payroll-processing/process', [PayrollProcessingController::class, 'process']);
+
+// payroll closing
+Route::get('/payroll-closing/status', [PayrollClosingController::class, 'status']);
+Route::get('/payroll-closing/periods', [PayrollClosingController::class, 'periods']);
+Route::get('/payroll-closing/exceptions', [PayrollClosingController::class, 'exceptions']);
+Route::get('/payroll-closing/history', [PayrollClosingController::class, 'lockHistory']);
+Route::post('/payroll-closing/lock', [PayrollClosingController::class, 'lockPeriod']);
+Route::post('/payroll-closing/unlock', [PayrollClosingController::class, 'unlockPeriod']);
+
+// payroll reports
+Route::get('/payroll-reports/payroll-summary', [PayrollReportsController::class, 'payrollSummary']);
+Route::get('/payroll-reports/payroll-register', [PayrollReportsController::class, 'payrollRegister']);
+Route::get('/payroll-reports/payslip/roster', [PayrollReportsController::class, 'payslipRoster']);
+Route::get('/payroll-reports/payslip/detail', [PayrollReportsController::class, 'payslip']);
+Route::post('/payroll-reports/payslip/release', [PayrollReportsController::class, 'releasePayslips']);

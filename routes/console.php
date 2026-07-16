@@ -12,6 +12,9 @@ Artisan::command('inspire', function () {
 
 Schedule::command('app:update-salary-effective-date')->daily();
 
+// End the rendering/notice period: mark employees separated on their effective date.
+Schedule::command('app:process-effective-separations')->daily();
+
 Schedule::call(function () {
     Http::withHeaders([
         'apikey' => env('SUPABASE_KEY'),
