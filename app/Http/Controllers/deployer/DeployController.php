@@ -6,6 +6,42 @@ use App\Http\Controllers\Controller;
 
 class DeployController extends Controller
 {
+    /**
+     * Resolve a CLI PHP binary for running composer/artisan during deploy.
+     *
+     * This controller executes under the web SAPI (e.g. LiteSpeed's lsphp), so
+     * PHP_BINARY typically points at a non-CLI binary that Composer refuses to
+     * use ("Composer cannot be run safely on non-CLI SAPIs ..."). We therefore
+     * only trust PHP_BINARY when it is genuinely CLI, then derive/probe a CLI
+     * binary next to it (cPanel/LiteSpeed lay their CLI beside lsphp), and fall
+     * back to `php` on PATH. Set DEPLOY_PHP_PATH to skip this entirely.
+     */
+    private function resolveCliPhpBinary(): string
+    {
+        if (PHP_SAPI === 'cli' && defined('PHP_BINARY') && PHP_BINARY !== '') {
+            return PHP_BINARY;
+        }
+
+        $candidates = [];
+
+        // e.g. /usr/local/bin/lsphp -> /usr/local/bin/php, or the ea-php CLI
+        // path (/opt/cpanel/ea-phpXX/root/usr/bin/lsphp -> .../php).
+        if (defined('PHP_BINARY') && PHP_BINARY !== '') {
+            $candidates[] = preg_replace('/lsphp\d*$/', 'php', PHP_BINARY);
+        }
+
+        $candidates[] = '/usr/local/bin/php';
+        $candidates[] = '/usr/bin/php';
+
+        foreach ($candidates as $candidate) {
+            if ($candidate && $candidate !== PHP_BINARY && @is_executable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return 'php';
+    }
+
     public function deploy()
     {
         $STATIC_KEY = 'd9F3kT8qP1xL6vWz';
@@ -17,10 +53,10 @@ class DeployController extends Controller
         $repoDir = base_path();
         chdir($repoDir);
 
-        $phpPath = config('deploy.php_path');
-        if (!$phpPath) {
-            $phpPath = (defined('PHP_BINARY') && !str_contains(PHP_BINARY, 'fpm') && !str_contains(PHP_BINARY, 'cgi')) ? PHP_BINARY : 'php';
-        }
+        // Composer aborts on a non-CLI SAPI (this webhook runs under LiteSpeed's
+        // lsphp), so both composer and artisan must be invoked with a real CLI
+        // binary. Pin it via DEPLOY_PHP_PATH, otherwise resolve one.
+        $phpPath = config('deploy.php_path') ?: $this->resolveCliPhpBinary();
         $composerPath = config('deploy.composer_path', '/home/subhwgax/composer.phar');
 
         // Determine branch based on APP_ENV
