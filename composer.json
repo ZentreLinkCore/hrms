@@ -9,6 +9,7 @@
         "brick/math": "^0.12",
         "fakerphp/faker": "^1.24",
         "laravel/framework": "^12",
+        "laravel/mcp": "^0.9.0",
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
