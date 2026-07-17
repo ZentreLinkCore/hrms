@@ -13,6 +13,7 @@ use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\payroll\PayrollProcessingController;
 use App\Http\Controllers\payroll\PayrollClosingController;
 use App\Http\Controllers\payroll\PayrollReportsController;
+use App\Http\Controllers\payroll\PayrollEntriesController;
 
 /*
 | Payroll portal routes — loaded from routes/api.php inside the
@@ -54,6 +55,16 @@ Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod'])
 // overtime rates
 Route::apiResource('overtimeRate', OvertimeRateController::class);
 Route::post('/uploadOvertimeRate', [OvertimeRateController::class, 'uploadOvertimeRate']); // Uploader
+
+// payroll entries — loans
+// NOTE: Route::post('/loans/generate') must be defined BEFORE the {id} routes
+//       to prevent Laravel from matching 'generate' as a loan ID.
+Route::post('/loans/generate',       [PayrollEntriesController::class, 'loanGenerate']);
+Route::get('/loans',                 [PayrollEntriesController::class, 'loanIndex']);
+Route::post('/loans',                [PayrollEntriesController::class, 'loanStore']);
+Route::put('/loans/{id}',            [PayrollEntriesController::class, 'loanUpdate']);
+Route::delete('/loans/{id}',         [PayrollEntriesController::class, 'loanDestroy']);
+Route::get('/loans/{id}/ledger',     [PayrollEntriesController::class, 'loanLedger']);
 
 // payroll processing (regular cycle)
 Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
