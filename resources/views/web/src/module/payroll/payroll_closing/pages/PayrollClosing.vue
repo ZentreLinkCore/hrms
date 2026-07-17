@@ -82,12 +82,14 @@
     <!-- 4. Grid of Exceptions and Audit History Logs (Always Visible) -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
       <!-- Exception Validation list -->
-      <exception-tracker 
-        v-if="closingStore.period.value.id" 
-        :exceptions="closingStore.exceptions.value" 
-        :total-exceptions="closingStore.exceptionsTotalCount.value"
-        v-model:current-page="closingStore.exceptionsPage"
-        v-model:per-page="closingStore.exceptionsPerPage"
+      <exception-tracker
+        v-if="closingStore.period.value.id"
+        :exceptions="closingStore.exceptions.value"
+        :pagination-data="closingStore.exceptionsPaginationData.value"
+        :current-page="closingStore.exceptionsPage.value"
+        :total-pages="closingStore.exceptionsTotalPages.value"
+        v-model:per-page="closingStore.exceptionsPerPage.value"
+        @page-changed="(page) => closingStore.exceptionsPage.value = page"
       />
       <!-- Empty placeholder for Exception Validation when no period is selected -->
       <div v-else class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col min-h-[300px]">
