@@ -17,6 +17,7 @@ export default [
     component: () => import('@/src/module/payroll/payroll_processing/pages/13thmonth_pay/13thMonthPay.vue'),
     meta: { title: '13th Month Pay' }
   },
+
   {
     path: 'payroll/retro-active',
     name: 'payroll_retro_active',

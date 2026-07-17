@@ -21,6 +21,13 @@
               Statutory Run
             </span>
           </div>
+          <router-link
+            :to="{ name: 'payroll_prooflist_13th_month_details' }"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold text-white transition-colors"
+          >
+            <i class="mdi mdi-table-large text-sm"></i>
+            Full Details View
+          </router-link>
           <div class="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-cyan-50/95 backdrop-blur-sm">
             <div class="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.24em]">
               <i class="mdi mdi-information-outline"></i>
@@ -151,12 +158,12 @@
           <button 
             type="button"
             class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
-            :disabled="!selectedYear || !gates.tk_closed || gates.pay_processed || stats.pending === 0"
+            :disabled="!selectedYear || !gates.tk_closed || gates.pay_processed || (stats.pending + stats.processed) === 0"
             @click="confirmProcessAll"
-            title="Calculate 13th month pay for all eligible employees in chunks of 10"
+            title="Calculate or re-process 13th month pay for all eligible employees in chunks of 10"
           >
             <i class="mdi mdi-calculator text-base"></i>
-            <span>Process All ({{ stats.pending }})</span>
+            <span>Process All ({{ stats.pending + stats.processed }})</span>
           </button>
 
           <button 
@@ -233,11 +240,12 @@
       <!-- Data Table -->
       <div class="grow flex flex-col">
         <template v-if="filteredEmployees.length > 0">
-          <thirteenth-month-roster-table 
+          <thirteenth-month-roster-table
             :employees="paginatedEmployees"
             v-model:selected-emp-ids="selectedEmpIds"
             @single-process="handleSingleProcess"
-            @view-breakdown="handleViewBreakdown"
+            @view-details="handleViewDetails"
+            class="grow"
           />
         </template>
         
@@ -282,7 +290,7 @@
             :total-pages="totalPages"
             :is-loading="isLoading"
             :limit="3"
-            @page-changed="(page) => currentPage = page"
+            @page-changed="(page: number) => currentPage = page"
           />
         </div>
       </div>
@@ -307,25 +315,20 @@
       :success="processingSuccess"
       @close="closeProgressModal"
     />
-
-    <!-- Drilldown Calculation Breakdown Modal -->
-    <thirteenth-month-breakdown-modal
-      :show="isBreakdownOpen"
-      :employee="activeBreakdownItem"
-      @close="isBreakdownOpen = false"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import HeaderBanner from '@/src/components/HeaderBanner.vue';
 import { use13thMonthPay } from '../../composables/use13thMonthPay';
 import ThirteenthMonthRosterTable from '../../components/ThirteenthMonthRosterTable.vue';
-import ThirteenthMonthBreakdownModal from '../../components/ThirteenthMonthBreakdownModal.vue';
 import ProcessConfirmModal from '../../components/ProcessConfirmModal.vue';
 import ProcessingProgressModal from '../../components/ProcessingProgressModal.vue';
 import { formatCurrency } from '@/src/utils/currency';
+
+const router = useRouter();
 
 const breadcrumbs = [
   { label: 'Payroll' },
@@ -391,15 +394,15 @@ const confirmMessage = ref('');
 const processingTargetIds = ref<(string | number)[]>([]);
 
 function confirmProcessAll() {
-  const pendingIds = filteredEmployees.value
-    .filter((e) => e.payroll_status === 'Pending')
+  const eligibleIds = filteredEmployees.value
+    .filter((e) => e.payroll_status === 'Pending' || e.payroll_status === 'Processed')
     .map((e) => e.empid);
 
-  if (pendingIds.length === 0) return;
+  if (eligibleIds.length === 0) return;
 
-  processingTargetIds.value = pendingIds;
+  processingTargetIds.value = eligibleIds;
   confirmTitle.value = 'Calculate 13th Month for All';
-  confirmMessage.value = 'This will execute 13th-month calculations for all pending employees matching your filters for the active calendar year.';
+  confirmMessage.value = 'This will execute or re-process 13th-month calculations for all eligible employees matching your filters for the active calendar year.';
   isConfirmOpen.value = true;
 }
 
@@ -429,12 +432,7 @@ function closeProgressModal() {
   fetchRoster();
 }
 
-// Breakdown view refs
-const isBreakdownOpen = ref(false);
-const activeBreakdownItem = ref<any>(null);
-
-function handleViewBreakdown(employee: any) {
-  activeBreakdownItem.value = employee;
-  isBreakdownOpen.value = true;
+function handleViewDetails(empid: string) {
+  router.push({ name: 'payroll_prooflist_13th_month_details', query: { empid } });
 }
 </script>

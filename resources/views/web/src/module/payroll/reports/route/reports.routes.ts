@@ -150,6 +150,12 @@ export default [
     meta: { title: 'Control Total Schedule' }
   },
   {
+    path: 'payroll/prooflist/13th-month-details',
+    name: 'payroll_prooflist_13th_month_details',
+    component: () => import('@/src/module/payroll/reports/pages/prooflist/13th_month_details/13thMonthDetails.vue'),
+    meta: { title: '13th Month Details' }
+  },
+  {
     path: 'payroll/transaction-logs',
     name: 'payroll_transaction_logs',
     component: () => import('@/src/module/payroll/reports/pages/transaction_logs/TransactionLogs.vue'),

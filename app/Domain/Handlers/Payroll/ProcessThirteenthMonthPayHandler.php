@@ -18,21 +18,33 @@ class ProcessThirteenthMonthPayHandler extends Handler
      * Calculate and persist 13th-month pay allocations for selected active employees.
      *
      * Computes:
-     *   Gross = (Σ regular basic salaries earned this calendar year) ÷ 12
-     *   Tax on Excess = max(0, Gross - 90,000 BIR Limit) * 12%
-     *   Net = Gross - Tax on Excess
+     *   Basic Rate         = current monthly salary × 12 (full annual rate)
+     *   Pro Rate           = Σ regular basic salaries actually earned this calendar year
+     *   Absent Amount      = Σ regular-cycle absent_deduction this calendar year
+     *   Undertime Amount   = Σ regular-cycle undertime_deduction this calendar year
+     *   Late Amount        = Σ regular-cycle late_deduction this calendar year
+     *   Retro              = HR-entered manual adjustment (params.retro[empid], default 0)
+     *   Total Annual Salary = Pro Rate + Retro - Absent Amount - Undertime Amount - Late Amount
+     *   Gross Amount       = Total Annual Salary ÷ 12
+     *   Non-Taxable        = min(Gross Amount, 90,000 BIR Limit)
+     *   Taxable            = max(0, Gross Amount - 90,000 BIR Limit)
+     *   Withholding Tax    = Taxable * 12%
+     *   Net Pay            = Gross Amount - Withholding Tax
      *
      * Persisted to:
      *   payroll_run (cycle='13th')
-     *   payroll_run_detail (with basic_pay = gross, withholding_tax = tax, net_pay = net)
+     *   payroll_run_detail (basic_pay/gross_pay = gross amount, absent_deduction = absent amount,
+     *     undertime_deduction = undertime amount, late_deduction = late amount,
+     *     adjustments = retro, withholding_tax/total_deductions = tax, net_pay = net)
      *
-     * @param array $params { emp_ids: string[], year: int, idacct: int }
+     * @param array $params { emp_ids: string[], year: int, idacct: int, retro: array<string,float> }
      */
     public static function execute($params = [])
     {
         $empIds = $params['emp_ids'] ?? [];
         $year = isset($params['year']) ? (int) $params['year'] : (int) date('Y');
         $processedBy = $params['idacct'] ?? null;
+        $retroInput = $params['retro'] ?? [];
 
         if (empty($empIds)) {
             throw new Exception('No employees selected for 13th month pay processing.');
@@ -79,6 +91,23 @@ class ProcessThirteenthMonthPayHandler extends Handler
             ->get()
             ->keyBy('idacct');
 
+        // 4b. Fetch regular-cycle attendance deductions (absent, undertime, late) earned by each employee across this year
+        $yearDeductionSums = PayrollRunDetail::query()
+            ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+            ->join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
+            ->where('payroll_run.cycle', 'regular')
+            ->where('payroll_period.year_end', $year)
+            ->whereIn('payroll_run_detail.idacct', $employeeDbIds)
+            ->groupBy('payroll_run_detail.idacct')
+            ->select(
+                'payroll_run_detail.idacct',
+                DB::raw('SUM(payroll_run_detail.absent_deduction) as total_absent'),
+                DB::raw('SUM(payroll_run_detail.undertime_deduction) as total_undertime'),
+                DB::raw('SUM(payroll_run_detail.late_deduction) as total_late')
+            )
+            ->get()
+            ->keyBy('idacct');
+
         // 5. Resolve or create the 13th-month payroll_run header
         $run = PayrollRun::firstOrCreate(
             ['idpayperiod' => $payPeriod->id, 'cycle' => '13th'],
@@ -98,6 +127,8 @@ class ProcessThirteenthMonthPayHandler extends Handler
             $employees,
             $accountJobs,
             $yearBasicSums,
+            $yearDeductionSums,
+            $retroInput,
             $run,
             $payPeriod,
             $year,
@@ -106,6 +137,7 @@ class ProcessThirteenthMonthPayHandler extends Handler
             foreach ($employees as $employee) {
                 $job = $accountJobs->get($employee->id);
                 $basicSum = $yearBasicSums->get($employee->id);
+                $deductionSum = $yearDeductionSums->get($employee->id);
 
                 $salary = $job ? (float) $job->salary : 0.00;
                 $daysMonth = ($job && !empty($job->daysmonth)) ? (float) $job->daysmonth : 26.0833;
@@ -128,29 +160,48 @@ class ProcessThirteenthMonthPayHandler extends Handler
                     }
                 }
 
-                // Total basic earned YTD
+                // Total basic earned YTD (Pro Rate)
                 $total_basic = $basicSum ? (float) $basicSum->total_basic : 0.00;
                 if ($total_basic <= 0 && $salary > 0 && $months_worked > 0) {
                     $total_basic = $salary * $months_worked;
                 }
 
-                // Compute gross 13th month: total_basic_ytd / 12
-                $gross = round($total_basic / 12, 2);
+                // Annual Rate group
+                $basic_rate = round($salary * 12, 2);
+                $pro_rate = $total_basic;
 
-                // Compute tax on excess over statutory limit (₱90,000)
+                // Adjustment / Deductions group
+                $absent_amount = $deductionSum ? (float) $deductionSum->total_absent : 0.00;
+                $undertime_amount = $deductionSum ? (float) $deductionSum->total_undertime : 0.00;
+                $late_amount = $deductionSum ? (float) $deductionSum->total_late : 0.00;
+                $retro = (float) ($retroInput[$employee->empid] ?? 0.00);
+                $total_annual_salary = round($pro_rate + $retro - $absent_amount - $undertime_amount - $late_amount, 2);
+
+                // 13th Month Net Pay group
+                $gross = round($total_annual_salary / 12, 2);
+
                 $taxThreshold = 90000.00;
-                $excess = max(0.00, $gross - $taxThreshold);
-                $tax = round($excess * 0.12, 2);
+                $non_taxable = min($gross, $taxThreshold);
+                $taxable = max(0.00, $gross - $taxThreshold);
+                $tax = round($taxable * 0.12, 2);
 
                 $net = round($gross - $tax, 2);
 
                 // Write calculation breakdown detail
                 $breakdown = [
-                    'total_basic_ytd' => $total_basic,
+                    'basic_rate' => $basic_rate,
+                    'pro_rate' => $pro_rate,
+                    'retro' => $retro,
+                    'absent_amount' => $absent_amount,
+                    'undertime_amount' => $undertime_amount,
+                    'late_amount' => $late_amount,
+                    'total_annual_salary' => $total_annual_salary,
                     'months_worked' => max(0, $months_worked),
-                    'gross' => $gross,
-                    'tax' => $tax,
-                    'net' => $net
+                    'non_taxable' => $non_taxable,
+                    'taxable' => $taxable,
+                    'gross_amount' => $gross,
+                    'withholding_tax' => $tax,
+                    'net_pay' => $net
                 ];
 
                 PayrollRunDetail::updateOrCreate(
@@ -171,7 +222,11 @@ class ProcessThirteenthMonthPayHandler extends Handler
                         'gross_pay' => $gross,
                         'thirteenth_month_prorated' => $gross, // also write to specific column
 
-                        // Deductions
+                        // Deductions / Adjustments
+                        'absent_deduction' => $absent_amount,
+                        'undertime_deduction' => $undertime_amount,
+                        'late_deduction' => $late_amount,
+                        'adjustments' => $retro,
                         'withholding_tax' => $tax,
                         'total_deductions' => $tax,
 

@@ -116,7 +116,8 @@ class PayrollProcessingController extends Controller
             $result = ProcessThirteenthMonthPayHandler::execute([
                 'emp_ids' => $empIds,
                 'year' => $request->input('year'),
-                'idacct' => Auth::id()
+                'idacct' => Auth::id(),
+                'retro' => $request->input('retro', [])
             ]);
 
             return response()->json($result);

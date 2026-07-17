@@ -21,6 +21,47 @@ export function use13thMonthPay() {
   // Selection
   const selectedEmpIds = ref<(string | number)[]>([]);
 
+  // HR-entered manual Retro adjustment per employee (empid -> amount), default 0
+  const retroInputs = ref<Record<string, number>>({});
+
+  function setRetro(empid: string, amount: number) {
+    retroInputs.value[empid] = amount || 0;
+
+    // Live preview: recompute this row's breakdown with the new retro value,
+    // mirroring the backend formula exactly (Total Annual Salary = Pro Rate + Retro - Absent Amount).
+    // Allowed for Pending (first-time) and Processed (reprocess) rows — not Closed (locked).
+    const emp = employees.value.find((e) => e.empid === empid);
+    if (emp && (emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed')) {
+      applyBreakdown(emp, amount || 0);
+    }
+  }
+
+  // Shared formula — kept identical to ProcessThirteenthMonthPayHandler::execute so
+  // previews never drift from what actually gets persisted.
+  function applyBreakdown(emp: ThirteenthMonthPayItem, retro: number) {
+    const proRate = emp.pro_rate ?? emp.total_basic_ytd;
+    const absentAmount = emp.absent_amount ?? 0;
+    const undertimeAmount = emp.undertime_amount ?? 0;
+    const lateAmount = emp.late_amount ?? 0;
+    const totalAnnualSalary = parseFloat(
+      (proRate + retro - absentAmount - undertimeAmount - lateAmount).toFixed(2)
+    );
+    const gross = parseFloat((totalAnnualSalary / 12).toFixed(2));
+    const taxThreshold = 90000;
+    const taxable = Math.max(0, gross - taxThreshold);
+    const tax = parseFloat((taxable * 0.12).toFixed(2));
+    const net = parseFloat((gross - tax).toFixed(2));
+
+    emp.retro = retro;
+    emp.total_annual_salary = totalAnnualSalary;
+    emp.non_taxable = Math.min(gross, taxThreshold);
+    emp.taxable = parseFloat(taxable.toFixed(2));
+    emp.gross_amount = gross;
+    emp.thirteenth_month_pay = gross;
+    emp.tax_on_excess = tax;
+    emp.net_pay = net;
+  }
+
   // Filter refs
   const searchQuery = ref('');
   const debouncedQuery = useDebounce(searchQuery, 300);
@@ -62,6 +103,7 @@ export function use13thMonthPay() {
     isLoading.value = true;
     currentPage.value = 1;
     selectedEmpIds.value = [];
+    retroInputs.value = {};
     try {
       const res = await apiRequest.getRoster({ year: yearToFetch, ...params });
       employees.value = res.employees ?? [];
@@ -170,23 +212,6 @@ export function use13thMonthPay() {
     };
   });
 
-  // Select-all computed for eligible (Pending) employees
-  const isAllSelected = computed({
-    get() {
-      const eligible = filteredEmployees.value.filter((e) => e.payroll_status === 'Pending');
-      return eligible.length > 0 && selectedEmpIds.value.length === eligible.length;
-    },
-    set(value: boolean) {
-      if (value) {
-        selectedEmpIds.value = filteredEmployees.value
-          .filter((e) => e.payroll_status === 'Pending')
-          .map((e) => e.empid);
-      } else {
-        selectedEmpIds.value = [];
-      }
-    },
-  });
-
   function resetFilters() {
     searchQuery.value = '';
     selectedDepartment.value = '';
@@ -223,27 +248,25 @@ export function use13thMonthPay() {
         processingLogs.value.push(`[RUNNING] Batch ${batchNum} → Computing YTD basics & pro-rating for ${name}...`);
       }
 
-      await apiRequest.process13thMonthPay(chunk, selectedYear.value);
+      // Preserve each employee's already-persisted retro on reprocess unless the
+      // user explicitly typed a new value into the Retro input this session.
+      const chunkRetro: Record<string, number> = {};
+      chunk.forEach((id) => {
+        const emp = employees.value.find((e) => e.empid === id);
+        const amount = retroInputs.value[id as string] ?? emp?.retro ?? 0;
+        if (amount) chunkRetro[id as string] = amount;
+      });
 
-      // Mutate local state for design review
+      await apiRequest.process13thMonthPay(chunk, selectedYear.value, chunkRetro);
+
+      // Mutate local state to match what was just persisted (same formula as the backend handler)
       chunk.forEach((id) => {
         const emp = employees.value.find((e) => e.empid === id);
         if (!emp || emp.payroll_status === 'Closed') return;
 
         emp.payroll_status = 'Processed';
         emp.last_processed = new Date().toISOString().replace('T', ' ').substring(0, 19);
-
-        // Compute 13th Month Pay (Total Basic YTD / 12)
-        const gross = parseFloat((emp.total_basic_ytd / 12).toFixed(2));
-        emp.thirteenth_month_pay = gross;
-
-        // BIR limit of ₱90,000. Tax standard 12% on excess
-        const taxThreshold = 90000;
-        const excess = Math.max(0, gross - taxThreshold);
-        const tax = parseFloat((excess * 0.12).toFixed(2));
-        emp.tax_on_excess = tax;
-
-        emp.net_pay = parseFloat((gross - tax).toFixed(2));
+        applyBreakdown(emp, chunkRetro[id as string] || 0);
       });
 
       for (const id of chunk) {
@@ -274,6 +297,8 @@ export function use13thMonthPay() {
     period,
     gates,
     selectedEmpIds,
+    retroInputs,
+    setRetro,
     searchQuery,
     selectedDepartment,
     selectedStatus,
@@ -284,7 +309,6 @@ export function use13thMonthPay() {
     uniqueDepartments,
     filteredEmployees,
     stats,
-    isAllSelected,
     fetchRoster,
     resetFilters,
     process13thMonthPayroll,

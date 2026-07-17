@@ -1,20 +1,28 @@
-// Field names mirror the spec's data contract (13th_month_pro_rate.md §4.5) and the
-// verified backend columns: payroll_run_detail.basic_pay, accountjob.hdate, vw_accounts_details.
+export interface ThirteenthMonthMonthlyDetail {
+  basic_salary: number;
+  add: number;
+  less: number;
+  pro_rate: number; // (basic_salary + add - less) / 12
+}
 
 export interface ThirteenthMonthRow {
   empid: string;
   fullname: string;
   unit: string;
   hire_date: string | null;
-  months_worked: number;
-  total_basic: number;          // Σ payroll_run_detail.basic_pay across the year (basic only)
-  thirteenth_month: number;     // round(total_basic / 12, 2)
+  status: string; // Active | Resigned | Terminated
+  months: {
+    [key: number]: ThirteenthMonthMonthlyDetail; // keys 1 to 12 for Jan to Dec
+  };
+  total_net: number; // sum of pro_rate across months
 }
 
 export interface ThirteenthMonthTotals {
   headcount: number;
   total_basic: number;
-  thirteenth_month: number;
+  total_add: number;
+  total_less: number;
+  total_net: number;
 }
 
 export interface ThirteenthMonthResponse {

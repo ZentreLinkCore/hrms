@@ -3,7 +3,7 @@ import { useDebounce } from '@vueuse/core';
 import { useThirteenthMonthApi } from '../api/thirteenth_month.api';
 import type { ThirteenthMonthRow, ThirteenthMonthTotals } from '../types/types.thirteenth_month';
 
-const ZERO_TOTALS: ThirteenthMonthTotals = { headcount: 0, total_basic: 0, thirteenth_month: 0 };
+const ZERO_TOTALS: ThirteenthMonthTotals = { headcount: 0, total_basic: 0, total_add: 0, total_less: 0, total_net: 0 };
 
 export function useThirteenthMonth() {
   const api = useThirteenthMonthApi();
@@ -47,8 +47,12 @@ export function useThirteenthMonth() {
     filteredEmployees.value.reduce(
       (acc, e) => {
         acc.headcount += 1;
-        acc.total_basic += e.total_basic;
-        acc.thirteenth_month += e.thirteenth_month;
+        for (let m = 1; m <= 12; m++) {
+          acc.total_basic += e.months[m]?.basic_salary ?? 0;
+          acc.total_add += e.months[m]?.add ?? 0;
+          acc.total_less += e.months[m]?.less ?? 0;
+        }
+        acc.total_net += e.total_net;
         return acc;
       },
       { ...ZERO_TOTALS },

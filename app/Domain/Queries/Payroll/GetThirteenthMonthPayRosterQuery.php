@@ -67,6 +67,23 @@ class GetThirteenthMonthPayRosterQuery extends Query
             ->get()
             ->keyBy('idacct');
 
+        // 4b. Fetch regular-cycle attendance deductions (absent, undertime, late) earned by each employee across this year
+        $yearDeductionSums = PayrollRunDetail::query()
+            ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+            ->join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
+            ->where('payroll_run.cycle', 'regular')
+            ->where('payroll_period.year_end', $year)
+            ->whereIn('payroll_run_detail.idacct', $employeeDbIds)
+            ->groupBy('payroll_run_detail.idacct')
+            ->select(
+                'payroll_run_detail.idacct',
+                DB::raw('SUM(payroll_run_detail.absent_deduction) as total_absent'),
+                DB::raw('SUM(payroll_run_detail.undertime_deduction) as total_undertime'),
+                DB::raw('SUM(payroll_run_detail.late_deduction) as total_late')
+            )
+            ->get()
+            ->keyBy('idacct');
+
         // 5. Fetch processed 13th month run detail for this year
         $thirteenthRun = PayrollRun::where('idpayperiod', $payPeriod->id)
             ->where('cycle', '13th')
@@ -84,6 +101,7 @@ class GetThirteenthMonthPayRosterQuery extends Query
         foreach ($activeEmployees as $employee) {
             $job = $accountJobs->get($employee->id);
             $basicSum = $yearBasicSums->get($employee->id);
+            $deductionSum = $yearDeductionSums->get($employee->id);
             $detail = $processedDetails->get($employee->id);
 
             $hire_date = $job ? $job->hdate : null;
@@ -106,7 +124,7 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 }
             }
 
-            // Total basic earned YTD
+            // Total basic earned YTD (Pro Rate)
             $total_basic = $basicSum ? (float) $basicSum->total_basic : 0.00;
             if ($total_basic <= 0 && $salary > 0 && $months_worked > 0) {
                 // Fallback: estimate basic salary based on salary * months worked
@@ -126,10 +144,36 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 $payroll_status = 'Pending';
             }
 
-            // Extract calculations if processed, otherwise null (pending)
-            $thirteenth_month_pay = $detail ? (float) $detail->basic_pay : null;
-            $tax_on_excess = $detail ? (float) $detail->withholding_tax : null;
-            $net_pay = $detail ? (float) $detail->net_pay : null;
+            // Annual Rate group
+            $basic_rate = round($salary * 12, 2);
+            $pro_rate = $total_basic;
+
+            // Adjustment / Deductions group — pull persisted values once processed,
+            // otherwise preview with absent/undertime/late amounts computed and retro
+            // defaulted to 0 (retro is an HR-entered manual adjustment, editable pre-process).
+            $absent_amount = $deductionSum ? (float) $deductionSum->total_absent : 0.00;
+            $undertime_amount = $deductionSum ? (float) $deductionSum->total_undertime : 0.00;
+            $late_amount = $deductionSum ? (float) $deductionSum->total_late : 0.00;
+            $retro = $detail ? (float) $detail->adjustments : 0.00;
+            $total_annual_salary = round($pro_rate + $retro - $absent_amount - $undertime_amount - $late_amount, 2);
+
+            // Extract calculations if processed, otherwise preview from the formula
+            if ($detail) {
+                $gross_amount = (float) $detail->basic_pay;
+                $tax_on_excess = (float) $detail->withholding_tax;
+                $net_pay = (float) $detail->net_pay;
+            } else {
+                $gross_amount = round($total_annual_salary / 12, 2);
+                $taxThreshold = 90000.00;
+                $taxable_preview = max(0.00, $gross_amount - $taxThreshold);
+                $tax_on_excess = round($taxable_preview * 0.12, 2);
+                $net_pay = round($gross_amount - $tax_on_excess, 2);
+            }
+
+            $taxThreshold = 90000.00;
+            $non_taxable = min($gross_amount, $taxThreshold);
+            $taxable = max(0.00, $gross_amount - $taxThreshold);
+
             $last_processed = $detail ? optional($detail->updated_at)->format('Y-m-d H:i:s') : null;
             $breakdown_json = $detail?->breakdown_json ?? null;
 
@@ -146,7 +190,27 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'hire_date' => $hire_date,
                 'months_worked' => max(0, $months_worked),
                 'total_basic_ytd' => round($total_basic, 2),
-                'thirteenth_month_pay' => $thirteenth_month_pay,
+
+                // Annual Rate
+                'basic_rate' => $basic_rate,
+                'pro_rate' => round($pro_rate, 2),
+
+                // Adjustment
+                'retro' => round($retro, 2),
+
+                // Deductions
+                'absent_amount' => round($absent_amount, 2),
+                'undertime_amount' => round($undertime_amount, 2),
+                'late_amount' => round($late_amount, 2),
+
+                // 13th Month Pay
+                'total_annual_salary' => $total_annual_salary,
+                'non_taxable' => round($non_taxable, 2),
+                'taxable' => round($taxable, 2),
+
+                // 13th Month Net Pay
+                'gross_amount' => $gross_amount,
+                'thirteenth_month_pay' => $gross_amount,
                 'tax_on_excess' => $tax_on_excess,
                 'net_pay' => $net_pay,
 

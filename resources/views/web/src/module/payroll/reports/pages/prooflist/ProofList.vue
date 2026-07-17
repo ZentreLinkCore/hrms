@@ -167,5 +167,16 @@ const prooflist = [
     iconColor: 'text-teal-600 dark:text-teal-400',
     linkColor: 'text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300',
   },
+  {
+    name: '13th Month Details',
+    description: 'Full computation breakdown per employee: annual rate, retro adjustments, attendance deductions, and BIR tax-exempt allocations.',
+    icon: 'mdi mdi-table-large',
+    path: '/payroll/prooflist/13th-month-details',
+    accentBar: 'bg-gradient-to-r from-blue-500 to-indigo-500',
+    accentRing: 'rgba(59,130,246,0.35)',
+    iconBg: 'bg-blue-500/10 dark:bg-blue-500/20',
+    iconColor: 'text-blue-600 dark:text-blue-400',
+    linkColor: 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300',
+  },
 ] as const;
 </script>

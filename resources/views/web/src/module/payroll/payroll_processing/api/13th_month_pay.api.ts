@@ -14,11 +14,17 @@ export function use13thMonthPayApi() {
 
     /**
      * Trigger 13th Month processing for selected employee IDs.
+     * `retro` is an HR-entered manual adjustment map keyed by empid (default 0 when omitted).
      */
-    process13thMonthPay: async (empIds: (string | number)[], year: number): Promise<any> => {
+    process13thMonthPay: async (
+      empIds: (string | number)[],
+      year: number,
+      retro: Record<string, number> = {}
+    ): Promise<any> => {
       const response = await http.post('api/payroll/13th-month/process', {
         emp_ids: empIds,
-        year
+        year,
+        retro
       });
       return response.data;
     },

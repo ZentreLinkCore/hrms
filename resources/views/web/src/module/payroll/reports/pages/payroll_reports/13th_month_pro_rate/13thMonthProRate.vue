@@ -92,7 +92,7 @@
         </div>
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ formatCurrency(store.totals.value.thirteenth_month) }}
+            {{ formatCurrency(store.totals.value.total_net) }}
           </p>
           <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Total 13th-Month Liability</p>
         </div>
@@ -205,26 +205,42 @@ const exporting = ref(false);
 const exportToExcel = async () => {
   exporting.value = true;
   try {
-    const formattedData = store.filteredEmployees.value.map((emp) => ({
-      "Emp No": emp.empid,
-      "Employee Name": emp.fullname,
-      "Department": emp.unit,
-      "Hire Date": emp.hire_date || "",
-      "Months Worked": emp.months_worked,
-      "Total Basic (YTD)": emp.total_basic,
-      "13th Month (÷12)": emp.thirteenth_month,
-    }));
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const formattedData = store.filteredEmployees.value.map((emp) => {
+      const row = {
+        "Employee ID": emp.empid,
+        "Employee Name": emp.fullname,
+        "Department": emp.unit,
+        "Hired Date": emp.hire_date || "",
+        "Status": emp.status || "Active",
+      };
+
+      MONTH_NAMES.forEach((name, idx) => {
+        const m = idx + 1;
+        const mdata = emp.months[m] || { basic_salary: 0, add: 0, less: 0, pro_rate: 0 };
+        row[`${name} Basic Salary`] = mdata.basic_salary;
+        row[`${name} Add`] = mdata.add;
+        row[`${name} Less`] = mdata.less;
+        row[`${name} Pro-rate ÷ 12`] = mdata.pro_rate;
+      });
+
+      row["Total Net (13th Month)"] = emp.total_net;
+      return row;
+    });
 
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "13th Month Pro-rate");
 
-    const max_width = formattedData.reduce((w, r) => Math.max(w, (r["Employee Name"] || "").length), 15);
+    // Auto-adjust column widths
     const headerKeys = formattedData.length ? Object.keys(formattedData[0]) : [];
     worksheet["!cols"] = headerKeys.map((key) => {
-      if (key === "Employee Name") return { wch: max_width };
-      if (key === "Total Basic (YTD)" || key === "13th Month (÷12)") return { wch: 18 };
-      if (key === "Department") return { wch: 16 };
+      if (key === "Employee Name") return { wch: 25 };
+      if (key.includes("Basic Salary") || key.includes("Net")) return { wch: 18 };
+      if (key.includes("Add") || key.includes("Less") || key.includes("Pro-rate")) return { wch: 14 };
       return { wch: 13 };
     });
 
