@@ -7,6 +7,7 @@ use App\Domain\Queries\Payroll\GetPayrollSummaryQuery;
 use App\Domain\Queries\Payroll\GetPayrollRegisterQuery;
 use App\Domain\Queries\Payroll\GetPayslipRosterQuery;
 use App\Domain\Queries\Payroll\GetEmployeePayslipQuery;
+use App\Domain\Queries\Payroll\GetThirteenthMonthProRateQuery;
 use App\Domain\Handlers\Payroll\ReleasePayslipsHandler;
 use Illuminate\Http\Request;
 use Exception;
@@ -59,6 +60,16 @@ class PayrollReportsController extends Controller
             $params = $request->all();
             $params['officer_id'] = auth()->id();
             $data = ReleasePayslipsHandler::execute($params);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function thirteenthMonthProRate(Request $request)
+    {
+        try {
+            $data = GetThirteenthMonthProRateQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
