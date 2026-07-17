@@ -12,3 +12,8 @@ export * from './types/types.final_pay';
 export { use13thMonthPay } from './composables/use13thMonthPay';
 export { use13thMonthPayApi } from './api/13th_month_pay.api';
 export * from './types/types.13th_month_pay';
+
+// Year End cycle
+export { useYearEnd } from './composables/useYearEnd';
+export { useYearEndApi } from './api/year_end.api';
+export * from './types/types.year_end';
