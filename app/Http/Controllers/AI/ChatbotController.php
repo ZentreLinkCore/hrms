@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\AI;
 
 use App\Http\Controllers\Controller;
+use App\Ai\Agents\HrmsCopilot;
 use App\Services\AIService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,74 @@ class ChatbotController extends Controller
                 'session_id' => $sessionId,
                 'text' => $response['text'],
                 'rich_data' => $response['rich_data']
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'session_id' => $sessionId,
+                'error' => $e->getMessage()
+            ], 503);
+        }
+    }
+
+    /**
+     * PILOT: post a message to the Laravel AI SDK agent (App\Ai\Agents\HrmsCopilot).
+     *
+     * Runs alongside chat() to validate the SDK + MCP-tool path end-to-end. It
+     * reuses the same ai_chat_sessions / ai_chat_messages tables, so a session
+     * can be inspected via history(). Only the MCP-migrated tools are available
+     * to the agent; the full chatbot stays on chat() until all tools migrate.
+     */
+    public function agentChat(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'message' => 'required|string',
+            'session_id' => 'nullable|integer',
+            'portal' => 'nullable|string',
+            'page' => 'nullable|string',
+            'active_record_id' => 'nullable|string'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $user = $request->user();
+        $sessionId = $request->input('session_id');
+
+        if (!$sessionId) {
+            $sessionId = DB::table('ai_chat_sessions')->insertGetId([
+                'user_id' => $user->id,
+                'active_portal' => $request->input('portal', 'Employee Portal'),
+                'active_page' => $request->input('page', 'Dashboard'),
+                'active_record_id' => $request->input('active_record_id'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $context = [
+            'portal' => $request->input('portal', 'Employee Portal'),
+            'page' => $request->input('page', 'Dashboard'),
+            'active_record_id' => $request->input('active_record_id')
+        ];
+
+        try {
+            $message = $request->input('message');
+
+            // Prior history is read by the agent's messages(); the current turn
+            // is passed to prompt(), so persist it only AFTER the call.
+            $agent = new HrmsCopilot($user, (int) $sessionId, $context);
+            $text = (string) $agent->prompt($message);
+
+            DB::table('ai_chat_messages')->insert([
+                ['session_id' => $sessionId, 'sender' => 'user', 'text' => $message, 'created_at' => now(), 'updated_at' => now()],
+                ['session_id' => $sessionId, 'sender' => 'ai', 'text' => $text, 'created_at' => now(), 'updated_at' => now()],
+            ]);
+
+            return response()->json([
+                'session_id' => $sessionId,
+                'text' => $text,
+                'engine' => 'laravel-ai-sdk'
             ], 200);
         } catch (\Exception $e) {
             return response()->json([

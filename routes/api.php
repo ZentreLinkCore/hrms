@@ -65,6 +65,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // AI Chatbot Routes
     Route::prefix('ai')->group(function () {
         Route::post('/chat', [ChatbotController::class, 'chat']);
+        // PILOT: Laravel AI SDK agent (HrmsCopilot) using MCP tools — runs alongside /chat.
+        Route::post('/agent-chat', [ChatbotController::class, 'agentChat']);
         Route::get('/history/{session_id}', [ChatbotController::class, 'history']);
         Route::delete('/history/{session_id}', [ChatbotController::class, 'clear']);
     });

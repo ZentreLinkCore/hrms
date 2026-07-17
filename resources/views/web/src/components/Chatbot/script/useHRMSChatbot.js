@@ -40,7 +40,33 @@ export function useHRMSChatbot() {
     }
   };
 
-  const notificationsCount = ref(getInitialNotificationCount(activeRole.value));
+  // Persist the unread badge count per role so it survives a page refresh.
+  // Without this, refreshing re-seeds the initial count even after the user
+  // already opened (read) the suggestions.
+  const notifCountKey = (role) => `hrms_chat_unread_${role}`;
+
+  const loadNotificationCount = (role) => {
+    try {
+      const stored = localStorage.getItem(notifCountKey(role));
+      if (stored !== null) return parseInt(stored, 10) || 0;
+    } catch (e) { /* ignore storage errors */ }
+    // No saved state yet → first-time seed for this role.
+    return getInitialNotificationCount(role);
+  };
+
+  const persistNotificationCount = (role, count) => {
+    try {
+      localStorage.setItem(notifCountKey(role), String(count));
+    } catch (e) { /* ignore storage errors */ }
+  };
+
+  const notificationsCount = ref(loadNotificationCount(activeRole.value));
+
+  // Persist any change — increments while closed, or the reset to 0 when the
+  // panel is opened (toggleChat). This is what makes "read" stick on refresh.
+  watch(notificationsCount, (count) => {
+    persistNotificationCount(activeRole.value, count);
+  });
 
   const getRoleFromPath = (path) => {
     if (!path) return storeRole.value;
@@ -128,8 +154,8 @@ export function useHRMSChatbot() {
   // Watch role changes to reload relevant history & greet
   watch(activeRole, (newRole) => {
     loadHistory();
-    // Reset notification count for demo feel
-    notificationsCount.value = getInitialNotificationCount(newRole);
+    // Load this role's persisted unread count (respects prior "read" state).
+    notificationsCount.value = loadNotificationCount(newRole);
   });
 
   const getFilteredMessages = computed(() => {
@@ -511,6 +537,8 @@ export function useHRMSChatbot() {
 
   onMounted(() => {
     loadHistory();
+    // Sync the badge to the resolved portal role (route is known by mount time).
+    notificationsCount.value = loadNotificationCount(activeRole.value);
   });
 
   return {
