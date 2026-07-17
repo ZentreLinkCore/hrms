@@ -3,7 +3,13 @@
 namespace App\Services;
 
 use App\Models\Account;
+use App\Ai\Support\CopilotInstructions;
 use App\Http\Controllers\AI\McpInternalController;
+use App\Mcp\Tools\EmployeeProfileTool;
+use App\Mcp\Tools\LeaveBalanceTool;
+use App\Mcp\Tools\LeaveHistoryTool;
+use Laravel\Mcp\Request as McpRequest;
+use Laravel\Mcp\Server\Tool as McpTool;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -12,6 +18,21 @@ class AIService
 {
     protected string $apiKey;
     protected string $model;
+
+    /**
+     * Tools that have been migrated to the Laravel MCP package
+     * (app/Mcp/Tools). These are the single source of truth for their own
+     * schema, RBAC, and execution — both the chatbot and the public
+     * /mcp/hrms endpoint use them. Any tool NOT listed here still flows
+     * through the legacy McpInternalController switch.
+     *
+     * @var array<string, class-string<McpTool>>
+     */
+    protected array $mcpTools = [
+        'employee.profile' => EmployeeProfileTool::class,
+        'leave.balance' => LeaveBalanceTool::class,
+        'leave.history' => LeaveHistoryTool::class,
+    ];
 
     public function __construct()
     {
@@ -152,17 +173,18 @@ class AIService
      */
     protected function fetchMcpTools(): array
     {
-        return [
+        // Tools listed in $this->mcpTools are defined by their Laravel MCP Tool
+        // classes (single source of truth for schema + RBAC + execution). The
+        // legacy inline definitions below are still executed via
+        // McpInternalController until each one is migrated.
+        $legacy = [
             // ── Employee ────────────────────────────────────────────────────
-            ['name' => 'employee.profile', 'description' => 'Fetch the employment details, department, position, status, and account parameters for a given employee (or the current user if empid is omitted).', 'parameters' => ['type' => 'OBJECT', 'properties' => ['empid' => ['type' => 'STRING', 'description' => 'The unique Employee ID (e.g. EMP001).']]]],
             ['name' => 'employee.search',  'description' => 'Search for active employee profiles by name, department, or business unit.', 'parameters' => ['type' => 'OBJECT', 'properties' => ['query' => ['type' => 'STRING', 'description' => 'The search term representing first name, last name, or department.']], 'required' => ['query']]],
 
             // ── Leave ────────────────────────────────────────────────────────
-            ['name' => 'leave.balance',    'description' => 'Check sick, vacation, and emergency leave credit balances for an employee.', 'parameters' => ['type' => 'OBJECT', 'properties' => ['empid' => ['type' => 'STRING', 'description' => 'The unique Employee ID.']]]],
             ['name' => 'leave.apply',      'description' => 'Apply for vacation, sick, or emergency leave credits. Requires user confirmation before execution.', 'parameters' => ['type' => 'OBJECT', 'properties' => ['empid' => ['type' => 'STRING', 'description' => 'The unique Employee ID.'], 'type' => ['type' => 'STRING', 'description' => 'The leave classification: Sick Leave, Vacation Leave, or Emergency Leave.'], 'start_date' => ['type' => 'STRING', 'description' => 'Start date in YYYY-MM-DD format.'], 'end_date' => ['type' => 'STRING', 'description' => 'End date in YYYY-MM-DD format.'], 'reason' => ['type' => 'STRING', 'description' => 'The justification or explanation.']], 'required' => ['type', 'start_date', 'end_date', 'reason']]],
             ['name' => 'leave.approve',    'description' => 'Approve or Reject an employee leave request. Restricted to Manager and HR roles.', 'parameters' => ['type' => 'OBJECT', 'properties' => ['application_id' => ['type' => 'INTEGER', 'description' => 'Unique leave application transaction ID.'], 'action' => ['type' => 'STRING', 'description' => 'Action to perform: approve or reject.']], 'required' => ['application_id', 'action']]],
             ['name' => 'leave.cancel',     'description' => 'Cancel a pending leave application.', 'parameters' => ['type' => 'OBJECT', 'properties' => ['application_id' => ['type' => 'INTEGER', 'description' => 'Unique leave application transaction ID.']], 'required' => ['application_id']]],
-            ['name' => 'leave.history',    'description' => 'View the history of leave requests and their current statuses.', 'parameters' => ['type' => 'OBJECT', 'properties' => ['empid' => ['type' => 'STRING', 'description' => 'Filter records for a specific employee ID.']]]],
 
             // ── Interactive Form Triggers ─────────────────────────────────────
             ['name' => 'leave.show_form',        'description' => 'Show the interactive leave application form to the user in the chatbot UI.',           'parameters' => ['type' => 'OBJECT']],
@@ -205,6 +227,79 @@ class AIService
             // ── Admin ────────────────────────────────────────────────────────
             ['name' => 'audit.logs', 'description' => 'Review recent system admin audit trails and AI-triggered operations logs.', 'parameters' => ['type' => 'OBJECT']],
         ];
+
+        // MCP-migrated tool declarations come first, then the legacy inline set.
+        return array_merge($this->buildMcpToolDeclarations(), $legacy);
+    }
+
+    /**
+     * Build Gemini function declarations from the migrated Laravel MCP tools.
+     * The name, description, and input schema are read directly from each Tool
+     * class via toArray(), so the chatbot and the /mcp/hrms endpoint never drift.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function buildMcpToolDeclarations(): array
+    {
+        $declarations = [];
+
+        foreach ($this->mcpTools as $toolClass) {
+            /** @var McpTool $tool */
+            $tool = app($toolClass);
+            $definition = $tool->toArray();
+
+            $declaration = [
+                'name' => $definition['name'],
+                'description' => $definition['description'] ?? '',
+            ];
+
+            // Only advertise parameters when the tool actually declares some;
+            // Gemini rejects an empty properties object on some models.
+            $parameters = $this->jsonSchemaToGemini($definition['inputSchema'] ?? []);
+            if (! empty($parameters['properties'])) {
+                $declaration['parameters'] = $parameters;
+            }
+
+            $declarations[] = $declaration;
+        }
+
+        return $declarations;
+    }
+
+    /**
+     * Convert a standard JSON Schema node (as produced by Laravel MCP) into the
+     * Gemini function-declaration schema dialect, which expects UPPERCASE type
+     * names and only a subset of keywords.
+     *
+     * @param  array<string, mixed>  $schema
+     * @return array<string, mixed>
+     */
+    protected function jsonSchemaToGemini(array $schema): array
+    {
+        $out = [];
+
+        if (isset($schema['type']) && is_string($schema['type'])) {
+            $out['type'] = strtoupper($schema['type']);
+        }
+
+        foreach (['description', 'enum', 'required'] as $passthrough) {
+            if (isset($schema[$passthrough])) {
+                $out[$passthrough] = $schema[$passthrough];
+            }
+        }
+
+        if (isset($schema['properties']) && is_array($schema['properties'])) {
+            $out['properties'] = [];
+            foreach ($schema['properties'] as $key => $property) {
+                $out['properties'][$key] = $this->jsonSchemaToGemini((array) $property);
+            }
+        }
+
+        if (isset($schema['items']) && is_array($schema['items'])) {
+            $out['items'] = $this->jsonSchemaToGemini($schema['items']);
+        }
+
+        return $out;
     }
 
     /**
@@ -212,6 +307,12 @@ class AIService
      */
     protected function executeMcpTool(string $name, array $args, int $userId): array
     {
+        // Migrated tools run through their Laravel MCP Tool class, which handles
+        // RBAC + audit logging internally (see App\Mcp\Tools\HrmsTool).
+        if (isset($this->mcpTools[$name])) {
+            return $this->executeMcpServerTool($name, $args);
+        }
+
         try {
             $controller = app(McpInternalController::class);
             $request = \Illuminate\Http\Request::create('/api/mcp/execute', 'POST', [
@@ -227,6 +328,38 @@ class AIService
             return is_array($data) ? $data : [];
         } catch (\Exception $e) {
             Log::error('MCP tool execution failed: ' . $e->getMessage());
+            return ['error' => 'MCP tool execution failed: ' . $e->getMessage()];
+        }
+    }
+
+    /**
+     * Execute a migrated tool through its Laravel MCP Tool class. The tool
+     * resolves the current user from the authenticated request, enforces RBAC,
+     * and writes the audit log itself, so this method only unwraps the Response
+     * back into the array shape the Gemini function-calling loop expects.
+     *
+     * @param  array<string, mixed>  $args
+     * @return array<string, mixed>
+     */
+    protected function executeMcpServerTool(string $name, array $args): array
+    {
+        try {
+            /** @var McpTool $tool */
+            $tool = app($this->mcpTools[$name]);
+
+            $response = $tool->handle(new McpRequest($args));
+
+            $text = (string) $response->content();
+
+            if ($response->isError()) {
+                return ['error' => $text];
+            }
+
+            $decoded = json_decode($text, true);
+
+            return is_array($decoded) ? $decoded : ['result' => $text];
+        } catch (\Throwable $e) {
+            Log::error('MCP server tool execution failed: ' . $e->getMessage());
             return ['error' => 'MCP tool execution failed: ' . $e->getMessage()];
         }
     }
@@ -293,33 +426,7 @@ class AIService
      */
     protected function buildSystemInstruction(Account $user, array $context): string
     {
-        $roleMap = [
-            1 => 'Super Admin', 7 => 'Admin',
-            2 => 'Manager', 3 => 'Employee',
-            4 => 'HR Specialist', 5 => 'Timekeeper',
-            6 => 'Payroll Auditor'
-        ];
-        
-        $roleLabel = $roleMap[(int)$user->role] ?? 'Guest';
-        $portal = $context['portal'] ?? 'Employee Portal';
-        $page = $context['page'] ?? 'Dashboard';
-        $record = $context['active_record_id'] ?? 'none';
-
-        return "You are the ZentreLink HRMS AI Copilot, a highly secure, role-aware digital assistant integrated directly in the company's HRMS portals.
-
-        Current Logged-in User Context:
-        - Name: {$user->fname} {$user->lname}
-        - Employee ID: {$user->empid}
-        - System Role: {$roleLabel}
-        - Active Portal: {$portal}
-        - Active Page: {$page}
-        - Active Record Being Viewed: {$record}
-
-        Strict Security and Permission Guidelines:
-        1. Access Control: You are bound by role-based access control. You can only call tools that match your active role's permissions. Deny requests to query other data.
-        2. Personal Scope: Employees can only view their own leave, attendance, schedules, and payslips. Managers can view team metrics. HR, Timekeeping, and Payroll possess higher portal clearances.
-        3. Filing and Write Operations Policy: You must NOT execute write/apply tools directly (like leave.apply, changeshift.apply, overtime.apply, businesstrip.apply) to submit applications. Instead, when a user wants to file or apply, load the interactive form for them by invoking the corresponding show_form tool (e.g., changeshift.show_form, overtime.show_form, businesstrip.show_form, leave.show_form). You should handle questions, inquiries, and info retrieval (like leave balances, shift schedule, policies) by running the read tools.
-        4. Tone: Conversational, professional, and helpful. If a response contains tables or data arrays, summarize the findings clearly in plain language.
-        5. Policy Lookup: Retrieve all policy details (leaves, payroll, incident guidelines) using the policy resources instead of hardcoding responses.";
+        // Shared with the Laravel AI SDK agent (App\Ai\Agents\HrmsCopilot).
+        return CopilotInstructions::for($user, $context);
     }
 }

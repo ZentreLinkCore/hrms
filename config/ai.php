@@ -12,7 +12,7 @@ return [
     */
 
     'gemini_key' => env('GEMINI_API_KEY'),
-    
+
     'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
 
     'api_version' => env('GEMINI_API_VERSION', 'v1beta'),
@@ -22,5 +22,28 @@ return [
     'policies' => [
         'handbook' => resource_path('markdown/policies/handbook.md'),
         'leaves' => resource_path('markdown/policies/leaves.md'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Laravel AI SDK (laravel/ai)
+    |--------------------------------------------------------------------------
+    |
+    | Keys consumed by the laravel/ai package. We only register the Gemini
+    | provider the HRMS Copilot agent uses; the SDK reads the API key/URL from
+    | here. Conversation history is handled by our existing ai_chat_messages
+    | table (via the agent's Conversational contract), so no SDK conversation
+    | tables/migrations are used.
+    |
+    */
+
+    'default' => env('AI_DEFAULT_PROVIDER', 'gemini'),
+
+    'providers' => [
+        'gemini' => [
+            'driver' => 'gemini',
+            'key' => env('GEMINI_API_KEY'),
+            'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
+        ],
     ],
 ];
