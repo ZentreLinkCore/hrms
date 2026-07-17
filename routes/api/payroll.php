@@ -79,6 +79,11 @@ Route::get('/13th-month/roster', [PayrollProcessingController::class, 'thirteent
 Route::post('/13th-month/process', [PayrollProcessingController::class, 'processThirteenthMonth']);
 Route::get('/13th-month/years', [PayrollProcessingController::class, 'years']);
 
+// year-end pay processing (cycle='year_end') — annual tax annualization
+Route::get('/year-end/roster', [PayrollProcessingController::class, 'yearEndRoster']);
+Route::post('/year-end/process', [PayrollProcessingController::class, 'processYearEnd']);
+Route::get('/year-end/years', [PayrollProcessingController::class, 'yearEndYears']);
+
 
 // payroll closing
 Route::get('/payroll-closing/status', [PayrollClosingController::class, 'status']);
