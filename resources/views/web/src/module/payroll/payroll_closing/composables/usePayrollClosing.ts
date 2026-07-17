@@ -37,6 +37,15 @@ export function usePayrollClosing() {
   const exceptionsPage = ref(1);
   const exceptionsPerPage = ref(5);
   const exceptionsTotalCount = ref(0);
+  const exceptionsTotalPages = computed(() => {
+    return Math.ceil(exceptionsTotalCount.value / exceptionsPerPage.value) || 1;
+  });
+  const exceptionsPaginationData = computed(() => {
+    const total = exceptionsTotalCount.value;
+    const from = total ? (exceptionsPage.value - 1) * exceptionsPerPage.value + 1 : 0;
+    const to = Math.min(exceptionsPage.value * exceptionsPerPage.value, total);
+    return { from, to, total };
+  });
   const history = ref<PayrollClosingItem[]>([]);
   const periodsList = ref<any[]>([]);
   const availableYears = ref<string[]>([]);
@@ -243,6 +252,10 @@ export function usePayrollClosing() {
       const res = await apiRequest.getExceptions({
         from: period.value.period_start,
         to: period.value.period_end,
+        // Pass idperiod so the exceptions query resolves the exact same period as the status query.
+        // Without it, HandlePayPeriodQuery falls back to the first OPEN period when from/to don't
+        // match a PayPeriod row exactly, computing exceptions for the wrong period (empty list).
+        ...(period.value.id ? { idperiod: period.value.id } : {}),
         tk_open: simulateTkOpen.value,
         cycle: activeTab.value,
         page: exceptionsPage.value,
@@ -318,6 +331,8 @@ export function usePayrollClosing() {
     exceptionsPage,
     exceptionsPerPage,
     exceptionsTotalCount,
+    exceptionsTotalPages,
+    exceptionsPaginationData,
     history,
     periodsList,
     availableYears,

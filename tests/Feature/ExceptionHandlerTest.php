@@ -5,12 +5,13 @@ namespace Tests\Feature;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class ExceptionHandlerTest extends TestCase
 {
-    /** @test */
+    #[Test]
     public function it_renders_custom_database_error_view_for_web_request()
     {
         $request = Request::create('/', 'GET');
@@ -31,7 +32,7 @@ class ExceptionHandlerTest extends TestCase
         $this->assertStringContainsString('500', $content);
     }
 
-    /** @test */
+    #[Test]
     public function it_renders_json_for_api_database_error_request()
     {
         $request = Request::create('/api/some-endpoint', 'GET');
@@ -55,7 +56,7 @@ class ExceptionHandlerTest extends TestCase
         $this->assertEquals('An unexpected server error occurred.', $data['message']);
     }
 
-    /** @test */
+    #[Test]
     public function it_renders_custom_500_view_for_general_unhandled_web_exception()
     {
         $request = Request::create('/', 'GET');
@@ -71,7 +72,7 @@ class ExceptionHandlerTest extends TestCase
         $this->assertStringContainsString('500', $content);
     }
 
-    /** @test */
+    #[Test]
     public function it_renders_json_for_api_general_unhandled_exception()
     {
         $request = Request::create('/api/some-endpoint', 'GET');
@@ -90,7 +91,7 @@ class ExceptionHandlerTest extends TestCase
         $this->assertEquals('An unexpected server error occurred.', $data['message']);
     }
 
-    /** @test */
+    #[Test]
     public function it_renders_custom_404_view_for_not_found_web_request()
     {
         $request = Request::create('/non-existent-fallback-path', 'GET');
