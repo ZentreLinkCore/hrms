@@ -7,13 +7,13 @@
         <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
           Exception Validation Tracker
         </h5>
-        <span 
-          v-if="exceptions.length > 0"
+        <span
+          v-if="paginationData.total > 0"
           class="bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 px-2 py-0.5 rounded-lg text-[9px] font-black font-mono uppercase"
         >
-          {{ exceptions.length }} Warnings
+          {{ paginationData.total }} Warnings
         </span>
-        <span 
+        <span
           v-else
           class="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 px-2 py-0.5 rounded-lg text-[9px] font-black font-mono uppercase"
         >
@@ -24,7 +24,7 @@
 
     <!-- Exceptions Table -->
     <div class="grow overflow-x-auto scrollbar-thin">
-      <table v-if="exceptions.length > 0" class="w-full text-left border-collapse select-none">
+      <table v-if="paginationData.total > 0" class="w-full text-left border-collapse select-none">
         <thead>
           <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40">
             <th class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider min-w-[200px]">Employee / Target</th>
@@ -35,8 +35,8 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
-          <tr 
-            v-for="(item, idx) in paginatedExceptions" 
+          <tr
+            v-for="(item, idx) in exceptions"
             :key="item.empid || idx"
             class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors"
           >
@@ -102,36 +102,8 @@
         </tbody>
       </table>
 
-      <!-- Pagination Footer -->
-      <div 
-        v-if="exceptions.length > 0" 
-        class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4"
-      >
-        <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
-          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
-          <select 
-            v-model="perPage" 
-            class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer"
-          >
-            <option :value="5">5</option>
-            <option :value="10">10</option>
-            <option :value="20">20</option>
-          </select>
-        </div>
-
-        <div class="flex-1 w-full sm:order-2 order-1">
-          <center-pagination 
-            :data="paginationData"
-            :current-page="currentPage"
-            :total-pages="totalPages"
-            :limit="3"
-            @page-changed="(page) => currentPage = page"
-          />
-        </div>
-      </div>
-
       <!-- Empty State: No exceptions -->
-      <div v-else class="grow flex flex-col items-center justify-center py-10 p-6 text-center select-none" style="min-height: 250px;">
+      <div v-if="paginationData.total === 0" class="grow flex flex-col items-center justify-center py-10 p-6 text-center select-none" style="min-height: 250px;">
         <div class="w-12 h-12 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-3 shadow-sm border border-emerald-250/20 dark:border-emerald-800/30">
           <i class="mdi mdi-checkbox-marked-circle-outline"></i>
         </div>
@@ -143,11 +115,39 @@
         </p>
       </div>
     </div>
+
+    <!-- Pagination Footer -->
+    <div
+      v-if="paginationData.total > 0"
+      class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4"
+    >
+      <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+        <select
+          v-model="perPage"
+          class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer"
+        >
+          <option :value="5">5</option>
+          <option :value="10">10</option>
+          <option :value="20">20</option>
+        </select>
+      </div>
+
+      <div class="flex-1 w-full sm:order-2 order-1">
+        <center-pagination
+          :data="paginationData"
+          :current-page="currentPage"
+          :total-pages="totalPages"
+          :limit="3"
+          @page-changed="(page) => emit('page-changed', page)"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { computed } from "vue";
 import { useRouter } from "vue-router";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 
@@ -156,27 +156,37 @@ const props = defineProps({
     type: Array,
     required: true,
     default: () => []
+  },
+  paginationData: {
+    type: Object,
+    default: () => ({ from: 0, to: 0, total: 0 })
+  },
+  currentPage: {
+    type: Number,
+    default: 1
+  },
+  totalPages: {
+    type: Number,
+    default: 1
+  },
+  perPage: {
+    type: Number,
+    default: 5
   }
 });
 
+const emit = defineEmits(['update:perPage', 'page-changed']);
+
 const router = useRouter();
-const currentPage = ref(1);
-const perPage = ref(5);
 
-const totalPages = computed(() => {
-  return Math.ceil(props.exceptions.length / perPage.value) || 1;
-});
-
-const paginatedExceptions = computed(() => {
-  const start = (currentPage.value - 1) * perPage.value;
-  return props.exceptions.slice(start, start + perPage.value);
-});
-
-const paginationData = computed(() => {
-  const total = props.exceptions.length;
-  const from = total ? (currentPage.value - 1) * perPage.value + 1 : 0;
-  const to = Math.min(currentPage.value * perPage.value, total);
-  return { from, to, total };
+// Pagination is server-driven (see usePayrollClosing.ts) — this component only renders the
+// already-paginated `exceptions` page and relays perPage/page changes back to the parent.
+const perPage = computed({
+  get: () => props.perPage,
+  set: (size) => {
+    emit('update:perPage', size);
+    emit('page-changed', 1);
+  }
 });
 
 function resolveException(route) {
