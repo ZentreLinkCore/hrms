@@ -26,6 +26,7 @@ composer
 /.composer
 composer.phar
 composer.lock
+package-lock.json
 error_log
 stderr.log
 /tmp
