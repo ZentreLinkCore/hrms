@@ -25,6 +25,7 @@ yarn-error.log
 composer
 /.composer
 composer.phar
+composer.lock
 error_log
 stderr.log
 /tmp
