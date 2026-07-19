@@ -27,6 +27,7 @@ use Database\Seeders\EmployeeStatus\EmployeeStatus;
 use Database\Seeders\EmploymentHistory\EmploymentHistory;
 use Database\Seeders\F00013\Holidays;
 use Database\Seeders\Joblvl\Joblvl;
+use Database\Seeders\Leaves\AccountLeaves;
 use Database\Seeders\Leaves\Leaves;
 use Database\Seeders\Licences\LicensesSeeder;
 use Database\Seeders\PayGroup\PayGroup;
@@ -70,7 +71,6 @@ class DatabaseSeeder extends Seeder
             Region::class,
             UpdateWshift::class,
             PayGroup::class,
-            Timesheet::class,
             Educational::class,
             EmploymentHistory::class,
             TrainingsOrExam::class,
@@ -83,6 +83,8 @@ class DatabaseSeeder extends Seeder
             ThirteenthMonthPeriod::class,
             EmployeeAllowances::class,
             Leaves::class,
+            AccountLeaves::class,
+            Timesheet::class,
             Holidays::class,
             ChartofAccount::class,
             SAPCode::class,

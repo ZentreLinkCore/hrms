@@ -77,6 +77,22 @@ class Timesheet extends Seeder
                 return Carbon::parse($s->stime)->format('H:i:s');
             });
 
+        // track remaining SL/VL credits per account so once they're used up
+        // (mahurot na) seeding falls back to Leave Without Pay (LWOP) instead
+        $slVlBalances = DB::table('account_leaves')
+            ->whereIn('idacct', $acctIds)
+            ->whereIn('idleave', [1, 2]) // 1 = Sick Leave, 2 = Vacation Leave
+            ->get()
+            ->groupBy('idacct');
+
+        $remainingLeave = [];
+        foreach ($acctIds as $acctId) {
+            $remainingLeave[$acctId] = [1 => 0, 2 => 0];
+            foreach ($slVlBalances->get($acctId, collect()) as $bal) {
+                $remainingLeave[$acctId][$bal->idleave] = max(0, $bal->entitle - $bal->prev_used);
+            }
+        }
+
         foreach ($accounts as $acct) {
             foreach ($dates as $dateStr) {
                 $d = is_string($dateStr) ? Carbon::parse($dateStr) : $dateStr;
@@ -112,12 +128,25 @@ class Timesheet extends Seeder
                     // File leave without timein/timeout
                     $leaveChoice = rand(1, 4); // 1=SL, 2=VL, 3=AA, 4=OBT
                     
-                    if ($leaveChoice === 1) {
-                        // Sick Leave
+                    if ($leaveChoice === 1 || $leaveChoice === 2) {
+                        // Sick Leave (1) or Vacation Leave (2) - fall back to
+                        // Leave Without Pay (LWOP) once the credit is used up
+                        $idleave = $leaveChoice === 1 ? 1 : 2;
+                        $label = $leaveChoice === 1 ? 'Sick Leave' : 'Vacation Leave';
+                        $code = $leaveChoice === 1 ? 'SL' : 'VL';
+
+                        if ($remainingLeave[$acct->id][$idleave] > 0) {
+                            $remainingLeave[$acct->id][$idleave]--;
+                        } else {
+                            $idleave = 3; // Leave Without Pay
+                            $label = 'Leave Without Pay';
+                            $code = 'LWOP';
+                        }
+
                         $appLeaveRecords[] = [
-                            'docnumber' => 'SL-' . $d->format('Ymd') . '-' . $acct->id,
+                            'docnumber' => $code . '-' . $d->format('Ymd') . '-' . $acct->id,
                             'idacct' => $acct->id,
-                            'idleave' => 1, // Sick Leave
+                            'idleave' => $idleave,
                             'idshift' => $shiftId,
                             'date' => $d->toDateString(),
                             'idtimeleavetype' => 1,
@@ -125,29 +154,7 @@ class Timesheet extends Seeder
                             'etime' => $shiftEnd,
                             'hrs' => '8',
                             'days' => '1',
-                            'remarks' => 'Seeded Sick Leave',
-                            'file' => null,
-                            'idpayperiod' => $payPeriodId,
-                            'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
-                            'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
-                            'status' => 1,
-                            'created_at' => now(),
-                            'updated_at' => now(),
-                        ];
-                    } elseif ($leaveChoice === 2) {
-                        // Vacation Leave
-                        $appLeaveRecords[] = [
-                            'docnumber' => 'VL-' . $d->format('Ymd') . '-' . $acct->id,
-                            'idacct' => $acct->id,
-                            'idleave' => 2, // Vacation Leave
-                            'idshift' => $shiftId,
-                            'date' => $d->toDateString(),
-                            'idtimeleavetype' => 1,
-                            'stime' => $shiftStart,
-                            'etime' => $shiftEnd,
-                            'hrs' => '8',
-                            'days' => '1',
-                            'remarks' => 'Seeded Vacation Leave',
+                            'remarks' => 'Seeded ' . $label,
                             'file' => null,
                             'idpayperiod' => $payPeriodId,
                             'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),

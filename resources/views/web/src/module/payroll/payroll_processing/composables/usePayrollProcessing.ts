@@ -238,97 +238,24 @@ export function usePayrollProcessing() {
 
       processingLogs.value.push(`[SYSTEM] Dispatching API Batch ${batchNum} of ${totalBatches} (${chunk.length} employees)...`);
 
-      // Print running calculations for terminal effect
+      // Print running log lines for terminal effect (names only — no mutations)
       for (let i = 0; i < chunk.length; i++) {
-        const currentEmpId = chunk[i];
-        const empObj = employees.value.find(e => e.empid === currentEmpId);
-        const name = empObj ? empObj.fullname : currentEmpId;
+        const empObj = employees.value.find(e => e.empid === chunk[i]);
+        const name = empObj ? empObj.fullname : chunk[i];
         processingLogs.value.push(`[RUNNING] Batch ${batchNum} -> Resolving daily rate and statutory periods for ${name}...`);
       }
 
-      // Call mock API for this chunk
+      // Send the batch to the real backend; all calculations are done server-side
       const res = await apiRequest.processPayroll(chunk, period.value);
 
-      // Mutate local state for visual validation (Design-First Mode)
-      chunk.forEach(id => {
-        const emp = employees.value.find(e => e.empid === id);
-        if (emp && (emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed')) {
-          // Set to processed and calculate mock figures
-          emp.payroll_status = 'Processed';
-          emp.last_processed = new Date().toISOString().replace('T', ' ').substring(0, 19);
-          
-          const dailyRate = emp.daily_rate || 1000.00;
-          const hourlyRate = dailyRate / 8;
-          const basic = (emp.salary || 24000.00) / 2; // Semi-monthly Basic
-          const ot = emp.ot_hrs * 1.25 * hourlyRate;
-          const leavesPay = emp.leaves * dailyRate;
-          
-          const lates = emp.late_hrs * hourlyRate;
-          const uts = emp.ut_hrs * hourlyRate;
-          const abs = emp.absents * dailyRate;
-
-          emp.basic_pay = basic;
-          emp.ot_pay = ot;
-          emp.night_diff_pay = 2.00 * 0.10 * hourlyRate; // Sample night diff
-          emp.holiday_pay = 0;
-          emp.leave_pay = leavesPay;
-          emp.adjustments = 0;
-
-          emp.gross_pay = basic + ot + emp.night_diff_pay + leavesPay;
-          
-          emp.late_deduction = lates;
-          emp.undertime_deduction = uts;
-          emp.absent_deduction = abs;
-
-          emp.sss = emp.salary ? Math.min(emp.salary * 0.045, 1350) / 2 : 250;
-          emp.philhealth = emp.salary ? (emp.salary * 0.04) / 2 / 2 : 200;
-          emp.pagibig = 100;
-          
-          const taxableIncome = emp.gross_pay - (emp.sss + emp.philhealth + emp.pagibig);
-          emp.withholding_tax = Math.max(taxableIncome * 0.12 - 500, 0);
-
-          emp.loans = 0;
-          emp.other_deductions = 0;
-
-          emp.total_deductions = lates + uts + abs + emp.sss + emp.philhealth + emp.pagibig + emp.withholding_tax;
-          emp.net_pay = emp.gross_pay - emp.total_deductions;
-
-          emp.breakdown_json = {
-            earnings: {
-              basic_pay: emp.basic_pay,
-              ot_pay: emp.ot_pay,
-              night_diff_pay: emp.night_diff_pay,
-              holiday_pay: emp.holiday_pay,
-              leave_pay: emp.leave_pay,
-              adjustments: emp.adjustments,
-              gross_pay: emp.gross_pay
-            },
-            deductions: {
-              late_deduction: emp.late_deduction,
-              undertime_deduction: emp.undertime_deduction,
-              absent_deduction: emp.absent_deduction,
-              sss: emp.sss,
-              philhealth: emp.philhealth,
-              pagibig: emp.pagibig,
-              withholding_tax: emp.withholding_tax,
-              loans: emp.loans,
-              other_deductions: emp.other_deductions,
-              total_deductions: emp.total_deductions
-            },
-            net_pay: emp.net_pay
-          };
-        }
-      });
-
-      // Print success logs for this batch
+      // Print success log lines (server handles calculation; figures load after roster refresh)
       for (let i = 0; i < chunk.length; i++) {
-        const currentEmpId = chunk[i];
-        const empObj = employees.value.find(e => e.empid === currentEmpId);
-        const name = empObj ? empObj.fullname : currentEmpId;
-        processingLogs.value.push(`[SUCCESS] Batch ${batchNum} -> Pay processed for ${name} (${currentEmpId}). Net Pay: PHP ${(empObj?.net_pay ?? 0).toFixed(2)}`);
+        const empObj = employees.value.find(e => e.empid === chunk[i]);
+        const name = empObj ? empObj.fullname : chunk[i];
+        processingLogs.value.push(`[SUCCESS] Batch ${batchNum} -> Pay computed and saved for ${name} (${chunk[i]}).`);
       }
 
-      // Progress bar mapping
+      // Progress bar update
       const processedSoFar = offset + chunk.length;
       processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
 
@@ -339,10 +266,11 @@ export function usePayrollProcessing() {
 
     processingLogs.value.push(`[SYSTEM] All batches computed and validated. Writing records to payroll_run.`);
     processingSuccess.value = true;
-    
+
     // Clear selections
     selectedEmpIds.value = [];
   }
+
 
   return {
     employees,

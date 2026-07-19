@@ -103,12 +103,12 @@
             </td>
 
             <!-- Department -->
-            <td class="p-3 text-xs font-semibold text-slate-650 dark:text-slate-350">
+            <td class="p-3 text-xs font-semibold text-slate-650 dark:text-slate-300">
               {{ emp.unit }}
             </td>
 
             <!-- Worked Hrs -->
-            <td class="p-3 text-center text-xs font-bold text-slate-650 dark:text-slate-350 font-mono">
+            <td class="p-3 text-center text-xs font-bold text-slate-650 dark:text-slate-300 font-mono">
               {{ formatHours(emp.worked_hrs) }}h
             </td>
 
@@ -212,27 +212,27 @@
                   </div>
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Special Holiday</span>
+                      <span class="text-slate-550 dark:text-slate-400">Special Holiday</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_sh) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Special Holiday Rest Day</span>
+                      <span class="text-slate-550 dark:text-slate-400">Special Holiday Rest Day</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_shrd) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular Holiday</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular Holiday</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lh) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular Holiday Rest Day</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular Holiday Rest Day</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lhrd) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Double Holiday</span>
+                      <span class="text-slate-550 dark:text-slate-400">Double Holiday</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lsh) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Double Holiday Rest Day</span>
+                      <span class="text-slate-550 dark:text-slate-400">Double Holiday Rest Day</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lshrd) }}</span>
                     </div>
                   </div>
@@ -248,19 +248,19 @@
                   </div>
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular OT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular OT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_reg) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Rest Day OT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Rest Day OT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_rd) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Special Holiday OT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Special Holiday OT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_sh) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular Holiday OT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular Holiday OT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lh) }}</span>
                     </div>
                   </div>
@@ -276,19 +276,19 @@
                   </div>
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular NP</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular NP</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_npreg) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Rest Day NP</span>
+                      <span class="text-slate-550 dark:text-slate-400">Rest Day NP</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_rd) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Special Holiday NP</span>
+                      <span class="text-slate-550 dark:text-slate-400">Special Holiday NP</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_sh) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular Holiday NP</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular Holiday NP</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lh) }}</span>
                     </div>
                   </div>
@@ -304,19 +304,19 @@
                   </div>
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular NPOT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular NPOT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_npot) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Rest Day NPOT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Rest Day NPOT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_rd) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Special Holiday NPOT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Special Holiday NPOT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_sh) }}</span>
                     </div>
                     <div class="flex justify-between items-center">
-                      <span class="text-slate-450">Regular Holiday NPOT</span>
+                      <span class="text-slate-550 dark:text-slate-400">Regular Holiday NPOT</span>
                       <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_lh) }}</span>
                     </div>
                   </div>
@@ -334,7 +334,7 @@
                     <template v-if="emp.leave_breakdown && emp.leave_breakdown.length > 0">
                       <div v-for="lb in emp.leave_breakdown" :key="lb.idleave || lb.leave_alias" class="flex justify-between items-center gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="text-slate-450 truncate">{{ lb.leave_type || lb.leave_alias }}</span>
+                          <span class="text-slate-550 dark:text-slate-400 truncate">{{ lb.leave_type || lb.leave_alias }}</span>
                           <span v-if="lb.is_carryover" class="shrink-0 text-[8px] font-black uppercase tracking-wider px-1 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-400/20">
                             Carryover
                           </span>

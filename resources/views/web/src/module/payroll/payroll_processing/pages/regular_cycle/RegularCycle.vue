@@ -296,7 +296,7 @@
       :progress="processingProgress"
       :logs="processingLogs"
       :success="processingSuccess"
-      @close="isProcessingActive = false"
+      @close="onProcessingModalClose"
     />
   </div>
 </template>
@@ -505,5 +505,15 @@ const handleBulkProcess = () => {
       });
     }
   });
+};
+
+/**
+ * Called when the user closes the processing progress modal.
+ * Re-fetches the roster from the server first so the table reflects
+ * the real DB-computed payroll_run_detail rows instead of local mock state.
+ */
+const onProcessingModalClose = async () => {
+  isProcessingActive.value = false;
+  await fetchRoster();
 };
 </script>

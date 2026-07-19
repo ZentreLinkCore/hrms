@@ -34,3 +34,6 @@ app.js
 /resources/views/mobapp
 /.agents
 /.claude
+# PDF conversion scratch (one-time tool, not for production)
+/scratch_pdf_convert
+/public/assets/images/bir_2316_form.pdf
