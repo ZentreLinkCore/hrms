@@ -111,6 +111,12 @@ class GetBir2316CertificateQuery extends Query
                 'dependents'       => (int) ($employee->dependents ?? 0),
                 'spouse'           => $employee->spouse,
                 'address'          => $employee->address,
+                // Mirrors vw_accounts_details' own `address` column logic (addr_flag=1 → permanent
+                // address, else current address) so the zip always matches whichever address string
+                // is actually being shown in Fields 6/6B.
+                'zip_code'         => ((int) ($employee->addr_flag ?? 0) === 1)
+                    ? $employee->per_code
+                    : $employee->addr_code,
                 'hire_date'        => $employee->hire_date,
                 'separation_date'  => $employee->separation_date,
                 'contact_number'   => $employee->contact_number,
