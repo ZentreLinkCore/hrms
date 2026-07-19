@@ -8,7 +8,10 @@ use App\Domain\Queries\Payroll\GetPayrollRegisterQuery;
 use App\Domain\Queries\Payroll\GetPayslipRosterQuery;
 use App\Domain\Queries\Payroll\GetEmployeePayslipQuery;
 use App\Domain\Queries\Payroll\GetThirteenthMonthProRateQuery;
+use App\Domain\Queries\Payroll\GetBir2316RosterQuery;
+use App\Domain\Queries\Payroll\GetBir2316CertificateQuery;
 use App\Domain\Handlers\Payroll\ReleasePayslipsHandler;
+use App\Domain\Handlers\Payroll\GenerateBir2316PdfHandler;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -71,6 +74,38 @@ class PayrollReportsController extends Controller
         try {
             $data = GetThirteenthMonthProRateQuery::execute($request->all());
             return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function bir2316Roster(Request $request)
+    {
+        try {
+            $data = GetBir2316RosterQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function bir2316Certificate(Request $request)
+    {
+        try {
+            $data = GetBir2316CertificateQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function bir2316Pdf(Request $request)
+    {
+        try {
+            $pdfContent = GenerateBir2316PdfHandler::execute($request->all());
+            return response($pdfContent, 200)
+                ->header('Content-Type', 'application/pdf')
+                ->header('Content-Disposition', 'inline; filename="bir_2316.pdf"');
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

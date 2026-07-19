@@ -116,9 +116,11 @@ class GetPayrollClosingPeriodsQuery extends Query
             ];
         }
 
-        // Find the latest open regular period across all years if we are in closing mode and year isn't explicitly requested
+        // Find the latest TK-closed, pay-open regular period across all years if we are in closing mode
+        // Payroll closing is only meaningful after TK has been finalised, so require tk_process_status = 1.
         if ($forClosing && !$explicitYear) {
             $firstOpen = PayPeriod::where('pay_process_status', 0)
+                ->where('tk_process_status', 1)
                 ->orderBy('id', 'desc')
                 ->first();
             if ($firstOpen) {
@@ -149,9 +151,10 @@ class GetPayrollClosingPeriodsQuery extends Query
                           });
                 });
         } elseif ($forClosing) {
-            $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+            // Only surface periods where TK has been closed (tk_process_status=1) and payroll is still open.
+            $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->where('tk_process_status', 1)->exists();
             if ($hasOpen) {
-                $periodsQuery->where('pay_process_status', 0);
+                $periodsQuery->where('pay_process_status', 0)->where('tk_process_status', 1);
             }
         } elseif ($forProcessing) {
             $periodsQuery->where('tk_process_status', 1)
