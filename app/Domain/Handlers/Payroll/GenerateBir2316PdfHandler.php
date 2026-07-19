@@ -239,6 +239,19 @@ class GenerateBir2316PdfHandler extends Handler
             $pdf->Cell($w, $h, $text, 0, 0, 'R');
         };
 
+        /**
+         * Draw a ZIP code into its 4-digit-cell box (6A/6C/14A/18A all share this exact x-layout —
+         * measured once against the blank template, reused at each field's own row position, same
+         * pattern as $drawTin reusing one x-layout across items 3/12/16). Source data isn't always
+         * a clean PH 4-digit code (seen in the wild: US-style ZIP+4 like "65724-8291") — strip
+         * non-digits and hard-cap to 4 so garbage input can't spill past what the box can hold.
+         */
+        $zipCellCentersXPct = [43.653, 45.664, 47.771, 49.976];
+        $drawZip = function (float $topPct, float $heightPct, ?string $rawZip) use ($pdf, $drawDigitCells, $zipCellCentersXPct) {
+            $digits = substr(preg_replace('/\D/', '', $rawZip ?? ''), 0, 4);
+            $drawDigitCells($topPct, $heightPct, $zipCellCentersXPct, $digits);
+        };
+
         $employer = $data['employer'];
         $employee = $data['employee'];
         $prev     = $data['previous_employer'];
@@ -250,7 +263,9 @@ class GenerateBir2316PdfHandler extends Handler
         $drawTin(13.85, 1.15, $employee['tin_no'] ?? '');
         $drawField(16.0, 8.5, null, 32.5, 1.7, $employee['fullname'] ?? '', true);
         $drawField(19.0, 8.5, null, 32.5, 1.7, $employee['address'] ?? '');
+        $drawZip(19.0, 1.7, $employee['zip_code'] ?? null); // 6A ZIP Code
         $drawField(22.0, 8.5, null, 32.5, 1.7, $employee['address'] ?? ''); // 6B Local Home Address (same source as 6)
+        $drawZip(22.0, 1.7, $employee['zip_code'] ?? null); // 6C ZIP Code (same source as 6A)
         // Field 7: Date of Birth — one box divided into 3 groups by thicker divider lines:
         // MM (2 cells) | DD (2 cells) | YYYY (4 cells); the divider lines ARE the "/" separator,
         // so we feed 8 raw digits (no slashes) into the 8 measured cell centers below.
@@ -281,14 +296,14 @@ class GenerateBir2316PdfHandler extends Handler
         $drawTin(36.2, 1.7, $employer['idbir'] ?? '');
         $drawField(38.85, 8.5, null, 32.5, 1.15, $employer['employername'] ?? '', true);
         $drawField(42.05, 8.6, null, 27.1, 1.55, self::formatEmployerAddress($employer));
-        $drawField(42.05, 40.8, null, 8.5, 1.55, $employer['addr_code'] ?? '');
+        $drawZip(42.05, 1.55, $employer['addr_code'] ?? null);
 
         // ---- Part III — Previous Employer (conditional — substituted filing) ----
         if ($prev) {
             $drawTin(46.2, 1.7, $prev['prev_tin'] ?? '');
             $drawField(48.85, 8.5, null, 32.5, 1.15, $prev['prev_employername'] ?? '');
             $drawField(52.05, 8.6, null, 27.1, 1.55, $prev['prev_regaddr'] ?? '');
-            $drawField(52.05, 40.8, null, 8.5, 1.55, $prev['prev_code'] ?? '');
+            $drawZip(52.05, 1.55, $prev['prev_code'] ?? null);
         }
 
         // ---- Part IV-A — Non-Taxable/Exempt Compensation Income (right column) ----

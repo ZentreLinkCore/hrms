@@ -55,6 +55,7 @@ export interface EmployeeHeader {
   dependents: number;
   spouse: string | null;
   address: string | null;
+  zip_code: string | null;
   hire_date: string | null;
   separation_date: string | null;
   contact_number: string | null;
