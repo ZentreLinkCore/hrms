@@ -69,13 +69,8 @@ class Timesheet extends Seeder
             ->get()
             ->keyBy('idacct');
 
-        // lookup of shifts keyed by start time so a shifted work window can be
-        // matched to a real shift when a Change Shift (CS) is filed
-        $shiftsByStime = Shift::whereNotNull('stime')
-            ->get()
-            ->keyBy(function ($s) {
-                return Carbon::parse($s->stime)->format('H:i:s');
-            });
+        // collection of active shifts for change shift (CS) lookups
+        $allShifts = Shift::whereNotNull('stime')->get();
 
         // track remaining SL/VL credits per account so once they're used up
         // (mahurot na) seeding falls back to Leave Without Pay (LWOP) instead
@@ -236,34 +231,26 @@ class Timesheet extends Seeder
                         }
                         if ($scenario === 'night_shift') {
                             // night shift with night premium
-                            $timein = '22:00:00';
-                            $timeout = '06:00:00';
+                            $nightShift = $allShifts->first(function ($s) {
+                                return Carbon::parse($s->stime)->format('H:i:s') === '22:00:00';
+                            }) ?? $allShifts->where('id', '!=', $shiftId)->random();
+
+                            $effectiveShiftId = $nightShift->id;
+                            $timein = $nightShift->stime ?? '22:00:00';
+                            $timeout = $nightShift->ftime ?? '06:00:00';
                             $np = '8.00';
-                        }
-                        if ($scenario === 'change_shift') {
-                            // Actual timein/out is shifted well off the assigned shift
-                            // (would otherwise read as a big late/undertime). The employee
-                            // files a Change Shift (CS) to a shift matching the actual window,
-                            // so late/UT stay 0 once approved.
-                            $offsetHours = rand(1, 3) * (rand(0, 1) ? 1 : -1);
-                            $newStart = Carbon::parse($shiftStart)->addHours($offsetHours);
-                            $newEnd = Carbon::parse($shiftEnd)->addHours($offsetHours);
-                            $newStartStr = $newStart->format('H:i:s');
-                            $matchShift = $shiftsByStime->get($newStartStr);
+                            $late = '0.00';
+                            $ut = '0.00';
 
-                            if ($matchShift && $matchShift->id != $shiftId) {
-                                // matched a real shift -> CS resolves the discrepancy
-                                $timein = $newStartStr;
-                                $timeout = $newEnd->format('H:i:s');
-                                $effectiveShiftId = $matchShift->id;
-
+                            // If regular assigned shift is not night shift, force-file a Change Shift (CS)
+                            if ($nightShift->id != $shiftId) {
                                 $appShiftRecords[] = [
                                     'docnumber' => 'CS-' . $d->format('Ymd') . '-' . $acct->id,
                                     'idacct' => $acct->id,
                                     'oldshiftid' => $shiftId,
-                                    'newshiftid' => $matchShift->id,
+                                    'newshiftid' => $nightShift->id,
                                     'date' => $d->toDateString(),
-                                    'remarks' => 'Seeded Change Shift (' . ($offsetHours > 0 ? '+' : '') . $offsetHours . 'h)',
+                                    'remarks' => 'Seeded Change Shift (Night Shift)',
                                     'file' => null,
                                     'idpayperiod' => $payPeriodId,
                                     'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
@@ -272,12 +259,42 @@ class Timesheet extends Seeder
                                     'created_at' => now(),
                                     'updated_at' => now(),
                                 ];
-                            } else {
-                                // no matching shift -> unresolved big late (45-90 mins)
-                                $bigLate = rand(45, 90);
-                                $timein = Carbon::parse($timein)->addMinutes($bigLate)->format('H:i:s');
-                                $late = number_format(($bigLate / 60), 2);
                             }
+                        }
+                        if ($scenario === 'change_shift') {
+                            // Actual timein/out is shifted to a different shift schedule.
+                            // The employee force-files a Change Shift (CS) matching the new window,
+                            // ensuring late/UT stay 0.00 once approved.
+                            $offsetHours = rand(1, 3) * (rand(0, 1) ? 1 : -1);
+                            $newStartStr = Carbon::parse($shiftStart)->addHours($offsetHours)->format('H:i:s');
+
+                            // Find a matching shift by start time or fallback to any valid different shift
+                            $matchShift = $allShifts->where('id', '!=', $shiftId)
+                                ->first(function ($s) use ($newStartStr) {
+                                    return Carbon::parse($s->stime)->format('H:i:s') === $newStartStr;
+                                }) ?? $allShifts->where('id', '!=', $shiftId)->random();
+
+                            $timein = $matchShift->stime;
+                            $timeout = $matchShift->ftime;
+                            $effectiveShiftId = $matchShift->id;
+                            $late = '0.00';
+                            $ut = '0.00';
+
+                            $appShiftRecords[] = [
+                                'docnumber' => 'CS-' . $d->format('Ymd') . '-' . $acct->id,
+                                'idacct' => $acct->id,
+                                'oldshiftid' => $shiftId,
+                                'newshiftid' => $matchShift->id,
+                                'date' => $d->toDateString(),
+                                'remarks' => 'Seeded Change Shift (' . ($matchShift->type ?? 'New Shift') . ')',
+                                'file' => null,
+                                'idpayperiod' => $payPeriodId,
+                                'approvers' => json_encode([['approver' => 1, 'status' => 1, 'order' => 1]]),
+                                'date_approve' => $d->copy()->setTime(17, 0, 0)->toDateTimeString(),
+                                'status' => 1,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ];
                         }
                     }
 
