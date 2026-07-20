@@ -60,10 +60,18 @@ class Accounts extends Seeder
             'updated_at' => now(),
         ]);
 
+        $softdevHdate = \fake()->dateTimeBetween('2020-01-01', '2022-01-01');
         AccountJob::create([
             'idacct' => $softdev->id,
             'posid' => 84,
             'unitid' => 26,
+            'joblvlid' => 7,
+            'empstat' => 5,
+            'laborid' => 1,
+            'paygrpid' => 2,
+            'salary' => $this->getPhSalaryForJobLvl(7),
+            'hdate' => $softdevHdate->format('Y-m-d'),
+            'rdate' => $softdevHdate->modify('+6 months')->format('Y-m-d'),
         ]);
 
         $account00005 = Account::create([
@@ -120,7 +128,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -179,7 +187,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -238,7 +246,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -297,7 +305,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -356,7 +364,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -415,7 +423,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -474,7 +482,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -533,7 +541,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -592,7 +600,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -651,7 +659,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -710,7 +718,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -769,7 +777,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -828,7 +836,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -887,7 +895,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -946,7 +954,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1005,7 +1013,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1064,7 +1072,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1123,7 +1131,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1182,7 +1190,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1241,7 +1249,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1300,7 +1308,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1359,7 +1367,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1418,7 +1426,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1477,7 +1485,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1536,7 +1544,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1595,7 +1603,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1654,7 +1662,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1713,7 +1721,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1772,7 +1780,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1831,7 +1839,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1890,7 +1898,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -1949,7 +1957,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2008,7 +2016,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(3),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2067,7 +2075,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(3),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2126,7 +2134,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2185,7 +2193,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2244,7 +2252,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2303,7 +2311,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2362,7 +2370,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(3),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2421,7 +2429,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2480,7 +2488,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2539,7 +2547,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(1),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2598,7 +2606,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2657,7 +2665,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2716,7 +2724,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2775,7 +2783,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2834,7 +2842,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2893,7 +2901,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -2952,7 +2960,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3011,7 +3019,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3070,7 +3078,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3129,7 +3137,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3188,7 +3196,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3247,7 +3255,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3306,7 +3314,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3365,7 +3373,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3424,7 +3432,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3483,7 +3491,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3542,7 +3550,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3601,7 +3609,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3660,7 +3668,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3719,7 +3727,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3778,7 +3786,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3837,7 +3845,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3896,7 +3904,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -3955,7 +3963,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4014,7 +4022,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4073,7 +4081,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4132,7 +4140,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4191,7 +4199,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4250,7 +4258,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4309,7 +4317,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4368,7 +4376,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4427,7 +4435,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4486,7 +4494,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4545,7 +4553,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4604,7 +4612,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4663,7 +4671,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4722,7 +4730,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4781,7 +4789,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4840,7 +4848,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4899,7 +4907,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -4958,7 +4966,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5017,7 +5025,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5076,7 +5084,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5135,7 +5143,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5194,7 +5202,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5253,7 +5261,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5312,7 +5320,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5371,7 +5379,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5430,7 +5438,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5489,7 +5497,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5548,7 +5556,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5607,7 +5615,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5666,7 +5674,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5725,7 +5733,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5784,7 +5792,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5843,7 +5851,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5902,7 +5910,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(6),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -5961,7 +5969,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6020,7 +6028,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6079,7 +6087,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6138,7 +6146,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6197,7 +6205,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6256,7 +6264,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(4),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6315,7 +6323,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 1,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(3),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6374,7 +6382,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6433,7 +6441,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6492,7 +6500,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6551,7 +6559,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6610,7 +6618,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6669,7 +6677,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(5),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6728,7 +6736,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6787,7 +6795,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6846,7 +6854,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6905,7 +6913,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -6964,7 +6972,7 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(7),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
@@ -7023,10 +7031,37 @@ class Accounts extends Seeder
             'empstat' => 5,
             'laborid' => 1,
             'paygrpid' => 2,
-            'salary' => 500,
+            'salary' => $this->getPhSalaryForJobLvl(8),
             'hdate' => $hdate->format('Y-m-d'),
             'rdate' => $hdate->modify('+' . \fake()->numberBetween(5, 6) . ' months')->format('Y-m-d'),
         ]);
 
+    }
+
+    /**
+     * Get realistic Philippine monthly basic salary based on job level ID.
+     *
+     * Level 1: General Manager                    (₱150,000 - ₱180,000)
+     * Level 2: Executive Assist Manager / Manager (₱110,000 - ₱140,000)
+     * Level 3: Executive Committee                 (₱85,000 - ₱105,000)
+     * Level 4: Department Head                    (₱65,000 - ₱80,000)
+     * Level 5: Assistant Department Head          (₱45,000 - ₱60,000)
+     * Level 6: Section Head                       (₱32,000 - ₱42,000)
+     * Level 7: Supervisor                         (₱24,000 - ₱30,000)
+     * Level 8: Rank & File                        (₱16,000 - ₱22,000)
+     */
+    private function getPhSalaryForJobLvl(?int $joblvlid): float
+    {
+        return match ($joblvlid) {
+            1 => (float) \fake()->numberBetween(150000, 180000),
+            2 => (float) \fake()->numberBetween(110000, 140000),
+            3 => (float) \fake()->numberBetween(85000, 105000),
+            4 => (float) \fake()->numberBetween(65000, 80000),
+            5 => (float) \fake()->numberBetween(45000, 60000),
+            6 => (float) \fake()->numberBetween(32000, 42000),
+            7 => (float) \fake()->numberBetween(24000, 30000),
+            8 => (float) \fake()->numberBetween(16000, 22000),
+            default => (float) \fake()->numberBetween(18000, 35000),
+        };
     }
 }
