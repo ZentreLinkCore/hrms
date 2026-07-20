@@ -169,9 +169,9 @@
             <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
               <i class="mdi mdi-account-search-outline text-2xl"></i>
             </div>
-            <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No records found</h3>
+            <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No processed records</h3>
             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Adjust search queries, filter values, or change the selected year above to view payroll processing rows.
+              No processed 13th-month calculations were found for {{ selectedYear || 'this year' }}. Calculate 13th-month pay in Payroll Processing to view prooflist details.
             </p>
           </div>
         </div>
@@ -255,7 +255,7 @@ const {
   paginatedEmployees,
   totalPages,
   paginationData,
-} = use13thMonthPay();
+} = use13thMonthPay({ onlyProcessed: true });
 
 // Jump straight to a specific employee when arriving from the Processing page's "View Details" action
 onMounted(() => {

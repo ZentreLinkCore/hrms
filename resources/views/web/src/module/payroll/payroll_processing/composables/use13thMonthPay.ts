@@ -3,7 +3,7 @@ import { onMounted, ref, watch, computed } from 'vue';
 import { use13thMonthPayApi } from '../api/13th_month_pay.api';
 import { useDebounce } from '@vueuse/core';
 
-export function use13thMonthPay() {
+export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
   const apiRequest = use13thMonthPayApi();
 
   const employees = ref<ThirteenthMonthPayItem[]>([]);
@@ -147,6 +147,12 @@ export function use13thMonthPay() {
   const filteredEmployees = computed(() => {
     let result = employees.value;
 
+    if (options.onlyProcessed) {
+      result = result.filter(
+        (e) => e.payroll_status === 'Processed' || e.payroll_status === 'Closed'
+      );
+    }
+
     if (debouncedQuery.value) {
       const s = debouncedQuery.value.toLowerCase();
       result = result.filter(
@@ -185,21 +191,21 @@ export function use13thMonthPay() {
 
   // Stats
   const stats = computed(() => {
-    const total = employees.value.length;
-    const pending = employees.value.filter((e) => e.payroll_status === 'Pending').length;
-    const processed = employees.value.filter((e) => e.payroll_status === 'Processed').length;
-    const closed = employees.value.filter((e) => e.payroll_status === 'Closed').length;
+    const baseList = options.onlyProcessed
+      ? employees.value.filter((e) => e.payroll_status === 'Processed' || e.payroll_status === 'Closed')
+      : employees.value;
 
-    const total13thMonth = employees.value.reduce((s, e) => {
-      const gross = e.thirteenth_month_pay ?? (e.payroll_status === 'Processed' || e.payroll_status === 'Closed' ? (e.total_basic_ytd / 12) : 0);
-      return s + gross;
+    const total = baseList.length;
+    const pending = baseList.filter((e) => e.payroll_status === 'Pending').length;
+    const processed = baseList.filter((e) => e.payroll_status === 'Processed').length;
+    const closed = baseList.filter((e) => e.payroll_status === 'Closed').length;
+
+    const total13thMonth = baseList.reduce((s, e) => {
+      return s + (e.thirteenth_month_pay ?? e.gross_amount ?? 0);
     }, 0);
 
-    const totalNet = employees.value.reduce((s, e) => {
-      const gross = e.thirteenth_month_pay ?? (e.payroll_status === 'Processed' || e.payroll_status === 'Closed' ? (e.total_basic_ytd / 12) : 0);
-      const tax = e.tax_on_excess ?? (e.payroll_status === 'Processed' || e.payroll_status === 'Closed' ? Math.max(0, gross - 90000) * 0.12 : 0);
-      const net = gross - tax;
-      return s + (e.net_pay ?? net);
+    const totalNet = baseList.reduce((s, e) => {
+      return s + (e.net_pay ?? 0);
     }, 0);
 
     return {

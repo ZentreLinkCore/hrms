@@ -53,22 +53,89 @@ class GetPayrollClosingStatusQuery extends Query
 
             $processedCount = $run ? $run->headcount : 0;
             $payProcessStatus = (int) $payPeriod->pay_process_status;
+            $pendingCount = max(0, $activeCount - $processedCount);
+            $totalGross = $run ? (float) $run->total_gross : 0.00;
+            $totalNet = $run ? (float) $run->total_net : 0.00;
 
             return [
-                'status' => $payProcessStatus == 1 ? 'Closed' : 'Open',
+                'status' => $payProcessStatus === 1 ? 'Closed' : ($processedCount > 0 ? 'Processed' : 'Open'),
                 'tk_status' => 'Closed',
                 'totalEmployees' => $activeCount,
                 'processedCount' => $processedCount,
-                'pendingCount' => max(0, $activeCount - $processedCount),
+                'pendingCount' => $pendingCount,
                 'exceptionsCount' => 0,
-                'totalGross' => $run ? (float) $run->total_gross : 0.00,
-                'totalNet' => $run ? (float) $run->total_net : 0.00,
+                'totalGross' => $totalGross,
+                'totalNet' => $totalNet,
                 'period' => [
                     'id' => $payPeriod->id,
+                    'year' => $payPeriod->year,
                     'period_start' => $payPeriod->period_start,
                     'period_end' => $payPeriod->period_end,
-                    'tk_process_status' => 1,
+                    'paydate' => $payPeriod->paydate,
                     'pay_process_status' => $payProcessStatus,
+                    'tk_process_status' => 1
+                ]
+            ];
+        }
+
+        if ($cycle === 'year_end') {
+            $year = date('Y');
+            if (!empty($params['from'])) {
+                $year = Carbon::parse($params['from'])->year;
+            } elseif (!empty($params['year'])) {
+                $year = (int)$params['year'];
+            }
+
+            $payPeriod = \App\Models\YearEndPeriod::where('year', $year)->first();
+            if (!$payPeriod) {
+                return [
+                    'status' => 'Open',
+                    'tk_status' => 'Closed',
+                    'totalEmployees' => 0,
+                    'processedCount' => 0,
+                    'pendingCount' => 0,
+                    'exceptionsCount' => 0,
+                    'totalGross' => 0,
+                    'totalNet' => 0,
+                    'period' => null
+                ];
+            }
+
+            $activeCount = AccountDetailVW::where('status', 1)->count();
+            $run = PayrollRun::where('idpayperiod', $payPeriod->id)
+                ->where('cycle', 'year_end')
+                ->first();
+
+            $processedCount = 0;
+            $totalGross = 0;
+            $totalNet = 0;
+
+            if ($run) {
+                $processedCount = PayrollRunDetail::where('idpayrun', $run->id)->count();
+                $totalGross = (float) $run->total_gross;
+                $totalNet = (float) $run->total_net;
+            }
+
+            $pendingCount = max(0, $activeCount - $processedCount);
+            $payProcessStatus = (int) $payPeriod->pay_process_status;
+
+            return [
+                'status' => $payProcessStatus === 1 ? 'Closed' : ($processedCount > 0 ? 'Processed' : 'Open'),
+                'tk_status' => 'Closed',
+                'totalEmployees' => $activeCount,
+                'processedCount' => $processedCount,
+                'pendingCount' => $pendingCount,
+                'exceptionsCount' => 0,
+                'totalGross' => $totalGross,
+                'totalNet' => $totalNet,
+                'period' => [
+                    'id' => $payPeriod->id,
+                    'year' => $payPeriod->year,
+                    'period_start' => $payPeriod->period_start,
+                    'period_end' => $payPeriod->period_end,
+                    'paydate' => $payPeriod->paydate,
+                    'pay_process_status' => $payProcessStatus,
+                    'tk_process_status' => 1
                 ]
             ];
         }

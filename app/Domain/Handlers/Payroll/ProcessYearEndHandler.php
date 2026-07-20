@@ -53,27 +53,27 @@ class ProcessYearEndHandler extends Handler
 
         Log::info('[YEAR-END-PROCESS] Start', ['requested' => count($empIds), 'year' => $year]);
 
-        // 1. Resolve the final pay period for the year (the anchor for the year_end run)
-        //    We use the last regular payroll_period of the year as the period reference.
+        // 1. Resolve or create a dedicated Year-End pay period for the year
+        $payPeriod = \App\Models\YearEndPeriod::firstOrCreate(
+            ['year' => $year],
+            [
+                'period_start' => "{$year}-01-01",
+                'period_end' => "{$year}-12-31",
+                'paydate' => "{$year}-12-31",
+                'pay_process_status' => 0,
+                'status' => 1
+            ]
+        );
+
+        // Gate: check if year-end payroll period is locked (pay_process_status = 1)
+        if ((int) $payPeriod->pay_process_status === 1) {
+            throw new Exception("Year-end payroll for {$year} is already closed and locked.");
+        }
+
+        // Fetch the final regular pay period of the year (for December wtax splitting)
         $finalPeriod = PayPeriod::where('year_end', $year)
             ->orderBy('period_end', 'desc')
             ->first();
-
-        if (!$finalPeriod) {
-            throw new Exception("No payroll period found for year {$year}. Cannot anchor year-end run.");
-        }
-
-        // Gate: check if a year_end payroll_run is already locked (status = 1).
-        //    Join directly — payPeriod() is a dynamic relationship and fails in whereHas.
-        $existingRun = PayrollRun::join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
-            ->where('payroll_run.cycle', 'year_end')
-            ->where('payroll_period.year_end', $year)
-            ->select('payroll_run.*')
-            ->first();
-
-        if ($existingRun && (int) $existingRun->status === 1) {
-            throw new Exception("Year-end payroll for {$year} is already closed and locked.");
-        }
 
         // 2. Load employees from the provided empids
         $employees     = AccountDetailVW::whereIn('empid', $empIds)->get();
@@ -104,22 +104,25 @@ class ProcessYearEndHandler extends Handler
 
         // 3b. December-only withholding tax (the final regular period of the year) — needed
         //     to split ytd_tax_withheld into wtaxjannov/wtaxdec for the BIR annualization record.
-        $decAggregates = PayrollRunDetail::query()
-            ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
-            ->where('payroll_run.cycle', 'regular')
-            ->where('payroll_run.idpayperiod', $finalPeriod->id)
-            ->whereIn('payroll_run_detail.idacct', $employeeDbIds)
-            ->groupBy('payroll_run_detail.idacct')
-            ->select(
-                'payroll_run_detail.idacct',
-                DB::raw('SUM(payroll_run_detail.withholding_tax) as wtax_dec')
-            )
-            ->get()
-            ->keyBy('idacct');
+        $decAggregates = collect();
+        if ($finalPeriod) {
+            $decAggregates = PayrollRunDetail::query()
+                ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+                ->where('payroll_run.cycle', 'regular')
+                ->where('payroll_run.idpayperiod', $finalPeriod->id)
+                ->whereIn('payroll_run_detail.idacct', $employeeDbIds)
+                ->groupBy('payroll_run_detail.idacct')
+                ->select(
+                    'payroll_run_detail.idacct',
+                    DB::raw('SUM(payroll_run_detail.withholding_tax) as wtax_dec')
+                )
+                ->get()
+                ->keyBy('idacct');
+        }
 
         // 4. Resolve or create the year_end payroll_run header
         $run = PayrollRun::firstOrCreate(
-            ['idpayperiod' => $finalPeriod->id, 'cycle' => 'year_end'],
+            ['idpayperiod' => $payPeriod->id, 'cycle' => 'year_end'],
             [
                 'status'       => 0,
                 'headcount'    => 0,
@@ -188,7 +191,7 @@ class ProcessYearEndHandler extends Handler
                 PayrollRunDetail::updateOrCreate(
                     ['idpayrun' => $run->id, 'idacct' => $employee->id],
                     [
-                        'idpayperiod'     => $finalPeriod->id,
+                        'idpayperiod'     => $payPeriod->id,
                         'salary'          => 0.00,
                         'daily_rate'      => 0.00,
                         'hourly_rate'     => 0.00,

@@ -37,25 +37,27 @@ class GetYearEndRosterQuery extends Query
     {
         $year = isset($params['year']) ? (int) $params['year'] : (int) date('Y');
 
-        // 1. Gate: check if ALL timekeeping periods for this year are locked (tk_process_status = 1)
+        // 1. Resolve or create a dedicated Year-End pay period for the year
+        $payPeriod = \App\Models\YearEndPeriod::firstOrCreate(
+            ['year' => $year],
+            [
+                'period_start' => "{$year}-01-01",
+                'period_end' => "{$year}-12-31",
+                'paydate' => "{$year}-12-31",
+                'pay_process_status' => 0,
+                'status' => 1
+            ]
+        );
+
+        // Gate: check if ALL timekeeping periods for this year are locked (tk_process_status = 1)
         $totalPeriods = PayPeriod::where('year_end', $year)->count();
         $lockedPeriods = PayPeriod::where('year_end', $year)
             ->where('tk_process_status', 1)
             ->count();
         $tk_closed = $totalPeriods > 0 && $totalPeriods === $lockedPeriods;
 
-        // 2. Gate: check if a year_end payroll_run has been locked (status = 1).
-        //    Join directly on payroll_period — the payPeriod() relationship is dynamic
-        //    and cannot be used in whereHas for non-13th cycles.
-        $yearEndRun = PayrollRun::join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
-            ->where('payroll_run.cycle', 'year_end')
-            ->where('payroll_period.year_end', $year)
-            ->select('payroll_run.*')
-            ->first();
-
-        $pay_processed = $yearEndRun
-            ? (int) $yearEndRun->status === 1
-            : false;
+        // Gate: check if year-end payroll period has been locked (pay_process_status = 1)
+        $pay_processed = (int) $payPeriod->pay_process_status === 1;
 
         // 3. Fetch active employees
         $activeEmployees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
@@ -93,6 +95,10 @@ class GetYearEndRosterQuery extends Query
             ->keyBy('idacct');
 
         // 5. Fetch processed year_end run details (if this year_end run already exists)
+        $yearEndRun = PayrollRun::where('idpayperiod', $payPeriod->id)
+            ->where('cycle', 'year_end')
+            ->first();
+
         $processedDetails = collect();
         if ($yearEndRun) {
             $processedDetails = PayrollRunDetail::where('idpayrun', $yearEndRun->id)

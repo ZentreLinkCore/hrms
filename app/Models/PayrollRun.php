@@ -37,6 +37,9 @@ class PayrollRun extends Model
         if ($this->cycle === '13th') {
             return $this->belongsTo(ThirteenthMonthPeriod::class, 'idpayperiod', 'id');
         }
+        if ($this->cycle === 'year_end') {
+            return $this->belongsTo(YearEndPeriod::class, 'idpayperiod', 'id');
+        }
         return $this->belongsTo(PayPeriod::class, 'idpayperiod', 'id');
     }
 

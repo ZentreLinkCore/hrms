@@ -70,6 +70,39 @@ class UnlockPayrollPeriodHandler extends Handler
             });
         }
 
+        if ($cycle === 'year_end') {
+            $year = Carbon::parse($start)->year;
+            $payPeriod = \App\Models\YearEndPeriod::where('year', $year)->first();
+            
+            if (!$payPeriod) {
+                throw new Exception("Target year-end period not found.");
+            }
+
+            return DB::transaction(function () use ($payPeriod, $userId, $comments) {
+                $payPeriod->update([
+                    'pay_process_status' => 0,
+                    'pay_process_idacct' => $userId,
+                    'pay_process_date' => Carbon::now(),
+                    'status' => 0
+                ]);
+
+                PayrollRun::where('idpayperiod', $payPeriod->id)
+                    ->where('cycle', 'year_end')
+                    ->update([
+                        'status' => 0
+                    ]);
+
+                PayPeriodLockHistory::create([
+                    'idpayperiod' => $payPeriod->id,
+                    'action' => 'Unlocked (Year-End)',
+                    'comments' => $comments ?: 'Unlocked year-end payroll period for corrections.',
+                    'created_by' => $userId
+                ]);
+
+                return true;
+            });
+        }
+
         $payPeriod = PayPeriod::where('period_start', $start)
             ->where('period_end', $end)
             ->first();

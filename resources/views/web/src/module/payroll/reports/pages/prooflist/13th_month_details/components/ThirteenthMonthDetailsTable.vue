@@ -141,9 +141,10 @@
 
             <!-- Retro (Static Display) -->
             <td class="p-3 text-right border-l border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/10">
-              <span class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">
-                {{ formatCurrency(emp.retro ?? 0) }}
+              <span v-if="emp.retro !== null && emp.retro !== undefined" class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">
+                {{ formatCurrency(emp.retro) }}
               </span>
+              <span v-else class="text-[10px] text-slate-350 dark:text-slate-600 font-semibold">—</span>
             </td>
 
             <!-- Absent Amount -->
@@ -172,9 +173,10 @@
 
             <!-- Total Annual Salary -->
             <td class="p-3 text-right bg-cyan-500/4 border-l border-slate-100 dark:border-slate-700/60">
-              <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
-                {{ formatCurrency(emp.total_annual_salary ?? emp.total_basic_ytd) }}
+              <span v-if="emp.total_annual_salary !== null && emp.total_annual_salary !== undefined" class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
+                {{ formatCurrency(emp.total_annual_salary) }}
               </span>
+              <span v-else class="text-[10px] text-slate-350 dark:text-slate-600 font-semibold">—</span>
             </td>
 
             <!-- Applicable Months -->
@@ -184,16 +186,18 @@
 
             <!-- Non-Taxable -->
             <td class="p-3 text-right bg-cyan-500/4">
-              <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
-                {{ formatCurrency(emp.non_taxable ?? 0) }}
+              <span v-if="emp.non_taxable !== null && emp.non_taxable !== undefined" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
+                {{ formatCurrency(emp.non_taxable) }}
               </span>
+              <span v-else class="text-[10px] text-slate-350 dark:text-slate-600 font-semibold">—</span>
             </td>
 
             <!-- Taxable -->
             <td class="p-3 text-right bg-cyan-500/4">
-              <span class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
-                {{ formatCurrency(emp.taxable ?? 0) }}
+              <span v-if="emp.taxable !== null && emp.taxable !== undefined" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
+                {{ formatCurrency(emp.taxable) }}
               </span>
+              <span v-else class="text-[10px] text-slate-350 dark:text-slate-600 font-semibold">—</span>
             </td>
 
             <!-- Gross Amount -->

@@ -148,34 +148,33 @@ class GetThirteenthMonthPayRosterQuery extends Query
             $basic_rate = round($salary * 12, 2);
             $pro_rate = $total_basic;
 
-            // Adjustment / Deductions group — pull persisted values once processed,
-            // otherwise preview with absent/undertime/late amounts computed and retro
-            // defaulted to 0 (retro is an HR-entered manual adjustment, editable pre-process).
+            // Pull persisted values once processed, otherwise keep 13th month fields null until process runs
             $absent_amount = $deductionSum ? (float) $deductionSum->total_absent : 0.00;
             $undertime_amount = $deductionSum ? (float) $deductionSum->total_undertime : 0.00;
             $late_amount = $deductionSum ? (float) $deductionSum->total_late : 0.00;
-            $retro = $detail ? (float) $detail->adjustments : 0.00;
-            $total_annual_salary = round($pro_rate + $retro - $absent_amount - $undertime_amount - $late_amount, 2);
 
-            // Extract calculations if processed, otherwise preview from the formula
             if ($detail) {
+                $retro = (float) $detail->adjustments;
+                $total_annual_salary = round($pro_rate + $retro - $absent_amount - $undertime_amount - $late_amount, 2);
                 $gross_amount = (float) $detail->basic_pay;
                 $tax_on_excess = (float) $detail->withholding_tax;
                 $net_pay = (float) $detail->net_pay;
-            } else {
-                $gross_amount = round($total_annual_salary / 12, 2);
                 $taxThreshold = 90000.00;
-                $taxable_preview = max(0.00, $gross_amount - $taxThreshold);
-                $tax_on_excess = round($taxable_preview * 0.12, 2);
-                $net_pay = round($gross_amount - $tax_on_excess, 2);
+                $non_taxable = round(min($gross_amount, $taxThreshold), 2);
+                $taxable = round(max(0.00, $gross_amount - $taxThreshold), 2);
+                $last_processed = optional($detail->updated_at)->format('Y-m-d H:i:s');
+                $breakdown_json = $detail->breakdown_json ?? null;
+            } else {
+                $retro = null;
+                $total_annual_salary = null;
+                $gross_amount = null;
+                $tax_on_excess = null;
+                $net_pay = null;
+                $non_taxable = null;
+                $taxable = null;
+                $last_processed = null;
+                $breakdown_json = null;
             }
-
-            $taxThreshold = 90000.00;
-            $non_taxable = min($gross_amount, $taxThreshold);
-            $taxable = max(0.00, $gross_amount - $taxThreshold);
-
-            $last_processed = $detail ? optional($detail->updated_at)->format('Y-m-d H:i:s') : null;
-            $breakdown_json = $detail?->breakdown_json ?? null;
 
             $list[] = [
                 'empid' => $employee->empid,
@@ -196,7 +195,7 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'pro_rate' => round($pro_rate, 2),
 
                 // Adjustment
-                'retro' => round($retro, 2),
+                'retro' => $retro !== null ? round($retro, 2) : null,
 
                 // Deductions
                 'absent_amount' => round($absent_amount, 2),
@@ -204,9 +203,9 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'late_amount' => round($late_amount, 2),
 
                 // 13th Month Pay
-                'total_annual_salary' => $total_annual_salary,
-                'non_taxable' => round($non_taxable, 2),
-                'taxable' => round($taxable, 2),
+                'total_annual_salary' => $total_annual_salary !== null ? round($total_annual_salary, 2) : null,
+                'non_taxable' => $non_taxable,
+                'taxable' => $taxable,
 
                 // 13th Month Net Pay
                 'gross_amount' => $gross_amount,

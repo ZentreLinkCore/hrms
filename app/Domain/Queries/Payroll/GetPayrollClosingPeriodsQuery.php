@@ -105,14 +105,71 @@ class GetPayrollClosingPeriodsQuery extends Query
                 $periodsQuery->where('year', $year);
             }
 
-            $periodsQuery->orderBy('year', 'desc');
-
-            $periods = $periodsQuery->get();
+            $periods = $periodsQuery->orderBy('year', 'desc')->get();
 
             return [
+                'year'    => $year,
+                'years'   => array_values(array_unique(array_merge($years, [$year]))),
                 'periods' => $periods,
-                'years' => $years,
-                'selected_year' => $year
+            ];
+        }
+
+        if ($cycle === 'year_end') {
+            $years = \App\Models\YearEndPeriod::select('year')
+                ->distinct()
+                ->orderBy('year', 'desc')
+                ->pluck('year')
+                ->map(fn($y) => (string) $y)
+                ->all();
+
+            if ($forClosing && !$explicitYear) {
+                $firstOpen = \App\Models\YearEndPeriod::where('pay_process_status', 0)
+                    ->orderBy('year', 'desc')
+                    ->first();
+                if ($firstOpen) {
+                    $year = (string) $firstOpen->year;
+                }
+            }
+
+            if (!$year) {
+                $currentYearStr = date('Y');
+                if (in_array($currentYearStr, $years)) {
+                    $year = $currentYearStr;
+                } elseif (!empty($years)) {
+                    $year = $years[0];
+                }
+            }
+
+            $periodsQuery = \App\Models\YearEndPeriod::select(
+                'id',
+                \Illuminate\Support\Facades\DB::raw('CONCAT("Year-End Tax Annualization ", year) as period'),
+                'period_start',
+                'period_end',
+                'paydate',
+                \Illuminate\Support\Facades\DB::raw('1 as tk_process_status'),
+                'pay_process_status',
+                'status'
+            );
+
+            if ($forClosing) {
+                $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+                if ($hasOpen) {
+                    $periodsQuery->where('pay_process_status', 0);
+                }
+            } elseif ($forProcessing) {
+                $periodsQuery->where('pay_process_status', 0);
+            }
+
+            if ($year) {
+                $periodsQuery->where('year', $year);
+            }
+
+            $periods = $periodsQuery->orderBy('year', 'desc')->get();
+
+            return [
+                'year'    => $year,
+                'years'   => array_values(array_unique(array_merge($years, [$year]))),
+                'periods' => $periods,
             ];
         }
 

@@ -7,6 +7,7 @@ use App\Models\AccountDetailVW;
 use App\Models\ThirteenthMonthPeriod;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
@@ -43,7 +44,7 @@ class ProcessThirteenthMonthPayHandler extends Handler
     {
         $empIds = $params['emp_ids'] ?? [];
         $year = isset($params['year']) ? (int) $params['year'] : (int) date('Y');
-        $processedBy = $params['idacct'] ?? null;
+        $processedBy = $params['idacct'] ?? Auth::id();
         $retroInput = $params['retro'] ?? [];
 
         if (empty($empIds)) {
@@ -132,6 +133,7 @@ class ProcessThirteenthMonthPayHandler extends Handler
             $run,
             $payPeriod,
             $year,
+            $processedBy,
             &$processed
         ) {
             foreach ($employees as $employee) {
@@ -238,6 +240,15 @@ class ProcessThirteenthMonthPayHandler extends Handler
 
                 $processed++;
             }
+
+            // Update payroll_run totals
+            $totals = PayrollRunDetail::where('idpayrun', $run->id)
+                ->select(
+                    DB::raw('COUNT(id) as headcount'),
+                    DB::raw('SUM(gross_pay) as total_gross'),
+                    DB::raw('SUM(net_pay) as total_net')
+                )
+                ->first();
 
             // Update payroll_run totals
             $totals = PayrollRunDetail::where('idpayrun', $run->id)
