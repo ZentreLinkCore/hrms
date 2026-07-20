@@ -12,7 +12,7 @@
     <payroll-closing-header />
 
     <!-- Cycle Selector Tabs -->
-    <div class="flex border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-2xl p-1.5 shadow-sm border border-slate-250/20 max-w-md">
+    <div class="flex border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-2xl p-1.5 shadow-sm border border-slate-250/20 max-w-xl">
       <button
         @click="closingStore.activeTab.value = 'regular'"
         class="flex-1 py-2 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
@@ -32,6 +32,16 @@
       >
         <i class="mdi mdi-gift-outline text-sm"></i>
         <span>13th Month Pay</span>
+      </button>
+      <button
+        @click="closingStore.activeTab.value = 'year_end'"
+        class="flex-1 py-2 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+        :class="closingStore.activeTab.value === 'year_end'
+          ? 'bg-cyan-600 text-white shadow-sm'
+          : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'"
+      >
+        <i class="mdi mdi-calculator-variant-outline text-sm"></i>
+        <span>Year End</span>
       </button>
     </div>
 

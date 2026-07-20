@@ -8,7 +8,7 @@ export function usePayrollClosing() {
   const route = useRoute();
   const router = useRouter();
 
-  const activeTab = ref<'regular' | '13th'>('regular');
+  const activeTab = ref<'regular' | '13th' | 'year_end'>('regular');
   const selectedCutoffPeriod = ref<Date[]>([]);
   const period = ref<{
     id: number | null;
@@ -138,17 +138,27 @@ export function usePayrollClosing() {
     await fetchActiveCutoff();
     await fetchHistoryLogs();
     if (route.query.from && route.query.to) {
-      period.value.period_start = route.query.from as string;
-      period.value.period_end = route.query.to as string;
-      const sdate = period.value.period_start;
-      const edate = period.value.period_end;
-      selectedCutoffPeriod.value = [
-        new Date(`${sdate}T00:00:00+08:00`),
-        new Date(`${edate}T00:00:00+08:00`)
-      ];
+      const sdate = route.query.from as string;
+      const edate = route.query.to as string;
       const match = periodsList.value.find(p => p.period_start === sdate && p.period_end === edate);
       if (match) {
+        period.value.period_start = sdate;
+        period.value.period_end = edate;
         period.value.id = match.id;
+        selectedCutoffPeriod.value = [
+          new Date(`${sdate}T00:00:00+08:00`),
+          new Date(`${edate}T00:00:00+08:00`)
+        ];
+        await loadPeriodData();
+      } else if (activeCutoff.value) {
+        period.value.id = activeCutoff.value.id;
+        period.value.period_start = activeCutoff.value.period_start;
+        period.value.period_end = activeCutoff.value.period_end;
+        selectedCutoffPeriod.value = [
+          new Date(`${activeCutoff.value.period_start}T00:00:00+08:00`),
+          new Date(`${activeCutoff.value.period_end}T00:00:00+08:00`)
+        ];
+        router.push({ query: { from: activeCutoff.value.period_start, to: activeCutoff.value.period_end } });
         await loadPeriodData();
       } else {
         isLoading.value = false;
@@ -162,6 +172,7 @@ export function usePayrollClosing() {
           new Date(`${activeCutoff.value.period_start}T00:00:00+08:00`),
           new Date(`${activeCutoff.value.period_end}T00:00:00+08:00`)
         ];
+        router.push({ query: { from: activeCutoff.value.period_start, to: activeCutoff.value.period_end } });
         await loadPeriodData();
       } else {
         isLoading.value = false;
@@ -201,7 +212,7 @@ export function usePayrollClosing() {
       const res = await apiRequest.getPeriodsList(year, { cycle: activeTab.value });
       periodsList.value = res.periods || [];
       availableYears.value = res.years || [];
-      activeYear.value = res.selected_year || year || '';
+      activeYear.value = res.year || res.selected_year || year || '';
     } catch (err) {
       console.error("Failed to fetch periods list", err);
     }
@@ -315,6 +326,7 @@ export function usePayrollClosing() {
         new Date(`${activeCutoff.value.period_start}T00:00:00+08:00`),
         new Date(`${activeCutoff.value.period_end}T00:00:00+08:00`)
       ];
+      router.push({ query: { from: activeCutoff.value.period_start, to: activeCutoff.value.period_end } });
       await loadPeriodData();
     } else {
       isLoading.value = false;

@@ -61,10 +61,10 @@ class GetPayrollClosingPeriodsQuery extends Query
                 ->map(fn($y) => (string) $y)
                 ->all();
 
-            // Find the latest open period across all years if we are in closing mode and year isn't explicitly requested
+            // Find the earliest open period across all years if we are in closing mode and year isn't explicitly requested
             if ($forClosing && !$explicitYear) {
-                $firstOpen = \App\Models\ThirteenthMonthPeriod::where('pay_process_status', 0)
-                    ->orderBy('year', 'desc')
+                $firstOpen = \App\Models\ThirteenthMonthPeriod::where('pay_process_status_13th', 0)
+                    ->orderBy('year', 'asc')
                     ->first();
                 if ($firstOpen) {
                     $year = (string) $firstOpen->year;
@@ -92,9 +92,9 @@ class GetPayrollClosingPeriodsQuery extends Query
             );
 
             if ($forClosing) {
-                $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+                $hasOpen = (clone $periodsQuery)->where('pay_process_status_13th', 0)->exists();
                 if ($hasOpen) {
-                    $periodsQuery->where('pay_process_status', 0);
+                    $periodsQuery->where('pay_process_status_13th', 0);
                 }
             }
 
@@ -123,8 +123,8 @@ class GetPayrollClosingPeriodsQuery extends Query
                 ->all();
 
             if ($forClosing && !$explicitYear) {
-                $firstOpen = \App\Models\YearEndPeriod::where('pay_process_status', 0)
-                    ->orderBy('year', 'desc')
+                $firstOpen = \App\Models\YearEndPeriod::where('pay_process_status_yearend', 0)
+                    ->orderBy('year', 'asc')
                     ->first();
                 if ($firstOpen) {
                     $year = (string) $firstOpen->year;
@@ -152,12 +152,12 @@ class GetPayrollClosingPeriodsQuery extends Query
             );
 
             if ($forClosing) {
-                $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+                $hasOpen = (clone $periodsQuery)->where('pay_process_status_yearend', 0)->exists();
                 if ($hasOpen) {
-                    $periodsQuery->where('pay_process_status', 0);
+                    $periodsQuery->where('pay_process_status_yearend', 0);
                 }
             } elseif ($forProcessing) {
-                $periodsQuery->where('pay_process_status', 0);
+                $periodsQuery->where('pay_process_status_yearend', 0);
             }
 
             if ($year) {
@@ -173,12 +173,12 @@ class GetPayrollClosingPeriodsQuery extends Query
             ];
         }
 
-        // Find the latest TK-closed, pay-open regular period across all years if we are in closing mode
+        // Find the earliest TK-closed, pay-open regular period across all years if we are in closing mode
         // Payroll closing is only meaningful after TK has been finalised, so require tk_process_status = 1.
         if ($forClosing && !$explicitYear) {
             $firstOpen = PayPeriod::where('pay_process_status', 0)
                 ->where('tk_process_status', 1)
-                ->orderBy('id', 'desc')
+                ->orderBy('id', 'asc')
                 ->first();
             if ($firstOpen) {
                 $year = (string) $firstOpen->year_end;
