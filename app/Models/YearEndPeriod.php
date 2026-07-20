@@ -2,39 +2,71 @@
 
 namespace App\Models;
 
-use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
-class YearEndPeriod extends Model
+class YearEndBuilder extends Builder
 {
-    protected $table = 'payroll_year_end_period';
+    public function where($column, $operator = null, $value = null, $boolean = 'and')
+    {
+        if ($column === 'pay_process_status') {
+            $column = 'pay_process_status_yearend';
+        } elseif ($column === 'paydate') {
+            $column = 'paydate_yearend';
+        } elseif ($column === 'pay_process_idacct') {
+            $column = 'pay_process_idacct_yearend';
+        } elseif ($column === 'pay_process_date') {
+            $column = 'pay_process_date_yearend';
+        }
+        return parent::where($column, $operator, $value, $boolean);
+    }
+}
 
-    protected $fillable = [
-        'year',
-        'period_start',
-        'period_end',
-        'paydate',
-        'pay_process_status',
-        'pay_process_idacct',
-        'pay_process_date',
-        'status',
-    ];
+class YearEndPeriod extends AnnualPeriod
+{
+    protected $table = 'payroll_annual_period';
 
-    protected $casts = [
-        'year' => 'integer',
-        'pay_process_status' => 'integer',
-        'pay_process_idacct' => 'integer',
-        'pay_process_date' => 'datetime',
-        'status' => 'integer',
-    ];
+    public function newEloquentBuilder($query)
+    {
+        return new YearEndBuilder($query);
+    }
 
-    protected static function boot() {
-        parent::boot();
+    public function getPaydateAttribute()
+    {
+        return $this->attributes['paydate_yearend'] ?? null;
+    }
 
-        static::creating(function ($model) {
-            if (empty($model->uuid)) {
-                $model->uuid = (string) Str::uuid();
-            }
-        });
+    public function setPaydateAttribute($value)
+    {
+        $this->attributes['paydate_yearend'] = $value;
+    }
+
+    public function getPayProcessStatusAttribute()
+    {
+        return $this->attributes['pay_process_status_yearend'] ?? 0;
+    }
+
+    public function setPayProcessStatusAttribute($value)
+    {
+        $this->attributes['pay_process_status_yearend'] = $value;
+    }
+
+    public function getPayProcessIdacctAttribute()
+    {
+        return $this->attributes['pay_process_idacct_yearend'] ?? null;
+    }
+
+    public function setPayProcessIdacctAttribute($value)
+    {
+        $this->attributes['pay_process_idacct_yearend'] = $value;
+    }
+
+    public function getPayProcessDateAttribute()
+    {
+        return $this->attributes['pay_process_date_yearend'] ?? null;
+    }
+
+    public function setPayProcessDateAttribute($value)
+    {
+        $this->attributes['pay_process_date_yearend'] = $value;
     }
 }

@@ -31,9 +31,8 @@ use Database\Seeders\Leaves\AccountLeaves;
 use Database\Seeders\Leaves\Leaves;
 use Database\Seeders\Licences\LicensesSeeder;
 use Database\Seeders\PayGroup\PayGroup;
+use Database\Seeders\Payroll\AnnualPeriod;
 use Database\Seeders\Payroll\Period;
-use Database\Seeders\Payroll\ThirteenthMonthPeriod;
-use Database\Seeders\Payroll\YearEndPeriod;
 use Database\Seeders\Position\Position;
 use Database\Seeders\Preferences\PreferencesSeeder;
 use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
@@ -81,8 +80,7 @@ class DatabaseSeeder extends Seeder
             PreferencesSeeder::class,
             PreferencesMeasure::class,
             Period::class,
-            ThirteenthMonthPeriod::class,
-            YearEndPeriod::class,
+            AnnualPeriod::class,
             EmployeeAllowances::class,
             Leaves::class,
             AccountLeaves::class,

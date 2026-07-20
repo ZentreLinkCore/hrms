@@ -85,9 +85,9 @@ class GetPayrollClosingPeriodsQuery extends Query
                 \Illuminate\Support\Facades\DB::raw('CONCAT("13th Month Pay ", year) as period'),
                 'period_start',
                 'period_end',
-                'paydate',
+                'paydate_13th as paydate',
                 \Illuminate\Support\Facades\DB::raw('1 as tk_process_status'),
-                'pay_process_status',
+                'pay_process_status_13th as pay_process_status',
                 'status'
             );
 
@@ -145,9 +145,9 @@ class GetPayrollClosingPeriodsQuery extends Query
                 \Illuminate\Support\Facades\DB::raw('CONCAT("Year-End Tax Annualization ", year) as period'),
                 'period_start',
                 'period_end',
-                'paydate',
+                'paydate_yearend as paydate',
                 \Illuminate\Support\Facades\DB::raw('1 as tk_process_status'),
-                'pay_process_status',
+                'pay_process_status_yearend as pay_process_status',
                 'status'
             );
 
