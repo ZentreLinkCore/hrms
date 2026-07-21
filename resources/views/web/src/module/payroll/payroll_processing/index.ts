@@ -17,3 +17,9 @@ export * from './types/types.13th_month_pay';
 export { useYearEnd } from './composables/useYearEnd';
 export { useYearEndApi } from './api/year_end.api';
 export * from './types/types.year_end';
+
+// Retro Active cycle
+export { useRetroActive } from './composables/useRetroActive';
+export { useRetroActiveApi } from './api/retro_active.api';
+export * from './types/types.retro_active';
+

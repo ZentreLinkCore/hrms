@@ -7,10 +7,12 @@ use App\Queries\Payroll\GetPayrollProcessingRosterQuery;
 use App\Queries\Payroll\GetFinalPayRosterQuery;
 use App\Queries\Payroll\GetThirteenthMonthPayRosterQuery;
 use App\Queries\Payroll\GetYearEndRosterQuery;
+use App\Queries\Payroll\GetRetroActiveRosterQuery;
 use App\Handlers\Payroll\ProcessPayrollHandler;
 use App\Handlers\Payroll\ProcessFinalPayHandler;
 use App\Handlers\Payroll\ProcessThirteenthMonthPayHandler;
 use App\Handlers\Payroll\ProcessYearEndHandler;
+use App\Handlers\Payroll\ProcessRetroPayHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Exception;
@@ -206,6 +208,42 @@ class PayrollProcessingController extends Controller
                 $years = collect([date('Y')]);
             }
             return response()->json(['years' => $years]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Fetch retro-active payroll processing roster cutoff items
+     */
+    public function retroActiveRoster(Request $request)
+    {
+        try {
+            $data = GetRetroActiveRosterQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Trigger retro-active pay calculations for selected employees
+     */
+    public function processRetroActive(Request $request)
+    {
+        try {
+            $empIds = $request->input('emp_ids', []);
+            if (empty($empIds)) {
+                throw new Exception('No employees selected for retro pay processing.');
+            }
+
+            $result = ProcessRetroPayHandler::execute([
+                'emp_ids' => $empIds,
+                'period'  => $request->all(),
+                'idacct'  => Auth::id(),
+            ]);
+
+            return response()->json($result);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

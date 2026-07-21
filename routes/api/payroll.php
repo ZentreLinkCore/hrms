@@ -84,6 +84,11 @@ Route::get('/year-end/roster', [PayrollProcessingController::class, 'yearEndRost
 Route::post('/year-end/process', [PayrollProcessingController::class, 'processYearEnd']);
 Route::get('/year-end/years', [PayrollProcessingController::class, 'yearEndYears']);
 
+// retro-active pay processing (cycle='retro')
+Route::get('/retro-active/roster', [PayrollProcessingController::class, 'retroActiveRoster']);
+Route::post('/retro-active/process', [PayrollProcessingController::class, 'processRetroActive']);
+
+
 
 // payroll closing
 Route::get('/payroll-closing/status', [PayrollClosingController::class, 'status']);
