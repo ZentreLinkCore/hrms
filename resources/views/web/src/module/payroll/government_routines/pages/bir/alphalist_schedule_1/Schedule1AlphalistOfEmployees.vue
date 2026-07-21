@@ -205,30 +205,15 @@
 
       <!-- Roster Table -->
       <div class="grow flex flex-col">
-        <template v-if="filteredEmployees.length > 0">
-          <alphalist-schedule-1-table
-            :employees="paginatedEmployees"
-            :totals="filteredTotals"
-            class="grow"
-          />
-        </template>
-
-        <!-- Empty State -->
-        <div v-else class="flex min-h-[320px] items-center justify-center p-8">
-          <div class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
-            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-              <i class="mdi mdi-chart-box-outline text-2xl"></i>
-            </div>
-            <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No records found</h3>
-            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Select a different calendar year, or adjust your filters to see regular employees with processed YTD data.
-            </p>
-          </div>
-        </div>
+        <alphalist-schedule-1-table
+          :employees="paginatedEmployees"
+          :totals="filteredTotals"
+          class="grow"
+        />
       </div>
 
       <!-- Pagination Footer -->
-      <div v-if="filteredEmployees.length > 0" class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <!-- Rows per page -->
         <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
           <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
