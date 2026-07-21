@@ -10,7 +10,7 @@ use App\Models\CompanyAttachment;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
-use App\Domain\Handlers\HandleGlobal;
+use App\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class CompanyProfileController extends Controller

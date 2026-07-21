@@ -4,11 +4,11 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\Timesheet\GetAbsencesReportQuery;
-use App\Domain\Queries\Timesheet\GetTardinessReportQuery;
-use App\Domain\Queries\Timesheet\GetUndertimeReportQuery;
-use App\Domain\Queries\Timesheet\GetOvertimeReportQuery;
-use App\Domain\Queries\Timesheet\GetNightPremiumReportQuery;
+use App\Queries\Timesheet\GetAbsencesReportQuery;
+use App\Queries\Timesheet\GetTardinessReportQuery;
+use App\Queries\Timesheet\GetUndertimeReportQuery;
+use App\Queries\Timesheet\GetOvertimeReportQuery;
+use App\Queries\Timesheet\GetNightPremiumReportQuery;
 use Exception;
 
 class TimesheetReportsController extends Controller

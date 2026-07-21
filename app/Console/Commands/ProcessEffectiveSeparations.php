@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
+use App\Handlers\AccountDetail\HandleAccountDetails;
 use App\Models\Account;
 use App\Models\EmployeeSeparation;
 use Illuminate\Console\Command;

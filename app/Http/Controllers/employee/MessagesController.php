@@ -7,10 +7,10 @@ use Illuminate\Http\Request;
 use App\Models\Conversation;
 use App\Models\Account;
 use App\Models\AccountDetailVW;
-use App\Domain\Queries\Messages\GetConversationsQuery;
-use App\Domain\Queries\Messages\GetMessagesQuery;
-use App\Domain\Handlers\Messages\SendMessageHandler;
-use App\Domain\Handlers\Messages\ToggleReactionHandler;
+use App\Queries\Messages\GetConversationsQuery;
+use App\Queries\Messages\GetMessagesQuery;
+use App\Handlers\Messages\SendMessageHandler;
+use App\Handlers\Messages\ToggleReactionHandler;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 

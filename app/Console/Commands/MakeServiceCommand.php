@@ -14,7 +14,7 @@ class MakeServiceCommand extends Command
     public function handle()
     {
         $inputName = $this->argument('name');
-        $baseDir = app_path('Domain/Services');
+        $baseDir = app_path('Services');
 
         // Convert input path to correct file system path
         $pathParts = explode('/', $inputName);
@@ -24,8 +24,8 @@ class MakeServiceCommand extends Command
         $fullDirPath = $baseDir . ($subfolderPath ? '/' . $subfolderPath : '');
         $fullFilePath = $fullDirPath . '/' . $className . 'Service.php';
 
-        // Namespace like App\Domain\Services\Test
-        $namespace = 'App\\Domain\\Services' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
+        // Namespace like App\Services\Test
+        $namespace = 'App\\Services' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
 
         // Create folder if needed
         if (!File::exists($fullDirPath)) {
@@ -44,7 +44,7 @@ class MakeServiceCommand extends Command
 
         namespace {$namespace};
 
-        use App\Domain\Services\Service;
+        use App\Services\Service;
 
         class {$className}Service extends Service
         {
@@ -54,7 +54,7 @@ class MakeServiceCommand extends Command
 
         File::put($fullFilePath, $content);
 
-        $this->info("Service created at: app/Domain/Services/{$inputName}Service.php");
+        $this->info("Service created at: app/Services/{$className}Service.php");
         return self::SUCCESS;
     }
 }

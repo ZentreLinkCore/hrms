@@ -228,7 +228,7 @@ class MyTeamController extends Controller
         try {
             $empid = $request->input('empid');
             
-            $cutoff_period = \App\Domain\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($request->all());
+            $cutoff_period = \App\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($request->all());
             if (!$cutoff_period) {
                 return response()->json(['message' => 'Pay period not found.'], 404);
             }
@@ -241,7 +241,7 @@ class MyTeamController extends Controller
                 return response()->json(['message' => 'Employee not found.'], 404);
             }
 
-            $timesheets = \App\Domain\Handlers\Timesheet\HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
+            $timesheets = \App\Handlers\Timesheet\HandleTimesheet::timesheet_details($cutoff_period, $employee->empid);
 
             return response()->json([
                 'period' => $cutoff_period,

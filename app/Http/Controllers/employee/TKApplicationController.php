@@ -23,22 +23,22 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Handlers\HandleGlobal;
-use App\Domain\Handlers\Shift\HandleShiftSchedule;
+use App\Handlers\HandleGlobal;
+use App\Handlers\Shift\HandleShiftSchedule;
 use App\Models\AppOfficialBusinessTrip;
 use Illuminate\Support\Facades\Validator;
 use Barryvdh\Debugbar\Twig\Extension\Dump;
-use App\Domain\Queries\Leave\HandleLeavesQuery;
-use App\Domain\Queries\Holiday\HandleHolidayQuery;
-use App\Domain\Queries\Overtime\HandleOvertimeQuery;
-use App\Domain\Handlers\Timesheet\HandleTimesheetLogs;
-use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
-use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
-use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Queries\Leave\HandleLeavesQuery;
+use App\Queries\Holiday\HandleHolidayQuery;
+use App\Queries\Overtime\HandleOvertimeQuery;
+use App\Handlers\Timesheet\HandleTimesheetLogs;
+use App\Queries\ChangeShift\HandleChangeShiftQuery;
+use App\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
+use App\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\AccountDetailVW;
-use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
-use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
+use App\Handlers\AccountLeave\HandleAccountLeave;
+use App\Handlers\ApplicationStatus\HandleApplicationStatus;
 
 class TKApplicationController extends Controller
 {

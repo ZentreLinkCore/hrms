@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\tk\GetLeaveBalancesQuery;
-use App\Domain\Queries\tk\GetLeaveUsageQuery;
-use App\Domain\Queries\tk\GetLedgerHistoryQuery;
-use App\Domain\Handlers\tk\AdjustLeaveCreditsHandler;
+use App\Queries\tk\GetLeaveBalancesQuery;
+use App\Queries\tk\GetLeaveUsageQuery;
+use App\Queries\tk\GetLedgerHistoryQuery;
+use App\Handlers\tk\AdjustLeaveCreditsHandler;
 use Illuminate\Http\Request;
 use Exception;
 

@@ -4,11 +4,11 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetLeavePoliciesQuery;
-use App\Domain\Queries\tk\GetLeavePolicyStatisticsQuery;
-use App\Domain\Handlers\tk\SaveLeavePolicyHandler;
-use App\Domain\Handlers\tk\DeleteLeavePolicyHandler;
-use App\Domain\Handlers\tk\ToggleLeavePolicyStatusHandler;
+use App\Queries\tk\GetLeavePoliciesQuery;
+use App\Queries\tk\GetLeavePolicyStatisticsQuery;
+use App\Handlers\tk\SaveLeavePolicyHandler;
+use App\Handlers\tk\DeleteLeavePolicyHandler;
+use App\Handlers\tk\ToggleLeavePolicyStatusHandler;
 use Exception;
 
 class LeavePoliciesController extends Controller

@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers\hr;
 
-use App\Domain\Handlers\AccountDetail\HandleAccountDetails;
-use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
-use App\Domain\Handlers\Allowance\HandleEmployeeAllowance;
-use App\Domain\Handlers\Attachment\HandleAttachment;
-use App\Domain\Handlers\HandleGlobal;
-use App\Domain\Handlers\SalaryHistory\HandleSalaryHistory;
-use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
-use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
-use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
-use App\Domain\Services\SupabaseStorageService;
+use App\Handlers\AccountDetail\HandleAccountDetails;
+use App\Handlers\AccountLeave\HandleAccountLeave;
+use App\Handlers\Allowance\HandleEmployeeAllowance;
+use App\Handlers\Attachment\HandleAttachment;
+use App\Handlers\HandleGlobal;
+use App\Handlers\SalaryHistory\HandleSalaryHistory;
+use App\Handlers\SchoolBackground\HandleSchoolBackground;
+use App\Handlers\WorkExperience\HandleWorkExperience;
+use App\Handlers\ApplicationStatus\HandleApplicationStatus;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Services\SupabaseStorageService;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\AccountDetailVW;

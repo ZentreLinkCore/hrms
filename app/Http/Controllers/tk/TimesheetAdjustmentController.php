@@ -4,10 +4,10 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetTimesheetAdjustmentsQuery;
-use App\Domain\Queries\tk\GetTimesheetAdjustmentStatisticsQuery;
-use App\Domain\Handlers\tk\SubmitTimesheetAdjustmentHandler;
-use App\Domain\Handlers\tk\ProcessTimesheetAdjustmentHandler;
+use App\Queries\tk\GetTimesheetAdjustmentsQuery;
+use App\Queries\tk\GetTimesheetAdjustmentStatisticsQuery;
+use App\Handlers\tk\SubmitTimesheetAdjustmentHandler;
+use App\Handlers\tk\ProcessTimesheetAdjustmentHandler;
 use App\Models\AccountDetailVW;
 use Exception;
 

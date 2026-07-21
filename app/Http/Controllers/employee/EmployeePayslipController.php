@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\employee;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\Payroll\GetEmployeePayslipListQuery;
-use App\Domain\Queries\Payroll\GetEmployeePayslipQuery;
+use App\Queries\Payroll\GetEmployeePayslipListQuery;
+use App\Queries\Payroll\GetEmployeePayslipQuery;
 use Illuminate\Http\Request;
 use Exception;
 

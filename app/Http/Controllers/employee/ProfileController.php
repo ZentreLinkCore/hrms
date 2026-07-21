@@ -5,23 +5,23 @@ namespace App\Http\Controllers\employee;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Unit;
-use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
-use App\Domain\Handlers\Allowance\HandleEmployeeAllowance;
+use App\Handlers\AccountLeave\HandleAccountLeave;
+use App\Handlers\Allowance\HandleEmployeeAllowance;
 use App\Models\SchoolBackground;
 use App\Models\WorkExperience;
 use App\Models\TrainingModel;
 use App\Models\ExamsTakenModel;
 use App\Models\ChangeRequest;
 use App\Models\Awards;
-use App\Domain\Handlers\SchoolBackground\HandleSchoolBackground;
-use App\Domain\Handlers\WorkExperience\HandleWorkExperience;
+use App\Handlers\SchoolBackground\HandleSchoolBackground;
+use App\Handlers\WorkExperience\HandleWorkExperience;
 use App\Models\TransLog;
 use App\Http\Requests\StoreChangeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Arr;
-use App\Domain\Handlers\HandleGlobal;
+use App\Handlers\HandleGlobal;
 use Carbon\Carbon;
 
 class ProfileController extends Controller

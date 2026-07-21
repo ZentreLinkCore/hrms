@@ -5,15 +5,15 @@ namespace App\Http\Controllers\tk;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Queries\Timesheet\GetTimesheetProcessingRosterQuery;
-use App\Domain\Queries\Timesheet\GetPeriodLockStatusQuery;
-use App\Domain\Queries\Timesheet\GetTimesheetExceptionsQuery;
-use App\Domain\Queries\Timesheet\GetPeriodLockHistoryQuery;
-use App\Domain\Handlers\Timesheet\ProcessTimesheetsHandler;
-use App\Domain\Handlers\Timesheet\TogglePeriodLockHandler;
-use App\Domain\Handlers\Timesheet\LockPeriodHandler;
-use App\Domain\Handlers\Timesheet\UnlockPeriodHandler;
-use App\Domain\Queries\Timesheet\GetTimesheetClosingPeriodsQuery;
+use App\Queries\Timesheet\GetTimesheetProcessingRosterQuery;
+use App\Queries\Timesheet\GetPeriodLockStatusQuery;
+use App\Queries\Timesheet\GetTimesheetExceptionsQuery;
+use App\Queries\Timesheet\GetPeriodLockHistoryQuery;
+use App\Handlers\Timesheet\ProcessTimesheetsHandler;
+use App\Handlers\Timesheet\TogglePeriodLockHandler;
+use App\Handlers\Timesheet\LockPeriodHandler;
+use App\Handlers\Timesheet\UnlockPeriodHandler;
+use App\Queries\Timesheet\GetTimesheetClosingPeriodsQuery;
 use Exception;
 
 class TimesheetProcessingController extends Controller

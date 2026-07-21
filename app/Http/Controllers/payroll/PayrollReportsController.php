@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\Payroll\GetPayrollSummaryQuery;
-use App\Domain\Queries\Payroll\GetPayrollRegisterQuery;
-use App\Domain\Queries\Payroll\GetPayslipRosterQuery;
-use App\Domain\Queries\Payroll\GetEmployeePayslipQuery;
-use App\Domain\Queries\Payroll\GetThirteenthMonthProRateQuery;
-use App\Domain\Queries\Payroll\GetBir2316RosterQuery;
-use App\Domain\Queries\Payroll\GetBir2316CertificateQuery;
-use App\Domain\Handlers\Payroll\ReleasePayslipsHandler;
-use App\Domain\Handlers\Payroll\GenerateBir2316PdfHandler;
+use App\Queries\Payroll\GetPayrollSummaryQuery;
+use App\Queries\Payroll\GetPayrollRegisterQuery;
+use App\Queries\Payroll\GetPayslipRosterQuery;
+use App\Queries\Payroll\GetEmployeePayslipQuery;
+use App\Queries\Payroll\GetThirteenthMonthProRateQuery;
+use App\Queries\Payroll\GetBir2316RosterQuery;
+use App\Queries\Payroll\GetBir2316CertificateQuery;
+use App\Handlers\Payroll\ReleasePayslipsHandler;
+use App\Handlers\Payroll\GenerateBir2316PdfHandler;
 use Illuminate\Http\Request;
 use Exception;
 

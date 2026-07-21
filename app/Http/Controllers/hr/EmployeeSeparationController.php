@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\hr\GetSeparationsQuery;
-use App\Domain\Handlers\hr\FileSeparationHandler;
-use App\Domain\Handlers\hr\UpdateSeparationHandler;
-use App\Domain\Handlers\hr\ApproveSeparationHandler;
-use App\Domain\Handlers\hr\SignClearanceHandler;
-use App\Domain\Handlers\hr\CancelSeparationHandler;
+use App\Queries\hr\GetSeparationsQuery;
+use App\Handlers\hr\FileSeparationHandler;
+use App\Handlers\hr\UpdateSeparationHandler;
+use App\Handlers\hr\ApproveSeparationHandler;
+use App\Handlers\hr\SignClearanceHandler;
+use App\Handlers\hr\CancelSeparationHandler;
 use App\Models\TransLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

@@ -9,7 +9,7 @@ use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Handlers\HandleGlobal;
+use App\Handlers\HandleGlobal;
 
 class GlobalController extends Controller
 {

@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
-use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Handlers\ApplicationStatus\HandleApplicationStatus;
 
 class ApplicationStatusController extends Controller
 {

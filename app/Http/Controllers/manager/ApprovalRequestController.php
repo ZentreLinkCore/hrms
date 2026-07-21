@@ -13,13 +13,13 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
-use App\Domain\Queries\Leave\HandleLeavesQuery;
-use App\Domain\Queries\Overtime\HandleOvertimeQuery;
+use App\Queries\Leave\HandleLeavesQuery;
+use App\Queries\Overtime\HandleOvertimeQuery;
 
-use App\Domain\Queries\ChangeShift\HandleChangeShiftQuery;
-use App\Domain\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
-use App\Domain\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Queries\ChangeShift\HandleChangeShiftQuery;
+use App\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
+use App\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class ApprovalRequestController extends Controller
 {

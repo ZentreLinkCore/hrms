@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\Payroll\GetPayrollClosingStatusQuery;
-use App\Domain\Queries\Payroll\GetPayrollClosingPeriodsQuery;
-use App\Domain\Queries\Payroll\GetPayrollExceptionsQuery;
-use App\Domain\Queries\Payroll\GetPayrollLockHistoryQuery;
-use App\Domain\Handlers\Payroll\LockPayrollPeriodHandler;
-use App\Domain\Handlers\Payroll\UnlockPayrollPeriodHandler;
+use App\Queries\Payroll\GetPayrollClosingStatusQuery;
+use App\Queries\Payroll\GetPayrollClosingPeriodsQuery;
+use App\Queries\Payroll\GetPayrollExceptionsQuery;
+use App\Queries\Payroll\GetPayrollLockHistoryQuery;
+use App\Handlers\Payroll\LockPayrollPeriodHandler;
+use App\Handlers\Payroll\UnlockPayrollPeriodHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Exception;

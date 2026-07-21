@@ -4,12 +4,12 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetNsdLogsQuery;
-use App\Domain\Queries\tk\GetNsdStatsQuery;
-use App\Domain\Queries\tk\GetNsdPolicyQuery;
-use App\Domain\Handlers\tk\SaveNsdPolicyHandler;
-use App\Domain\Handlers\tk\OverrideNsdLogHandler;
-use App\Domain\Handlers\tk\RecalculateNsdPeriodHandler;
+use App\Queries\tk\GetNsdLogsQuery;
+use App\Queries\tk\GetNsdStatsQuery;
+use App\Queries\tk\GetNsdPolicyQuery;
+use App\Handlers\tk\SaveNsdPolicyHandler;
+use App\Handlers\tk\OverrideNsdLogHandler;
+use App\Handlers\tk\RecalculateNsdPeriodHandler;
 use Exception;
 use Illuminate\Support\Facades\DB;
 

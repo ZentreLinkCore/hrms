@@ -4,9 +4,9 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetDutyRosterQuery;
-use App\Domain\Handlers\tk\SaveShiftAssignmentHandler;
-use App\Domain\Handlers\tk\SwapShiftHandler;
+use App\Queries\tk\GetDutyRosterQuery;
+use App\Handlers\tk\SaveShiftAssignmentHandler;
+use App\Handlers\tk\SwapShiftHandler;
 use App\Models\Shift;
 use App\Models\AppChangeShift;
 use App\Models\Timesheet;

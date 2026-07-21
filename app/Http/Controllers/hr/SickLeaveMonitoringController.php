@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\AccountDetailVW;
 use App\Models\AppLeave;
 

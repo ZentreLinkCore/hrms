@@ -14,7 +14,7 @@ class MakeQueryCommand extends Command
     public function handle()
     {
         $inputName = $this->argument('name');
-        $baseDir = app_path('Domain/Queries');
+        $baseDir = app_path('Queries');
 
         // Convert input path to correct file system path
         $pathParts = explode('/', $inputName);
@@ -24,8 +24,8 @@ class MakeQueryCommand extends Command
         $fullDirPath = $baseDir . ($subfolderPath ? '/' . $subfolderPath : '');
         $fullFilePath = $fullDirPath . '/Handle' . $className . 'Query.php';
 
-        // Namespace like App\Domain\Queries\Test
-        $namespace = 'App\\Domain\\Queries' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
+        // Namespace like App\Queries\Test
+        $namespace = 'App\\Queries' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
 
         // Create folder if needed
         if (!File::exists($fullDirPath)) {
@@ -44,7 +44,7 @@ class MakeQueryCommand extends Command
 
         namespace {$namespace};
 
-        use App\Domain\Queries\Query;
+        use App\Queries\Query;
 
         class Handle{$className}Query extends Query
         {
@@ -54,7 +54,7 @@ class MakeQueryCommand extends Command
 
         File::put($fullFilePath, $content);
 
-        $this->info("Query created at: app/Domain/Queries/Handle{$inputName}Query.php");
+        $this->info("Query created at: app/Queries/Handle{$className}Query.php");
         return self::SUCCESS;
     }
 }

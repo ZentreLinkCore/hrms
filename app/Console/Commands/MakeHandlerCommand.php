@@ -14,7 +14,7 @@ class MakeHandlerCommand extends Command
     public function handle()
     {
         $inputName = $this->argument('name');
-        $baseDir = app_path('Domain/Handlers');
+        $baseDir = app_path('Handlers');
 
         // Convert input path to correct file system path
         $pathParts = explode('/', $inputName);
@@ -24,8 +24,8 @@ class MakeHandlerCommand extends Command
         $fullDirPath = $baseDir . ($subfolderPath ? '/' . $subfolderPath : '');
         $fullFilePath = $fullDirPath . '/Handle' . $className . '.php';
 
-        // Namespace like App\Domain\Handlers\Test
-        $namespace = 'App\\Domain\\Handlers' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
+        // Namespace like App\Handlers\Test
+        $namespace = 'App\\Handlers' . ($subfolderPath ? '\\' . str_replace('/', '\\', $subfolderPath) : '');
 
         // Create folder if needed
         if (!File::exists($fullDirPath)) {
@@ -44,7 +44,7 @@ class MakeHandlerCommand extends Command
 
         namespace {$namespace};
 
-        use App\Domain\Handlers\Handler;
+        use App\Handlers\Handler;
 
         class Handle{$className} extends Handler
         {
@@ -54,7 +54,7 @@ class MakeHandlerCommand extends Command
 
         File::put($fullFilePath, $content);
 
-        $this->info("Handler created at: app/Domain/Handlers/{$inputName}Handler.php");
+        $this->info("Handler created at: app/Handlers/Handle{$className}.php");
         return self::SUCCESS;
     }
 }

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\Admin\GetMigrationsAndSeedersQuery;
-use App\Domain\Handlers\Admin\RunMigrationsHandler;
-use App\Domain\Handlers\Admin\RunSeederHandler;
+use App\Queries\Admin\GetMigrationsAndSeedersQuery;
+use App\Handlers\Admin\RunMigrationsHandler;
+use App\Handlers\Admin\RunSeederHandler;
 
 class MigrationController extends Controller
 {

@@ -12,7 +12,7 @@ use App\Models\ApproverMatrix;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use App\Domain\Handlers\HandleGlobal;
+use App\Handlers\HandleGlobal;
 
 class ApproverMatrixController extends Controller
 {

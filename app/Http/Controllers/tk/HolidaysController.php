@@ -4,11 +4,11 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetHolidaysQuery;
-use App\Domain\Queries\tk\GetHolidayStatisticsQuery;
-use App\Domain\Handlers\tk\SaveHolidayHandler;
-use App\Domain\Handlers\tk\DeleteHolidayHandler;
-use App\Domain\Handlers\tk\ImportNationalHolidaysHandler;
+use App\Queries\tk\GetHolidaysQuery;
+use App\Queries\tk\GetHolidayStatisticsQuery;
+use App\Handlers\tk\SaveHolidayHandler;
+use App\Handlers\tk\DeleteHolidayHandler;
+use App\Handlers\tk\ImportNationalHolidaysHandler;
 use Exception;
 
 class HolidaysController extends Controller

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\employee;
 
-use App\Domain\Handlers\AccountLeave\HandleAccountLeave;
-use App\Domain\Handlers\ApplicationStatus\HandleApplicationStatus;
-use App\Domain\Handlers\HandleGlobal;
-use App\Domain\Handlers\Shift\HandleShiftSchedule;
-use App\Domain\Handlers\Timesheet\HandleTimesheetLogs;
-use App\Domain\Queries\Holiday\HandleHolidayQuery;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Handlers\AccountLeave\HandleAccountLeave;
+use App\Handlers\ApplicationStatus\HandleApplicationStatus;
+use App\Handlers\HandleGlobal;
+use App\Handlers\Shift\HandleShiftSchedule;
+use App\Handlers\Timesheet\HandleTimesheetLogs;
+use App\Queries\Holiday\HandleHolidayQuery;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Http\Controllers\Controller;
 use App\Models\AccountDetailVW;
 use App\Models\AppAdjustment;

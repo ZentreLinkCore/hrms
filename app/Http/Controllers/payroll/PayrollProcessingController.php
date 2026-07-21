@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\Payroll\GetPayrollProcessingRosterQuery;
-use App\Domain\Queries\Payroll\GetFinalPayRosterQuery;
-use App\Domain\Queries\Payroll\GetThirteenthMonthPayRosterQuery;
-use App\Domain\Queries\Payroll\GetYearEndRosterQuery;
-use App\Domain\Handlers\Payroll\ProcessPayrollHandler;
-use App\Domain\Handlers\Payroll\ProcessFinalPayHandler;
-use App\Domain\Handlers\Payroll\ProcessThirteenthMonthPayHandler;
-use App\Domain\Handlers\Payroll\ProcessYearEndHandler;
+use App\Queries\Payroll\GetPayrollProcessingRosterQuery;
+use App\Queries\Payroll\GetFinalPayRosterQuery;
+use App\Queries\Payroll\GetThirteenthMonthPayRosterQuery;
+use App\Queries\Payroll\GetYearEndRosterQuery;
+use App\Handlers\Payroll\ProcessPayrollHandler;
+use App\Handlers\Payroll\ProcessFinalPayHandler;
+use App\Handlers\Payroll\ProcessThirteenthMonthPayHandler;
+use App\Handlers\Payroll\ProcessYearEndHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Exception;

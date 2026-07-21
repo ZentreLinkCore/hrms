@@ -4,9 +4,9 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetSeparatedEmployeesQuery;
-use App\Domain\Handlers\tk\UpdateFinalPayChecklistHandler;
-use App\Domain\Handlers\tk\UpdateFinalPayWorkflowStatusHandler;
+use App\Queries\tk\GetSeparatedEmployeesQuery;
+use App\Handlers\tk\UpdateFinalPayChecklistHandler;
+use App\Handlers\tk\UpdateFinalPayWorkflowStatusHandler;
 use Exception;
 
 class FinalPayProcessingController extends Controller

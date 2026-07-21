@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\payroll;
 
 use App\Http\Controllers\Controller;
-use App\Domain\Queries\Payroll\GetLoansQuery;
-use App\Domain\Queries\Payroll\GetLoanLedgerQuery;
-use App\Domain\Handlers\Payroll\SaveLoanHandler;
-use App\Domain\Handlers\Payroll\UpdateLoanHandler;
-use App\Domain\Handlers\Payroll\GenerateLoanAmortizationsHandler;
+use App\Queries\Payroll\GetLoansQuery;
+use App\Queries\Payroll\GetLoanLedgerQuery;
+use App\Handlers\Payroll\SaveLoanHandler;
+use App\Handlers\Payroll\UpdateLoanHandler;
+use App\Handlers\Payroll\GenerateLoanAmortizationsHandler;
 use App\Models\PayrollLoan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

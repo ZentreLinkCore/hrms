@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\EmployeeMasterlist;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Domain\Handlers\HandleGlobal;
+use App\Handlers\HandleGlobal;
 
 class EmpMasterlistController extends Controller
 {

@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Queries\ManagementReports\GetManagementReportsQuery;
+use App\Queries\ManagementReports\GetManagementReportsQuery;
 
 class ManagementReportsController extends Controller
 {

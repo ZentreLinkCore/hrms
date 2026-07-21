@@ -4,13 +4,13 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Domain\Queries\tk\GetShiftsQuery;
-use App\Domain\Queries\tk\GetShiftStatsQuery;
-use App\Domain\Queries\tk\GetShiftPolicyQuery;
-use App\Domain\Handlers\tk\SaveShiftHandler;
-use App\Domain\Handlers\tk\ToggleShiftStatusHandler;
-use App\Domain\Handlers\tk\DuplicateShiftHandler;
-use App\Domain\Handlers\tk\SaveShiftPolicyHandler;
+use App\Queries\tk\GetShiftsQuery;
+use App\Queries\tk\GetShiftStatsQuery;
+use App\Queries\tk\GetShiftPolicyQuery;
+use App\Handlers\tk\SaveShiftHandler;
+use App\Handlers\tk\ToggleShiftStatusHandler;
+use App\Handlers\tk\DuplicateShiftHandler;
+use App\Handlers\tk\SaveShiftPolicyHandler;
 use Exception;
 
 class ShiftsController extends Controller

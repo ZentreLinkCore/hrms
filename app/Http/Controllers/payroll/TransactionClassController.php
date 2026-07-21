@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Domain\Handlers\HandleGlobal;
+use App\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Validator;
 
 class TransactionClassController extends Controller

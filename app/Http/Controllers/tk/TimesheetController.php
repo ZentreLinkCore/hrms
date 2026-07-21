@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Handlers\HandleGlobal;
-use App\Domain\Handlers\Timesheet\HandleTimesheet;
-use App\Domain\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Handlers\HandleGlobal;
+use App\Handlers\Timesheet\HandleTimesheet;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class TimesheetController extends Controller
 {
