@@ -81,11 +81,33 @@ class GetYearEndRosterQuery extends Query
             ->select(
                 'payroll_run_detail.idacct',
                 DB::raw('SUM(payroll_run_detail.gross_pay)        as ytd_gross'),
+                DB::raw('SUM(payroll_run_detail.basic_pay)        as ytd_basic'),
                 DB::raw('SUM(payroll_run_detail.sss)              as ytd_sss'),
                 DB::raw('SUM(payroll_run_detail.philhealth)       as ytd_philhealth'),
                 DB::raw('SUM(payroll_run_detail.pagibig)          as ytd_pagibig'),
                 DB::raw('SUM(payroll_run_detail.withholding_tax)  as ytd_tax_withheld')
             )
+            ->get()
+            ->keyBy('idacct');
+
+        // 4b. Fetch 13th Month Pay for this year
+        $thirteenthMonthPay = PayrollRunDetail::query()
+            ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+            ->join('payroll_annual_period', 'payroll_run.idpayperiod', '=', 'payroll_annual_period.id')
+            ->where('payroll_run.cycle', '13th')
+            ->where('payroll_annual_period.year', $year)
+            ->whereIn('payroll_run_detail.idacct', $employeeDbIds)
+            ->groupBy('payroll_run_detail.idacct')
+            ->select(
+                'payroll_run_detail.idacct',
+                DB::raw('SUM(payroll_run_detail.net_pay) as thirteenth_pay')
+            )
+            ->get()
+            ->keyBy('idacct');
+
+        // 4c. Fetch existing YTD detail records for previous employer values
+        $existingYtdMap = \App\Models\YtdDetail::whereIn('idacct', $employeeDbIds)
+            ->where('year', $year)
             ->get()
             ->keyBy('idacct');
 
@@ -106,32 +128,69 @@ class GetYearEndRosterQuery extends Query
         $list = [];
         foreach ($activeEmployees as $employee) {
             $ytd = $ytdAggregates->get($employee->id);
+            $thirteenth = $thirteenthMonthPay->get($employee->id);
+            $prevYtd = $existingYtdMap->get($employee->id);
             $detail = $processedDetails->get($employee->id);
 
             $ytd_gross        = $ytd ? round((float) $ytd->ytd_gross, 2)        : 0.00;
+            $ytd_basic        = $ytd ? round((float) $ytd->ytd_basic, 2)        : 0.00;
             $ytd_sss          = $ytd ? round((float) $ytd->ytd_sss, 2)          : 0.00;
             $ytd_philhealth   = $ytd ? round((float) $ytd->ytd_philhealth, 2)   : 0.00;
             $ytd_pagibig      = $ytd ? round((float) $ytd->ytd_pagibig, 2)      : 0.00;
             $ytd_tax_withheld = $ytd ? round((float) $ytd->ytd_tax_withheld, 2) : 0.00;
+            $gov_contri       = round($ytd_sss + $ytd_philhealth + $ytd_pagibig, 2);
 
-            // YTD Taxable = YTD gross − (SSS + PhilHealth + Pag-IBIG)
-            $ytd_taxable = round($ytd_gross - $ytd_sss - $ytd_philhealth - $ytd_pagibig, 2);
-            $ytd_taxable = max(0.00, $ytd_taxable);
+            $thirteenth_pay   = $thirteenth ? round((float) $thirteenth->thirteenth_pay, 2) : 0.00;
+            $max90k           = min(90000.00, $thirteenth_pay);
+            $excess90k        = max(0.00, round($thirteenth_pay - 90000.00, 2));
+
+            $taxbasicsalary     = ($ytd_basic > 0) ? $ytd_basic : $ytd_gross;
+            $taxsof             = ($ytd_basic > 0) ? max(0.00, round($ytd_gross - $ytd_basic, 2)) : 0.00;
+            $bs250kbelow        = 0.00;
+            $deminimis          = 0.00;
+            $nontaxsof          = 0.00;
+            $nontaxincome       = round($gov_contri + $max90k + $bs250kbelow + $deminimis + $nontaxsof, 2);
+            $totaltaxcompincome = max(0.00, round($taxbasicsalary + $taxsof - $gov_contri + $excess90k, 2));
+
+            $prev_taxincome   = $prevYtd ? round((float) $prevYtd->prev_taxincome, 2) : 0.00;
+            $prev_wtax        = $prevYtd ? round((float) $prevYtd->prev_wtax, 2)      : 0.00;
+
+            $consolidated_taxable = round($totaltaxcompincome + $prev_taxincome, 2);
+            $total_tax_collected  = round($ytd_tax_withheld + $prev_wtax, 2);
 
             // If the employee has already been processed this year_end, use persisted values
             if ($detail) {
                 // Persisted adjustment is stored in withholding_tax column of the year_end detail
-                $adjustment   = round((float) $detail->withholding_tax, 2);
-                $annual_tax_due = round($ytd_tax_withheld + $adjustment, 2);
-                $resulting_net = round(-$adjustment, 2);
+                $adjustment     = round((float) $detail->withholding_tax, 2);
+                $annual_tax_due = round($total_tax_collected + $adjustment, 2);
+                $resulting_net  = round(-$adjustment, 2);
                 $breakdown_json = $detail->breakdown_json;
                 $last_processed = optional($detail->updated_at)->format('Y-m-d H:i:s');
             } else {
                 // Preview: compute annualized tax from YTD taxable
-                $annual_tax_due = self::computeAnnualTax($ytd_taxable)['tax_due'];
-                $adjustment     = round($annual_tax_due - $ytd_tax_withheld, 2);
+                $annual_tax_due = self::computeAnnualTax($consolidated_taxable)['tax_due'];
+                $adjustment     = round($annual_tax_due - $total_tax_collected, 2);
                 $resulting_net  = round(-$adjustment, 2);
-                $breakdown_json = null;
+                $breakdown_json = [
+                    'ytd_gross'          => $ytd_gross,
+                    'thirteenth_pay'     => $thirteenth_pay,
+                    'max90k'             => $max90k,
+                    'excess90k'          => $excess90k,
+                    'ytd_sss'            => $ytd_sss,
+                    'ytd_philhealth'     => $ytd_philhealth,
+                    'ytd_pagibig'        => $ytd_pagibig,
+                    'gov_contri'         => $gov_contri,
+                    'nontaxincome'       => $nontaxincome,
+                    'taxbasicsalary'     => $taxbasicsalary,
+                    'taxsof'             => $taxsof,
+                    'totaltaxcompincome' => $totaltaxcompincome,
+                    'prev_taxincome'     => $prev_taxincome,
+                    'prev_wtax'          => $prev_wtax,
+                    'annual_tax_due'     => $annual_tax_due,
+                    'ytd_tax_withheld'   => $ytd_tax_withheld,
+                    'adjustment'         => $adjustment,
+                    'resulting_net'      => $resulting_net,
+                ];
                 $last_processed = null;
             }
 
@@ -152,13 +211,19 @@ class GetYearEndRosterQuery extends Query
                 'employee_type' => $employee->employee_type ?? 'Regular',
                 'profile'       => null,
 
-                // YTD aggregation
-                'ytd_gross'        => $ytd_gross,
-                'ytd_sss'          => $ytd_sss,
-                'ytd_philhealth'   => $ytd_philhealth,
-                'ytd_pagibig'      => $ytd_pagibig,
-                'ytd_taxable'      => $ytd_taxable,
-                'ytd_tax_withheld' => $ytd_tax_withheld,
+                // YTD aggregation & BIR fields
+                'ytd_gross'          => $ytd_gross,
+                'thirteenth_pay'     => $thirteenth_pay,
+                'max90k'             => $max90k,
+                'excess90k'          => $excess90k,
+                'taxsof'             => $taxsof,
+                'nontaxincome'       => $nontaxincome,
+                'totaltaxcompincome' => $totaltaxcompincome,
+                'ytd_sss'            => $ytd_sss,
+                'ytd_philhealth'     => $ytd_philhealth,
+                'ytd_pagibig'        => $ytd_pagibig,
+                'ytd_taxable'        => $consolidated_taxable,
+                'ytd_tax_withheld'   => $total_tax_collected,
 
                 // Annualization
                 'annual_tax_due'   => $annual_tax_due,
@@ -206,18 +271,19 @@ class GetYearEndRosterQuery extends Query
      */
     public static function computeAnnualTax(float $ytdTaxable): array
     {
+        // BIR Revised Annual Withholding Tax Table (TRAIN Law — RA 10963, Effective 2023 Onward)
         if ($ytdTaxable <= 250000) {
             [$bracketMin, $fixedTax, $rate] = [0.00, 0.00, 0.00];
         } elseif ($ytdTaxable <= 400000) {
-            [$bracketMin, $fixedTax, $rate] = [250000.00, 0.00, 0.20];
+            [$bracketMin, $fixedTax, $rate] = [250000.00, 0.00, 0.15];
         } elseif ($ytdTaxable <= 800000) {
-            [$bracketMin, $fixedTax, $rate] = [400000.00, 30000.00, 0.25];
+            [$bracketMin, $fixedTax, $rate] = [400000.00, 22500.00, 0.20];
         } elseif ($ytdTaxable <= 2000000) {
-            [$bracketMin, $fixedTax, $rate] = [800000.00, 130000.00, 0.30];
+            [$bracketMin, $fixedTax, $rate] = [800000.00, 102500.00, 0.25];
         } elseif ($ytdTaxable <= 8000000) {
-            [$bracketMin, $fixedTax, $rate] = [2000000.00, 490000.00, 0.32];
+            [$bracketMin, $fixedTax, $rate] = [2000000.00, 402500.00, 0.30];
         } else {
-            [$bracketMin, $fixedTax, $rate] = [8000000.00, 2410000.00, 0.35];
+            [$bracketMin, $fixedTax, $rate] = [8000000.00, 2202500.00, 0.35];
         }
 
         $excess = round(max(0.00, $ytdTaxable - $bracketMin), 2);

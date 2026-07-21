@@ -43,27 +43,45 @@
           </div>
 
           <div class="space-y-2.5 text-xs">
-            <div class="flex justify-between items-center py-1">
+            <div class="flex justify-between items-center py-0.5">
               <span class="text-slate-450 font-medium">YTD Gross Income</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.ytd_gross || 0) }}</span>
             </div>
-            <div class="flex justify-between items-center py-1">
-              <span class="text-slate-450 font-medium">SSS Contribution (YTD)</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.ytd_sss || 0) }}</span>
+            <div v-if="employee.thirteenth_pay" class="flex justify-between items-center py-0.5">
+              <span class="text-slate-450 font-medium">13th Month Pay (Total)</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.thirteenth_pay || 0) }}</span>
             </div>
-            <div class="flex justify-between items-center py-1">
-              <span class="text-slate-450 font-medium">PhilHealth Contribution (YTD)</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.ytd_philhealth || 0) }}</span>
+            <div v-if="employee.max90k" class="flex justify-between items-center py-0.5 text-emerald-600 dark:text-emerald-400">
+              <span class="font-medium">Exempt 13th Month (Max ₱90k)</span>
+              <span class="font-mono font-bold">- {{ formatCurrency(employee.max90k || 0) }}</span>
             </div>
-            <div class="flex justify-between items-center py-1">
-              <span class="text-slate-450 font-medium">Pag-IBIG Contribution (YTD)</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.ytd_pagibig || 0) }}</span>
+            <div class="flex justify-between items-center py-0.5">
+              <span class="text-slate-450 font-medium">SSS / PH / Pag-IBIG Contri</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency((employee.ytd_sss || 0) + (employee.ytd_philhealth || 0) + (employee.ytd_pagibig || 0)) }}</span>
+            </div>
+            <div class="flex justify-between items-center py-0.5 pt-1.5 border-t border-slate-100 dark:border-slate-700/60 font-semibold">
+              <span class="text-slate-600 dark:text-slate-350">Total Non-Taxable Income</span>
+              <span class="font-mono text-emerald-650 dark:text-emerald-400">{{ formatCurrency(employee.nontaxincome || 0) }}</span>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-700/80 flex justify-between items-center font-bold">
-            <span class="text-xs uppercase text-slate-700 dark:text-slate-350">YTD Taxable Income</span>
-            <span class="font-mono text-sm text-emerald-650 dark:text-emerald-400">{{ formatCurrency(employee.ytd_taxable || 0) }}</span>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2 text-xs">
+            <div class="flex justify-between items-center py-0.5">
+              <span class="text-slate-450 font-medium">Taxable Basic Salary</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.taxbasicsalary || employee.ytd_gross || 0) }}</span>
+            </div>
+            <div v-if="employee.excess90k" class="flex justify-between items-center py-0.5 text-rose-500">
+              <span class="font-medium">Taxable 13th Month Excess</span>
+              <span class="font-mono font-bold">+ {{ formatCurrency(employee.excess90k || 0) }}</span>
+            </div>
+            <div v-if="employee.taxsof" class="flex justify-between items-center py-0.5">
+              <span class="text-slate-450 font-medium">Taxable OT / Allowances</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">+ {{ formatCurrency(employee.taxsof || 0) }}</span>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-700/80 font-bold">
+              <span class="text-xs uppercase text-slate-700 dark:text-slate-350">Total Taxable Comp. Income</span>
+              <span class="font-mono text-sm text-emerald-650 dark:text-emerald-400">{{ formatCurrency(employee.totaltaxcompincome || employee.ytd_taxable || 0) }}</span>
+            </div>
           </div>
         </div>
 

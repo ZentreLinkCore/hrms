@@ -6,8 +6,15 @@ export interface YearEndEmployee {
   employee_type: string;
   profile?: string | null;
 
-  // YTD aggregation (Σ payroll_run_detail across the year, cycle='regular')
+  // YTD aggregation & BIR fields (Σ payroll_run_detail across the year)
   ytd_gross: number;
+  thirteenth_pay?: number;
+  max90k?: number;
+  excess90k?: number;
+  taxsof?: number;
+  nontaxincome?: number;
+  taxbasicsalary?: number;
+  totaltaxcompincome?: number;
   ytd_sss: number;
   ytd_philhealth: number;
   ytd_pagibig: number;

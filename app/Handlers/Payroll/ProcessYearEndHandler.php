@@ -75,8 +75,13 @@ class ProcessYearEndHandler extends Handler
             ->orderBy('period_end', 'desc')
             ->first();
 
-        // 2. Load employees from the provided empids
-        $employees     = AccountDetailVW::whereIn('empid', $empIds)->get();
+        // 2. Load employees from the provided empids or integer account IDs
+        $employees = AccountDetailVW::query()
+            ->where(function ($q) use ($empIds) {
+                $q->whereIn('empid', $empIds)
+                  ->orWhereIn('id', $empIds);
+            })
+            ->get();
         $employeeDbIds = $employees->pluck('id')->toArray();
 
         if ($employees->isEmpty()) {
@@ -94,6 +99,7 @@ class ProcessYearEndHandler extends Handler
             ->select(
                 'payroll_run_detail.idacct',
                 DB::raw('SUM(payroll_run_detail.gross_pay)       as ytd_gross'),
+                DB::raw('SUM(payroll_run_detail.basic_pay)       as ytd_basic'),
                 DB::raw('SUM(payroll_run_detail.sss)             as ytd_sss'),
                 DB::raw('SUM(payroll_run_detail.philhealth)      as ytd_philhealth'),
                 DB::raw('SUM(payroll_run_detail.pagibig)         as ytd_pagibig'),
@@ -102,7 +108,28 @@ class ProcessYearEndHandler extends Handler
             ->get()
             ->keyBy('idacct');
 
-        // 3b. December-only withholding tax (the final regular period of the year) — needed
+        // 3b. Fetch 13th Month Pay for this year
+        $thirteenthMonthPay = PayrollRunDetail::query()
+            ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+            ->join('payroll_annual_period', 'payroll_run.idpayperiod', '=', 'payroll_annual_period.id')
+            ->where('payroll_run.cycle', '13th')
+            ->where('payroll_annual_period.year', $year)
+            ->whereIn('payroll_run_detail.idacct', $employeeDbIds)
+            ->groupBy('payroll_run_detail.idacct')
+            ->select(
+                'payroll_run_detail.idacct',
+                DB::raw('SUM(payroll_run_detail.net_pay) as thirteenth_pay')
+            )
+            ->get()
+            ->keyBy('idacct');
+
+        // 3c. Fetch existing YTD detail records for previous employer values
+        $existingYtdMap = YtdDetail::whereIn('idacct', $employeeDbIds)
+            ->where('year', $year)
+            ->get()
+            ->keyBy('idacct');
+
+        // 3d. December-only withholding tax (the final regular period of the year) — needed
         //     to split ytd_tax_withheld into wtaxjannov/wtaxdec for the BIR annualization record.
         $decAggregates = collect();
         if ($finalPeriod) {
@@ -139,6 +166,8 @@ class ProcessYearEndHandler extends Handler
             $payPeriod,
             $employees,
             $ytdAggregates,
+            $thirteenthMonthPay,
+            $existingYtdMap,
             $decAggregates,
             $run,
             $finalPeriod,
@@ -148,45 +177,71 @@ class ProcessYearEndHandler extends Handler
         ) {
             foreach ($employees as $employee) {
                 $ytd = $ytdAggregates->get($employee->id);
+                $thirteenth = $thirteenthMonthPay->get($employee->id);
+                $prevYtd = $existingYtdMap->get($employee->id);
                 $dec = $decAggregates->get($employee->id);
 
                 $ytd_gross        = $ytd ? round((float) $ytd->ytd_gross, 2)        : 0.00;
+                $ytd_basic        = $ytd ? round((float) $ytd->ytd_basic, 2)        : 0.00;
                 $ytd_sss          = $ytd ? round((float) $ytd->ytd_sss, 2)          : 0.00;
                 $ytd_philhealth   = $ytd ? round((float) $ytd->ytd_philhealth, 2)   : 0.00;
                 $ytd_pagibig      = $ytd ? round((float) $ytd->ytd_pagibig, 2)      : 0.00;
                 $ytd_tax_withheld = $ytd ? round((float) $ytd->ytd_tax_withheld, 2) : 0.00;
                 $gov_contri       = round($ytd_sss + $ytd_philhealth + $ytd_pagibig, 2);
 
-                // YTD Taxable = gross − statutory deductions
-                $ytd_taxable = round($ytd_gross - $gov_contri, 2);
-                $ytd_taxable = max(0.00, $ytd_taxable);
+                // BIR 90,000 threshold for 13th Month Pay & Other Benefits
+                $thirteenth_pay   = $thirteenth ? round((float) $thirteenth->thirteenth_pay, 2) : 0.00;
+                $max90k           = min(90000.00, $thirteenth_pay);
+                $excess90k        = max(0.00, round($thirteenth_pay - 90000.00, 2));
 
-                // BIR annual tax due (full bracket trace, for the ytd_details record below)
-                $taxBreakdown   = GetYearEndRosterQuery::computeAnnualTax($ytd_taxable);
+                $taxbasicsalary     = ($ytd_basic > 0) ? $ytd_basic : $ytd_gross;
+                $taxsof             = ($ytd_basic > 0) ? max(0.00, round($ytd_gross - $ytd_basic, 2)) : 0.00;
+                $bs250kbelow        = 0.00;
+                $deminimis          = 0.00;
+                $nontaxsof          = 0.00;
+                $nontaxincome       = round($gov_contri + $max90k + $bs250kbelow + $deminimis + $nontaxsof, 2);
+                $totaltaxcompincome = max(0.00, round($taxbasicsalary + $taxsof - $gov_contri + $excess90k, 2));
+
+                $prev_taxincome   = $prevYtd ? round((float) $prevYtd->prev_taxincome, 2) : 0.00;
+                $prev_wtax        = $prevYtd ? round((float) $prevYtd->prev_wtax, 2)      : 0.00;
+
+                $consolidated_taxable = round($totaltaxcompincome + $prev_taxincome, 2);
+                $total_tax_collected  = round($ytd_tax_withheld + $prev_wtax, 2);
+
+                // BIR annual tax due on consolidated taxable income
+                $taxBreakdown   = GetYearEndRosterQuery::computeAnnualTax($consolidated_taxable);
                 $annual_tax_due = $taxBreakdown['tax_due'];
 
                 // Adjustment: positive = collectible, negative = refund
-                $adjustment = round($annual_tax_due - $ytd_tax_withheld, 2);
+                $adjustment = round($annual_tax_due - $total_tax_collected, 2);
 
                 // Net effect: refund adds to net pay (positive resulting_net), collectible reduces it
                 $resulting_net = round(-$adjustment, 2);
 
-                // Jan-Nov vs December withholding split (classic BIR annualization technique —
-                // the full-year adjustment is applied against the December cutoff).
+                // Jan-Nov vs December withholding split
                 $wtax_dec    = $dec ? round((float) $dec->wtax_dec, 2) : 0.00;
                 $wtax_jannov = round($ytd_tax_withheld - $wtax_dec, 2);
 
-                // Calculation breakdown stored in breakdown_json
+                // Full BIR Calculation breakdown stored in breakdown_json
                 $breakdown = [
-                    'ytd_gross'        => $ytd_gross,
-                    'ytd_sss'          => $ytd_sss,
-                    'ytd_philhealth'   => $ytd_philhealth,
-                    'ytd_pagibig'      => $ytd_pagibig,
-                    'ytd_taxable'      => $ytd_taxable,
-                    'ytd_tax_withheld' => $ytd_tax_withheld,
-                    'annual_tax_due'   => $annual_tax_due,
-                    'adjustment'       => $adjustment,
-                    'resulting_net'    => $resulting_net,
+                    'ytd_gross'          => $ytd_gross,
+                    'thirteenth_pay'     => $thirteenth_pay,
+                    'max90k'             => $max90k,
+                    'excess90k'          => $excess90k,
+                    'ytd_sss'            => $ytd_sss,
+                    'ytd_philhealth'     => $ytd_philhealth,
+                    'ytd_pagibig'        => $ytd_pagibig,
+                    'gov_contri'         => $gov_contri,
+                    'nontaxincome'       => $nontaxincome,
+                    'taxbasicsalary'     => $taxbasicsalary,
+                    'taxsof'             => $taxsof,
+                    'totaltaxcompincome' => $totaltaxcompincome,
+                    'prev_taxincome'     => $prev_taxincome,
+                    'prev_wtax'          => $prev_wtax,
+                    'annual_tax_due'     => $annual_tax_due,
+                    'ytd_tax_withheld'   => $ytd_tax_withheld,
+                    'adjustment'         => $adjustment,
+                    'resulting_net'      => $resulting_net,
                 ];
 
                 PayrollRunDetail::updateOrCreate(
@@ -217,26 +272,25 @@ class ProcessYearEndHandler extends Handler
                     ]
                 );
 
-                // Persist the full BIR annualization record into ytd_details (2316/alphalist
-                // source of truth). Keyed by idacct only — matches the single-row-per-employee
-                // convention already used by the HR "Previous Employer" declaration feature
-                // (see HandleAccountDetails::handlePreviousEmployerUpdate), so a prior prev_*
-                // declaration on this row is preserved rather than duplicated into a new row.
-                // Note: prev_taxincome/prev_wtax merging into the annual computation itself
-                // (substituted filing) is deferred to a dedicated BIR 2316/alphalist feature —
-                // this write only records the current-employer annualization.
+                // Persist the full BIR annualization record into ytd_details (2316/alphalist source of truth).
                 YtdDetail::updateOrCreate(
-                    ['idacct' => $employee->id],
+                    ['idacct' => $employee->id, 'year' => $year],
                     [
                         'idpaygrp'           => $employee->idpaygrp ?? null,
                         'sdate'              => "{$year}-01-01",
                         'edate'              => "{$year}-12-31",
                         'year'               => $year,
-                        'gross_amount'       => $ytd_gross,
-                        'nontaxincome'       => $gov_contri,
+                        'gross_amount'       => round($nontaxincome + $totaltaxcompincome, 2),
+                        'nontaxincome'       => $nontaxincome,
+                        'bs250kbelow'        => $bs250kbelow,
+                        'max90k'             => $max90k,
+                        'deminimis'          => $deminimis,
+                        'nontaxsof'          => $nontaxsof,
                         'gov_contri'         => $gov_contri,
-                        'taxbasicsalary'     => $ytd_taxable,
-                        'totaltaxcompincome' => $ytd_taxable,
+                        'taxbasicsalary'     => $taxbasicsalary,
+                        'excess90k'          => $excess90k,
+                        'taxsof'             => $taxsof,
+                        'totaltaxcompincome' => $totaltaxcompincome,
                         'bracket_min'        => $taxBreakdown['bracket_min'],
                         'fixed_tax'          => $taxBreakdown['fixed_tax'],
                         'excess'             => $taxBreakdown['excess'],
@@ -245,7 +299,7 @@ class ProcessYearEndHandler extends Handler
                         'tax_due'            => $annual_tax_due,
                         'wtaxjannov'         => $wtax_jannov,
                         'wtaxdec'            => $wtax_dec,
-                        'wtax'               => $ytd_tax_withheld,
+                        'wtax'               => $total_tax_collected,
                         'tax_refund'         => max(0.00, -$adjustment),
                         'tax_payable'        => max(0.00, $adjustment),
                     ]

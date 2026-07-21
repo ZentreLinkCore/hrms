@@ -13,12 +13,13 @@ export interface Bir2316Employee {
   unit: string;
   position: string;
   // From ytd_details (annualization figures)
-  taxbasicsalary: number;   // taxable compensation income
-  tax_due: number;          // annual tax due
-  tax_refund: number;       // > 0 → refund; mutually exclusive with tax_payable
-  tax_payable: number;      // > 0 → collectible; mutually exclusive with tax_refund
-  wtax: number;             // total tax withheld
-  is_finalized: boolean;    // true when the underlying year_end payroll_run.status = 1
+  taxbasicsalary: number;          // taxable basic salary
+  totaltaxcompincome?: number;     // total taxable compensation income
+  tax_due: number;                 // annual tax due
+  tax_refund: number;              // > 0 → refund; mutually exclusive with tax_payable
+  tax_payable: number;             // > 0 → collectible; mutually exclusive with tax_refund
+  wtax: number;                    // total tax withheld
+  is_finalized: boolean;           // true when the underlying year_end payroll_run.status = 1
 }
 
 export interface Bir2316RosterResponse {

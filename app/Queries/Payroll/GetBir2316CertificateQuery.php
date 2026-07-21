@@ -2,49 +2,61 @@
 
 namespace App\Queries\Payroll;
 
-use App\Queries\Query;
 use App\Models\AccountDetailVW;
 use App\Models\Company;
 use App\Models\PayrollRunDetail;
 use App\Models\YtdDetail;
 use Exception;
 
-class GetBir2316CertificateQuery extends Query
+class GetBir2316CertificateQuery
 {
     /**
-     * Build the full BIR Form 2316 certificate payload for one employee/year,
-     * sourced from the persisted year-end annualization record (ytd_details,
-     * written by ProcessYearEndHandler) plus employee/employer header data.
+     * Fetch all data required for rendering BIR Form 2316 (array or positional signature).
      *
-     * Known data-model gaps (not yet broken out anywhere in the payroll pipeline,
-     * so these read as 0 until a dedicated feature computes them):
-     *   - bs250kbelow (basic salary ≤ ₱250k exemption)
-     *   - deminimis   (de minimis benefits)
-     *   - nontaxsof   (other non-taxable salaries/compensation)
-     * `max90k` (13th month non-taxable, item 34) IS available — sourced from the
-     * cycle='13th' payroll_run_detail.breakdown_json for the same year, when present.
-     *
-     * @param array $params { empid: string, year?: int }
-     * @throws Exception when the employee or their year-end record isn't found
+     * @param array|string $params
+     * @param int|null $year
+     * @return array
+     * @throws Exception
      */
-    public static function execute($params = [])
+    public static function execute($params = [], ?int $year = null): array
     {
-        if (empty($params['empid'])) {
-            throw new Exception('Employee ID (empid) is required.');
+        if (is_array($params)) {
+            $empId = (string) ($params['empid'] ?? $params['emp_id'] ?? $params['idacct'] ?? '');
+            $year  = (int) ($params['year'] ?? date('Y'));
+        } else {
+            $empId = (string) $params;
+            $year  = $year ?? (int) date('Y');
         }
 
-        $employee = AccountDetailVW::where('empid', $params['empid'])->first();
+        return self::get($empId, $year);
+    }
+
+    /**
+     * Fetch all data required for rendering BIR Form 2316.
+     *
+     * @param string $empId Employee code (empid e.g. "00324") or database primary key ID.
+     * @param int $year Assessment year (e.g. 2026).
+     * @return array
+     * @throws Exception
+     */
+    public static function get(string $empId, int $year): array
+    {
+        $employee = AccountDetailVW::query()
+            ->where('empid', $empId)
+            ->orWhere('id', $empId)
+            ->first();
+
         if (!$employee) {
-            throw new Exception("Employee {$params['empid']} not found.");
+            throw new Exception("Employee with ID/code '{$empId}' not found.");
         }
 
-        $year = !empty($params['year'])
-            ? (int) $params['year']
-            : (int) (YtdDetail::where('idacct', $employee->id)->max('year') ?? date('Y'));
+        $ytd = YtdDetail::query()
+            ->where('idacct', $employee->id)
+            ->where('year', $year)
+            ->first();
 
-        $ytd = YtdDetail::where('idacct', $employee->id)->where('year', $year)->first();
         if (!$ytd) {
-            throw new Exception("No finalized BIR 2316 record for {$params['empid']} in {$year}. Run Year-End Processing first.");
+            throw new Exception("No YTD detail record found for employee '{$employee->fullname}' for year {$year}. Please run Year-End Processing first.");
         }
 
         $company = Company::find(1);
@@ -52,38 +64,40 @@ class GetBir2316CertificateQuery extends Query
         // 13th month breakdown (non_taxable / taxable) for item 34 — see ProcessThirteenthMonthPayHandler.
         $thirteenthDetail = PayrollRunDetail::query()
             ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
-            ->join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
+            ->join('payroll_annual_period', 'payroll_run.idpayperiod', '=', 'payroll_annual_period.id')
             ->where('payroll_run.cycle', '13th')
-            ->where('payroll_period.year_end', $year)
+            ->where('payroll_annual_period.year', $year)
             ->where('payroll_run_detail.idacct', $employee->id)
             ->select('payroll_run_detail.breakdown_json')
             ->first();
 
-        $thirteenthMonth = null;
         $max90k = (float) ($ytd->max90k ?? 0);
+        $thirteenthMonth = null;
         if ($thirteenthDetail && $thirteenthDetail->breakdown_json) {
             $bd = $thirteenthDetail->breakdown_json;
             $thirteenthMonth = [
                 'non_taxable' => (float) ($bd['non_taxable'] ?? 0),
                 'taxable'     => (float) ($bd['taxable'] ?? 0),
             ];
-            $max90k = $thirteenthMonth['non_taxable'];
+            if ($max90k <= 0) {
+                $max90k = $thirteenthMonth['non_taxable'];
+            }
         }
 
         $previousEmployer = null;
         if (!empty($ytd->prev_employername)) {
             $previousEmployer = [
                 'prev_employername'         => $ytd->prev_employername,
-                'prev_regaddr'               => $ytd->prev_regaddr,
-                'prev_tin'                   => $ytd->prev_tin,
-                'prev_code'                  => $ytd->prev_code,
-                'prev_gross_amount'          => (float) $ytd->prev_gross_amount,
-                'prev_taxincome'             => (float) $ytd->prev_taxincome,
-                'prev_nontaxincome'          => (float) $ytd->prev_nontaxincome,
-                'prev_additional_exclusion'  => (float) $ytd->prev_additional_exclusion,
-                'prev_13th_month_pay'        => (float) $ytd->prev_13th_month_pay,
-                'prev_deminimis'             => (float) $ytd->prev_deminimis,
-                'prev_wtax'                  => (float) $ytd->prev_wtax,
+                'prev_regaddr'              => $ytd->prev_regaddr,
+                'prev_tin'                  => $ytd->prev_tin,
+                'prev_code'                 => $ytd->prev_code,
+                'prev_gross_amount'         => (float) $ytd->prev_gross_amount,
+                'prev_taxincome'            => (float) $ytd->prev_taxincome,
+                'prev_nontaxincome'         => (float) $ytd->prev_nontaxincome,
+                'prev_additional_exclusion' => (float) $ytd->prev_additional_exclusion,
+                'prev_13th_month_pay'       => (float) $ytd->prev_13th_month_pay,
+                'prev_deminimis'            => (float) $ytd->prev_deminimis,
+                'prev_wtax'                 => (float) $ytd->prev_wtax,
             ];
         }
 
@@ -111,9 +125,6 @@ class GetBir2316CertificateQuery extends Query
                 'dependents'       => (int) ($employee->dependents ?? 0),
                 'spouse'           => $employee->spouse,
                 'address'          => $employee->address,
-                // Mirrors vw_accounts_details' own `address` column logic (addr_flag=1 → permanent
-                // address, else current address) so the zip always matches whichever address string
-                // is actually being shown in Fields 6/6B.
                 'zip_code'         => ((int) ($employee->addr_flag ?? 0) === 1)
                     ? $employee->per_code
                     : $employee->addr_code,
@@ -123,11 +134,15 @@ class GetBir2316CertificateQuery extends Query
             ],
 
             'year'               => $year,
+            'sdate'              => $ytd->sdate ?? "{$year}-01-01",
+            'edate'              => $ytd->edate ?? "{$year}-12-31",
             'gross_amount'       => (float) $ytd->gross_amount,
             'gov_contri'         => (float) $ytd->gov_contri,
             'nontaxincome'       => (float) $ytd->nontaxincome,
             'bs250kbelow'        => (float) ($ytd->bs250kbelow ?? 0),
             'max90k'             => $max90k,
+            'excess90k'          => (float) ($ytd->excess90k ?? 0),
+            'taxsof'             => (float) ($ytd->taxsof ?? 0),
             'deminimis'          => (float) ($ytd->deminimis ?? 0),
             'nontaxsof'          => (float) ($ytd->nontaxsof ?? 0),
             'taxbasicsalary'     => (float) $ytd->taxbasicsalary,

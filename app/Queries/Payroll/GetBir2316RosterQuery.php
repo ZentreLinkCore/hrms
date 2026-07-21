@@ -43,21 +43,18 @@ class GetBir2316RosterQuery extends Query
             ->filter(fn ($e) => $e['payroll_status'] !== 'Pending')
             ->map(function ($e) use ($tinByEmpid) {
                 return [
-                    'empid'          => $e['empid'],
-                    'fullname'       => $e['fullname'],
-                    'tin_no'         => $tinByEmpid[$e['empid']] ?? null,
-                    'unit'           => $e['unit'],
-                    'position'       => $e['position'],
-                    'taxbasicsalary' => (float) $e['ytd_taxable'],
-                    'tax_due'        => (float) $e['annual_tax_due'],
-                    'tax_refund'     => max(0.0, round(-$e['adjustment'], 2)),
-                    'tax_payable'    => max(0.0, round($e['adjustment'], 2)),
-                    'wtax'           => (float) $e['ytd_tax_withheld'],
-                    // Every row here already survived the Pending filter above, i.e. it has a
-                    // persisted ytd_details record — the certificate exists and is viewable
-                    // regardless of whether the year-end *period* has been administratively
-                    // locked/closed yet (that's a separate, batch-level action).
-                    'is_finalized'   => in_array($e['payroll_status'], ['Processed', 'Closed'], true),
+                    'empid'              => $e['empid'],
+                    'fullname'           => $e['fullname'],
+                    'tin_no'             => $tinByEmpid[$e['empid']] ?? null,
+                    'unit'               => $e['unit'],
+                    'position'           => $e['position'],
+                    'taxbasicsalary'     => (float) ($e['taxbasicsalary'] ?? $e['ytd_gross']),
+                    'totaltaxcompincome' => (float) ($e['totaltaxcompincome'] ?? $e['ytd_taxable']),
+                    'tax_due'            => (float) $e['annual_tax_due'],
+                    'tax_refund'         => max(0.0, round(-$e['adjustment'], 2)),
+                    'tax_payable'        => max(0.0, round($e['adjustment'], 2)),
+                    'wtax'               => (float) $e['ytd_tax_withheld'],
+                    'is_finalized'       => in_array($e['payroll_status'], ['Processed', 'Closed'], true),
                 ];
             })
             ->values();

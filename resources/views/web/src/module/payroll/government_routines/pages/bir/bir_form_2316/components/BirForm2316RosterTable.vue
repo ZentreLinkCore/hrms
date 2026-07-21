@@ -73,7 +73,7 @@
             <!-- Taxable Income -->
             <td class="p-3 text-right">
               <span class="text-xs font-mono font-bold text-slate-750 dark:text-slate-300">
-                {{ formatCurrency(emp.taxbasicsalary) }}
+                {{ formatCurrency(emp.totaltaxcompincome ?? emp.taxbasicsalary) }}
               </span>
             </td>
 

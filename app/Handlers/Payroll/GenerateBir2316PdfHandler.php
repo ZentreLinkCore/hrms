@@ -229,7 +229,7 @@ class GenerateBir2316PdfHandler extends Handler
             $x = $leftPct !== null
                 ? ($leftPct / 100) * $pageW
                 : $pageW - (($rightPct + $widthPct) / 100) * $pageW;
-            $y = ($topPct / 100) * $pageH;
+            $y = (($topPct - 0.70) / 100) * $pageH;
 
             $text = number_format($value, 2);
             [$text, $size] = $fitText($text, $w - 1.6, 'Helvetica', $bold ? 'B' : '', 7.5);
@@ -259,6 +259,12 @@ class GenerateBir2316PdfHandler extends Handler
         // ---- Field 1: Calendar Year ---- (4 equal digit cells, no separators)
         $drawDigitCells(9.872, 1.724, [21.695, 24.576, 27.531, 30.485], (string) $data['year']);
 
+        // ---- Field 2: For the Period From (MM/DD) To (MM/DD) ----
+        $sdateStr = !empty($data['sdate']) ? date('md', strtotime($data['sdate'])) : '0101';
+        $edateStr = !empty($data['edate']) ? date('md', strtotime($data['edate'])) : '1231';
+        $drawDigitCells(9.872, 1.724, [64.500, 67.000, 70.500, 73.000], $sdateStr);
+        $drawDigitCells(9.872, 1.724, [85.500, 88.000, 91.500, 94.000], $edateStr);
+
         // ---- Part I — Employee Information ----
         $drawTin(13.85, 1.15, $employee['tin_no'] ?? '');
         $drawField(16.0, 8.5, null, 32.5, 1.7, $employee['fullname'] ?? '', true);
@@ -282,13 +288,15 @@ class GenerateBir2316PdfHandler extends Handler
         // normally does when writing the number as +63 9XX XXX XXXX) fits it exactly with no
         // data loss, instead of a flat right-truncation dropping a real digit.
         $contactDigits = preg_replace('/\D/', '', $employee['contact_number'] ?? '');
-        if (strlen($contactDigits) > 10 && str_starts_with($contactDigits, '0')) {
-            $contactDigits = substr($contactDigits, 1);
+        if (str_starts_with($contactDigits, '639')) {
+            $contactDigits = '0' . substr($contactDigits, 2);
+        } elseif (strlen($contactDigits) === 10 && str_starts_with($contactDigits, '9')) {
+            $contactDigits = '0' . $contactDigits;
         }
         $drawDigitCells(
-            26.066,
-            2.749,
-            [30.451, 32.558, 34.690, 36.918, 39.002, 40.989, 43.048, 45.082, 47.214, 49.492],
+            27.250,
+            1.594,
+            [28.350, 30.451, 32.558, 34.690, 36.918, 39.002, 40.989, 43.048, 45.082, 47.214, 49.492],
             $contactDigits
         );
 
@@ -307,32 +315,35 @@ class GenerateBir2316PdfHandler extends Handler
         }
 
         // ---- Part IV-A — Non-Taxable/Exempt Compensation Income (right column) ----
-        $drawAmount(25.85, null, 8.7, 16, $data['max90k']);
-        $drawAmount(28.15, null, 8.7, 16, $data['deminimis']);
-        $drawAmount(30.15, null, 8.7, 16, $data['gov_contri']);
-        $drawAmount(32.1, null, 8.7, 16, $data['nontaxsof']);
-        $drawAmount(34.15, null, 8.7, 16, $data['nontaxincome'], true); // Item 38: Total Non-Taxable
+        $drawAmount(26.375, null, 8.7, 16, $data['max90k']);              // Item 34: 13th Month & Other Benefits (Exempt, max 90k)
+        $drawAmount(28.417, null, 8.7, 16, $data['deminimis']);           // Item 35: De Minimis Benefits
+        $drawAmount(30.500, null, 8.7, 16, $data['gov_contri']);          // Item 36: SSS, GSIS, PHIC & Pag-IBIG Contributions
+        $drawAmount(32.542, null, 8.7, 16, $data['nontaxsof']);            // Item 37: Salaries and Other Forms of Compensation (Exempt)
+        $drawAmount(34.625, null, 8.7, 16, $data['nontaxincome'], true);  // Item 38: Total Non-Taxable/Exempt Compensation Income
 
-        // ---- Part IV-A Summary (left column of the right panel) ----
+        // ---- Part IV-B — Taxable Compensation Income (right column) ----
+        $drawAmount(38.625, null, 8.7, 16, $data['taxbasicsalary']);       // Item 39: Basic Salary (Taxable Regular)
+        $drawAmount(60.750, null, 8.7, 16, $data['excess90k']);             // Item 48: Taxable 13th Month Benefits (Excess over 90k)
+        $drawAmount(64.917, null, 8.7, 16, $data['taxsof']);                // Item 50: Overtime Pay / Other Taxable Compensation
+        $drawAmount(72.083, null, 8.7, 16, $data['totaltaxcompincome'], true); // Item 52: Total Taxable Compensation Income
+
+        // ---- Part IV Summary (left column of the right panel) ----
         $prevTaxIncome = $prev['prev_taxincome'] ?? 0;
         $prevWtax      = $prev['prev_wtax'] ?? 0;
 
-        $drawAmount(55.15, 34.7, null, 14.6, $data['gross_amount']);                    // 19
-        $drawAmount(57.15, 34.7, null, 14.6, $data['nontaxincome']);                     // 20
-        $drawAmount(59.15, 34.7, null, 14.6, $data['taxbasicsalary'], true);             // 21
-        $drawAmount(61.15, 34.7, null, 14.6, $prevTaxIncome);                            // 22
-        $drawAmount(63.3, 34.7, null, 14.6, $data['totaltaxcompincome'], true);          // 23
-        $drawAmount(65.35, 34.7, null, 14.6, $data['tax_due'], true);                    // 24
-        // Item 27 (5% Tax Credit / PERA Act of 2008) has no data source anywhere in the payroll
-        // pipeline yet, so it's always 0 — meaning Item 28 ("Sum of Items 26 and 27") always
-        // equals Item 26 exactly for now. Compute it as such rather than reusing raw `wtax`,
-        // which silently dropped the previous employer's withheld tax whenever one exists.
+        $grossCompensationPresent = round(($data['nontaxincome'] ?? 0) + ($data['totaltaxcompincome'] ?? 0), 2);
+        $drawAmount(55.500, 34.7, null, 14.6, $grossCompensationPresent);                 // 19: Gross Compensation Income (Sum of Items 38 and 52)
+        $drawAmount(57.583, 34.7, null, 14.6, $data['nontaxincome']);                     // 20: Total Non-Taxable
+        $drawAmount(59.667, 34.7, null, 14.6, $data['totaltaxcompincome'], true);         // 21: Taxable Compensation Present Employer (From Item 52)
+        $drawAmount(61.750, 34.7, null, 14.6, $prevTaxIncome);                            // 22: Taxable Compensation Previous Employer
+        $drawAmount(63.792, 34.7, null, 14.6, $data['totaltaxcompincome'] + $prevTaxIncome, true); // 23: Gross Taxable Compensation Income (Item 21 + 22)
+        $drawAmount(65.833, 34.7, null, 14.6, $data['tax_due'], true);                    // 24: Tax Due
         $totalTaxesWithheldAdjusted = $data['wtax'] + $prevWtax;
 
-        $drawAmount(67.3, 34.7, null, 14.6, $data['wtax']);                              // 25A
-        $drawAmount(69.35, 34.7, null, 14.6, $prevWtax);                                 // 25B
-        $drawAmount(71.35, 34.7, null, 14.6, $totalTaxesWithheldAdjusted, true);         // 26
-        $drawAmount(75.35, 34.7, null, 14.6, $totalTaxesWithheldAdjusted, true);         // 28
+        $drawAmount(67.917, 34.7, null, 14.6, $data['wtax']);                              // 25A: Present Employer Tax Withheld
+        $drawAmount(70.042, 34.7, null, 14.6, $prevWtax);                                 // 25B: Previous Employer Tax Withheld
+        $drawAmount(72.167, 34.7, null, 14.6, $totalTaxesWithheldAdjusted, true);         // 26: Total Tax Withheld
+        $drawAmount(76.333, 34.7, null, 14.6, $totalTaxesWithheldAdjusted, true);         // 28: Total Taxes Withheld
 
         return $pdf->Output('S');
     }
