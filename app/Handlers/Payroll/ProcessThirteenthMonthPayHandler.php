@@ -3,6 +3,7 @@
 namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
+use App\Actions\Payroll\ComputeDailyRateAction;
 use App\Models\AccountDetailVW;
 use App\Models\ThirteenthMonthPeriod;
 use App\Models\PayrollRun;
@@ -142,9 +143,9 @@ class ProcessThirteenthMonthPayHandler extends Handler
                 $deductionSum = $yearDeductionSums->get($employee->id);
 
                 $salary = $job ? (float) $job->salary : 0.00;
-                $daysMonth = ($job && !empty($job->daysmonth)) ? (float) $job->daysmonth : 26.0833;
-                $dailyRate = $salary > 0 && $daysMonth > 0 ? round($salary / $daysMonth, 4) : 0.00;
-                $hourlyRate = round($dailyRate / 8, 4);
+                $rates = ComputeDailyRateAction::execute($salary, $job->daysmonth ?? null);
+                $dailyRate = $rates['daily'];
+                $hourlyRate = $rates['hourly'];
 
                 $hire_date = $job ? $job->hdate : null;
 

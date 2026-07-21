@@ -4,8 +4,8 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Queries\tk\GetCalendarScheduleQuery;
-use App\Queries\tk\GetCalendarScheduleStatsQuery;
+use App\Queries\Shift\GetCalendarScheduleQuery;
+use App\Queries\Shift\GetCalendarScheduleStatsQuery;
 use Exception;
 
 class CalendarScheduleController extends Controller

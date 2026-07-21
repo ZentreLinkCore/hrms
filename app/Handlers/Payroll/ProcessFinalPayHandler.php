@@ -4,8 +4,9 @@ namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
 use App\Actions\Payroll\ComputeWithholdingTaxAction;
+use App\Actions\Payroll\ComputeDailyRateAction;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
-use App\Queries\hr\GetClearanceAccountabilitiesQuery;
+use App\Queries\Separation\GetClearanceAccountabilitiesQuery;
 use App\Models\AccountDetailVW;
 use App\Models\AccountLeave;
 use App\Models\AppLeave;
@@ -190,11 +191,10 @@ class ProcessFinalPayHandler extends Handler
                 }
 
                 // --- Rate resolution ---
-                $daysMonth  = !empty($job->daysmonth) ? (float) $job->daysmonth : 26.0833;
                 $dailyRate  = $employee->audit_daily_rate
                     ? (float) $employee->audit_daily_rate
-                    : round($salary / $daysMonth, 4);
-                $hourlyRate = round($dailyRate / 8, 4);
+                    : ComputeDailyRateAction::execute($salary, $job->daysmonth ?? null)['daily'];
+                $hourlyRate = ComputeDailyRateAction::hourlyFromDaily($dailyRate);
 
                 // --- Attendance (final cutoff) ---
                 $worked_hrs   = (float) $summary->worked_hrs;

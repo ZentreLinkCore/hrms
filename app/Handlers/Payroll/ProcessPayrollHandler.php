@@ -4,6 +4,7 @@ namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
 use App\Actions\Payroll\ComputeWithholdingTaxAction;
+use App\Actions\Payroll\ComputeDailyRateAction;
 use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
 use App\Models\PayrollRun;
@@ -132,9 +133,9 @@ class ProcessPayrollHandler extends Handler
 
                 // 1. Rate Resolution
                 $salary = (float) $job->salary;
-                $daysMonth = !empty($job->daysmonth) ? (float) $job->daysmonth : 26.0833;
-                $dailyRate = round($salary / $daysMonth, 4);
-                $hourlyRate = round($dailyRate / 8, 4);
+                $rates = ComputeDailyRateAction::execute($salary, $job->daysmonth ?? null);
+                $dailyRate = $rates['daily'];
+                $hourlyRate = $rates['hourly'];
 
                 $reg_hrs = (float) $summary->reg_hrs;
                 $worked_hrs = (float) $summary->worked_hrs;

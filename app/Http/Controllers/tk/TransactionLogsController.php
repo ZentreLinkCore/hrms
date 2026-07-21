@@ -4,7 +4,7 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Queries\tk\GetTransactionLogsQuery;
+use App\Queries\TransactionLog\GetTransactionLogsQuery;
 use Exception;
 
 class TransactionLogsController extends Controller

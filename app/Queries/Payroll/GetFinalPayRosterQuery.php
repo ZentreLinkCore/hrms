@@ -3,7 +3,7 @@
 namespace App\Queries\Payroll;
 
 use App\Queries\Query;
-use App\Queries\hr\GetClearanceAccountabilitiesQuery;
+use App\Queries\Separation\GetClearanceAccountabilitiesQuery;
 use App\Models\AccountDetailVW;
 use App\Models\PayPeriod;
 use App\Models\PayrollRun;

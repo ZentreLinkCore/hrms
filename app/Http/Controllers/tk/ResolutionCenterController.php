@@ -4,12 +4,12 @@ namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Queries\tk\GetExceptionsQuery;
-use App\Queries\tk\GetDisputesQuery;
-use App\Queries\tk\GetResolutionStatisticsQuery;
-use App\Handlers\tk\ResolveExceptionHandler;
-use App\Handlers\tk\ProcessDisputeHandler;
-use App\Handlers\tk\RunAutoAuditScanHandler;
+use App\Queries\Timesheet\GetExceptionsQuery;
+use App\Queries\Timesheet\GetDisputesQuery;
+use App\Queries\Timesheet\GetResolutionStatisticsQuery;
+use App\Handlers\Timesheet\ResolveExceptionHandler;
+use App\Handlers\Timesheet\ProcessDisputeHandler;
+use App\Handlers\Timesheet\RunAutoAuditScanHandler;
 use Exception;
 
 class ResolutionCenterController extends Controller

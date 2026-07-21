@@ -4,6 +4,8 @@ namespace App\Handlers\Timesheet;
 
 use Carbon\Carbon;
 use App\Handlers\Handler;
+use App\Actions\Timesheet\ComputeHoursDurationAction;
+use App\Actions\Timesheet\ComputeNightPremiumAction;
 use App\Queries\Leave\HandleLeavesQuery;
 use App\Queries\Holiday\HandleHolidayQuery;
 use App\Handlers\Shift\HandleShiftSchedule;
@@ -420,7 +422,7 @@ class HandleTimesheet extends Handler
                 } else {
                     $npftime = Carbon::parse("{$dateout} 06:00:00")->addDay();
                 }
-                $npHours  = self::calculateNightPremium($stimeObj, $ftimeObj, $datetimein, $datetimeout, $npstime, $npftime);
+                $npHours  = ComputeNightPremiumAction::execute($stimeObj, $ftimeObj, $datetimein, $datetimeout, $npstime, $npftime);
 
                 // Overtime plan
                 if (!empty($data['overtime'][$date]) && $data['overtime'][$date]['status'] === 1) {                    
@@ -432,7 +434,7 @@ class HandleTimesheet extends Handler
                     if ($npstime->lt($otEtime)) {
                         $stimeObj = $otStime;
                         $ftimeObj = $otEtime;
-                        $npOTHrs = self::calculateNightPremium($stimeObj, $ftimeObj, $otStime, $otEtime, $npstime, $npftime);
+                        $npOTHrs = ComputeNightPremiumAction::execute($stimeObj, $ftimeObj, $otStime, $otEtime, $npstime, $npftime);
                     }
                 }
                 
@@ -463,37 +465,9 @@ class HandleTimesheet extends Handler
     |--------------------------------------------------------------------------
     */
 
-    private static function calculateNightPremium(Carbon $stime, Carbon $ftime, Carbon $timein, Carbon $timeout, Carbon $npstime, Carbon $npftime)
-    {
-        $nphrs = '-';
-
-        // Determine the latest start among nap, shift and actual timein
-        $start = $npstime;
-        if ($stime->gt($start))   $start = $stime;
-        if ($timein->gt($start))  $start = $timein;
-
-        // Determine the earliest end among nap, shift and actual timeout
-        $end = $npftime;
-        if ($ftime->lt($end))     $end = $ftime;
-        if ($timeout->lt($end))   $end = $timeout;
-
-        // Only calculate if there is a positive overlap
-        if ($start->lt($end)) {
-            $nphrs = self::calculateHrs($start, $end);
-        }
-        
-        return $nphrs;
-    }
-
     private static function calculateHrs($time1, $time2)
     {
-        $totalMinutes = $time1->diffInMinutes($time2);
-        if ($totalMinutes <= 0) return '-';
-
-        return [
-            'hhmm' => sprintf('%02d:%02d', floor($totalMinutes / 60), $totalMinutes % 60),
-            'hrs'  => number_format($totalMinutes / 60, 2),
-        ];
+        return ComputeHoursDurationAction::execute($time1, $time2);
     }
 
     private static function convertDecimalToHrs($decimalHours)

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\hr;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\BiometricDevice;
-use App\Queries\hr\GetBiometricDeviceQuery;
+use App\Queries\Biometric\GetBiometricDeviceQuery;
 
 class DeviceManagementController extends Controller
 {
