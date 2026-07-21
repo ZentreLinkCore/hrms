@@ -12,6 +12,7 @@ use App\Queries\Payroll\GetBir2316RosterQuery;
 use App\Queries\Payroll\GetBir2316CertificateQuery;
 use App\Handlers\Payroll\ReleasePayslipsHandler;
 use App\Handlers\Payroll\GenerateBir2316PdfHandler;
+use App\Queries\Payroll\GetYtdReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -106,6 +107,16 @@ class PayrollReportsController extends Controller
             return response($pdfContent, 200)
                 ->header('Content-Type', 'application/pdf')
                 ->header('Content-Disposition', 'inline; filename="bir_2316.pdf"');
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function ytdReport(Request $request)
+    {
+        try {
+            $data = GetYtdReportQuery::execute($request->all());
+            return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
