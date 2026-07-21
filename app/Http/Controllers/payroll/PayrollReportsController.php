@@ -13,6 +13,8 @@ use App\Queries\Payroll\GetBir2316CertificateQuery;
 use App\Handlers\Payroll\ReleasePayslipsHandler;
 use App\Handlers\Payroll\GenerateBir2316PdfHandler;
 use App\Queries\Payroll\GetYtdReportQuery;
+use App\Queries\Payroll\GetAlphalistSchedule1Query;
+use App\Queries\Payroll\GetAlphalistSchedule2Query;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -116,6 +118,26 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetYtdReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function alphalistSchedule1(Request $request)
+    {
+        try {
+            $data = GetAlphalistSchedule1Query::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    public function alphalistSchedule2(Request $request)
+    {
+        try {
+            $data = GetAlphalistSchedule2Query::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

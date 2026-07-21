@@ -75,6 +75,7 @@ class Account extends Authenticatable
         'iscorp',
         'status',
         'role_access',
+        'is_mwe',
     ];
 
     /**
@@ -108,6 +109,7 @@ class Account extends Authenticatable
             'addr_flag' => 'integer',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_mwe' => 'integer',
         ];
     }
 
