@@ -209,7 +209,8 @@ export function usePayrollClosing() {
 
   async function fetchPeriodsList(year?: string) {
     try {
-      const res = await apiRequest.getPeriodsList(year, { cycle: activeTab.value });
+      const targetYear = (activeTab.value === '13th' || activeTab.value === 'year_end') ? undefined : year;
+      const res = await apiRequest.getPeriodsList(targetYear, { cycle: activeTab.value });
       periodsList.value = res.periods || [];
       availableYears.value = res.years || [];
       activeYear.value = res.year || res.selected_year || year || '';

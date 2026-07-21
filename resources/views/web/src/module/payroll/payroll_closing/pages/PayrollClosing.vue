@@ -128,6 +128,7 @@
         :periods="closingStore.periodsList.value"
         :years="closingStore.availableYears.value"
         :active-year="closingStore.activeYear.value"
+        :cycle="closingStore.activeTab.value"
         @select-period="onPeriodChanged"
         @change-year="onYearChanged"
       />

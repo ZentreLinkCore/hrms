@@ -49,14 +49,9 @@ class GetYearEndRosterQuery extends Query
             ]
         );
 
-        // Gate: check if ALL timekeeping periods for this year are locked (tk_process_status = 1)
-        $totalPeriods = PayPeriod::where('year_end', $year)->count();
-        $lockedPeriods = PayPeriod::where('year_end', $year)
-            ->where('tk_process_status', 1)
-            ->count();
-        $tk_closed = $totalPeriods > 0 && $totalPeriods === $lockedPeriods;
-
-        // Gate: check if year-end payroll period has been locked (pay_process_status = 1)
+        // Gates: Year-End tax annualization has no timekeeping dependencies (always closed)
+        // and payroll must not be already locked (pay_process_status = 1)
+        $tk_closed = true;
         $pay_processed = (int) $payPeriod->pay_process_status === 1;
 
         // 3. Fetch active employees

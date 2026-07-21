@@ -10,8 +10,8 @@
       </div>
       <!-- Right Side Controls -->
       <div class="flex items-center gap-2.5">
-        <!-- Year Select dropdown (only show when Periods tab is active) -->
-        <div v-if="activeTab === 'periods' && years.length > 0" class="flex items-center gap-1.5">
+        <!-- Year Select dropdown (only show when Periods tab is active for regular cycle) -->
+        <div v-if="activeTab === 'periods' && cycle === 'regular' && years.length > 0" class="flex items-center gap-1.5">
           <span class="text-[10px] font-black uppercase text-slate-450 dark:text-slate-500">Year:</span>
           <select 
             v-model="selectedYear" 
@@ -209,6 +209,10 @@ const props = defineProps({
     type: String,
     required: true,
     default: ''
+  },
+  cycle: {
+    type: String,
+    default: 'regular'
   }
 });
 

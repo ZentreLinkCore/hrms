@@ -136,6 +136,7 @@ class ProcessYearEndHandler extends Handler
         $processed = 0;
 
         DB::transaction(function () use (
+            $payPeriod,
             $employees,
             $ytdAggregates,
             $decAggregates,

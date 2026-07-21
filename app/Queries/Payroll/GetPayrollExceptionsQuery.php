@@ -35,6 +35,20 @@ class GetPayrollExceptionsQuery extends Query
             }
             $periodId = $payPeriod->id;
             $tk_process_status = 1; // Always closed for 13th month
+        } elseif ($cycle === 'year_end') {
+            $year = date('Y');
+            if (!empty($params['from'])) {
+                $year = \Carbon\Carbon::parse($params['from'])->year;
+            } elseif (!empty($params['year'])) {
+                $year = (int)$params['year'];
+            }
+
+            $payPeriod = \App\Models\YearEndPeriod::where('year', $year)->first();
+            if (!$payPeriod) {
+                return [];
+            }
+            $periodId = $payPeriod->id;
+            $tk_process_status = 1; // Always closed for Year End
         } else {
             $cutoff = HandlePayPeriodQuery::handlePeriod($params);
             if (!is_array($cutoff) || empty($cutoff['id'])) {
@@ -45,7 +59,7 @@ class GetPayrollExceptionsQuery extends Query
         }
         
         // Add support for UI review simulation
-        if (isset($params['tk_open']) && ($params['tk_open'] === 'true' || $params['tk_open'] === true) && $cycle !== '13th') {
+        if (isset($params['tk_open']) && ($params['tk_open'] === 'true' || $params['tk_open'] === true) && !in_array($cycle, ['13th', 'year_end'])) {
             $tk_process_status = 0;
         }
 
@@ -103,8 +117,10 @@ class GetPayrollExceptionsQuery extends Query
                     'issue_type' => 'Unprocessed',
                     'description' => $cycle === '13th'
                         ? '13th Month Pay calculations not yet processed for this year.'
-                        : 'Calculations not yet processed for this cutoff.',
-                    'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : '/payroll/regular-cycle'
+                        : ($cycle === 'year_end'
+                            ? 'Year-End Tax Annualization calculations not yet processed for this year.'
+                            : 'Calculations not yet processed for this cutoff.'),
+                    'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : ($cycle === 'year_end' ? '/payroll/year-end' : '/payroll/regular-cycle')
                 ];
             }
 
@@ -116,8 +132,8 @@ class GetPayrollExceptionsQuery extends Query
                     'position' => $emp->position ?? 'N/A',
                     'unit' => $emp->unit ?? 'General',
                     'issue_type' => 'No Rate',
-                    'description' => $cycle === '13th'
-                        ? 'Employee has no basic salary rate configured to compute 13th month basics.'
+                    'description' => in_array($cycle, ['13th', 'year_end'])
+                        ? 'Employee has no basic salary rate configured to compute annual basics.'
                         : 'Employee has worked hours but has no basic salary rate configured.',
                     'resolve_link' => '/payroll/pay-groups'
                 ];
@@ -131,10 +147,10 @@ class GetPayrollExceptionsQuery extends Query
                     'position' => $detail->position ?? 'N/A',
                     'unit' => $detail->unit ?? 'General',
                     'issue_type' => 'Negative Net',
-                    'description' => $cycle === '13th'
+                    'description' => in_array($cycle, ['13th', 'year_end'])
                         ? 'Anomalous net pay output detected (₱' . number_format($detail->net_pay, 2) . ').'
                         : 'Anomalous net pay output detected (₱' . number_format($detail->net_pay, 2) . ') due to excess deductions.',
-                    'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : '/payroll/regular-cycle'
+                    'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : ($cycle === 'year_end' ? '/payroll/year-end' : '/payroll/regular-cycle')
                 ];
             }
         }

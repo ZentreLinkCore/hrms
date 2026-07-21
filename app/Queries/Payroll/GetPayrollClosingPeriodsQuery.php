@@ -98,10 +98,9 @@ class GetPayrollClosingPeriodsQuery extends Query
                 }
             }
 
-            // 13th-month periods are annual (one per year), so the history listing shows ALL years.
-            // Only scope to a single year when closing (needs the active cutoff) or when the user
-            // explicitly picks a year from the dropdown.
-            if (($forClosing || $explicitYear) && $year) {
+            // 13th-month periods are annual (one per year). Return all periods for history,
+            // only filtering by year when explicitly selected.
+            if ($explicitYear && $year) {
                 $periodsQuery->where('year', $year);
             }
 
@@ -160,7 +159,7 @@ class GetPayrollClosingPeriodsQuery extends Query
                 $periodsQuery->where('pay_process_status_yearend', 0);
             }
 
-            if ($year) {
+            if ($explicitYear && $year) {
                 $periodsQuery->where('year', $year);
             }
 
