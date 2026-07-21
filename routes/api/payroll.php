@@ -100,6 +100,7 @@ Route::get('/payroll-reports/payslip/roster', [PayrollReportsController::class, 
 Route::get('/payroll-reports/payslip/detail', [PayrollReportsController::class, 'payslip']);
 Route::post('/payroll-reports/payslip/release', [PayrollReportsController::class, 'releasePayslips']);
 Route::get('/payroll-reports/13th-month-pro-rate', [PayrollReportsController::class, 'thirteenthMonthProRate']);
+Route::get('/payroll-reports/ytd', [PayrollReportsController::class, 'ytdReport']);
 
 // BIR Form 2316 (Certificate of Compensation Payment/Tax Withheld)
 Route::get('/payroll-reports/bir-2316/roster', [PayrollReportsController::class, 'bir2316Roster']);
