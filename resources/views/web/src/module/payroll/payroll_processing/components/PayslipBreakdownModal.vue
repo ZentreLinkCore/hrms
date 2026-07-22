@@ -65,7 +65,7 @@
               <div class="flex justify-between items-center text-[11px]">
                 <span class="text-slate-400 font-medium">
                   Raise increment ({{ formatCurrency(midPeriod.new_salary) }}/mo)
-                  <span class="text-slate-350">— {{ midPeriod.days_after }} day(s) → Retro</span>
+                  <span class="text-slate-350">— {{ midPeriod.days_after }} day(s) → {{ midPeriod.deferred_to_retro_cycle ? 'Retro cycle (separate)' : 'Retro' }}</span>
                 </span>
                 <span class="font-mono font-bold text-amber-600 dark:text-amber-400">{{ formatCurrency(midPeriod.retro_increment) }}</span>
               </div>

@@ -5,6 +5,7 @@ namespace App\Handlers\Payroll;
 use App\Handlers\Handler;
 use App\Actions\Payroll\ComputeWithholdingTaxAction;
 use App\Actions\Payroll\ComputeDailyRateAction;
+use App\Actions\Payroll\ComputeMidPeriodRaiseAction;
 use App\Models\AccountDetailVW;
 use App\Models\SalaryHistory;
 use App\Models\TimesheetSummary;
@@ -14,7 +15,6 @@ use App\Models\PayPeriod;
 use App\Models\TransLog;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Support\PayrollPolicy;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Exception;
@@ -258,78 +258,39 @@ class ProcessPayrollHandler extends Handler
                 }
 
                 if ($midPeriodRaise && $midOldSalary !== null && $midOldSalary != $midNewSalary) {
-                    // Resolve both rates through the single source of truth so the split
-                    // rates match the OT/ND/holiday rates used elsewhere in this run.
-                    $oldRates = ComputeDailyRateAction::execute($midOldSalary, $job->daysmonth ?? null);
-                    $newRates = ComputeDailyRateAction::execute($midNewSalary, $job->daysmonth ?? null);
+                    // Delegate the split math to the shared Action so the regular run
+                    // (here) and the Retro Active roster agree to the centavo.
+                    $mid = ComputeMidPeriodRaiseAction::execute([
+                        'employee_id'    => $employee->id,
+                        'period_id'      => $periodId,
+                        'old_salary'     => $midOldSalary,
+                        'new_salary'     => $midNewSalary,
+                        'effective_date' => $midPeriodRaise->effective_date,
+                        'period_start'   => $periodStart,
+                        'period_end'     => $periodEnd,
+                        'days_month'     => $job->daysmonth ?? null,
+                        'is_attendance'  => $job->basicpay == 1,
+                    ]);
 
-                    if ($job->basicpay == 1) {
-                        // Attendance-based: split actual worked hours at the effectivity
-                        // date (leaves/holidays are paid separately below).
-                        $workedHrsBefore = (float) DB::table('timesheet')
-                            ->where('idacct', $employee->id)
-                            ->where('idpayperiod', $periodId)
-                            ->whereDate('date', '<', $midPeriodRaise->effective_date)
-                            ->sum('acthrs');
+                    // Basic always pays the OLD rate. The raise increment is only
+                    // injected into THIS run's retro in MERGED mode; in SEPARATE mode
+                    // it is deferred to the Retro Active cycle (see GetRetroActiveRosterQuery).
+                    $basic_pay = $mid['basic_at_old_rate'];
+                    $midRetro  = $isMergedRetro ? $mid['retro_increment'] : 0.0;
 
-                        $workedHrsAfter = (float) DB::table('timesheet')
-                            ->where('idacct', $employee->id)
-                            ->where('idpayperiod', $periodId)
-                            ->whereDate('date', '>=', $midPeriodRaise->effective_date)
-                            ->sum('acthrs');
+                    $mid_period_breakdown = [
+                        'effective_date'          => $midPeriodRaise->effective_date,
+                        'basicpay_mode'           => $mid['basicpay_mode'],
+                        'old_salary'              => $midOldSalary,
+                        'new_salary'              => $midNewSalary,
+                        'days_before'             => $mid['days_before'],
+                        'days_after'              => $mid['days_after'],
+                        'total_days'              => $mid['total_days'],
+                        'basic_at_old_rate'       => $basic_pay,
+                        'retro_increment'         => $mid['retro_increment'],
+                        'deferred_to_retro_cycle' => !$isMergedRetro,
+                    ];
 
-                        // Basic pays ALL worked hours at the OLD rate; the raise
-                        // increment for post-effective hours is surfaced as retro.
-                        $basic_pay = round(($workedHrsBefore + $workedHrsAfter) * $oldRates['hourly'], 2);
-                        $midRetro  = round($workedHrsAfter * ($newRates['hourly'] - $oldRates['hourly']), 2);
-
-                        // Present worked hours as days (÷ 8h) for a consistent
-                        // day-based breakdown across both pay modes.
-                        $mid_period_breakdown = [
-                            'effective_date'    => $midPeriodRaise->effective_date,
-                            'basicpay_mode'     => 'attendance',
-                            'old_salary'        => $midOldSalary,
-                            'new_salary'        => $midNewSalary,
-                            'days_before'       => round($workedHrsBefore / 8, 2),
-                            'days_after'        => round($workedHrsAfter / 8, 2),
-                            'total_days'        => round(($workedHrsBefore + $workedHrsAfter) / 8, 2),
-                            'basic_at_old_rate' => $basic_pay,
-                            'retro_increment'   => $midRetro,
-                        ];
-                    } else {
-                        // Fixed monthly: split the semi-monthly guarantee by the day
-                        // fraction before vs on/after the effectivity date. leave_pay is
-                        // itemized out of basic below, matching the non-raise path.
-                        $eff        = Carbon::parse($midPeriodRaise->effective_date);
-                        $pStart     = Carbon::parse($periodStart);
-                        $pEnd       = Carbon::parse($periodEnd);
-                        $daysBefore = $pStart->diffInDays($eff);       // periodStart .. eff-1
-                        $daysAfter  = $eff->diffInDays($pEnd) + 1;     // eff .. periodEnd inclusive
-                        $totalDays  = max($daysBefore + $daysAfter, 1);
-
-                        $oldSemi = round($midOldSalary / 2, 2);
-                        $newSemi = round($midNewSalary / 2, 2);
-                        // Basic pays the FULL semi-month at the OLD rate; the raise
-                        // increment for the post-effective day fraction goes to retro.
-                        $basic_pay = $oldSemi;
-                        $midRetro  = round(($newSemi - $oldSemi) * ($daysAfter / $totalDays), 2);
-
-                        $mid_period_breakdown = [
-                            'effective_date'    => $midPeriodRaise->effective_date,
-                            'basicpay_mode'     => 'fixed',
-                            'old_salary'        => $midOldSalary,
-                            'new_salary'        => $midNewSalary,
-                            'days_before'       => $daysBefore,
-                            'days_after'        => $daysAfter,
-                            'total_days'        => $totalDays,
-                            'old_semi'          => $oldSemi,
-                            'new_semi'          => $newSemi,
-                            'basic_at_old_rate' => $basic_pay,
-                            'retro_increment'   => $midRetro,
-                        ];
-                    }
-
-                    // Audit trail — basic pays the old rate; the raise increment is retro.
                     $midPeriodCount++;
                     Log::info('[PAYROLL-PROCESS] Mid-period raise applied', [
                         'empid'           => $employee->empid,
@@ -337,9 +298,10 @@ class ProcessPayrollHandler extends Handler
                         'effective_date'  => $midPeriodRaise->effective_date,
                         'old_salary'      => $midOldSalary,
                         'new_salary'      => $midNewSalary,
-                        'basicpay_mode'   => $job->basicpay == 1 ? 'attendance' : 'fixed',
+                        'basicpay_mode'   => $mid['basicpay_mode'],
                         'basic_at_old'    => $basic_pay,
-                        'retro_increment' => $midRetro,
+                        'retro_increment' => $mid['retro_increment'],
+                        'retro_mode'      => $isMergedRetro ? 'merged (in-run)' : 'separate (deferred to retro cycle)',
                     ]);
                 } else if ($job->basicpay == 1 && $reg_hrs > 0) {
                     $basic_pay = round(($worked_hrs / $reg_hrs) * $semiMonthlyBasic, 2);
