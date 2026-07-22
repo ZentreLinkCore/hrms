@@ -96,7 +96,7 @@ class GetRetroActiveRosterQuery extends Query
             // Retrieve regular payroll details actually paid in the raise window
             $pastRegularDetails = PayrollRunDetail::select('payroll_run_detail.*', 'pp.period_start', 'pp.period_end')
                 ->join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
-                ->join('pay_periods as pp', 'payroll_run_detail.idpayperiod', '=', 'pp.id')
+                ->join('payroll_period as pp', 'payroll_run_detail.idpayperiod', '=', 'pp.id')
                 ->where('payroll_run_detail.idacct', $employee->id)
                 ->where('pr.cycle', 'regular')
                 ->where('pp.period_start', '>=', $earliestEffectiveDate)

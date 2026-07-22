@@ -1,3 +1,5 @@
+import http from '@/app/axios/axiosInstance';
+
 export default [
   {
     path: 'payroll/regular-cycle',
@@ -22,7 +24,18 @@ export default [
     path: 'payroll/retro-active',
     name: 'payroll_retro_active',
     component: () => import('@/src/module/payroll/payroll_processing/pages/retro_active/RetroActive.vue'),
-    meta: { title: 'Retro Active' }
+    meta: { title: 'Retro Active' },
+    beforeEnter: async (_to: any, _from: any, next: any) => {
+      try {
+        const response = await http.get('/api/admin/payroll-settings');
+        if (response.data?.map?.retro_pay_mode === 'merged') {
+          return next({ name: 'payroll_regular_cycle' });
+        }
+      } catch (e) {
+        // Fallback to allowing access if check fails
+      }
+      next();
+    }
   },
   {
     path: 'payroll/final-pay',

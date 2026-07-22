@@ -205,6 +205,7 @@ const nightCats = [
 const otherCols = [
   { key: 'service_charge', label: 'Service Charge' },
   { key: 'incentives', label: 'Incentives' },
+  { key: 'retro', label: 'Retro' },
   { key: 'adjustment', label: 'Adjustment' },
 ];
 

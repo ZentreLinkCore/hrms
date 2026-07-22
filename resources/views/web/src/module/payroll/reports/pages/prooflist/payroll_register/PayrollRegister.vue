@@ -204,6 +204,7 @@ const exportToExcel = async () => {
       Object.assign(row, {
         "Service Charge": e.service_charge,
         "Incentives": e.incentives,
+        "Retro": e.retro,
         "Adjustment": e.adjustment,
         "Gross Income": e.gross_pay,
         "SSS": e.sss,

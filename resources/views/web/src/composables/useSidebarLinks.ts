@@ -1,4 +1,5 @@
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import http from '@/app/axios/axiosInstance';
 
 export interface SidebarItem {
   name: string;
@@ -375,6 +376,12 @@ export function useSidebarLinks() {
           ]
         },
         {
+          name: "System Settings",
+          items: [
+            { name: "Payroll Policy Settings", icon: "fas fa-sliders-h", route: "/admin/payroll-settings" },
+          ]
+        },
+        {
           name: "Development",
           items: [
             { name: "Database Migrations", icon: "fas fa-database", route: "/admin/migrations" },
@@ -382,6 +389,29 @@ export function useSidebarLinks() {
         }
       ]
     }
+  });
+
+  async function checkPolicySettings() {
+    try {
+      const res = await http.get('/api/admin/payroll-settings');
+      if (res.data?.map?.retro_pay_mode === 'merged') {
+        const payrollMenu = sidebarLinks.value.payroll?.menu;
+        if (payrollMenu) {
+          const processingSection = payrollMenu.find(s => s.name === 'Payroll Processing');
+          if (processingSection) {
+            processingSection.items = processingSection.items.filter(
+              item => item.route !== '/payroll/retro-active'
+            );
+          }
+        }
+      }
+    } catch (e) {
+      // Fallback: keep default links if network fails
+    }
+  }
+
+  onMounted(() => {
+    checkPolicySettings();
   });
 
   return {
