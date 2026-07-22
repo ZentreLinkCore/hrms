@@ -115,6 +115,10 @@ class GetEmployeePayslipQuery extends Query
             $earnings[] = ['label' => 'Leave Pay', 'amount' => (float)$detail->leave_pay];
         }
 
+        if ((float)$detail->retro > 0) {
+            $earnings[] = ['label' => 'Retro Pay', 'sub' => 'Salary adjustment differential', 'amount' => (float)$detail->retro];
+        }
+
         if ((float)$detail->adjustments > 0) {
             $earnings[] = ['label' => 'Adjustments', 'amount' => (float)$detail->adjustments];
         }

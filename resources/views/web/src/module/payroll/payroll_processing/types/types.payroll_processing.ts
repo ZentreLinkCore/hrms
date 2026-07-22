@@ -37,6 +37,7 @@ export interface PayrollProcessingItem {
   holiday_pay?: number | null;
   leave_pay?: number | null;
   adjustments?: number | null;
+  retro?: number | null;
   gross_pay: number | null;
   
   late_deduction?: number | null;

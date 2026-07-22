@@ -8,7 +8,9 @@ use App\Models\PayPeriod;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
 use App\Models\SalaryHistory;
+use App\Actions\Payroll\ComputeMidPeriodRaiseAction;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Support\PayrollPolicy;
 use Illuminate\Support\Facades\DB;
 
 class GetRetroActiveRosterQuery extends Query
@@ -78,6 +80,16 @@ class GetRetroActiveRosterQuery extends Query
                 ->keyBy('idacct');
         }
 
+        // Separate mode also surfaces MID-PERIOD (straddling) raises — a raise
+        // effective inside the selected period, whose increment the regular run
+        // deferred (paid old rate only). accountjob supplies the basicpay flag so
+        // the shared Action computes the increment identically to the regular run.
+        $isSeparateMode = PayrollPolicy::get('retro_pay_mode', 'separate') !== 'merged';
+        $accountJobs = DB::table('accountjob')
+            ->whereIn('idacct', $employeeIds)
+            ->get()
+            ->keyBy('idacct');
+
         $list = [];
 
         foreach ($activeEmployees as $employee) {
@@ -87,75 +99,133 @@ class GetRetroActiveRosterQuery extends Query
                 ->orderBy('effective_date', 'asc')
                 ->get();
 
-            if ($histories->isEmpty()) {
-                continue; // Not eligible if no history adjustments prior to current period
-            }
-
-            $earliestEffectiveDate = $histories->first()->effective_date;
-
-            // Retrieve regular payroll details actually paid in the raise window
-            $pastRegularDetails = PayrollRunDetail::select('payroll_run_detail.*', 'pp.period_start', 'pp.period_end')
-                ->join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
-                ->join('pay_periods as pp', 'payroll_run_detail.idpayperiod', '=', 'pp.id')
-                ->where('payroll_run_detail.idacct', $employee->id)
-                ->where('pr.cycle', 'regular')
-                ->where('pp.period_start', '>=', $earliestEffectiveDate)
-                ->where('pp.period_start', '<', $periodStart)
-                ->orderBy('pp.period_start', 'asc')
-                ->get();
-
-            if ($pastRegularDetails->isEmpty()) {
-                continue; // No regular cutoffs paid during raise window, so no retro pay owed yet
-            }
-
-            // Retrieve already retro-paid periods to prevent double-paying
-            $alreadyRetroPaidPeriodIds = PayrollRunDetail::join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
-                ->where('payroll_run_detail.idacct', $employee->id)
-                ->where('pr.cycle', 'retro')
-                ->where('pr.idpayperiod', '!=', $periodId) // Exclude current run so we can reprocess
-                ->pluck('payroll_run_detail.idpayperiod')
-                ->toArray();
-
             $breakdown = [];
-            foreach ($pastRegularDetails as $detail) {
-                if (in_array($detail->idpayperiod, $alreadyRetroPaidPeriodIds)) {
-                    continue; // Skip already paid
+
+            // A. Prior-cutoff retro — full cutoffs already paid at the old rate
+            //    within the raise window (period_start on/after the raise).
+            if ($histories->isNotEmpty()) {
+                $earliestEffectiveDate = $histories->first()->effective_date;
+
+                // Retrieve regular payroll details actually paid in the raise window
+                $pastRegularDetails = PayrollRunDetail::select('payroll_run_detail.*', 'pp.period_start', 'pp.period_end')
+                    ->join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
+                    ->join('payroll_period as pp', 'payroll_run_detail.idpayperiod', '=', 'pp.id')
+                    ->where('payroll_run_detail.idacct', $employee->id)
+                    ->where('pr.cycle', 'regular')
+                    ->where('pp.period_start', '>=', $earliestEffectiveDate)
+                    ->where('pp.period_start', '<', $periodStart)
+                    ->orderBy('pp.period_start', 'asc')
+                    ->get();
+
+                // Retrieve already retro-paid periods to prevent double-paying
+                $alreadyRetroPaidPeriodIds = PayrollRunDetail::join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
+                    ->where('payroll_run_detail.idacct', $employee->id)
+                    ->where('pr.cycle', 'retro')
+                    ->where('pr.idpayperiod', '!=', $periodId) // Exclude current run so we can reprocess
+                    ->pluck('payroll_run_detail.idpayperiod')
+                    ->toArray();
+
+                foreach ($pastRegularDetails as $detail) {
+                    if (in_array($detail->idpayperiod, $alreadyRetroPaidPeriodIds)) {
+                        continue; // Skip already paid
+                    }
+
+                    // Find the latest salary adjustment effective for this cutoff
+                    $applicableHistory = $histories->filter(fn($h) => $h->effective_date <= $detail->period_start)->last();
+                    if (!$applicableHistory) {
+                        continue;
+                    }
+
+                    $newSalary = (float) $applicableHistory->amount;
+                    $oldSalary = (float) $detail->salary;
+
+                    if ($newSalary <= $oldSalary) {
+                        continue; // No raise relative to what was paid
+                    }
+
+                    $daysMonth = (float) ($detail->daysmonth ?? $employee->daysmonth ?? 26.0833);
+                    $oldDailyRate = (float) $detail->daily_rate;
+                    $newDailyRate = round($newSalary / $daysMonth, 4);
+                    $rateDiff = round($newDailyRate - $oldDailyRate, 4);
+
+                    $workedDays = (float) $detail->worked_hrs / 8;
+                    $leaveDays = (float) $detail->leave_days;
+                    $daysPaid = $workedDays + $leaveDays;
+
+                    $amountOwed = round($rateDiff * $daysPaid, 2);
+
+                    if ($amountOwed > 0) {
+                        $breakdown[] = [
+                            'period_name' => "{$detail->period_start} to {$detail->period_end}",
+                            'days_paid' => $daysPaid,
+                            'old_daily_rate' => $oldDailyRate,
+                            'new_daily_rate' => $newDailyRate,
+                            'daily_rate_diff' => $rateDiff,
+                            'amount_owed' => $amountOwed,
+                            'idpayperiod' => $detail->idpayperiod
+                        ];
+                    }
                 }
+            }
 
-                // Find the latest salary adjustment effective for this cutoff
-                $applicableHistory = $histories->filter(fn($h) => $h->effective_date <= $detail->period_start)->last();
-                if (!$applicableHistory) {
-                    continue;
-                }
+            // B. Straddling mid-period raise for the SELECTED period (separate mode):
+            //    a raise effective INSIDE [period_start, period_end], whose increment
+            //    the regular run deferred (paid old rate only). Surfaced here so it
+            //    can be processed as its own retro cycle.
+            $straddling = null;
+            if ($isSeparateMode) {
+                $straddling = SalaryHistory::where('idacct', $employee->id)
+                    ->where('status', 1)
+                    ->whereDate('effective_date', '>', $periodStart)
+                    ->whereDate('effective_date', '<=', $activePeriod->period_end)
+                    ->orderBy('effective_date', 'desc')
+                    ->first();
 
-                $newSalary = (float) $applicableHistory->amount;
-                $oldSalary = (float) $detail->salary;
+                if ($straddling) {
+                    // Require the current period's regular run detail (paid at old rate).
+                    $currentRegular = PayrollRunDetail::join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
+                        ->where('payroll_run_detail.idacct', $employee->id)
+                        ->where('pr.cycle', 'regular')
+                        ->where('payroll_run_detail.idpayperiod', $periodId)
+                        ->select('payroll_run_detail.*')
+                        ->first();
 
-                if ($newSalary <= $oldSalary) {
-                    continue; // No raise relative to what was paid
-                }
+                    if ($currentRegular) {
+                        $prev = SalaryHistory::where('idacct', $employee->id)
+                            ->whereDate('effective_date', '<', $straddling->effective_date)
+                            ->orderBy('effective_date', 'desc')
+                            ->first();
+                        $oldSalary = $prev ? (float) $prev->amount : (float) $currentRegular->salary;
+                        $newSalary = (float) $straddling->amount;
 
-                $daysMonth = (float) ($detail->daysmonth ?? $employee->daysmonth ?? 26.0833);
-                $oldDailyRate = (float) $detail->daily_rate;
-                $newDailyRate = round($newSalary / $daysMonth, 4);
-                $rateDiff = round($newDailyRate - $oldDailyRate, 4);
+                        $jobRow = $accountJobs->get($employee->id);
 
-                $workedDays = (float) $detail->worked_hrs / 8;
-                $leaveDays = (float) $detail->leave_days;
-                $daysPaid = $workedDays + $leaveDays;
+                        if ($newSalary > $oldSalary) {
+                            $mid = ComputeMidPeriodRaiseAction::execute([
+                                'employee_id'    => $employee->id,
+                                'period_id'      => $periodId,
+                                'old_salary'     => $oldSalary,
+                                'new_salary'     => $newSalary,
+                                'effective_date' => $straddling->effective_date,
+                                'period_start'   => $activePeriod->period_start,
+                                'period_end'     => $activePeriod->period_end,
+                                'days_month'     => $employee->daysmonth ?? ($jobRow->daysmonth ?? null),
+                                'is_attendance'  => $jobRow ? ((int) $jobRow->basicpay === 1) : false,
+                            ]);
 
-                $amountOwed = round($rateDiff * $daysPaid, 2);
-
-                if ($amountOwed > 0) {
-                    $breakdown[] = [
-                        'period_name' => "{$detail->period_start} to {$detail->period_end}",
-                        'days_paid' => $daysPaid,
-                        'old_daily_rate' => $oldDailyRate,
-                        'new_daily_rate' => $newDailyRate,
-                        'daily_rate_diff' => $rateDiff,
-                        'amount_owed' => $amountOwed,
-                        'idpayperiod' => $detail->idpayperiod
-                    ];
+                            if ($mid['retro_increment'] > 0) {
+                                $breakdown[] = [
+                                    'period_name'     => "{$activePeriod->period_start} to {$activePeriod->period_end} (mid-period, eff {$straddling->effective_date})",
+                                    'days_paid'       => $mid['days_after'],
+                                    'old_daily_rate'  => $mid['old_daily_rate'],
+                                    'new_daily_rate'  => $mid['new_daily_rate'],
+                                    'daily_rate_diff' => round($mid['new_daily_rate'] - $mid['old_daily_rate'], 4),
+                                    'amount_owed'     => $mid['retro_increment'],
+                                    'idpayperiod'     => $periodId,
+                                ];
+                            }
+                        }
+                    }
                 }
             }
 
@@ -184,8 +254,9 @@ class GetRetroActiveRosterQuery extends Query
             $last_processed = $detail ? optional($detail->updated_at)->format('Y-m-d H:i:s') : null;
             $breakdown_data = $detail ? ($detail->breakdown_json ?? $breakdown) : $breakdown;
 
-            // Resolve old rate/new rate for UI displays
-            $latestHistory = $histories->last();
+            // Resolve old rate/new rate for UI displays. Prefer the straddling raise
+            // (mid-period) when present; otherwise the latest prior history.
+            $latestHistory = $straddling ?: $histories->last();
             $newRate = (float) $latestHistory->amount;
 
             $prevHistory = SalaryHistory::where('idacct', $employee->id)

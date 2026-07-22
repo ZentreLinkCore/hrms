@@ -127,6 +127,7 @@ class GetPayrollRegisterQuery extends Query
                 // Other earnings — no dedicated source yet (placeholders / adjustments)
                 'service_charge' => 0.00,
                 'incentives' => 0.00,
+                'retro' => round((float) $detail->retro, 2),
                 'adjustment' => round((float) $detail->adjustments, 2),
 
                 'gross_pay' => round((float) $detail->gross_pay, 2),

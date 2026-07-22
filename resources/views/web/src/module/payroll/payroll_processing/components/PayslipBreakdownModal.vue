@@ -47,6 +47,30 @@
               <span class="text-slate-450 font-medium">Basic Salary (Prorated/Semi-monthly)</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.basic_pay || 0) }}</span>
             </div>
+
+            <!-- Mid-cutoff raise split — only when a raise took effect inside this period.
+                 Basic pays the old rate; the raise increment is surfaced under Retro Pay. -->
+            <div v-if="midPeriod" class="ml-3 pl-3 border-l-2 border-amber-300 dark:border-amber-500/50 space-y-1.5 py-1">
+              <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <i class="mdi mdi-cash-clock text-xs"></i>
+                Mid-Period Rate Change (eff. {{ midPeriod.effective_date }})
+              </div>
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="text-slate-400 font-medium">
+                  Basic at old rate ({{ formatCurrency(midPeriod.old_salary) }}/mo)
+                  <span class="text-slate-350">— {{ midPeriod.total_days }} day(s)</span>
+                </span>
+                <span class="font-mono font-bold text-slate-650 dark:text-slate-300">{{ formatCurrency(midPeriod.basic_at_old_rate) }}</span>
+              </div>
+              <div class="flex justify-between items-center text-[11px]">
+                <span class="text-slate-400 font-medium">
+                  Raise increment ({{ formatCurrency(midPeriod.new_salary) }}/mo)
+                  <span class="text-slate-350">— {{ midPeriod.days_after }} day(s) → {{ midPeriod.deferred_to_retro_cycle ? 'Retro cycle (separate)' : 'Retro' }}</span>
+                </span>
+                <span class="font-mono font-bold text-amber-600 dark:text-amber-400">{{ formatCurrency(midPeriod.retro_increment) }}</span>
+              </div>
+            </div>
+
             <div class="flex justify-between items-center py-1">
               <span class="text-slate-450 font-medium">Overtime Pay (OT)</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.ot_pay || 0) }}</span>
@@ -63,6 +87,26 @@
               <span class="text-slate-450 font-medium">Paid Leaves Pay</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.leave_pay || 0) }}</span>
             </div>
+            <div v-if="(employee.retro || 0) !== 0 || retroBreakdown.length" class="flex justify-between items-center py-1">
+              <span class="text-slate-450 font-medium">Retro Pay</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.retro || 0) }}</span>
+            </div>
+
+            <!-- Merged retro differential per prior cutoff — only in merged mode -->
+            <div v-if="retroBreakdown.length" class="ml-3 pl-3 border-l-2 border-cyan-300 dark:border-cyan-500/50 space-y-1.5 py-1">
+              <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                <i class="mdi mdi-history text-xs"></i>
+                Retro Differential ({{ retroBreakdown.length }} period{{ retroBreakdown.length > 1 ? 's' : '' }})
+              </div>
+              <div v-for="(r, i) in retroBreakdown" :key="i" class="flex justify-between items-center text-[11px]">
+                <span class="text-slate-400 font-medium">
+                  {{ r.period_start }} – {{ r.period_end }}
+                  <span class="text-slate-350">({{ formatCurrency(r.old_daily_rate) }}→{{ formatCurrency(r.new_daily_rate) }}/day × {{ r.days_paid }}d)</span>
+                </span>
+                <span class="font-mono font-bold text-slate-650 dark:text-slate-300">{{ formatCurrency(r.amount_owed) }}</span>
+              </div>
+            </div>
+
             <div class="flex justify-between items-center py-1">
               <span class="text-slate-450 font-medium">Adjustments / Backpay</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.adjustments || 0) }}</span>
@@ -175,10 +219,11 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
 import Modal from "@/src/components/Modal.vue";
 import { formatCurrency } from "@/src/utils/currency";
 
-defineProps({
+const props = defineProps({
   show: {
     type: Boolean,
     required: true,
@@ -192,4 +237,14 @@ defineProps({
 });
 
 defineEmits(["close"]);
+
+// Mid-cutoff raise split — stored as an object when a raise landed inside the
+// period, or an empty array otherwise (guard against the empty-array being truthy).
+const midPeriod = computed(() => {
+  const m = props.employee?.breakdown_json?.mid_period_breakdown;
+  return m && Object.keys(m).length ? m : null;
+});
+
+// Merged retro differential rows for prior cutoffs (empty array when none).
+const retroBreakdown = computed(() => props.employee?.breakdown_json?.retro_breakdown || []);
 </script>

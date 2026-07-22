@@ -186,6 +186,7 @@ class GetPayrollProcessingRosterQuery extends Query
             $holiday_pay = null;
             $leave_pay = null;
             $adjustments = null;
+            $retro = null;
             $gross_pay = null;
             $late_deduction = null;
             $undertime_deduction = null;
@@ -208,6 +209,7 @@ class GetPayrollProcessingRosterQuery extends Query
                 $holiday_pay = (float) $detail->holiday_pay;
                 $leave_pay = (float) $detail->leave_pay;
                 $adjustments = (float) $detail->adjustments;
+                $retro = (float) $detail->retro;
                 $gross_pay = (float) $detail->gross_pay;
 
                 $late_deduction = (float) $detail->late_deduction;
@@ -257,6 +259,7 @@ class GetPayrollProcessingRosterQuery extends Query
                 'holiday_pay'       => $holiday_pay,
                 'leave_pay'         => $leave_pay,
                 'adjustments'       => $adjustments,
+                'retro'             => $retro,
                 'gross_pay'         => $gross_pay,
                 
                 'late_deduction'    => $late_deduction,

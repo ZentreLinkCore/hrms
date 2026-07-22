@@ -39,6 +39,7 @@ export interface PayrollRegisterRow {
 
   service_charge: number;
   incentives: number;
+  retro: number;
   adjustment: number;
 
   gross_pay: number;
