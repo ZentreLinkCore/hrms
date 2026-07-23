@@ -110,18 +110,32 @@ class ProcessPayrollHandler extends Handler
 
         $setupMs = round((microtime(true) - $tSetup) * 1000);
 
-        // ── Merged retro pre-fetch (outside loop for performance) ─────────────
-        // Only executed when retro_pay_mode = 'merged'. We load all active salary
-        // histories whose effective_date is before this period_start, keyed by idacct.
+        // ── Retro pre-fetch (outside loop for performance) ───────────────────
+        // Retro is folded into the regular run when EITHER retro_pay_mode='merged'
+        // (automatic) OR apply_retro is set (the "Process Retro" confirm step used
+        // in separate mode, which defers retro until the officer approves it after
+        // the regular run finishes). Both paths recompute the payslip WITH retro so
+        // withholding tax reflects the higher gross.
         $isMergedRetro = PayrollPolicy::get('retro_pay_mode', 'separate') === 'merged';
+        $applyRetro    = $isMergedRetro || !empty($periodParams['apply_retro']);
         $periodStart   = $cutoff_period['from'] ?? $payPeriod->period_start ?? null;
         $periodEnd     = $cutoff_period['to']   ?? $payPeriod->period_end   ?? null;
 
-        $salaryHistoriesByAcct = collect();
-        $compensatedByAcct     = collect();
-        $separateRetroByAcct   = collect();
-        $priorRegularByAcct    = collect();
-        if ($isMergedRetro && $periodStart) {
+        $salaryHistoriesByAcct      = collect();
+        $compensatedByAcct          = collect();
+        $separateRetroByAcct        = collect();
+        $priorRegularByAcct         = collect();
+
+        // Always check if separate retro cycle has ALREADY been processed for this current period
+        $separateRetroCurrentPeriod = DB::table('payroll_run_detail as prd')
+            ->join('payroll_run as pr', 'pr.id', '=', 'prd.idpayrun')
+            ->whereIn('prd.idacct', $employeeIds)
+            ->where('pr.cycle', 'retro')
+            ->where('pr.idpayperiod', $periodId)
+            ->get(['prd.idacct', 'prd.basic_pay', 'prd.gross_pay'])
+            ->keyBy('idacct');
+
+        if ($applyRetro && $periodStart) {
             $salaryHistoriesByAcct = SalaryHistory::whereIn('idacct', $employeeIds)
                 ->where('status', 1)                         // currently active (new rate)
                 ->whereDate('effective_date', '<', $periodStart)
@@ -182,8 +196,8 @@ class ProcessPayrollHandler extends Handler
 
         DB::transaction(function () use (
             $employees, $summaries, $accountJobs, $run, $periodId, $periodType,
-            $isMergedRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
-            $compensatedByAcct, $separateRetroByAcct, $priorRegularByAcct,
+            $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
+            $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
             &$midPeriodCount, &$retroMergedCount, &$retroMergedTotal
         ) {
@@ -273,10 +287,13 @@ class ProcessPayrollHandler extends Handler
                     ]);
 
                     // Basic always pays the OLD rate. The raise increment is only
-                    // injected into THIS run's retro in MERGED mode; in SEPARATE mode
-                    // it is deferred to the Retro Active cycle (see GetRetroActiveRosterQuery).
+                    // injected into THIS run's retro in MERGED mode or when Retro Active
+                    // has already been processed for this period (or applyRetro is requested).
+                    $processedRetroCurrent = $separateRetroCurrentPeriod->get($employee->id);
+                    $shouldApplyRetro = $applyRetro || !empty($processedRetroCurrent);
+
                     $basic_pay = $mid['basic_at_old_rate'];
-                    $midRetro  = $isMergedRetro ? $mid['retro_increment'] : 0.0;
+                    $midRetro  = $shouldApplyRetro ? $mid['retro_increment'] : 0.0;
 
                     $mid_period_breakdown = [
                         'effective_date'          => $midPeriodRaise->effective_date,
@@ -288,7 +305,7 @@ class ProcessPayrollHandler extends Handler
                         'total_days'              => $mid['total_days'],
                         'basic_at_old_rate'       => $basic_pay,
                         'retro_increment'         => $mid['retro_increment'],
-                        'deferred_to_retro_cycle' => !$isMergedRetro,
+                        'deferred_to_retro_cycle' => !$shouldApplyRetro,
                     ];
 
                     $midPeriodCount++;
@@ -301,7 +318,7 @@ class ProcessPayrollHandler extends Handler
                         'basicpay_mode'   => $mid['basicpay_mode'],
                         'basic_at_old'    => $basic_pay,
                         'retro_increment' => $mid['retro_increment'],
-                        'retro_mode'      => $isMergedRetro ? 'merged (in-run)' : 'separate (deferred to retro cycle)',
+                        'retro_mode'      => $applyRetro ? 'applied in-run' : 'deferred to retro step',
                     ]);
                 } else if ($job->basicpay == 1 && $reg_hrs > 0) {
                     $basic_pay = round(($worked_hrs / $reg_hrs) * $semiMonthlyBasic, 2);
@@ -388,7 +405,7 @@ class ProcessPayrollHandler extends Handler
                 // regular cutoff that was paid at the old rate. The sum goes to its own
                 // $retro_pay earning (not $adjustments) so it flows into gross_pay while
                 // remaining separately queryable.
-                if ($isMergedRetro) {
+                if ($applyRetro) {
                     $histories = $salaryHistoriesByAcct->get($employee->id, collect());
 
                     if ($histories->isNotEmpty()) {
@@ -498,7 +515,10 @@ class ProcessPayrollHandler extends Handler
                 }
 
                 // 11. Withholding Tax (BIR Train Law semi-monthly table)
-                $taxableIncome = $gross_pay - ($sss + $philhealth + $pagibig);
+                // Regular withholding tax is computed on regular earnings excluding retro_pay
+                // so Retro Withholding Tax (10%) can be displayed and tracked separately.
+                $regularGross = round($gross_pay - $retro_pay, 2);
+                $taxableIncome = max(0, $regularGross - ($sss + $philhealth + $pagibig));
                 $withholding_tax = ComputeWithholdingTaxAction::execute(
                     $taxableIncome,
                     $job->internal_revenue === 'Table-Based'
@@ -517,9 +537,11 @@ class ProcessPayrollHandler extends Handler
                 $other_deductions = 0.00;
 
                 // 13. Summary Totals
+                $retro_tax = ($retro_pay > 0 && $shouldApplyRetro) ? floor(($retro_pay * 0.10) * 100) / 100 : 0.00;
+
                 $total_deductions = round(
                     $late_deduction + $undertime_deduction + $absent_deduction +
-                    $sss + $sss_wisp + $philhealth + $pagibig + $withholding_tax + $loans + $other_deductions,
+                    $sss + $sss_wisp + $philhealth + $pagibig + $withholding_tax + $retro_tax + $loans + $other_deductions,
                     2
                 );
                 
@@ -611,7 +633,7 @@ class ProcessPayrollHandler extends Handler
 
                 // After a successful save, mark any retro-compensated periods so they
                 // are excluded from future merged retro calculations (double-pay guard).
-                if ($isMergedRetro && !empty($retro_breakdown)) {
+                if ($applyRetro && !empty($retro_breakdown)) {
                     foreach ($retro_breakdown as $rb) {
                         DB::table('payroll_retro_compensated')->insertOrIgnore([
                             'idacct'      => $employee->id,

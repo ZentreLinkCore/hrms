@@ -49,6 +49,7 @@ export interface PayrollRegisterRow {
   hdmf: number;
   phic: number;
   withholding_tax: number;
+  retro_withholding_tax: number;
 
   hdmf_loan: number;
   sss_loan: number;

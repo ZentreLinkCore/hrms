@@ -181,8 +181,24 @@ class GetPayrollClosingStatusQuery extends Query
             $processedCount = PayrollRunDetail::where('idpayrun', $run->id)->count();
         }
 
-        // 6. Gather exceptions count
+        // 6. Gather exceptions count & pending retro count
         $exceptionsCount = count(GetPayrollExceptionsQuery::execute($params));
+
+        $isSeparateMode = \App\Support\PayrollPolicy::get('retro_pay_mode', 'separate') !== 'merged';
+        $pendingRetroCount = 0;
+        if ($isSeparateMode && $payPeriod) {
+            $retroRun = PayrollRun::where('idpayperiod', $periodId)->where('cycle', 'retro')->first();
+            $retroProcessedIds = $retroRun ? PayrollRunDetail::where('idpayrun', $retroRun->id)->pluck('idacct')->toArray() : [];
+            
+            $activeAccountIds = AccountDetailVW::where('status', 1)->pluck('id');
+            $employeesWithRaise = \App\Models\SalaryHistory::whereIn('idacct', $activeAccountIds)
+                ->where('status', 1)
+                ->where('effective_date', '<=', $payPeriod->period_end)
+                ->pluck('idacct')
+                ->unique();
+                
+            $pendingRetroCount = $employeesWithRaise->reject(fn($id) => in_array($id, $retroProcessedIds))->count();
+        }
 
         return [
             'status' => $payProcessStatus == 1 ? 'Closed' : 'Open',
@@ -190,6 +206,7 @@ class GetPayrollClosingStatusQuery extends Query
             'totalEmployees' => $activeCount,
             'processedCount' => $processedCount,
             'pendingCount' => max(0, $activeCount - $processedCount),
+            'pendingRetroCount' => $pendingRetroCount,
             'exceptionsCount' => $exceptionsCount,
             'totalGross' => $run ? (float) $run->total_gross : 0.00,
             'totalNet' => $run ? (float) $run->total_net : 0.00,
@@ -198,7 +215,7 @@ class GetPayrollClosingStatusQuery extends Query
                 'period_start' => $cutoff['period_start'],
                 'period_end' => $cutoff['period_end'],
                 'tk_process_status' => $tkProcessStatus,
-                'pay_process_status' => $payProcessStatus,
+                'pay_process_status' => $payProcessStatus
             ]
         ];
     }

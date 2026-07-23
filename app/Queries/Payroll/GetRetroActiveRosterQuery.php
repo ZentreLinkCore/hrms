@@ -117,13 +117,22 @@ class GetRetroActiveRosterQuery extends Query
                     ->orderBy('pp.period_start', 'asc')
                     ->get();
 
-                // Retrieve already retro-paid periods to prevent double-paying
+                // Retrieve already retro-paid periods to prevent double-paying —
+                // covers BOTH the separate retro cycle (cycle='retro') and retro
+                // already folded into a regular run via apply_retro (tracked in
+                // payroll_retro_compensated).
                 $alreadyRetroPaidPeriodIds = PayrollRunDetail::join('payroll_run as pr', 'payroll_run_detail.idpayrun', '=', 'pr.id')
                     ->where('payroll_run_detail.idacct', $employee->id)
                     ->where('pr.cycle', 'retro')
                     ->where('pr.idpayperiod', '!=', $periodId) // Exclude current run so we can reprocess
                     ->pluck('payroll_run_detail.idpayperiod')
                     ->toArray();
+
+                $foldedPeriodIds = DB::table('payroll_retro_compensated')
+                    ->where('idacct', $employee->id)
+                    ->pluck('idpayperiod')
+                    ->toArray();
+                $alreadyRetroPaidPeriodIds = array_unique(array_merge($alreadyRetroPaidPeriodIds, $foldedPeriodIds));
 
                 foreach ($pastRegularDetails as $detail) {
                     if (in_array($detail->idpayperiod, $alreadyRetroPaidPeriodIds)) {
@@ -229,8 +238,11 @@ class GetRetroActiveRosterQuery extends Query
                 }
             }
 
-            if (empty($breakdown)) {
-                continue; // All periods in window already retro-paid or no raises active
+            // Check if processed under the current retro cycle run
+            $detail = $currentRunDetails->get($employee->id);
+
+            if (empty($breakdown) && !$detail) {
+                continue; // Skip only if no retro breakdown and not processed in retro cycle
             }
 
             $calculatedGross = array_sum(array_column($breakdown, 'amount_owed'));

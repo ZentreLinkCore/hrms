@@ -1,10 +1,12 @@
 import type { PayrollProcessingItem, PayrollPeriod, PayrollGates } from '../types/types.payroll_processing';
 import { onMounted, ref, watch, computed } from "vue";
 import { usePayrollProcessingApi } from '../api/payroll_processing.api';
+import { useRetroActiveApi } from '../api/retro_active.api';
 import { useDebounce } from "@vueuse/core";
 
 export function usePayrollProcessing() {
   const apiRequest = usePayrollProcessingApi();
+  const retroApi = useRetroActiveApi();
 
   const employees = ref<PayrollProcessingItem[]>([]);
   const isLoading = ref<boolean>(false);
@@ -21,6 +23,8 @@ export function usePayrollProcessing() {
     tk_closed: true,
     pay_processed: false
   });
+
+  const isSeparateMode = ref<boolean>(true);
 
   // Selection
   const selectedEmpIds = ref<(string | number)[]>([]);
@@ -47,6 +51,14 @@ export function usePayrollProcessing() {
   const processingLogs = ref<string[]>([]);
   const processingSuccess = ref<boolean>(false);
 
+  // Pending-retro prompt (separate mode): employees owed a retro differential that
+  // the regular run deferred. Surfaced as a modal after a 100% regular process.
+  const pendingRetro = ref<{ show: boolean; processing: boolean; employees: any[] }>({
+    show: false,
+    processing: false,
+    employees: []
+  });
+
   async function fetchRoster(params = {}) {
     isLoading.value = true;
     currentPage.value = 1;
@@ -72,11 +84,14 @@ export function usePayrollProcessing() {
           new Date(`${sdate}T00:00:00+08:00`),
           new Date(`${edate}T00:00:00+08:00`)
         ];
-        router.push({ query: { from: sdate, to: edate } });
       }
 
       if (res.gates) {
         gates.value = res.gates;
+      }
+
+      if (res.is_separate_mode !== undefined) {
+        isSeparateMode.value = Boolean(res.is_separate_mode);
       }
     } catch (err) {
       console.error("Failed to load payroll processing roster", err);
@@ -89,7 +104,7 @@ export function usePayrollProcessing() {
     try {
       const res = await apiRequest.getPeriodsList();
       // Filter: TK must be closed (1) and payroll must NOT be closed yet (0)
-      periodsList.value = (res.periods || []).filter((p) => p.tk_process_status == 1 && p.pay_process_status == 0);
+      periodsList.value = (res.periods || []).filter((p: any) => p.tk_process_status == 1 && p.pay_process_status == 0);
     } catch (err) {
       console.error("Failed to fetch closed timekeeping periods list", err);
     }
@@ -97,7 +112,19 @@ export function usePayrollProcessing() {
 
   onMounted(async () => {
     await fetchPeriods();
-    // No auto-select or roster fetch — user must pick a period from the dropdown
+    if (periodsList.value.length > 0) {
+      const activePeriod = periodsList.value[0];
+      period.value.id = activePeriod.id;
+      period.value.period_start = activePeriod.period_start;
+      period.value.period_end = activePeriod.period_end;
+      await fetchRoster({
+        idperiod: activePeriod.id,
+        from: activePeriod.period_start,
+        to: activePeriod.period_end
+      });
+    } else {
+      await fetchRoster();
+    }
   });
 
 
@@ -269,6 +296,40 @@ export function usePayrollProcessing() {
 
     // Clear selections
     selectedEmpIds.value = [];
+
+    // After a 100% regular run, detect any retro the run deferred (separate mode).
+    // We only STAGE the result here; the notify modal is shown later, once the
+    // "Payroll Calculation Run" progress modal is closed (avoids stacked modals).
+    // In merged mode the roster returns nothing (already folded), so this is a no-op.
+    try {
+      const retro = await retroApi.getRoster({
+        ...(period.value.id ? { idperiod: period.value.id } : {}),
+        ...(period.value.period_start && period.value.period_end
+          ? { from: period.value.period_start, to: period.value.period_end }
+          : {})
+      });
+      const pendingList = (retro?.employees ?? []).filter(
+        (e: any) => e.payroll_status !== 'Processed' && e.payroll_status !== 'Closed'
+      );
+      pendingRetro.value = {
+        show: false,
+        processing: false,
+        employees: pendingList
+      };
+    } catch (e) {
+      console.error("Failed to detect pending retro", e);
+    }
+  }
+
+  /** Reveal the notify modal if retro is pending — called after the progress modal closes. */
+  function showPendingRetroIfAny() {
+    if (pendingRetro.value.employees.length) {
+      pendingRetro.value.show = true;
+    }
+  }
+
+  function dismissPendingRetro() {
+    pendingRetro.value = { show: false, processing: false, employees: [] };
   }
 
 
@@ -297,6 +358,10 @@ export function usePayrollProcessing() {
     fetchRoster,
     resetFilters,
     processSelectedPayroll,
+    pendingRetro,
+    showPendingRetroIfAny,
+    dismissPendingRetro,
+    isSeparateMode,
     currentPage,
     perPage,
     paginatedEmployees,

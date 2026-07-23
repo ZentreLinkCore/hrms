@@ -18,37 +18,37 @@
               :disabled="eligibleEmployees.length === 0"
               title="Select All Pending Employees" />
           </th>
-          <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-50">
+          <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[200px]">
             Employee
           </th>
-          <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-35">
+          <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[140px]">
             Adjustment Type
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-30">
+          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             Effective Date
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-30">
+          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             Old Rate
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-30">
+          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             New Rate
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-30">
+          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             Periods Owed
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-30">
+          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             Retro Amount
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-27.5">
+          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             Tax (10%)
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-30">
+          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             Net Retro
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-27.5">
+          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             Status
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-27.5">
+          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             Actions
           </th>
         </tr>
@@ -63,14 +63,14 @@
           <!-- Checkbox -->
           <td class="p-3 text-center">
             <input type="checkbox" :value="emp.empid" v-model="localSelectedEmpIds"
-              class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer"
+              class="rounded border-slate-300 dark:border-slate-700 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer"
               :disabled="emp.payroll_status !== 'Pending'" />
           </td>
 
           <!-- Employee Profile -->
           <td class="p-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-555 to-cyan-650 dark:from-cyan-600 dark:to-cyan-755 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 dark:from-cyan-600 dark:to-teal-700 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
                 <img v-if="emp.profile" class="w-full h-full object-cover" :src="emp.profile" alt="" />
                 <span v-else class="tracking-tight select-none">
                   {{ emp.fullname.charAt(0) }}{{ emp.fullname.split(' ')[1]?.charAt(0) || '' }}
@@ -80,10 +80,10 @@
                 <h5 class="text-xs font-black text-slate-900 dark:text-white mb-0.5 truncate leading-tight">
                   {{ emp.fullname }}
                 </h5>
-                <div class="flex items-center gap-1.5 text-[10px] text-slate-455 dark:text-slate-500 font-semibold uppercase tracking-wider">
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">
                   <span class="text-cyan-600 dark:text-cyan-400 font-bold">{{ emp.empid }}</span>
                   <span>•</span>
-                  <span class="truncate max-w-30">{{ emp.position }}</span>
+                  <span class="truncate max-w-[120px]">{{ emp.position }}</span>
                 </div>
               </div>
             </div>
@@ -91,7 +91,7 @@
 
           <!-- Adjustment Type -->
           <td class="p-3 text-left">
-            <span class="text-xs font-bold text-slate-750 dark:text-slate-350">{{ emp.adjustment_type }}</span>
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ emp.adjustment_type }}</span>
           </td>
 
           <!-- Effective Date -->
@@ -128,7 +128,7 @@
           <!-- Withholding Tax -->
           <td class="p-3 text-right">
             <span class="text-xs font-mono font-semibold text-rose-600 dark:text-rose-450">
-              {{ emp.withholding_tax !== null ? `-${formatCurrency(emp.withholding_tax)}` : '—' }}
+              {{ emp.withholding_tax !== null ? `-${formatCurrency(Math.abs(emp.withholding_tax))}` : '—' }}
             </span>
           </td>
 
@@ -165,14 +165,14 @@
                 <i class="mdi text-base" :class="emp.payroll_status === 'Processed' ? 'mdi-refresh' : 'mdi-calculator-variant-outline'"></i>
               </button>
 
-              <!-- View Breakdown -->
+              <!-- View Breakdown (disabled until retro pay is processed) -->
               <button
                 type="button"
                 @click="$emit('viewBreakdown', emp)"
-                title="View Retro Calculation Breakdown"
+                :title="emp.payroll_status === 'Processed' ? 'View Retro Calculation Breakdown' : 'Process retro pay first to view breakdown'"
                 class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400 hover:bg-slate-500/20 transition-colors cursor-pointer"
-                :disabled="emp.affected_periods_count === 0"
-                :class="{ 'opacity-40 cursor-not-allowed': emp.affected_periods_count === 0 }"
+                :disabled="emp.payroll_status !== 'Processed' || emp.affected_periods_count === 0"
+                :class="{ 'opacity-40 cursor-not-allowed': emp.payroll_status !== 'Processed' || emp.affected_periods_count === 0 }"
               >
                 <i class="mdi mdi-receipt-text-outline text-base"></i>
               </button>

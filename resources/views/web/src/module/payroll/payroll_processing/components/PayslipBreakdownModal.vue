@@ -49,7 +49,7 @@
             </div>
 
             <!-- Mid-cutoff raise split — only when a raise took effect inside this period.
-                 Basic pays the old rate; the raise increment is surfaced under Retro Pay. -->
+                 Basic pays the old rate; the raise increment is surfaced under Retro Pay or deferred. -->
             <div v-if="midPeriod" class="ml-3 pl-3 border-l-2 border-amber-300 dark:border-amber-500/50 space-y-1.5 py-1">
               <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 <i class="mdi mdi-cash-clock text-xs"></i>
@@ -63,11 +63,25 @@
                 <span class="font-mono font-bold text-slate-650 dark:text-slate-300">{{ formatCurrency(midPeriod.basic_at_old_rate) }}</span>
               </div>
               <div class="flex justify-between items-center text-[11px]">
-                <span class="text-slate-400 font-medium">
-                  Raise increment ({{ formatCurrency(midPeriod.new_salary) }}/mo)
-                  <span class="text-slate-350">— {{ midPeriod.days_after }} day(s) → {{ midPeriod.deferred_to_retro_cycle ? 'Retro cycle (separate)' : 'Retro' }}</span>
+                <span class="text-slate-400 font-medium flex items-center gap-1">
+                  <span>Raise increment ({{ formatCurrency(midPeriod.new_salary) }}/mo) — {{ midPeriod.days_after }} day(s)</span>
+                  <span v-if="isRetroPending" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-orange-500/10 text-orange-650 dark:text-orange-400 border border-orange-400/20">
+                    Requires Retro Active
+                  </span>
+                  <span v-else class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-650 dark:text-emerald-400 border border-emerald-400/20">
+                    Processed in Retro
+                  </span>
                 </span>
-                <span class="font-mono font-bold text-amber-600 dark:text-amber-400">{{ formatCurrency(midPeriod.retro_increment) }}</span>
+                <span class="font-mono font-bold" :class="isRetroPending ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'">
+                  {{ formatCurrency(midPeriod.retro_increment) }}
+                </span>
+              </div>
+              <!-- Only show the notice box when Retro Active is STILL pending -->
+              <div v-if="isRetroPending" class="p-2 bg-orange-500/10 border border-orange-400/25 rounded-lg text-[10px] text-orange-700 dark:text-orange-300 font-medium flex items-start gap-1.5 mt-1">
+                <i class="mdi mdi-information-outline text-xs mt-0.5 shrink-0"></i>
+                <span>
+                  <strong>Retro Notice:</strong> Basic pay is computed using the old salary for this regular run. Go to the <strong>Retro Active</strong> tab to process the {{ formatCurrency(midPeriod.retro_increment) }} raise adjustment.
+                </span>
               </div>
             </div>
 
@@ -164,6 +178,10 @@
               <span class="text-slate-450 font-medium">Withholding Tax (BIR)</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.withholding_tax || 0) }}</span>
             </div>
+            <div v-if="midPeriod && !isRetroPending" class="flex justify-between items-center py-0.5 text-amber-600 dark:text-amber-400">
+              <span class="font-medium">Retro Withholding Tax (10%)</span>
+              <span class="font-mono font-bold">{{ formatCurrency(retroTax) }}</span>
+            </div>
 
             <div class="h-px bg-slate-100 dark:bg-slate-700/60 my-1"></div>
 
@@ -196,7 +214,9 @@
           </p>
         </div>
         <div class="text-center sm:text-right shrink-0">
-          <span class="text-xs font-bold text-cyan-100 opacity-80 uppercase tracking-widest block mb-0.5">Estimated Net Pay</span>
+          <span class="text-xs font-bold text-cyan-100 opacity-80 uppercase tracking-widest block mb-0.5">
+            Estimated Net Pay
+          </span>
           <span class="text-2xl font-black font-mono tracking-tight leading-none">
             {{ formatCurrency(employee.net_pay || 0) }}
           </span>
@@ -238,13 +258,46 @@ const props = defineProps({
 
 defineEmits(["close"]);
 
-// Mid-cutoff raise split — stored as an object when a raise landed inside the
-// period, or an empty array otherwise (guard against the empty-array being truthy).
+// Safely parse breakdown_json whether it is an object or a JSON string
+const parsedBreakdown = computed(() => {
+  const bj = props.employee?.breakdown_json;
+  if (!bj) return {};
+  if (typeof bj === 'string') {
+    try {
+      return JSON.parse(bj);
+    } catch (e) {
+      return {};
+    }
+  }
+  return bj;
+});
+
+// Mid-cutoff raise split — stored as an object when a raise landed inside the period.
 const midPeriod = computed(() => {
-  const m = props.employee?.breakdown_json?.mid_period_breakdown;
-  return m && Object.keys(m).length ? m : null;
+  const m = parsedBreakdown.value?.mid_period_breakdown;
+  return m && typeof m === 'object' && Object.keys(m).length ? m : null;
 });
 
 // Merged retro differential rows for prior cutoffs (empty array when none).
-const retroBreakdown = computed(() => props.employee?.breakdown_json?.retro_breakdown || []);
+const retroBreakdown = computed(() => parsedBreakdown.value?.retro_breakdown || []);
+
+// Determines if retro active adjustment is STILL pending for this employee.
+// If retro active has already been processed, isRetroPending becomes false.
+const isRetroPending = computed(() => {
+  if (props.employee?.has_pending_retro) return true;
+  if (props.employee?.payroll_status === 'Pending Retro') return true;
+  return false;
+});
+
+const retroTax = computed(() => {
+  const retroAmount = Number(props.employee?.retro || midPeriod.value?.retro_increment || 0);
+  if (!retroAmount || isRetroPending.value) return 0;
+  return Math.round(retroAmount * 0.10 * 100) / 100;
+});
+
+const retroNetPay = computed(() => {
+  if (!midPeriod.value || isRetroPending.value) return 0;
+  const gross = midPeriod.value.retro_increment || 0;
+  return Math.round((gross - retroTax.value) * 100) / 100;
+});
 </script>

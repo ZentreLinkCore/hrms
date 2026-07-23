@@ -1,6 +1,9 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none bg-slate-50/70 dark:bg-slate-950/40">
+  <div :class="embedded
+    ? 'flex flex-col space-y-6'
+    : 'relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none bg-slate-50/70 dark:bg-slate-950/40'">
     <HeaderBanner
+      v-if="!embedded"
       portal="payroll"
       :breadcrumbs="[
         { label: 'Payroll' },
@@ -35,7 +38,7 @@
     </HeaderBanner>
 
     <!-- Mock Simulation Toggle Panel (for Design-First Review) -->
-    <div class="bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200/50 dark:border-cyan-800/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+    <div v-if="!embedded" class="bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200/50 dark:border-cyan-800/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h5 class="text-xs font-black text-cyan-800 dark:text-cyan-400 uppercase tracking-wider">
           <i class="mdi mdi-flask-outline mr-1"></i> Mock Simulation Console
@@ -115,7 +118,7 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button 
             type="button"
-            class="px-4 py-2 bg-linear-to-r from-cyan-600 to-teal-555 hover:from-cyan-700 hover:to-teal-650 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!gates.tk_closed || gates.pay_processed || (stats.pending + stats.processed) === 0"
             @click="handleProcessAll"
             title="Calculate retro differences for all eligible employees"
@@ -204,7 +207,7 @@
       </div>
 
       <!-- Table Sub-Header Banner -->
-      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
             Retro Active Adjustment Roster
@@ -214,17 +217,21 @@
           </span>
         </div>
 
-        <div class="flex w-full sm:w-auto justify-end ml-auto">
-          <div class="flex justify-end min-w-55">
-            <!-- Period Dropdown -->
-            <c-select
-              v-model="selectedPeriodId"
-              :options="periodsOptions"
-              placeholder="-- Select Period --"
-              :disabled="periodsOptions.length === 0"
-              :searchable="false"
-              @change="onPeriodSelect"
-            />
+        <!-- Automatic Active Period Display Indicator -->
+        <div class="flex items-center gap-2">
+          <div v-if="period.period_start" class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl shadow-xs">
+            <i class="mdi mdi-calendar-clock text-cyan-600 dark:text-cyan-400 text-sm"></i>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="font-semibold text-slate-500 dark:text-slate-400">Active Cutoff:</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 font-mono">{{ period.period_start }} to {{ period.period_end }}</span>
+            </div>
+            <span class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-wider">
+              <i class="mdi mdi-lock-check text-xs"></i> Timekeeping Closed
+            </span>
+          </div>
+          <div v-else class="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <i class="mdi mdi-clock-alert-outline text-sm"></i>
+            <span>No closed timekeeping period available</span>
           </div>
         </div>
       </div>
@@ -260,7 +267,7 @@
           </template>
           
           <!-- Empty State -->
-          <div class="flex min-h-80 items-center justify-center p-8">
+          <div v-else class="flex min-h-[320px] items-center justify-center p-8">
             <div class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
               <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
                 <i class="mdi mdi-account-search-outline text-2xl"></i>
@@ -338,6 +345,12 @@ import { computed, ref, watch } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useRetroActive } from "../../composables/useRetroActive";
 import { formatCurrency } from "@/src/utils/currency";
+
+// `embedded` = rendered as a tab inside Regular Cycle (shared header above), so this
+// page hides its own HeaderBanner + mock console and drops the full-page wrapper.
+defineProps({
+  embedded: { type: Boolean, required: false, default: false }
+});
 
 // Components imports
 import HeaderBannerImport from "@/src/components/HeaderBanner.vue";
@@ -463,6 +476,7 @@ const drilldownModal = ref<{ show: boolean; employee: any }>({
 });
 
 const handleViewBreakdown = (emp: any) => {
+  if (emp.payroll_status !== 'Processed') return;
   drilldownModal.value = {
     show: true,
     employee: emp
