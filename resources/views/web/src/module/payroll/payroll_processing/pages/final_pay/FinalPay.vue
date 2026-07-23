@@ -129,7 +129,7 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            class="px-4 py-2 bg-linear-to-r from-cyan-600 to-teal-555 hover:from-cyan-700 hover:to-teal-650 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!activeGates.tk_closed || activeGates.pay_processed || stats.pending === 0"
             @click="handleProcessAll"
             title="Compute final pay for all cleared pending employees"

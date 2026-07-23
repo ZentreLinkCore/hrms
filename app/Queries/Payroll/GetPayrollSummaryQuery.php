@@ -115,19 +115,35 @@ class GetPayrollSummaryQuery extends Query
 
         foreach ($details as $detail) {
             $gross = (float) $detail->gross_pay;
-            $deductions = (float) $detail->total_deductions;
-            $net = (float) $detail->net_pay;
+            $retro = (float) ($detail->retro ?? 0);
+            $retro_tax = $retro > 0 ? floor(($retro * 0.10) * 100) / 100 : 0.00;
+            
+            $regular_wtax = (float) $detail->withholding_tax;
+            $wtax = round($regular_wtax + $retro_tax, 2);
+
+            $late = (float) $detail->late_deduction;
+            $ut = (float) $detail->undertime_deduction;
+            $absent = (float) $detail->absent_deduction;
+            $sss_val = (float) $detail->sss;
+            $sss_wisp_val = (float) $detail->sss_wisp;
+            $ph_val = (float) $detail->philhealth;
+            $ibig_val = (float) $detail->pagibig;
+            $loans_val = (float) $detail->loans;
+            $other_val = (float) $detail->other_deductions;
+
+            $deductions = max((float) $detail->total_deductions, round($late + $ut + $absent + $sss_val + $sss_wisp_val + $ph_val + $ibig_val + $wtax + $loans_val + $other_val, 2));
+            $net = round($gross - $deductions, 2);
             
             $total_gross += $gross;
             $total_deductions += $deductions;
             $total_net += $net;
             
-            $sss += (float) $detail->sss;
-            $sss_wisp += (float) $detail->sss_wisp;
-            $philhealth += (float) $detail->philhealth;
-            $pagibig += (float) $detail->pagibig;
-            $withholding_tax += (float) $detail->withholding_tax;
-            $loans += (float) $detail->loans;
+            $sss += $sss_val;
+            $sss_wisp += $sss_wisp_val;
+            $philhealth += $ph_val;
+            $pagibig += $ibig_val;
+            $withholding_tax += $wtax;
+            $loans += $loans_val;
             $hdmf_loan += (float) $detail->hdmf_loan;
             $sss_loan += (float) $detail->sss_loan;
 
@@ -149,8 +165,7 @@ class GetPayrollSummaryQuery extends Query
             // Taxable split — mandatory EE contributions are non-taxable; the
             // remainder of gross is taxable (mirrors ProcessPayrollHandler's tax basis).
             $nonTaxable = round(
-                (float) $detail->sss + (float) $detail->sss_wisp +
-                (float) $detail->philhealth + (float) $detail->pagibig,
+                $sss_val + $sss_wisp_val + $ph_val + $ibig_val,
                 2
             );
             $totalTaxable = round($gross - $nonTaxable, 2);
@@ -168,7 +183,7 @@ class GetPayrollSummaryQuery extends Query
                 // Misc = all earnings other than Basic and Overtime, so Basic + Misc + OT reconciles to Gross
                 'misc' => round(
                     (float) $detail->night_diff_pay + (float) $detail->holiday_pay +
-                    (float) $detail->leave_pay + (float) $detail->adjustments,
+                    (float) $detail->leave_pay + (float) $detail->adjustments + $retro,
                     2
                 ),
                 'non_taxable' => $nonTaxable,
@@ -189,15 +204,15 @@ class GetPayrollSummaryQuery extends Query
                 'late_deduction' => round((float) $detail->late_deduction, 2),
                 'undertime_deduction' => round((float) $detail->undertime_deduction, 2),
                 'absent_deduction' => round((float) $detail->absent_deduction, 2),
-                'sss' => round((float) $detail->sss, 2),
-                'sss_wisp' => round((float) $detail->sss_wisp, 2),
-                'philhealth' => round((float) $detail->philhealth, 2),
-                'pagibig' => round((float) $detail->pagibig, 2),
-                'withholding_tax' => round((float) $detail->withholding_tax, 2),
-                'loans' => round((float) $detail->loans, 2),
+                'sss' => round($sss_val, 2),
+                'sss_wisp' => round($sss_wisp_val, 2),
+                'philhealth' => round($ph_val, 2),
+                'pagibig' => round($ibig_val, 2),
+                'withholding_tax' => round($wtax, 2),
+                'loans' => round($loans_val, 2),
                 'hdmf_loan' => round((float) $detail->hdmf_loan, 2),
                 'sss_loan' => round((float) $detail->sss_loan, 2),
-                'other_deductions' => round((float) $detail->other_deductions, 2),
+                'other_deductions' => round($other_val + $late + $ut + $absent, 2),
                 'total_deductions' => round($deductions, 2),
                 'net_pay' => round($net, 2),
                 'breakdown_json' => $detail->breakdown_json,
@@ -244,6 +259,9 @@ class GetPayrollSummaryQuery extends Query
             'total_taxable' => $sum('total_taxable'),
             'non_taxable' => $sum('non_taxable'),
             'total_gross' => $sum('gross_pay'),
+            'late_deduction' => $sum('late_deduction'),
+            'undertime_deduction' => $sum('undertime_deduction'),
+            'absent_deduction' => $sum('absent_deduction'),
             'total_deductions' => $sum('total_deductions'),
             'total_net' => $sum('net_pay'),
             'sss' => $sum('sss'),

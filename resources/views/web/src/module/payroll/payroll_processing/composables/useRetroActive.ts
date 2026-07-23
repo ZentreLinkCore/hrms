@@ -89,6 +89,12 @@ export function useRetroActive() {
 
   onMounted(async () => {
     await fetchPeriods();
+    if (periodsList.value.length > 0) {
+      const activePeriod = periodsList.value[0];
+      period.value.id = activePeriod.id;
+      period.value.period_start = activePeriod.period_start;
+      period.value.period_end = activePeriod.period_end;
+    }
     await fetchRoster();
   });
 

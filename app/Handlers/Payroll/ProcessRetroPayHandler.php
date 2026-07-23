@@ -3,6 +3,7 @@
 namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
+use App\Actions\Payroll\ComputeDailyRateAction;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
 use App\Models\PayPeriod;
@@ -81,6 +82,7 @@ class ProcessRetroPayHandler extends Handler
             $employeesRoster = collect($roster['employees'])->keyBy('empid');
 
             $processedCount = 0;
+            $processedEmpIds = [];
 
             foreach ($empIds as $empid) {
                 $employeeData = $employeesRoster->get($empid);
@@ -99,6 +101,10 @@ class ProcessRetroPayHandler extends Handler
                 $tax = round($gross * 0.10, 2);
                 $net = round($gross - $tax, 2);
 
+                // Resolve daily + hourly rate from the single source of truth.
+                // hourly_rate is NOT-NULL with no default, so it must be provided.
+                $rates = ComputeDailyRateAction::execute((float) ($account->salary ?? 0), $account->daysmonth ?? null);
+
                 // Upsert payroll run detail
                 PayrollRunDetail::updateOrCreate(
                     [
@@ -108,7 +114,8 @@ class ProcessRetroPayHandler extends Handler
                     [
                         'idpayperiod' => $periodId,
                         'salary' => $employeeData['new_rate'],
-                        'daily_rate' => $account->salary ? round($account->salary / ($account->daysmonth ?? 26.0833), 4) : 0,
+                        'daily_rate' => $rates['daily'],
+                        'hourly_rate' => $rates['hourly'],
                         'basic_pay' => $gross, // Store retro_amount in basic_pay
                         'gross_pay' => $gross, // Store retro_amount in gross_pay
                         'withholding_tax' => $tax,
@@ -120,6 +127,7 @@ class ProcessRetroPayHandler extends Handler
                     ]
                 );
 
+                $processedEmpIds[] = (string) $empid;
                 $processedCount++;
             }
 
@@ -132,6 +140,18 @@ class ProcessRetroPayHandler extends Handler
                 'processed_by' => $userId,
                 'processed_at' => now(),
             ]);
+
+            // Re-calculate regular cycle run for these employees with apply_retro = true
+            // so gross_pay, withholding_tax, total_deductions, and net_pay are updated in regular cycle
+            if (!empty($processedEmpIds)) {
+                $regularPeriodParams = $periodParams;
+                $regularPeriodParams['apply_retro'] = true;
+                ProcessPayrollHandler::execute([
+                    'emp_ids' => $processedEmpIds,
+                    'period'  => $regularPeriodParams,
+                    'idacct'  => $userId,
+                ]);
+            }
 
             return [
                 'success' => true,

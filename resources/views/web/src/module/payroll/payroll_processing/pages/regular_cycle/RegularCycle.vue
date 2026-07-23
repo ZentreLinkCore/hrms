@@ -1,6 +1,38 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none bg-slate-50/70 dark:bg-slate-950/40">
-    <payroll-processing-header />
+    <!-- Shared header — dynamically updates title and badges based on active tab -->
+    <payroll-processing-header :active-tab="activeTab" />
+
+    <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (shown ONLY in separate mode) -->
+    <div v-if="isSeparateMode" class="flex border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 rounded-2xl p-1.5 shadow-xs backdrop-blur-sm max-w-xl">
+      <button
+        @click="activeTab = 'regular'"
+        class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+        :class="activeTab === 'regular'
+          ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
+          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-slate-700/60'"
+      >
+        <i class="mdi mdi-sync text-base"></i>
+        <span>Regular Cycle</span>
+      </button>
+      <button
+        @click="activeTab = 'retro'"
+        class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+        :class="activeTab === 'retro'
+          ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
+          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-slate-700/60'"
+      >
+        <i class="mdi mdi-history text-base"></i>
+        <span>Retro Active</span>
+        <span v-if="pendingRetro.employees.length"
+          class="inline-flex items-center justify-center min-w-[18px] h-4 px-1.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
+          {{ pendingRetro.employees.length }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Regular Cycle tab -->
+    <div v-show="activeTab === 'regular'" class="flex flex-col space-y-6">
 
     <!-- Mock Simulation Toggle Panel (for Design-First Review) -->
     <div class="bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200/50 dark:border-cyan-800/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
@@ -62,7 +94,7 @@
           <div class="w-full sm:w-40">
             <c-select 
               v-model="selectedStatus"
-              :options="['Pending', 'Processed', 'Closed', 'No Rate', 'No Timesheet']"
+              :options="['Pending', 'Processed', 'Closed', 'No Rate', 'No Timesheet', 'Pending Retro']"
               placeholder="All Statuses"
               clearable
             />
@@ -83,7 +115,7 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button 
             type="button"
-            class="px-4 py-2 bg-linear-to-r from-cyan-600 to-teal-555 hover:from-cyan-700 hover:to-teal-650 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!gates.tk_closed || gates.pay_processed || (stats.pending + stats.processed) === 0"
             @click="handleProcessAll"
             title="Calculate payroll for all eligible employees in chunks of 10"
@@ -172,7 +204,7 @@
       </div>
 
       <!-- Table Sub-Header Banner -->
-      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
             Payroll Processing Roster
@@ -182,17 +214,21 @@
           </span>
         </div>
 
-        <div class="flex w-full sm:w-auto justify-end ml-auto">
-          <div class="flex justify-end min-w-[220px]">
-            <!-- Period Dropdown: only shows TK-closed, payroll-open periods -->
-            <c-select
-              v-model="selectedPeriodId"
-              :options="periodsOptions"
-              placeholder="-- Select Period --"
-              :disabled="periodsOptions.length === 0"
-              :searchable="false"
-              @change="onPeriodSelect"
-            />
+        <!-- Automatic Active Period Display Indicator -->
+        <div class="flex items-center gap-2">
+          <div v-if="period.period_start" class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl shadow-xs">
+            <i class="mdi mdi-calendar-clock text-cyan-600 dark:text-cyan-400 text-sm"></i>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="font-semibold text-slate-500 dark:text-slate-400">Active Cutoff:</span>
+              <span class="font-bold text-slate-800 dark:text-slate-100 font-mono">{{ period.period_start }} to {{ period.period_end }}</span>
+            </div>
+            <span class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase tracking-wider">
+              <i class="mdi mdi-lock-check text-xs"></i> Timekeeping Closed
+            </span>
+          </div>
+          <div v-else class="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <i class="mdi mdi-clock-alert-outline text-sm"></i>
+            <span>No closed timekeeping period available</span>
           </div>
         </div>
       </div>
@@ -271,6 +307,11 @@
         </div>
       </div>
     </div>
+    </div>
+    <!-- /Regular Cycle tab -->
+
+    <!-- Retro Active tab (embedded content only — shared header stays fixed above) -->
+    <retro-active v-if="activeTab === 'retro'" :embedded="true" />
 
     <!-- 1. Calculation Drilldown breakdown modal -->
     <payslip-breakdown-modal
@@ -298,6 +339,14 @@
       :success="processingSuccess"
       @close="onProcessingModalClose"
     />
+
+    <!-- 4. Pending Retro Prompt (separate mode, shown after the progress modal closes) -->
+    <pending-retro-modal
+      :show="pendingRetro.show"
+      :employees="pendingRetro.employees"
+      @process="goToRetroActive"
+      @dismiss="dismissPendingRetro"
+    />
   </div>
 </template>
 
@@ -305,6 +354,7 @@
 import { computed, ref, watch } from "vue";
 import { useToast } from "primevue/usetoast";
 import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
+import RetroActive from "../retro_active/RetroActive.vue";
 import { formatCurrency } from "@/src/utils/currency";
 
 // Components imports
@@ -314,11 +364,16 @@ import PayrollProcessingTable from "../../components/PayrollProcessingTable.vue"
 import PayslipBreakdownModal from "../../components/PayslipBreakdownModal.vue";
 import ProcessConfirmModal from "../../components/ProcessConfirmModal.vue";
 import ProcessingProgressModal from "../../components/ProcessingProgressModal.vue";
+import PendingRetroModal from "../../components/PendingRetroModal.vue";
 import simplebar from "simplebar-vue";
 
 // Init Composable and Toast
 const store = usePayrollProcessing();
 const toast = useToast();
+
+// In-page tabs: Regular Cycle | Retro Active (Retro Active is embedded here, not a
+// sidebar route). The notify prompt after a run switches to the Retro Active tab.
+const activeTab = ref("regular");
 
 const {
   employees,
@@ -343,6 +398,10 @@ const {
   fetchRoster,
   resetFilters,
   processSelectedPayroll,
+  pendingRetro,
+  showPendingRetroIfAny,
+  dismissPendingRetro,
+  isSeparateMode,
   currentPage,
   perPage,
   paginatedEmployees,
@@ -515,5 +574,22 @@ const handleBulkProcess = () => {
 const onProcessingModalClose = async () => {
   isProcessingActive.value = false;
   await fetchRoster();
+  // Only now (progress modal closed) surface the pending-retro notify modal,
+  // so the two modals never stack.
+  showPendingRetroIfAny();
+};
+
+// Watch activeTab: when switching back to the regular cycle tab, automatically refetch roster
+// so the table reflects any retro calculations that were just processed in Retro Active tab.
+watch(activeTab, async (newTab) => {
+  if (newTab === "regular") {
+    await fetchRoster();
+  }
+});
+
+// Notify-modal action: switch to the embedded Retro Active tab to review + process.
+const goToRetroActive = () => {
+  dismissPendingRetro();
+  activeTab.value = "retro";
 };
 </script>

@@ -96,6 +96,27 @@ class GetPayrollRegisterQuery extends Query
                 $leaves[$alias] = ['days' => $days, 'amount' => $amount];
             }
 
+            $retro = round((float) $detail->retro, 2);
+            $retro_tax = $retro > 0 ? floor(($retro * 0.10) * 100) / 100 : 0.00;
+            $regular_wtax = round((float) $detail->withholding_tax, 2);
+            $total_wtax = round($regular_wtax + $retro_tax, 2);
+
+            $late = round((float) $detail->late_deduction, 2);
+            $ut = round((float) $detail->undertime_deduction, 2);
+            $absent = round((float) $detail->absent_deduction, 2);
+            $sss = round((float) $detail->sss, 2);
+            $sss_wisp = round((float) $detail->sss_wisp, 2);
+            $hdmf = round((float) $detail->pagibig, 2);
+            $phic = round((float) $detail->philhealth, 2);
+            $hdmf_loan = round((float) $detail->hdmf_loan, 2);
+            $sss_loan = round((float) $detail->sss_loan, 2);
+            $loans = round((float) $detail->loans, 2);
+            $gross_pay = round((float) $detail->gross_pay, 2);
+
+            $calculated_deductions = round($late + $ut + $absent + $sss + $sss_wisp + $hdmf + $phic + $total_wtax + $loans, 2);
+            $total_deductions = max(round((float) $detail->total_deductions, 2), $calculated_deductions);
+            $net_pay = round($gross_pay - $total_deductions, 2);
+
             $rows[] = [
                 // Identity
                 'empid' => $detail->empid,
@@ -110,11 +131,11 @@ class GetPayrollRegisterQuery extends Query
                 'worked_hrs' => round((float) $detail->worked_hrs, 2),
                 'worked_amount' => round((float) $detail->basic_pay, 2),
                 'late_hrs' => round((float) $detail->late_hrs, 2),
-                'late_amount' => round((float) $detail->late_deduction, 2),
+                'late_amount' => $late,
                 'ut_hrs' => round((float) $detail->ut_hrs, 2),
-                'ut_amount' => round((float) $detail->undertime_deduction, 2),
+                'ut_amount' => $ut,
                 'absent_days' => round((float) $detail->absent_days, 2),
-                'absent_amount' => round((float) $detail->absent_deduction, 2),
+                'absent_amount' => $absent,
 
                 // Leaves (dynamic per type)
                 'leaves' => (object) $leaves,
@@ -127,24 +148,25 @@ class GetPayrollRegisterQuery extends Query
                 // Other earnings — no dedicated source yet (placeholders / adjustments)
                 'service_charge' => 0.00,
                 'incentives' => 0.00,
-                'retro' => round((float) $detail->retro, 2),
+                'retro' => $retro,
                 'adjustment' => round((float) $detail->adjustments, 2),
 
-                'gross_pay' => round((float) $detail->gross_pay, 2),
+                'gross_pay' => $gross_pay,
 
                 // Statutory
-                'sss' => round((float) $detail->sss, 2),
-                'sss_wisp' => round((float) $detail->sss_wisp, 2),
-                'hdmf' => round((float) $detail->pagibig, 2),
-                'phic' => round((float) $detail->philhealth, 2),
-                'withholding_tax' => round((float) $detail->withholding_tax, 2),
+                'sss' => $sss,
+                'sss_wisp' => $sss_wisp,
+                'hdmf' => $hdmf,
+                'phic' => $phic,
+                'withholding_tax' => $regular_wtax,
+                'retro_withholding_tax' => $retro_tax,
 
                 // Loans (split; no source yet)
-                'hdmf_loan' => round((float) $detail->hdmf_loan, 2),
-                'sss_loan' => round((float) $detail->sss_loan, 2),
+                'hdmf_loan' => $hdmf_loan,
+                'sss_loan' => $sss_loan,
 
-                'total_deductions' => round((float) $detail->total_deductions, 2),
-                'net_pay' => round((float) $detail->net_pay, 2),
+                'total_deductions' => $total_deductions,
+                'net_pay' => $net_pay,
             ];
         }
 
@@ -178,11 +200,21 @@ class GetPayrollRegisterQuery extends Query
         }));
 
         // Aggregate totals over the full filtered set (for metric cards / footer)
+        $sum = fn($k) => round(array_sum(array_map(fn($r) => $r[$k], $filtered)), 2);
         $totals = [
             'headcount' => count($filtered),
-            'gross' => round(array_sum(array_map(fn($r) => $r['gross_pay'], $filtered)), 2),
-            'deductions' => round(array_sum(array_map(fn($r) => $r['total_deductions'], $filtered)), 2),
-            'net' => round(array_sum(array_map(fn($r) => $r['net_pay'], $filtered)), 2),
+            'basic_pay' => $sum('worked_amount'),
+            'gross_pay' => $sum('gross_pay'),
+            'total_deductions' => $sum('total_deductions'),
+            'net_pay' => $sum('net_pay'),
+            'sss' => $sum('sss'),
+            'sss_wisp' => $sum('sss_wisp'),
+            'hdmf' => $sum('hdmf'),
+            'phic' => $sum('phic'),
+            'withholding_tax' => $sum('withholding_tax'),
+            'retro_withholding_tax' => $sum('retro_withholding_tax'),
+            'hdmf_loan' => $sum('hdmf_loan'),
+            'sss_loan' => $sum('sss_loan'),
         ];
 
         // Pagination

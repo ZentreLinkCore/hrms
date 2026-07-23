@@ -1,17 +1,17 @@
 <template>
   <div
     ref="scroller"
-    class="overflow-x-auto select-none border border-slate-100 dark:border-slate-700/60 rounded-xl bg-white dark:bg-slate-800"
+    class="overflow-x-auto overflow-y-auto max-h-[78vh] min-h-[560px] select-none border border-slate-100 dark:border-slate-700/60 rounded-xl bg-white dark:bg-slate-800"
     :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
     @mousedown="onDragStart"
   >
     <table id="payrollRegisterTable" class="text-[11px]" :style="{ minWidth: minWidth + 'px' }">
       <thead>
         <!-- Group header row -->
-        <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-250 dark:border-slate-700">
-          <th rowspan="2" class="px-3 py-2 text-left font-black text-slate-500 dark:text-slate-450 uppercase tracking-wider whitespace-nowrap">Emp No</th>
-          <th rowspan="2" class="px-3 py-2 text-left font-black text-slate-500 dark:text-slate-450 uppercase tracking-wider whitespace-nowrap">Employee Name</th>
-          <th rowspan="2" class="px-3 py-2 text-left font-black text-slate-500 dark:text-slate-450 uppercase tracking-wider whitespace-nowrap">Department</th>
+        <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
+          <th rowspan="2" class="sticky top-0 left-0 z-40 bg-slate-50 dark:bg-slate-900 min-w-[85px] max-w-[85px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r border-b border-slate-200 dark:border-slate-700">Emp No</th>
+          <th rowspan="2" class="sticky top-0 left-[85px] z-40 bg-slate-50 dark:bg-slate-900 min-w-[180px] max-w-[180px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r border-b border-slate-200 dark:border-slate-700">Employee Name</th>
+          <th rowspan="2" class="sticky top-0 left-[265px] z-40 bg-slate-50 dark:bg-slate-900 min-w-[120px] max-w-[120px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r-2 border-b border-slate-250 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)]">Department</th>
 
           <th v-if="visibleBaseCols.length" :colspan="visibleBaseCols.length" :class="groupTh('sky')">Rate &amp; Attendance</th>
           <th v-if="leaveCols.length" :colspan="leaveCols.length * 2" :class="groupTh('violet')">Leaves</th>
@@ -27,7 +27,7 @@
         </tr>
         <!-- Leaf header row -->
         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
-          <th v-for="(c, i) in visibleBaseCols" :key="'bh-' + c.key" :class="leafTh('sky', i === 0)">{{ c.label }}</th>
+          <th v-for="(c, i) in visibleBaseCols" :key="'bh-' + c.key" :class="leafTh(c.deduction ? 'rose' : 'sky', i === 0)">{{ c.label }}</th>
           <template v-for="(lc, i) in leaveCols" :key="'lh-' + lc.alias">
             <th :class="leafTh('violet', i === 0)">{{ lc.label }} Days</th>
             <th :class="leafTh('violet', false)">{{ lc.label }} Amt</th>
@@ -51,72 +51,62 @@
       </thead>
 
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
-        <tr v-for="emp in employees" :key="emp.empid" class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors">
-          <td class="px-3 py-2 font-bold font-mono text-slate-700 dark:text-slate-250 whitespace-nowrap">{{ emp.empid }}</td>
-          <td class="px-3 py-2 whitespace-nowrap">
-            <span class="font-black text-slate-800 dark:text-slate-200">{{ emp.fullname }}</span>
+        <tr v-for="emp in employees" :key="emp.empid" class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors group">
+          <td class="sticky left-0 z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[85px] max-w-[85px] px-3 py-2 font-bold font-mono text-slate-700 dark:text-slate-200 whitespace-nowrap border-r border-slate-100 dark:border-slate-700/60">{{ emp.empid }}</td>
+          <td class="sticky left-[85px] z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[180px] max-w-[180px] px-3 py-2 whitespace-nowrap border-r border-slate-100 dark:border-slate-700/60">
+            <span class="font-black text-slate-800 dark:text-white truncate block">{{ emp.fullname }}</span>
           </td>
-          <td class="px-3 py-2 text-slate-650 dark:text-slate-350 whitespace-nowrap">{{ emp.unit || dash }}</td>
+          <td class="sticky left-[265px] z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[120px] max-w-[120px] px-3 py-2 text-slate-600 dark:text-slate-300 whitespace-nowrap border-r-2 border-slate-250 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)] truncate">{{ emp.unit || dash }}</td>
 
-          <!-- Rate & Attendance -->
-          <td v-for="(c, i) in visibleBaseCols" :key="'b-' + emp.empid + c.key" :class="numTd('sky', i === 0)">
+          <td v-for="(c, i) in visibleBaseCols" :key="'b-' + emp.empid + c.key" :class="numTd(c.deduction ? 'rose' : 'sky', i === 0)">
             {{ c.money ? formatCurrency(emp[c.key]) : formatQty(emp[c.key]) }}
           </td>
 
-          <!-- Leaves -->
           <template v-for="(lc, i) in leaveCols" :key="'l-' + emp.empid + lc.alias">
             <td :class="numTd('violet', i === 0)">{{ formatQty(emp.leaves?.[lc.alias]?.days || 0) }}</td>
             <td :class="numTd('violet', false)">{{ formatCurrency(emp.leaves?.[lc.alias]?.amount || 0) }}</td>
           </template>
 
-          <!-- Overtime -->
           <template v-for="(c, i) in visibleOtCats" :key="'o-' + emp.empid + c.key">
             <td :class="numTd('emerald', i === 0)">{{ formatQty(emp.ot?.[c.key]?.hrs || 0) }}</td>
             <td :class="numTd('emerald', false)">{{ formatCurrency(emp.ot?.[c.key]?.amt || 0) }}</td>
           </template>
 
-          <!-- Holiday -->
           <template v-for="(c, i) in visibleHolidayCats" :key="'h-' + emp.empid + c.key">
             <td :class="numTd('amber', i === 0)">{{ formatQty(emp.holiday?.[c.key]?.hrs || 0) }}</td>
             <td :class="numTd('amber', false)">{{ formatCurrency(emp.holiday?.[c.key]?.amt || 0) }}</td>
           </template>
 
-          <!-- Night -->
           <template v-for="(c, i) in visibleNightCats" :key="'n-' + emp.empid + c.key">
             <td :class="numTd('teal', i === 0)">{{ formatQty(emp.night?.[c.key]?.hrs || 0) }}</td>
             <td :class="numTd('teal', false)">{{ formatCurrency(emp.night?.[c.key]?.amt || 0) }}</td>
           </template>
 
-          <!-- Other earnings -->
           <td v-for="(c, i) in visibleOtherCols" :key="'e-' + emp.empid + c.key" :class="numTd('sky', i === 0)">
             {{ formatCurrency(emp[c.key]) }}
           </td>
 
-          <!-- Gross -->
           <td class="px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/5 whitespace-nowrap">{{ formatCurrency(emp.gross_pay) }}</td>
 
-          <!-- Statutory -->
           <td v-for="(c, i) in visibleStatCols" :key="'s-' + emp.empid + c.key" :class="numTd('rose', i === 0)">
             {{ formatCurrency(emp[c.key]) }}
           </td>
 
-          <!-- Loans -->
           <td v-for="(c, i) in visibleLoanCols" :key="'ln-' + emp.empid + c.key" :class="numTd('orange', i === 0)">
             {{ formatCurrency(emp[c.key]) }}
           </td>
 
-          <!-- Total Ded + Net -->
           <td class="px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/5 whitespace-nowrap">{{ formatCurrency(emp.total_deductions) }}</td>
           <td class="px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 whitespace-nowrap">{{ formatCurrency(emp.net_pay) }}</td>
         </tr>
       </tbody>
 
       <tfoot>
-        <tr class="bg-slate-50/70 dark:bg-slate-900/60 font-black border-t border-slate-250 dark:border-slate-700">
-          <td colspan="3" class="px-3 py-2 uppercase tracking-wider text-slate-700 dark:text-slate-350 whitespace-nowrap">
-            Total <span class="text-slate-450">({{ employees.length }})</span>
+        <tr class="bg-slate-50/70 dark:bg-slate-900/60 font-black border-t border-slate-200 dark:border-slate-700">
+          <td colspan="3" class="sticky bottom-0 left-0 z-40 bg-slate-100 dark:bg-slate-900 min-w-[385px] max-w-[385px] px-3 py-2 uppercase tracking-wider text-slate-700 dark:text-slate-200 whitespace-nowrap border-r-2 border-slate-200 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)]">
+            Total <span class="text-slate-400">({{ employees.length }})</span>
           </td>
-          <td v-for="(c, i) in visibleBaseCols" :key="'bf-' + c.key" :class="footTd('sky', i === 0)">
+          <td v-for="(c, i) in visibleBaseCols" :key="'bf-' + c.key" :class="footTd(c.deduction ? 'rose' : 'sky', i === 0)">
             {{ c.money ? formatCurrency(sumKey(c.key)) : formatQty(sumKey(c.key)) }}
           </td>
           <template v-for="(lc, i) in leaveCols" :key="'lf-' + lc.alias">
@@ -136,11 +126,11 @@
             <td :class="footTd('teal', false)">{{ formatCurrency(sumCat('night', c.key, 'amt')) }}</td>
           </template>
           <td v-for="(c, i) in visibleOtherCols" :key="'ef-' + c.key" :class="footTd('sky', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
-          <td class="px-3 py-2 text-right font-mono text-emerald-700 dark:text-emerald-455 bg-emerald-500/5 whitespace-nowrap">{{ formatCurrency(sumKey('gross_pay')) }}</td>
+          <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('gross_pay')) }}</td>
           <td v-for="(c, i) in visibleStatCols" :key="'sf-' + c.key" :class="footTd('rose', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
           <td v-for="(c, i) in visibleLoanCols" :key="'lnf-' + c.key" :class="footTd('orange', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
-          <td class="px-3 py-2 text-right font-mono text-rose-700 dark:text-rose-455 bg-rose-500/5 whitespace-nowrap">{{ formatCurrency(sumKey('total_deductions')) }}</td>
-          <td class="px-3 py-2 text-right font-mono text-cyan-700 dark:text-cyan-400 whitespace-nowrap">{{ formatCurrency(sumKey('net_pay')) }}</td>
+          <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('total_deductions')) }}</td>
+          <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 bg-cyan-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('net_pay')) }}</td>
         </tr>
       </tfoot>
     </table>
@@ -163,12 +153,12 @@ const baseCols = [
   { key: 'daily_rate', label: 'Daily Rate', money: true, always: true },
   { key: 'worked_hrs', label: 'Whrs', money: false, always: true },
   { key: 'worked_amount', label: 'Whrs Amt', money: true, always: true },
-  { key: 'late_hrs', label: 'Late', money: false },
-  { key: 'late_amount', label: 'Late Amt', money: true },
-  { key: 'ut_hrs', label: 'UT', money: false },
-  { key: 'ut_amount', label: 'UT Amt', money: true },
-  { key: 'absent_days', label: 'Absent', money: false },
-  { key: 'absent_amount', label: 'Absent Amt', money: true },
+  { key: 'late_hrs', label: 'Late', money: false, deduction: true },
+  { key: 'late_amount', label: 'Late Amt', money: true, deduction: true },
+  { key: 'ut_hrs', label: 'UT', money: false, deduction: true },
+  { key: 'ut_amount', label: 'UT Amt', money: true, deduction: true },
+  { key: 'absent_days', label: 'Absent', money: false, deduction: true },
+  { key: 'absent_amount', label: 'Absent Amt', money: true, deduction: true },
 ];
 
 const otCats = [
@@ -215,6 +205,7 @@ const statCols = [
   { key: 'hdmf', label: 'HDMF' },
   { key: 'phic', label: 'PHIC' },
   { key: 'withholding_tax', label: 'W/Tax' },
+  { key: 'retro_withholding_tax', label: 'Retro W/Tax' },
 ];
 
 const loanCols = [
@@ -226,13 +217,9 @@ const leaveCols = computed(() =>
   (props.leaveTypes || []).map(lt => ({ alias: lt.alias, label: lt.label || lt.alias }))
 );
 
-// Rows used to decide visibility: the currently displayed (paginated) rows, so a
-// column that is 0.00 across everything on screen is hidden.
 const source = computed(() => props.employees);
 
-// A plain column (emp[key]) is shown if any row has a non-zero value.
 const keyHasData = (key) => source.value.some(e => (Number(e[key]) || 0) !== 0);
-// A category (hrs/amt pair) is shown if any row has non-zero hrs or amt.
 const catHasData = (group, key) => source.value.some(e =>
   (Number(e[group]?.[key]?.hrs) || 0) !== 0 || (Number(e[group]?.[key]?.amt) || 0) !== 0
 );
@@ -252,7 +239,6 @@ const totalCols = computed(() =>
 );
 const minWidth = computed(() => totalCols.value * 92);
 
-// --- styling helpers -------------------------------------------------------
 const tint = {
   sky: 'bg-sky-500/5 dark:bg-sky-500/10',
   violet: 'bg-violet-500/5 dark:bg-violet-500/10',
@@ -276,16 +262,16 @@ const accentText = {
 const border = 'border-l border-slate-200 dark:border-slate-700';
 
 const groupTh = (color, single = false) =>
-  `px-3 py-2 text-center font-black uppercase tracking-wider whitespace-nowrap ${border} ${accentText[color]} ${single ? '' : tint[color]}`;
+  `sticky top-0 z-30 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-center font-black uppercase tracking-wider whitespace-nowrap ${border} ${accentText[color]} ${single ? '' : tint[color]}`;
 
 const leafTh = (color, first) =>
-  `px-3 py-2 text-right font-black text-slate-500 dark:text-slate-455 uppercase tracking-wider whitespace-nowrap ${tint[color]} ${first ? border : ''}`;
+  `sticky top-[27px] z-30 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-right font-black uppercase tracking-wider whitespace-nowrap ${tint[color]} ${first ? border : ''} ${color === 'rose' ? 'text-rose-600 dark:text-rose-450' : 'text-slate-600 dark:text-slate-300'}`;
 
 const numTd = (color, first) =>
-  `px-3 py-2 text-right font-medium font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap ${first ? border : ''}`;
+  `px-3 py-2 text-right font-mono whitespace-nowrap ${first ? border : ''} ${color === 'rose' ? 'text-rose-600 dark:text-rose-450 font-bold bg-rose-500/5 dark:bg-rose-500/10' : 'font-medium text-slate-600 dark:text-slate-400'}`;
 
 const footTd = (color, first) =>
-  `px-3 py-2 text-right font-mono text-slate-800 dark:text-slate-300 whitespace-nowrap ${tint[color]} ${first ? border : ''}`;
+  `sticky bottom-0 z-30 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-right font-mono whitespace-nowrap ${tint[color]} ${first ? border : ''} ${color === 'rose' ? 'text-rose-600 dark:text-rose-450 font-bold' : 'text-slate-800 dark:text-slate-300'}`;
 
 const formatQty = (val) => (Number(val) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

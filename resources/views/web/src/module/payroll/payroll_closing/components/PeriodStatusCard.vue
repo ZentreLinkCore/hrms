@@ -79,7 +79,7 @@
           v-if="statusData.status !== 'Closed'"
           type="button"
           class="px-5 py-2.5 bg-gradient-to-r from-cyan-600 to-teal-555 hover:from-cyan-700 hover:to-teal-650 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
-          :disabled="statusData.tk_status !== 'Closed' || statusData.exceptionsCount > 0"
+          :disabled="statusData.tk_status !== 'Closed' || statusData.exceptionsCount > 0 || statusData.pendingCount > 0"
           @click="$emit('openLockModal')"
         >
           <i class="mdi mdi-lock text-base"></i>
@@ -107,16 +107,38 @@
         <p class="text-[10px] text-slate-400 dark:text-slate-550 font-semibold leading-relaxed text-left lg:text-right">
           {{ statusData.status === 'Closed' 
             ? 'This period is finalized. Pay entries are frozen downstream.' 
-            : 'Click Lock to finalize payroll once calculation discrepancies are cleared.' }}
+            : statusData.pendingCount > 0
+              ? 'All employees must be computed before locking. Process pending records first.'
+              : 'Click Lock to finalize payroll once calculation discrepancies are cleared.' }}
         </p>
       </div>
     </div>
+
+    <!-- Warnings: Pending Calculations Block -->
+    <transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="transform -translate-y-2 opacity-0 max-h-0"
+      enter-to-class="transform translate-y-0 opacity-100 max-h-[120px]"
+    >
+      <div 
+        v-if="statusData.status === 'Open' && statusData.pendingCount > 0"
+        class="flex items-start gap-3.5 p-4 bg-blue-500/5 border border-blue-500/20 rounded-2xl text-blue-700 dark:text-blue-400"
+      >
+        <i class="mdi mdi-timer-sand text-lg leading-none mt-0.5"></i>
+        <div class="text-xs">
+          <h5 class="font-black uppercase tracking-wider mb-0.5">Pending Calculations Detected</h5>
+          <p class="font-semibold text-[11px] text-blue-600 dark:text-blue-400/90 leading-relaxed">
+            <strong>{{ statusData.pendingCount }}</strong> employee{{ statusData.pendingCount === 1 ? '' : 's' }} still have unprocessed payroll calculations. Process all pending records before locking this period.
+          </p>
+        </div>
+      </div>
+    </transition>
 
     <!-- Warnings: Alert if exceptions are found in open period -->
     <transition
       enter-active-class="transition duration-200 ease-out"
       enter-from-class="transform -translate-y-2 opacity-0 max-h-0"
-      enter-to-class="transform translate-y-0 opacity-100 max-h-[100px]"
+      enter-to-class="transform translate-y-0 opacity-100 max-h-[120px]"
     >
       <div 
         v-if="statusData.status === 'Open' && statusData.exceptionsCount > 0"

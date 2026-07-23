@@ -28,6 +28,7 @@ export function usePayrollClosing() {
     totalEmployees: 0,
     processedCount: 0,
     pendingCount: 0,
+    pendingRetroCount: 0,
     exceptionsCount: 0,
     totalGross: 0,
     totalNet: 0
@@ -311,6 +312,7 @@ export function usePayrollClosing() {
       totalEmployees: 0,
       processedCount: 0,
       pendingCount: 0,
+      pendingRetroCount: 0,
       exceptionsCount: 0,
       totalGross: 0,
       totalNet: 0

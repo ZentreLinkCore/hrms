@@ -58,7 +58,7 @@
             <td class="p-3 text-center">
               <input type="checkbox" :value="emp.empid" v-model="localSelectedEmpIds"
                 class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer"
-                :disabled="emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed'" />
+                :disabled="emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Pending Retro'" />
             </td>
 
             <!-- Employee Profile Details -->
@@ -179,7 +179,7 @@
                 <!-- Single Recalculate -->
                 <button type="button"
                   class="w-7 h-7 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:text-slate-555 cursor-pointer"
-                  :disabled="emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed'" 
+                  :disabled="emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Pending Retro'" 
                   @click="$emit('singleProcess', emp.empid)"
                   title="Compute/Reprocess Payroll">
                   <i class="mdi mdi-calculator text-base"></i>
@@ -402,9 +402,13 @@ const formatHours = (val) => {
   return isNaN(num) ? '-' : num.toFixed(2);
 };
 
-// Filter list to get employees that are Pending or Processed to process
+// Filter list to get employees that are Pending, Processed, or Pending Retro to process
 const eligibleEmployees = computed(() => {
-  return props.employees.filter(e => e.payroll_status === 'Pending' || e.payroll_status === 'Processed');
+  return props.employees.filter(e => 
+    e.payroll_status === 'Pending' || 
+    e.payroll_status === 'Processed' || 
+    e.payroll_status === 'Pending Retro'
+  );
 });
 
 // Selection bindings

@@ -13,6 +13,7 @@ export interface PayrollClosingStatus {
   totalEmployees: number;
   processedCount: number;
   pendingCount: number;
+  pendingRetroCount: number;
   exceptionsCount: number;
   totalGross: number;
   totalNet: number;

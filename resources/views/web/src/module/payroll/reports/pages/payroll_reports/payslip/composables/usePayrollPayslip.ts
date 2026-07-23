@@ -44,6 +44,7 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
 
   const cycleOptions = [
     { value: 'regular', label: 'Regular' },
+    { value: 'retro', label: 'Retroactive' },
     { value: 'final', label: 'Final Pay' }
   ];
 

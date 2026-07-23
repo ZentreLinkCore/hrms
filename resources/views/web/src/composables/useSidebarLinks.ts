@@ -317,7 +317,9 @@ export function useSidebarLinks() {
             { name: "Payroll Closing", icon: "fas fa-lock", route: "/payroll/payroll-closing" },
             { name: "Special Pay", icon: "fas fa-gift", route: "/payroll/special-pay" },
             { name: "13th Month Pay", icon: "fas fa-calendar-check", route: "/payroll/13th-month-pay" },
-            { name: "Retro Active", icon: "fas fa-history", route: "/payroll/retro-active" },
+            // Retro Active is intentionally NOT a sidebar item — it is reached
+            // contextually via the "Retro Adjustment Pending" prompt shown after a
+            // regular run (separate mode). The route still exists for that redirect.
             { name: "Final Pay", icon: "fas fa-hand-holding-usd", route: "/payroll/final-pay" },
             { name: "Year End", icon: "fas fa-calendar-alt", route: "/payroll/year-end" },
           ]

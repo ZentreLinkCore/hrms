@@ -9,8 +9,10 @@ export function formatCurrency(value: number | string, symbol = '₱', decimals 
   const num = typeof value === 'string' ? parseFloat(value) : value;
   if (isNaN(num)) return `${symbol}0.00`;
 
-  const formatted = num.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${symbol}${formatted}`;
+  const isNeg = num < 0;
+  const absNum = Math.abs(num);
+  const formatted = absNum.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return isNeg ? `-${symbol}${formatted}` : `${symbol}${formatted}`;
 }
 
 /**

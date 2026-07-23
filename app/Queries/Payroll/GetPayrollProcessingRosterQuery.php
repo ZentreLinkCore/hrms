@@ -10,6 +10,8 @@ use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
 use App\Models\PayPeriod;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Models\SalaryHistory;
+use App\Support\PayrollPolicy;
 use Illuminate\Support\Facades\DB;
 
 class GetPayrollProcessingRosterQuery extends Query
@@ -116,6 +118,26 @@ class GetPayrollProcessingRosterQuery extends Query
                 ->keyBy('idacct');
         }
 
+        // Fetch retro cycle run to check if retro adjustments have been processed
+        $isSeparateMode = PayrollPolicy::get('retro_pay_mode', 'separate') !== 'merged';
+        $retroRun = PayrollRun::where('idpayperiod', $periodId)
+            ->where('cycle', 'retro')
+            ->first();
+        $retroRunDetails = collect();
+        if ($retroRun) {
+            $retroRunDetails = PayrollRunDetail::where('idpayrun', $retroRun->id)
+                ->whereIn('idacct', $employeeIds)
+                ->get()
+                ->keyBy('idacct');
+        }
+
+        $periodStart = $payPeriod->period_start ?? '';
+        $periodEnd = $payPeriod->period_end ?? '';
+        $salaryHistories = SalaryHistory::whereIn('idacct', $employeeIds)
+            ->where('status', 1)
+            ->get()
+            ->groupBy('idacct');
+
         $list = [];
         foreach ($activeEmployees as $employee) {
             $summary = $summaries->get($employee->id);
@@ -124,6 +146,19 @@ class GetPayrollProcessingRosterQuery extends Query
 
             $hasSummary = !empty($summary);
             $hasJob = !empty($job) && !empty($job->salary);
+
+            // Check if employee has pending retro adjustments in separate mode
+            $hasPendingRetro = false;
+            if ($isSeparateMode) {
+                $retroProcessed = $retroRunDetails->has($employee->id) || ($detail && (float)($detail->retro ?? 0) > 0);
+                if (!$retroProcessed) {
+                    $empHistories = $salaryHistories->get($employee->id, collect());
+                    $hasMidRaise = $empHistories->contains(fn($h) => $h->effective_date > $periodStart && $h->effective_date <= $periodEnd);
+                    if ($hasMidRaise) {
+                        $hasPendingRetro = true;
+                    }
+                }
+            }
 
             // Attandance Hours Mapping
             $reg_hrs = $hasSummary ? (float) $summary->reg_hrs : 0.0;
@@ -173,7 +208,7 @@ class GetPayrollProcessingRosterQuery extends Query
             } elseif (!$hasJob) {
                 $payroll_status = 'No Rate';
             } elseif ($detail) {
-                $payroll_status = 'Processed';
+                $payroll_status = $hasPendingRetro ? 'Pending Retro' : 'Processed';
             } else {
                 $payroll_status = 'Pending';
             }
@@ -223,8 +258,16 @@ class GetPayrollProcessingRosterQuery extends Query
 
                 $loans = (float) $detail->loans;
                 $other_deductions = (float) $detail->other_deductions;
-                $total_deductions = (float) $detail->total_deductions;
-                $net_pay = (float) $detail->net_pay;
+
+                $retro_tax = $retro > 0 ? floor(($retro * 0.10) * 100) / 100 : 0.00;
+                $sumDeductions = round(
+                    $late_deduction + $undertime_deduction + $absent_deduction +
+                    $sss + $philhealth + $pagibig + $withholding_tax + $retro_tax + $loans + $other_deductions,
+                    2
+                );
+
+                $total_deductions = max((float) $detail->total_deductions, $sumDeductions);
+                $net_pay = round($gross_pay - $total_deductions, 2);
                 $breakdown_json = $detail->breakdown_json;
             }
 
@@ -279,6 +322,7 @@ class GetPayrollProcessingRosterQuery extends Query
                 'breakdown_json'    => $breakdown_json,
 
                 'payroll_status'    => $payroll_status,
+                'has_pending_retro' => $hasPendingRetro,
                 'last_processed'    => $last_processed,
                 'profile'           => ''
             ];
@@ -299,6 +343,8 @@ class GetPayrollProcessingRosterQuery extends Query
         return [
             'period' => $cutoff_period,
             'gates' => ['tk_closed' => $tk_closed, 'pay_processed' => $pay_processed],
+            'is_separate_mode' => $isSeparateMode,
+            'retro_pay_mode' => $isSeparateMode ? 'separate' : 'merged',
             'employees' => $list,
             'count' => count($list)
         ];

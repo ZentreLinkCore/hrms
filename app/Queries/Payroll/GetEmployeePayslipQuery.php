@@ -115,8 +115,13 @@ class GetEmployeePayslipQuery extends Query
             $earnings[] = ['label' => 'Leave Pay', 'amount' => (float)$detail->leave_pay];
         }
 
-        if ((float)$detail->retro > 0) {
-            $earnings[] = ['label' => 'Retro Pay', 'sub' => 'Salary adjustment differential', 'amount' => (float)$detail->retro];
+        $retroAmount = (float)$detail->retro;
+        if ($retroAmount == 0 && isset($detail->payrollRun) && in_array($detail->payrollRun->cycle, ['retro', 'retro_active'])) {
+            $retroAmount = (float)$detail->gross_pay;
+        }
+
+        if ($retroAmount > 0) {
+            $earnings[] = ['label' => 'Retro Pay', 'sub' => 'Salary adjustment differential', 'amount' => $retroAmount];
         }
 
         if ((float)$detail->adjustments > 0) {
@@ -125,14 +130,14 @@ class GetEmployeePayslipQuery extends Query
 
         // Build deductions (filtering only non-zero values)
         $deductions = [];
-        if ((float)$detail->late_deduction > 0) {
-            $deductions[] = ['label' => 'Late Deduction', 'sub' => 'Tardiness penalty', 'amount' => (float)$detail->late_deduction];
+        if (abs((float)$detail->late_deduction) > 0) {
+            $deductions[] = ['label' => 'Late Deduction', 'sub' => 'Tardiness penalty', 'amount' => abs((float)$detail->late_deduction)];
         }
-        if ((float)$detail->undertime_deduction > 0) {
-            $deductions[] = ['label' => 'Undertime Deduction', 'sub' => 'Early out penalty', 'amount' => (float)$detail->undertime_deduction];
+        if (abs((float)$detail->undertime_deduction) > 0) {
+            $deductions[] = ['label' => 'Undertime Deduction', 'sub' => 'Early out penalty', 'amount' => abs((float)$detail->undertime_deduction)];
         }
-        if ((float)$detail->absent_deduction > 0) {
-            $deductions[] = ['label' => 'Absent Deduction', 'sub' => 'Unexcused absences', 'amount' => (float)$detail->absent_deduction];
+        if (abs((float)$detail->absent_deduction) > 0) {
+            $deductions[] = ['label' => 'Absent Deduction', 'sub' => 'Unexcused absences', 'amount' => abs((float)$detail->absent_deduction)];
         }
         if ((float)$detail->sss > 0) {
             $deductions[] = ['label' => 'SSS Contribution', 'sub' => 'Social Security System', 'amount' => (float)$detail->sss];
@@ -145,6 +150,12 @@ class GetEmployeePayslipQuery extends Query
         }
         if ((float)$detail->withholding_tax > 0) {
             $deductions[] = ['label' => 'Withholding Tax', 'sub' => 'BIR tax deduction', 'amount' => (float)$detail->withholding_tax];
+        }
+        if ($retroAmount > 0) {
+            $retroTax = floor(($retroAmount * 0.10) * 100) / 100;
+            if ($retroTax > 0) {
+                $deductions[] = ['label' => 'Retro Withholding Tax (10%)', 'sub' => '10% tax on retro pay', 'amount' => $retroTax];
+            }
         }
         if ((float)$detail->loans > 0) {
             $deductions[] = ['label' => 'Loans', 'sub' => 'SSS/PAG-IBIG active loans', 'amount' => (float)$detail->loans];

@@ -51,7 +51,12 @@ const badgeStyles = computed(() => {
       label: 'Active'
     },
 
-    // Amber/Yellow (Warning / Pending)
+    // Amber/Yellow (Warning / Pending / Draft)
+    draft: {
+      container: 'bg-amber-50 text-amber-700 border-amber-200/50 dark:bg-amber-950/25 dark:text-amber-400 dark:border-amber-900/30',
+      dot: 'bg-amber-500',
+      label: 'Draft'
+    },
     pending: {
       container: 'bg-amber-50 text-amber-700 border-amber-200/50 dark:bg-amber-950/25 dark:text-amber-400 dark:border-amber-900/30',
       dot: 'bg-amber-500',
@@ -61,6 +66,35 @@ const badgeStyles = computed(() => {
       container: 'bg-amber-50 text-amber-700 border-amber-200/50 dark:bg-amber-950/25 dark:text-amber-400 dark:border-amber-900/30',
       dot: 'bg-amber-500',
       label: 'Warning'
+    },
+
+    // Green (Success / Active / Approved / Closed / Finalized)
+    closed: {
+      container: 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30',
+      dot: 'bg-emerald-500',
+      label: 'Closed'
+    },
+    finalized: {
+      container: 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30',
+      dot: 'bg-emerald-500',
+      label: 'Finalized'
+    },
+
+    // Orange (Pending Retro — processed regular but retro is still unprocessed)
+    'pending retro': {
+      container: 'bg-orange-50 text-orange-700 border-orange-200/50 dark:bg-orange-950/25 dark:text-orange-400 dark:border-orange-900/30',
+      dot: 'bg-orange-500',
+      label: 'Pending Retro'
+    },
+    pending_retro: {
+      container: 'bg-orange-50 text-orange-700 border-orange-200/50 dark:bg-orange-950/25 dark:text-orange-400 dark:border-orange-900/30',
+      dot: 'bg-orange-500',
+      label: 'Pending Retro'
+    },
+    'retro pending': {
+      container: 'bg-orange-50 text-orange-700 border-orange-200/50 dark:bg-orange-950/25 dark:text-orange-400 dark:border-orange-900/30',
+      dot: 'bg-orange-500',
+      label: 'Pending Retro'
     },
 
     // Red (Danger / Inactive / Rejected / Cancelled)

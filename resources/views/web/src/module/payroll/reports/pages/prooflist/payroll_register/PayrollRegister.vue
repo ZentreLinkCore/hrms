@@ -1,15 +1,23 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div>
-        <h1 class="text-lg font-black text-slate-900 dark:text-white">Payroll Register</h1>
-        <p class="text-xs font-semibold text-slate-450 mt-0.5">Detailed prooflist — full earnings &amp; deductions breakdown</p>
-      </div>
-      <StatusBadge v-if="register.period.value.id"
-        :status="register.period.value.pay_process_status === 1 ? 'Closed' : 'Draft'"
-        :custom-label="register.period.value.pay_process_status === 1 ? 'Final' : 'Draft'" />
-    </div>
+    <HeaderBanner
+      portal="payroll"
+      :breadcrumbs="[
+        { label: 'Payroll' },
+        { label: 'Prooflist', link: '/payroll/payroll-processing' },
+        { label: 'Payroll Register' }
+      ]"
+      title="Payroll Register"
+      description="Detailed prooflist — full earnings &amp; deductions breakdown per employee"
+      icon-class="mdi-file-table-outline"
+    >
+      <template #actions>
+        <StatusBadge v-if="register.period.value.id"
+          :status="register.period.value.pay_process_status === 1 ? 'Closed' : 'Draft'"
+          :custom-label="register.period.value.pay_process_status === 1 ? 'Finalized' : 'Draft'" />
+      </template>
+    </HeaderBanner>
 
     <!-- Filters & Export -->
     <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4">
@@ -40,10 +48,10 @@
         </div>
         <div class="shrink-0">
           <button type="button"
-            class="px-4 py-2 bg-gradient-to-r from-cyan-650 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             @click="exportToExcel" :disabled="register.total.value === 0 || exporting">
-            <i class="mdi text-base" :class="exporting ? 'mdi-loading mdi-spin' : 'mdi-export-variant'"></i>
-            <span>Export ({{ register.total.value }})</span>
+            <i class="mdi text-base" :class="exporting ? 'mdi-loading mdi-spin' : 'mdi-file-excel-outline'"></i>
+            <span>Export Excel ({{ register.total.value }})</span>
           </button>
         </div>
       </div>
@@ -129,6 +137,7 @@ import { usePayrollRegister } from "./composables/usePayrollRegister";
 import { formatCurrency } from "@/src/utils/currency";
 import * as XLSX from "xlsx";
 
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import PayrollRegisterTable from "./components/PayrollRegisterTable.vue";
 import StatusBadge from "@/src/components/StatusBadge.vue";
@@ -212,6 +221,7 @@ const exportToExcel = async () => {
         "HDMF": e.hdmf,
         "PHIC": e.phic,
         "Withholding Tax": e.withholding_tax,
+        "Retro Withholding Tax (10%)": e.retro_withholding_tax,
         "HDMF Loan": e.hdmf_loan,
         "SSS Salary Loan": e.sss_loan,
         "Total Deduction": e.total_deductions,
