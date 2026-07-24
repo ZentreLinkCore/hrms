@@ -5,6 +5,7 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Database\Seeders\AccClassification\TransactionClass;
+use Database\Seeders\AccClassification\TransactionType;
 use Database\Seeders\Access\AccType;
 use Database\Seeders\Accounjob\UpdateWshift;
 use Database\Seeders\Account\Accounts;
@@ -89,6 +90,7 @@ class DatabaseSeeder extends Seeder
             ChartofAccount::class,
             SAPCode::class,
             TransactionClass::class,
+            TransactionType::class,
             SalaryAdjustmentTypesSeeder::class,
             AttendanceResolutionSeeder::class,
             ShiftExtraColumnsSeeder::class,
