@@ -80,6 +80,11 @@ class GetPayrollRegisterQuery extends Query
         });
         $leaveTypes = array_map(fn($a) => ['alias' => $a, 'label' => $leaveTypeLabels[$a]], $aliases);
 
+        // ── Collect all unique special item types across all employees ────────
+        // These come from breakdown_json.special_items[].transtype_key / transtype_name.
+        // Used to build dynamic columns in the payroll register frontend.
+        $allSpecialItemTypes = []; // key => ['key', 'label', 'kind']
+
         $rows = [];
         foreach ($details as $detail) {
             $dailyRate = round((float) $detail->daily_rate, 2);
@@ -113,62 +118,115 @@ class GetPayrollRegisterQuery extends Query
             $loans = round((float) $detail->loans, 2);
             $gross_pay = round((float) $detail->gross_pay, 2);
 
-            $calculated_deductions = round($late + $ut + $absent + $sss + $sss_wisp + $hdmf + $phic + $total_wtax + $loans, 2);
+            // ── Dynamic special items (per transaction type) ──────────────────
+            // Parse each special_item from breakdown_json; group amounts by transtype_key.
+            // Earnings → si_* keys shown in Other Earnings; deductions → shown after Gross.
+            $specialItemAmts = [];  // transtype_key => amount (signed: negative for deductions)
+            $specialItems = $bj['special_items'] ?? [];
+            foreach ($specialItems as $si) {
+                $ttKey   = $si['transtype_key']  ?? null;
+                $ttName  = $si['transtype_name'] ?? ($si['description'] ?? 'Other');
+                $kind    = $si['kind']   ?? 'earning';
+                $amt     = (float) ($si['amount'] ?? 0);
+
+                // Fallback key when old breakdown_json has no transtype_key yet
+                if (!$ttKey) {
+                    $ttKey = 'si_' . preg_replace('/[^a-z0-9_]/', '_', strtolower($ttName));
+                }
+
+                $specialItemAmts[$ttKey] = round(($specialItemAmts[$ttKey] ?? 0) + $amt, 2);
+
+                // Register in manifest (first employee wins label/kind)
+                if (!isset($allSpecialItemTypes[$ttKey])) {
+                    $allSpecialItemTypes[$ttKey] = ['key' => $ttKey, 'label' => $ttName, 'kind' => $kind];
+                }
+            }
+
+            // Total earning/deduction from special items (for calculated_deductions guard)
+            $siEarningsTotal    = 0.00;
+            $siDeductionsTotal  = 0.00;
+            foreach ($allSpecialItemTypes as $ttKey => $meta) {
+                $amt = $specialItemAmts[$ttKey] ?? 0;
+                if ($meta['kind'] === 'earning') {
+                    $siEarningsTotal += $amt;
+                } else {
+                    $siDeductionsTotal += $amt;
+                }
+            }
+            $siDeductionsTotal = round($siDeductionsTotal, 2);
+
+            // Use stored other_deductions as fallback when breakdown_json has no special_items yet
+            $storedOtherDed = round((float) ($detail->other_deductions ?? 0), 2);
+            $effectiveOtherDed = $siDeductionsTotal > 0 ? $siDeductionsTotal : $storedOtherDed;
+
+            $calculated_deductions = round($late + $ut + $absent + $sss + $sss_wisp + $hdmf + $phic + $total_wtax + $loans + $effectiveOtherDed, 2);
             $total_deductions = max(round((float) $detail->total_deductions, 2), $calculated_deductions);
             $net_pay = round($gross_pay - $total_deductions, 2);
 
-            $rows[] = [
+            $row = [
                 // Identity
-                'empid' => $detail->empid,
-                'fullname' => $detail->fullname,
-                'position' => $detail->position ?? 'N/A',
-                'unit' => $detail->unit ?? 'General',
+                'empid'         => $detail->empid,
+                'fullname'      => $detail->fullname,
+                'position'      => $detail->position ?? 'N/A',
+                'unit'          => $detail->unit ?? 'General',
                 'employee_type' => $detail->employee_type ?? 'Regular',
 
                 // Base / rate
-                'salary' => round((float) $detail->salary, 2),
-                'daily_rate' => $dailyRate,
-                'worked_hrs' => round((float) $detail->worked_hrs, 2),
+                'salary'        => round((float) $detail->salary, 2),
+                'daily_rate'    => $dailyRate,
+                'worked_hrs'    => round((float) $detail->worked_hrs, 2),
                 'worked_amount' => round((float) $detail->basic_pay, 2),
-                'late_hrs' => round((float) $detail->late_hrs, 2),
-                'late_amount' => $late,
-                'ut_hrs' => round((float) $detail->ut_hrs, 2),
-                'ut_amount' => $ut,
-                'absent_days' => round((float) $detail->absent_days, 2),
+                'late_hrs'      => round((float) $detail->late_hrs, 2),
+                'late_amount'   => $late,
+                'ut_hrs'        => round((float) $detail->ut_hrs, 2),
+                'ut_amount'     => $ut,
+                'absent_days'   => round((float) $detail->absent_days, 2),
                 'absent_amount' => $absent,
 
                 // Leaves (dynamic per type)
-                'leaves' => (object) $leaves,
+                'leaves'  => (object) $leaves,
 
                 // Per-category earnings (hrs + amt)
-                'ot' => (object) self::pickCategories($cats['ot'] ?? [], self::OT_COLS),
-                'night' => (object) self::pickCategories($cats['night'] ?? [], self::NIGHT_COLS),
+                'ot'      => (object) self::pickCategories($cats['ot'] ?? [], self::OT_COLS),
+                'night'   => (object) self::pickCategories($cats['night'] ?? [], self::NIGHT_COLS),
                 'holiday' => (object) self::pickCategories($cats['holiday'] ?? [], self::HOLIDAY_COLS),
 
-                // Other earnings — no dedicated source yet (placeholders / adjustments)
+                // Static other earnings
                 'service_charge' => 0.00,
-                'incentives' => 0.00,
-                'retro' => $retro,
-                'adjustment' => round((float) $detail->adjustments, 2),
+                'retro'          => $retro,
 
                 'gross_pay' => $gross_pay,
 
                 // Statutory
-                'sss' => $sss,
-                'sss_wisp' => $sss_wisp,
-                'hdmf' => $hdmf,
-                'phic' => $phic,
-                'withholding_tax' => $regular_wtax,
-                'retro_withholding_tax' => $retro_tax,
+                'sss'                  => $sss,
+                'sss_wisp'             => $sss_wisp,
+                'hdmf'                 => $hdmf,
+                'phic'                 => $phic,
+                'withholding_tax'      => $regular_wtax,
+                'retro_withholding_tax'=> $retro_tax,
 
-                // Loans (split; no source yet)
+                // Loans
                 'hdmf_loan' => $hdmf_loan,
-                'sss_loan' => $sss_loan,
+                'sss_loan'  => $sss_loan,
 
                 'total_deductions' => $total_deductions,
-                'net_pay' => $net_pay,
+                'net_pay'          => $net_pay,
             ];
+
+            // Merge dynamic special item amounts into the row
+            foreach ($specialItemAmts as $ttKey => $amt) {
+                $row[$ttKey] = $amt;
+            }
+
+            $rows[] = $row;
         }
+
+        // Build ordered special_item_types manifest: earnings first, then deductions
+        $specialItemTypesList = array_values(array_filter($allSpecialItemTypes, fn($t) => $t['kind'] === 'earning'));
+        $specialItemTypesList = array_merge(
+            $specialItemTypesList,
+            array_values(array_filter($allSpecialItemTypes, fn($t) => $t['kind'] === 'deduction'))
+        );
 
         // Filter options (built from the full period set, before pagination)
         $departments = array_values(array_unique(array_filter(array_map(fn($r) => $r['unit'], $rows))));
@@ -227,21 +285,24 @@ class GetPayrollRegisterQuery extends Query
         $pageRows = array_slice($filtered, ($page - 1) * $perPage, $perPage);
 
         return [
-            'period' => $cutoff_period,
-            'run' => [
-                'id' => $run->id,
-                'cycle' => $run->cycle,
+            'period'             => $cutoff_period,
+            'run'                => [
+                'id'     => $run->id,
+                'cycle'  => $run->cycle,
                 'status' => $run->status == 1 ? 'final' : 'draft',
             ],
-            'employees' => $pageRows,
-            'leave_types' => $leaveTypes,
-            'departments' => $departments,
-            'employee_types' => $employeeTypes,
-            'totals' => $totals,
-            'total' => $total,
-            'per_page' => $perPage,
-            'page' => $page,
-            'count' => count($pageRows),
+            'employees'          => $pageRows,
+            'leave_types'        => $leaveTypes,
+            // Dynamic columns: one entry per distinct transaction type found in special_items.
+            // Earnings (kind='earning') render in Other Earnings section; deductions after Gross.
+            'special_item_types' => $specialItemTypesList,
+            'departments'        => $departments,
+            'employee_types'     => $employeeTypes,
+            'totals'             => $totals,
+            'total'              => $total,
+            'per_page'           => $perPage,
+            'page'               => $page,
+            'count'              => count($pageRows),
         ];
     }
 

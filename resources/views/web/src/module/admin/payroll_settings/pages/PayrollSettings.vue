@@ -136,58 +136,7 @@
             </p>
           </div>
 
-          <!-- Setting Row 1: Special Pay Mode -->
-          <div class="p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            <div class="xl:col-span-5 space-y-1">
-              <label class="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <i class="mdi mdi-gift-outline text-indigo-600 dark:text-indigo-400"></i>
-                <span>Special Pay Processing Mode</span>
-              </label>
-              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Choose whether bonus pay runs have their own dedicated off-cycle run and payslips or are automatically folded into regular payroll runs.
-              </p>
-            </div>
 
-            <div class="xl:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Option A: Separate -->
-              <div @click="formValues.special_pay_mode = 'separate'" :class="[
-                'relative p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between space-y-2',
-                formValues.special_pay_mode === 'separate'
-                  ? 'border-indigo-600 dark:border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30'
-                  : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-600'
-              ]">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-slate-900 dark:text-slate-100">Separate Off-Cycle Run</span>
-                  <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
-                    :class="formValues.special_pay_mode === 'separate' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'">
-                    <i v-if="formValues.special_pay_mode === 'separate'" class="fas fa-check text-[8px]"></i>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
-                  Independent off-cycle run with dedicated bonus payslips.
-                </p>
-              </div>
-
-              <!-- Option B: Merged -->
-              <div @click="formValues.special_pay_mode = 'merged'" :class="[
-                'relative p-4 rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between space-y-2',
-                formValues.special_pay_mode === 'merged'
-                  ? 'border-indigo-600 dark:border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/40 ring-1 ring-indigo-500/30'
-                  : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50 hover:border-slate-300 dark:hover:border-slate-600'
-              ]">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-xs text-slate-900 dark:text-slate-100">Merged Regular Cycle</span>
-                  <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
-                    :class="formValues.special_pay_mode === 'merged' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'">
-                    <i v-if="formValues.special_pay_mode === 'merged'" class="fas fa-check text-[8px]"></i>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
-                  Hides Special Pay route; bonus auto-folds into regular payroll.
-                </p>
-              </div>
-            </div>
-          </div>
 
           <!-- Setting Row 2: Retro Active Pay Mode -->
           <div class="p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

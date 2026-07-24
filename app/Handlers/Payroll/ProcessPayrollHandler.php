@@ -9,14 +9,16 @@ use App\Actions\Payroll\ComputeMidPeriodRaiseAction;
 use App\Models\AccountDetailVW;
 use App\Models\SalaryHistory;
 use App\Models\TimesheetSummary;
+use App\Models\PayPeriod;
+use App\Models\PayrollEntry;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
-use App\Models\PayPeriod;
 use App\Models\TransLog;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Support\PayrollPolicy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 class ProcessPayrollHandler extends Handler
@@ -126,6 +128,27 @@ class ProcessPayrollHandler extends Handler
         $separateRetroByAcct        = collect();
         $priorRegularByAcct         = collect();
 
+        $specialEntriesByAcct = collect();
+        $specialTransTypeNames = collect(); // idtranstype => desc lookup
+        if (Schema::hasTable('payroll_entry')) {
+            // Include status=1 (Posted/pending) AND status=2 (already processed) so that
+            // reprocessing a run still picks up all active bonus/adjustment entries.
+            // Draft entries (status=0) are intentionally excluded.
+            $specialEntriesByAcct = PayrollEntry::where('idpayperiod', $periodId)
+                ->whereIn('idacct', $employeeIds)
+                ->whereIn('status', [1, 2])
+                ->get()
+                ->groupBy('idacct');
+
+            // Pre-fetch transaction type names for all referenced idtranstype values
+            $ttIds = $specialEntriesByAcct->flatten()->pluck('idtranstype')->filter()->unique()->values();
+            if ($ttIds->isNotEmpty()) {
+                $specialTransTypeNames = DB::table('transactiontype')
+                    ->whereIn('id', $ttIds)
+                    ->pluck('desc', 'id');
+            }
+        }
+
         // Always check if separate retro cycle has ALREADY been processed for this current period
         $separateRetroCurrentPeriod = DB::table('payroll_run_detail as prd')
             ->join('payroll_run as pr', 'pr.id', '=', 'prd.idpayrun')
@@ -198,6 +221,7 @@ class ProcessPayrollHandler extends Handler
             $employees, $summaries, $accountJobs, $run, $periodId, $periodType,
             $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
             $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct,
+            $specialEntriesByAcct, $specialTransTypeNames,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
             &$midPeriodCount, &$retroMergedCount, &$retroMergedTotal
         ) {
@@ -271,6 +295,9 @@ class ProcessPayrollHandler extends Handler
                     }
                 }
 
+                $processedRetroCurrent = $separateRetroCurrentPeriod->get($employee->id);
+                $shouldApplyRetro = $applyRetro || !empty($processedRetroCurrent);
+
                 if ($midPeriodRaise && $midOldSalary !== null && $midOldSalary != $midNewSalary) {
                     // Delegate the split math to the shared Action so the regular run
                     // (here) and the Retro Active roster agree to the centavo.
@@ -289,9 +316,6 @@ class ProcessPayrollHandler extends Handler
                     // Basic always pays the OLD rate. The raise increment is only
                     // injected into THIS run's retro in MERGED mode or when Retro Active
                     // has already been processed for this period (or applyRetro is requested).
-                    $processedRetroCurrent = $separateRetroCurrentPeriod->get($employee->id);
-                    $shouldApplyRetro = $applyRetro || !empty($processedRetroCurrent);
-
                     $basic_pay = $mid['basic_at_old_rate'];
                     $midRetro  = $shouldApplyRetro ? $mid['retro_increment'] : 0.0;
 
@@ -394,8 +418,44 @@ class ProcessPayrollHandler extends Handler
                     $basic_pay = max($basic_pay - $leave_pay, 0.00);
                 }
 
-                // 7. Adjustments + Retro
-                $adjustments     = 0.00;      // reserved for manual/one-off earnings adjustments
+                // 7. Adjustments + Retro + Special Pay Items (Bonuses, Incentives, Allowances)
+                $empSpecialEntries = $specialEntriesByAcct->get($employee->id, collect());
+                $adjustments         = 0.00;      // total earnings adjustments
+                $taxable_adjustments = 0.00;  // taxable earnings adjustments (subject to BIR W-Tax)
+                $special_deductions  = 0.00;
+                $special_items_breakdown = [];
+
+                if ($empSpecialEntries->isNotEmpty()) {
+                    foreach ($empSpecialEntries as $specialEntry) {
+                        $amt = (float) $specialEntry->amount;
+                        if ($specialEntry->kind === 'earning') {
+                            $adjustments += $amt;
+                            if ((bool) $specialEntry->taxable) {
+                                $taxable_adjustments += $amt;
+                            }
+                        } else {
+                            $special_deductions += $amt;
+                        }
+
+                        $special_items_breakdown[] = [
+                            'id'            => $specialEntry->id,
+                            'description'   => $specialEntry->description,
+                            'kind'          => $specialEntry->kind,
+                            'source'        => $specialEntry->source,
+                            'amount'        => $amt,
+                            'taxable'       => (bool) $specialEntry->taxable,
+                            // Transtype name used as dynamic column header in payroll register
+                            'transtype_name' => $specialTransTypeNames->get($specialEntry->idtranstype, $specialEntry->description),
+                            'transtype_key'  => 'si_' . ($specialEntry->idtranstype
+                                ? preg_replace('/[^a-z0-9_]/', '_', strtolower($specialTransTypeNames->get($specialEntry->idtranstype, 'item_' . $specialEntry->idtranstype)))
+                                : 'manual_' . $specialEntry->id),
+                        ];
+                    }
+                }
+                $adjustments = round($adjustments, 2);
+                $taxable_adjustments = round($taxable_adjustments, 2);
+                $special_deductions = round($special_deductions, 2);
+
                 $retro_pay       = $midRetro; // start with the mid-cutoff raise increment (section 2)
                 $retro_breakdown = [];
 
@@ -515,10 +575,10 @@ class ProcessPayrollHandler extends Handler
                 }
 
                 // 11. Withholding Tax (BIR Train Law semi-monthly table)
-                // Regular withholding tax is computed on regular earnings excluding retro_pay
-                // so Retro Withholding Tax (10%) can be displayed and tracked separately.
-                $regularGross = round($gross_pay - $retro_pay, 2);
-                $taxableIncome = max(0, $regularGross - ($sss + $philhealth + $pagibig));
+                // Compute tax on regular taxable earnings (excluding retro_pay and non-taxable adjustments)
+                $nonTaxableAdjustments = max(0, $adjustments - $taxable_adjustments);
+                $regularTaxableGross = round($gross_pay - $retro_pay - $nonTaxableAdjustments, 2);
+                $taxableIncome = max(0, $regularTaxableGross - ($sss + $philhealth + $pagibig));
                 $withholding_tax = ComputeWithholdingTaxAction::execute(
                     $taxableIncome,
                     $job->internal_revenue === 'Table-Based'
@@ -530,11 +590,10 @@ class ProcessPayrollHandler extends Handler
                 $sss_wisp = 0.00;
 
                 // 12. Loans & Other Deductions
-                // No loans module/source yet — split columns stay 0.00 until fed.
                 $hdmf_loan = 0.00; // Pag-IBIG (HDMF) loan amortization
                 $sss_loan = 0.00;  // SSS salary loan amortization
                 $loans = round($hdmf_loan + $sss_loan, 2); // Aggregate loan amortizations
-                $other_deductions = 0.00;
+                $other_deductions = $special_deductions;
 
                 // 13. Summary Totals
                 $retro_tax = ($retro_pay > 0 && $shouldApplyRetro) ? floor(($retro_pay * 0.10) * 100) / 100 : 0.00;
@@ -621,6 +680,7 @@ class ProcessPayrollHandler extends Handler
                                 'other_deductions'    => $other_deductions,
                                 'total_deductions'    => $total_deductions,
                             ],
+                            'special_items' => $special_items_breakdown,
                             // Retro differential breakdown — only populated in merged mode
                             'retro_breakdown' => $retro_breakdown,
                             // Mid-cutoff raise split — only populated when a raise lands
@@ -630,6 +690,11 @@ class ProcessPayrollHandler extends Handler
                         ]
                     ]
                 );
+
+                // Update entry status to processed (locked into finalized payroll run)
+                if ($empSpecialEntries->isNotEmpty()) {
+                    PayrollEntry::whereIn('id', $empSpecialEntries->pluck('id'))->update(['status' => 2]);
+                }
 
                 // After a successful save, mark any retro-compensated periods so they
                 // are excluded from future merged retro calculations (double-pay guard).

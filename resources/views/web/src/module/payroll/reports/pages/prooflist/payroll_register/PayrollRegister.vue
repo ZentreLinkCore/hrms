@@ -25,8 +25,8 @@
         <div class="flex flex-wrap items-center gap-3 grow">
           <div class="relative w-full sm:w-72">
             <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-            <input v-model="register.searchQuery.value" type="text" placeholder="Search name, ID, position..."
-              class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-250 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm" />
+            <input v-model="register.searchQuery.value" type="search" placeholder="Search name, ID, position..."
+              class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm search-input" />
           </div>
           <div class="w-full sm:w-56">
             <c-select v-model="selectedPeriodId" :options="periodsOptions" placeholder="-- Select Period --"
@@ -89,7 +89,7 @@
       <div class="grow flex flex-col">
         <!-- Data table -->
         <simplebar v-if="register.employees.value.length > 0" style="max-height: 620px;" class="grow">
-          <payroll-register-table :employees="register.employees.value" :leave-types="register.leaveTypes.value" />
+          <payroll-register-table :employees="register.employees.value" :leave-types="register.leaveTypes.value" :special-item-types="register.specialItemTypes.value" />
         </simplebar>
 
         <!-- Empty state -->

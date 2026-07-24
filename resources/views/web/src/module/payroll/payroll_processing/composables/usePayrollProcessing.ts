@@ -95,11 +95,7 @@ export function usePayrollProcessing() {
         isSeparateMode.value = Boolean(res.is_separate_mode);
       }
 
-      if (res.is_special_separate_mode !== undefined) {
-        isSpecialSeparateMode.value = Boolean(res.is_special_separate_mode);
-      } else if (res.special_pay_mode !== undefined) {
-        isSpecialSeparateMode.value = res.special_pay_mode === 'separate';
-      }
+
     } catch (err) {
       console.error("Failed to load payroll processing roster", err);
     } finally {

@@ -100,23 +100,28 @@ class GetBonusRunsQuery extends Query
         $run = PayrollBonusRun::with([
             'payPeriod:id,period_start,period_end',
             'transactionType:id,code,desc,entrytype',
-            'entries.account:id,empid,fname,lname',
         ])->findOrFail($id);
 
-        $entries = $run->entries->map(function ($entry) {
-            return [
-                'id'            => $entry->id,
-                'idbonusrun'    => $entry->source_ref,
-                'empid'         => optional($entry->account)->empid,
-                'employee_name' => optional($entry->account)
-                    ? trim($entry->account->fname . ' ' . $entry->account->lname)
-                    : 'Unknown',
-                'department'    => null, // resolved from vw_accounts_details if needed
-                'position'      => null,
-                'amount'        => (float)$entry->amount,
-                'notes'         => $entry->description,
-            ];
-        })->values()->all();
+        $entries = \App\Models\PayrollEntry::with(['account:id,empid,fname,lname'])
+            ->where('source', 'bonus')
+            ->where('source_ref', $id)
+            ->get()
+            ->map(function ($entry) use ($run) {
+                $account = $entry->account;
+                return [
+                    'id'            => $entry->id,
+                    'idbonusrun'    => $run->id,
+                    'idacct'        => $entry->idacct,
+                    'empid'         => $account ? $account->empid : null,
+                    'employee_name' => $account
+                        ? trim($account->fname . ' ' . $account->lname)
+                        : 'Unknown',
+                    'department'    => null,
+                    'position'      => null,
+                    'amount'        => (float)$entry->amount,
+                    'notes'         => $run->name,
+                ];
+            })->values()->all();
 
         return [
             'run' => [

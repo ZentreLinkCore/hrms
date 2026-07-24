@@ -18,9 +18,9 @@
           <th v-if="visibleOtCats.length" :colspan="visibleOtCats.length * 2" :class="groupTh('emerald')">Overtime</th>
           <th v-if="visibleHolidayCats.length" :colspan="visibleHolidayCats.length * 2" :class="groupTh('amber')">Holiday Premium</th>
           <th v-if="visibleNightCats.length" :colspan="visibleNightCats.length * 2" :class="groupTh('teal')">Night Differential</th>
-          <th v-if="visibleOtherCols.length" :colspan="visibleOtherCols.length" :class="groupTh('sky')">Other Earnings</th>
+          <th v-if="visibleOtherCols.length + earningSpecialCols.length" :colspan="visibleOtherCols.length + earningSpecialCols.length" :class="groupTh('sky')">Other Earnings</th>
           <th rowspan="2" :class="groupTh('emerald', true)">Gross Income</th>
-          <th v-if="visibleStatCols.length" :colspan="visibleStatCols.length" :class="groupTh('rose')">Statutory</th>
+          <th v-if="visibleStatCols.length + deductionSpecialCols.length" :colspan="visibleStatCols.length + deductionSpecialCols.length" :class="groupTh('rose')">Statutory &amp; Deductions</th>
           <th v-if="visibleLoanCols.length" :colspan="visibleLoanCols.length" :class="groupTh('orange')">Loans</th>
           <th rowspan="2" :class="groupTh('rose', true)">Total Ded.</th>
           <th rowspan="2" :class="groupTh('cyan', true)">Net Pay</th>
@@ -45,7 +45,11 @@
             <th :class="leafTh('teal', false)">{{ c.label }} Amt</th>
           </template>
           <th v-for="(c, i) in visibleOtherCols" :key="'eh-' + c.key" :class="leafTh('sky', i === 0)">{{ c.label }}</th>
+          <!-- Dynamic earning special items (e.g. "13th Month Pay", "Incentive Bonus") -->
+          <th v-for="(c, i) in earningSpecialCols" :key="'esi-' + c.key" :class="leafTh('sky', i === 0 && !visibleOtherCols.length)">{{ c.label }}</th>
           <th v-for="(c, i) in visibleStatCols" :key="'sh-' + c.key" :class="leafTh('rose', i === 0)">{{ c.label }}</th>
+          <!-- Dynamic deduction special items (e.g. "Cash Advance", "Deduction") -->
+          <th v-for="(c, i) in deductionSpecialCols" :key="'dsi-' + c.key" :class="leafTh('rose', i === 0 && !visibleStatCols.length)">{{ c.label }}</th>
           <th v-for="(c, i) in visibleLoanCols" :key="'lnh-' + c.key" :class="leafTh('orange', i === 0)">{{ c.label }}</th>
         </tr>
       </thead>
@@ -85,11 +89,19 @@
           <td v-for="(c, i) in visibleOtherCols" :key="'e-' + emp.empid + c.key" :class="numTd('sky', i === 0)">
             {{ formatCurrency(emp[c.key]) }}
           </td>
+          <!-- Dynamic earning special items -->
+          <td v-for="(c, i) in earningSpecialCols" :key="'esi-' + emp.empid + c.key" :class="numTd('sky', i === 0 && !visibleOtherCols.length)">
+            {{ formatCurrency(emp[c.key] || 0) }}
+          </td>
 
           <td class="px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/5 whitespace-nowrap">{{ formatCurrency(emp.gross_pay) }}</td>
 
           <td v-for="(c, i) in visibleStatCols" :key="'s-' + emp.empid + c.key" :class="numTd('rose', i === 0)">
             {{ formatCurrency(emp[c.key]) }}
+          </td>
+          <!-- Dynamic deduction special items -->
+          <td v-for="(c, i) in deductionSpecialCols" :key="'dsi-' + emp.empid + c.key" :class="numTd('rose', i === 0 && !visibleStatCols.length)">
+            {{ formatCurrency(emp[c.key] || 0) }}
           </td>
 
           <td v-for="(c, i) in visibleLoanCols" :key="'ln-' + emp.empid + c.key" :class="numTd('orange', i === 0)">
@@ -126,8 +138,12 @@
             <td :class="footTd('teal', false)">{{ formatCurrency(sumCat('night', c.key, 'amt')) }}</td>
           </template>
           <td v-for="(c, i) in visibleOtherCols" :key="'ef-' + c.key" :class="footTd('sky', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
+          <!-- Footer: dynamic earning special items -->
+          <td v-for="(c, i) in earningSpecialCols" :key="'esif-' + c.key" :class="footTd('sky', i === 0 && !visibleOtherCols.length)">{{ formatCurrency(sumKey(c.key)) }}</td>
           <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('gross_pay')) }}</td>
           <td v-for="(c, i) in visibleStatCols" :key="'sf-' + c.key" :class="footTd('rose', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
+          <!-- Footer: dynamic deduction special items -->
+          <td v-for="(c, i) in deductionSpecialCols" :key="'dsif-' + c.key" :class="footTd('rose', i === 0 && !visibleStatCols.length)">{{ formatCurrency(sumKey(c.key)) }}</td>
           <td v-for="(c, i) in visibleLoanCols" :key="'lnf-' + c.key" :class="footTd('orange', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
           <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('total_deductions')) }}</td>
           <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 bg-cyan-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('net_pay')) }}</td>
@@ -143,7 +159,8 @@ import { formatCurrency } from "@/src/utils/currency";
 
 const props = defineProps({
   employees: { type: Array, required: true, default: () => [] },
-  leaveTypes: { type: Array, default: () => [] }
+  leaveTypes: { type: Array, default: () => [] },
+  specialItemTypes: { type: Array, default: () => [] }  // [{key, label, kind}] from backend
 });
 
 const dash = "—";
@@ -194,10 +211,16 @@ const nightCats = [
 
 const otherCols = [
   { key: 'service_charge', label: 'Service Charge' },
-  { key: 'incentives', label: 'Incentives' },
   { key: 'retro', label: 'Retro' },
-  { key: 'adjustment', label: 'Adjustment' },
 ];
+
+// Dynamic columns from backend special_item_types
+const earningSpecialCols = computed(() =>
+  (props.specialItemTypes || []).filter(c => c.kind === 'earning')
+);
+const deductionSpecialCols = computed(() =>
+  (props.specialItemTypes || []).filter(c => c.kind === 'deduction')
+);
 
 const statCols = [
   { key: 'sss', label: 'SSS' },
@@ -234,8 +257,9 @@ const visibleNightCats = computed(() => nightCats.filter(c => catHasData('night'
 
 const totalCols = computed(() =>
   3 + visibleBaseCols.value.length + leaveCols.value.length * 2 + visibleOtCats.value.length * 2 +
-  visibleHolidayCats.value.length * 2 + visibleNightCats.value.length * 2 + visibleOtherCols.value.length + 1 +
-  visibleStatCols.value.length + visibleLoanCols.value.length + 2
+  visibleHolidayCats.value.length * 2 + visibleNightCats.value.length * 2 + visibleOtherCols.value.length +
+  earningSpecialCols.value.length + 1 + visibleStatCols.value.length + deductionSpecialCols.value.length +
+  visibleLoanCols.value.length + 2
 );
 const minWidth = computed(() => totalCols.value * 92);
 

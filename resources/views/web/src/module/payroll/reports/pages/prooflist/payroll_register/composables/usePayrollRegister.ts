@@ -10,6 +10,7 @@ export function usePayrollRegister() {
 
   const employees = ref<PayrollRegisterRow[]>([]);       // current page only
   const leaveTypes = ref<PayrollRegisterLeaveType[]>([]);
+  const specialItemTypes = ref<Array<{ key: string; label: string; kind: string }>>([]);
   const departments = ref<string[]>([]);
   const employeeTypes = ref<string[]>([]);
   const totals = ref<RegisterTotals>({ headcount: 0, gross: 0, deductions: 0, net: 0 });
@@ -52,6 +53,7 @@ export function usePayrollRegister() {
       const res = await api.getPayrollRegister(buildParams(extra));
       employees.value = res.employees || [];
       leaveTypes.value = res.leave_types || [];
+      specialItemTypes.value = (res as any).special_item_types || [];
       departments.value = (res as any).departments || [];
       employeeTypes.value = (res as any).employee_types || [];
       totals.value = (res as any).totals || { headcount: 0, gross: 0, deductions: 0, net: 0 };
@@ -128,6 +130,7 @@ export function usePayrollRegister() {
   return {
     employees,
     leaveTypes,
+    specialItemTypes,
     departments,
     employeeTypes,
     totals,

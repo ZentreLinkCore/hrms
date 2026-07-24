@@ -25,14 +25,6 @@ return new class extends Migration
                 $table->tinyInteger('status')->default(0);          // 0=Draft, 1=Posted
                 $table->unsignedBigInteger('created_by')->nullable();
                 $table->timestamps();
-
-                $table->foreign('idpayperiod')
-                    ->references('id')->on('payroll_period')
-                    ->onDelete('cascade');
-
-                $table->foreign('idtranstype')
-                    ->references('id')->on('transactiontype')
-                    ->onDelete('restrict');
             });
         }
     }

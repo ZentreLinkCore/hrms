@@ -3,8 +3,8 @@
     <!-- Shared header — dynamically updates title and badges based on active tab -->
     <payroll-processing-header :active-tab="activeTab" />
 
-    <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (if separate) | Special Pay (if separate) -->
-    <div v-if="isSeparateMode || isSpecialSeparateMode" class="flex border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 rounded-2xl p-1.5 shadow-xs backdrop-blur-sm max-w-2xl">
+    <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (if separate) -->
+    <div v-if="isSeparateMode" class="flex border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 rounded-2xl p-1.5 shadow-xs backdrop-blur-sm max-w-2xl">
       <button
         @click="activeTab = 'regular'"
         class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
@@ -30,18 +30,6 @@
           class="inline-flex items-center justify-center min-w-[18px] h-4 px-1.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
           {{ pendingRetro.employees.length }}
         </span>
-      </button>
-
-      <button
-        v-if="isSpecialSeparateMode"
-        @click="activeTab = 'special'"
-        class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
-        :class="activeTab === 'special'
-          ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
-          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-slate-700/60'"
-      >
-        <i class="mdi mdi-gift-outline text-base"></i>
-        <span>Special Pay</span>
       </button>
     </div>
 
@@ -315,9 +303,6 @@
     <!-- Retro Active tab (embedded content only — shared header stays fixed above) -->
     <retro-active v-if="activeTab === 'retro'" :embedded="true" />
 
-    <!-- Special Pay tab (embedded content only — shared header stays fixed above) -->
-    <special-pay v-if="activeTab === 'special'" :embedded="true" />
-
     <!-- 1. Calculation Drilldown breakdown modal -->
     <payslip-breakdown-modal
       :show="drilldownModal.show"
@@ -361,7 +346,6 @@ import { useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
 import RetroActive from "../retro_active/RetroActive.vue";
-import SpecialPay from "../special_pay/SpecialPay.vue";
 import { formatCurrency } from "@/src/utils/currency";
 
 // Components imports

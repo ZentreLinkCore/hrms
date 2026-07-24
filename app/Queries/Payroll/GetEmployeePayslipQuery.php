@@ -124,8 +124,30 @@ class GetEmployeePayslipQuery extends Query
             $earnings[] = ['label' => 'Retro Pay', 'sub' => 'Salary adjustment differential', 'amount' => $retroAmount];
         }
 
-        if ((float)$detail->adjustments > 0) {
-            $earnings[] = ['label' => 'Adjustments', 'amount' => (float)$detail->adjustments];
+        $specialEarningsTotal = 0.00;
+        $specialEarnings = [];
+        if (!empty($detail->breakdown_json['special_items'])) {
+            foreach ($detail->breakdown_json['special_items'] as $item) {
+                if (($item['kind'] ?? 'earning') === 'earning' && (float)($item['amount'] ?? 0) > 0) {
+                    $amt = (float) $item['amount'];
+                    $specialEarningsTotal += $amt;
+                    $label = !empty($item['transtype_name']) ? $item['transtype_name'] : ($item['description'] ?? 'Earning');
+                    $specialEarnings[] = [
+                        'label'  => $label,
+                        'sub'    => 'Special Pay / Earning',
+                        'amount' => $amt,
+                    ];
+                }
+            }
+        }
+
+        $netAdjustments = max(0, round((float)$detail->adjustments - $specialEarningsTotal, 2));
+        if ($netAdjustments > 0) {
+            $earnings[] = ['label' => 'Adjustments / Backpay', 'sub' => 'Late approved adjustments', 'amount' => $netAdjustments];
+        }
+
+        foreach ($specialEarnings as $se) {
+            $earnings[] = $se;
         }
 
         // Build deductions (filtering only non-zero values)
@@ -160,8 +182,32 @@ class GetEmployeePayslipQuery extends Query
         if ((float)$detail->loans > 0) {
             $deductions[] = ['label' => 'Loans', 'sub' => 'SSS/PAG-IBIG active loans', 'amount' => (float)$detail->loans];
         }
-        if ((float)$detail->other_deductions > 0) {
-            $deductions[] = ['label' => 'Other Deductions', 'sub' => 'Miscellaneous deductions', 'amount' => (float)$detail->other_deductions];
+
+        // Special item deductions (or generic fallback)
+        $specialDeductionsTotal = 0.00;
+        $specialDeductions = [];
+        if (!empty($detail->breakdown_json['special_items'])) {
+            foreach ($detail->breakdown_json['special_items'] as $item) {
+                if (($item['kind'] ?? '') === 'deduction' && (float)($item['amount'] ?? 0) > 0) {
+                    $amt = (float) $item['amount'];
+                    $specialDeductionsTotal += $amt;
+                    $label = !empty($item['transtype_name']) ? $item['transtype_name'] : ($item['description'] ?? 'Other Deduction');
+                    $specialDeductions[] = [
+                        'label'  => $label,
+                        'sub'    => 'Special Pay / Deduction',
+                        'amount' => $amt,
+                    ];
+                }
+            }
+        }
+
+        foreach ($specialDeductions as $sd) {
+            $deductions[] = $sd;
+        }
+
+        $netOtherDeductions = max(0, round((float)$detail->other_deductions - $specialDeductionsTotal, 2));
+        if ($netOtherDeductions > 0) {
+            $deductions[] = ['label' => 'Other Deductions', 'sub' => 'Miscellaneous deductions', 'amount' => $netOtherDeductions];
         }
 
         // Attendance stats

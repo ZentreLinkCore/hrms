@@ -23,9 +23,6 @@ return new class extends Migration
                 $table->boolean('taxable')->default(true);
                 $table->tinyInteger('status')->default(1); // 1 = pending/active, 2 = processed
                 $table->timestamps();
-
-                $table->foreign('idacct')->references('id')->on('account')->onDelete('cascade');
-                $table->foreign('idpayperiod')->references('id')->on('payroll_period')->onDelete('cascade');
             });
         }
     }

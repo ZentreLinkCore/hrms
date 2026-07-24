@@ -130,9 +130,16 @@
               </div>
             </div>
 
-            <div class="flex justify-between items-center py-1">
+            <!-- Adjustments / Backpay (only for late-approved adjustments not included in bonus special items) -->
+            <div v-if="netAdjustments > 0" class="flex justify-between items-center py-1">
               <span class="text-slate-450 font-medium">Adjustments / Backpay</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.adjustments || 0) }}</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(netAdjustments) }}</span>
+            </div>
+
+            <!-- Dynamic Earning Special Items (placed directly after Adjustments / Backpay) -->
+            <div v-for="(item, i) in earningSpecialItems" :key="'esi-' + i" class="flex justify-between items-center py-1">
+              <span class="text-slate-450 font-medium">{{ item.transtype_name || item.description }}</span>
+              <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+{{ formatCurrency(item.amount) }}</span>
             </div>
           </div>
 
@@ -199,10 +206,19 @@
               <span class="text-slate-450 font-medium">Loan Amortizations</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.loans || 0) }}</span>
             </div>
-            <div class="flex justify-between items-center py-0.5">
-              <span class="text-slate-450 font-medium">Other Deductions</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.other_deductions || 0) }}</span>
-            </div>
+            <!-- Other Deductions / Dynamic Transaction Type Deductions -->
+            <template v-if="deductionSpecialItems.length">
+              <div v-for="(item, i) in deductionSpecialItems" :key="'dsi-' + i" class="flex justify-between items-center py-0.5">
+                <span class="text-slate-450 font-medium">{{ item.transtype_name || item.description }}</span>
+                <span class="font-mono font-bold text-rose-500">-{{ formatCurrency(item.amount) }}</span>
+              </div>
+            </template>
+            <template v-if="netOtherDeductions > 0">
+              <div class="flex justify-between items-center py-0.5">
+                <span class="text-slate-450 font-medium">Other Deductions</span>
+                <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(netOtherDeductions) }}</span>
+              </div>
+            </template>
           </div>
 
           <div class="pt-3 border-t border-slate-100 dark:border-slate-700/80 flex justify-between items-center font-bold">
@@ -289,6 +305,25 @@ const midPeriod = computed(() => {
 
 // Merged retro differential rows for prior cutoffs (empty array when none).
 const retroBreakdown = computed(() => parsedBreakdown.value?.retro_breakdown || []);
+
+// Itemized special pay / bonus items list
+const specialItems = computed(() => parsedBreakdown.value?.special_items || []);
+const earningSpecialItems = computed(() => specialItems.value.filter(i => (i.kind || 'earning') === 'earning'));
+const deductionSpecialItems = computed(() => specialItems.value.filter(i => i.kind === 'deduction'));
+
+// Subtract special item earnings from total adjustments to isolate late-approved timesheet adjustments
+const netAdjustments = computed(() => {
+  const totalAdjustments = Number(props.employee?.adjustments || 0);
+  const specialEarningsTotal = earningSpecialItems.value.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+  return Math.max(0, Math.round((totalAdjustments - specialEarningsTotal) * 100) / 100);
+});
+
+// Subtract special item deductions from total other_deductions
+const netOtherDeductions = computed(() => {
+  const totalOtherDed = Number(props.employee?.other_deductions || 0);
+  const specialDedTotal = deductionSpecialItems.value.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+  return Math.max(0, Math.round((totalOtherDed - specialDedTotal) * 100) / 100);
+});
 
 // Determines if retro active adjustment is STILL pending for this employee.
 // If retro active has already been processed, isRetroPending becomes false.

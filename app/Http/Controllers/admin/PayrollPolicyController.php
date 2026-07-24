@@ -16,11 +16,7 @@ class PayrollPolicyController extends Controller
      * full setting metadata for the admin UI.
      */
     private array $defaultSettings = [
-        'special_pay_mode' => [
-            'value'       => 'separate',
-            'label'       => 'Special Pay Processing Mode',
-            'description' => 'Controls whether bonus and special pay runs are processed as a separate off-cycle run (with separate payslips) or automatically merged into regular payroll cycles.',
-        ],
+
         'retro_pay_mode' => [
             'value'       => 'separate',
             'label'       => 'Retro Pay Processing Mode',

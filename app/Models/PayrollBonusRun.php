@@ -56,13 +56,6 @@ class PayrollBonusRun extends Model
             ->where('source', 'bonus');
     }
 
-    /**
-     * Employee-level details for this bonus run.
-     */
-    public function details()
-    {
-        return $this->hasMany(PayrollBonusRunDetail::class, 'idbonusrun', 'id');
-    }
 
     /**
      * The account (HR user) that created this run.

@@ -17,12 +17,16 @@
 
   --color-slate-50:  #E4E9F2;    /* Light mode BODY — noticeably blue-gray so cards stand out */
   --color-slate-100: #EEF2F8;    /* Light subtle inner surfaces */
+  --color-slate-150: #E2E8F0;    /* Intermediate light surface */
   --color-slate-200: #D1D9E6;    /* Light borders */
+  --color-slate-250: #CBD5E1;    /* Light-muted text / soft borders */
   --color-slate-300: #B0BDD4;
   --color-slate-400: #8896B0;    /* Muted text */
   --color-slate-500: #6B7280;    /* Secondary text */
   --color-slate-600: #4B5563;
+  --color-slate-650: #3B4758;    /* Muted dark border / surface */
   --color-slate-700: #334155;    /* Dark mode border: dark:border-slate-700 = #1F2937 */
+  --color-slate-750: #263345;    /* Dark mode intermediate surface */
   --color-slate-800: #1e293b;    /* Dark mode card/navbar: dark:bg-slate-800 = #111827 ✓ */
   --color-slate-900: #0F172A;    /* Sidebar bg: bg-slate-900 = #0F172A ✓ */
   --color-slate-950: #0B1220;    /* Dark mode body: dark:bg-slate-950 = #0B1220 ✓ */
@@ -106,6 +110,35 @@
 
   button, a {
     cursor: pointer;
+  }
+
+  /* Universal Dark Mode Input Contrast & Search Fixes */
+  .dark input,
+  .dark select,
+  .dark textarea {
+    color-scheme: dark;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    filter: invert(0.6);
+    cursor: pointer;
+  }
+  .dark input[type="search"]::-webkit-search-cancel-button,
+  .dark input[type="search"]::-webkit-search-decoration {
+    filter: invert(0.9);
+  }
+
+  /* Force search input text and placeholder contrast in dark mode across all pages */
+  .dark input[type="search"],
+  .dark input[type="text"].search-input,
+  .dark input.search-input {
+    color: #F1F5F9 !important;
+  }
+  .dark input[type="search"]::placeholder,
+  .dark input[type="text"].search-input::placeholder,
+  .dark input.search-input::placeholder {
+    color: #94A3B8 !important;
   }
 }
 

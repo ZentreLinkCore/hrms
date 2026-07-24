@@ -7,12 +7,7 @@ export default [
     component: () => import('@/src/module/payroll/payroll_processing/pages/regular_cycle/RegularCycle.vue'),
     meta: { title: 'Regular Cycle' }
   },
-  {
-    path: 'payroll/special-pay',
-    name: 'payroll_special_pay',
-    component: () => import('@/src/module/payroll/payroll_processing/pages/special_pay/SpecialPay.vue'),
-    meta: { title: 'Special Pay' }
-  },
+
   {
     path: 'payroll/13th-month-pay',
     name: 'payroll_13th_month_pay',

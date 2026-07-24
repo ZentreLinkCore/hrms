@@ -8,8 +8,10 @@ use App\Models\PayPeriod;
 use App\Models\PayrollBonusRun;
 use App\Models\PayrollEntry;
 use App\Models\TransactionTypes;
+use App\Support\PayrollPolicy;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 class SaveBonusRunHandler extends Handler
@@ -38,7 +40,7 @@ class SaveBonusRunHandler extends Handler
             $existingRun = $isExisting ? PayrollBonusRun::findOrFail($params['id']) : null;
 
             $idpayperiod = $params['idpayperiod'] ?? ($existingRun ? $existingRun->idpayperiod : 0);
-            $idtranstype = $params['idtranstype'] ?? ($existingRun ? $existingRun->idtranstype : 0);
+            $idtranstype = $params['idtranstype'] ?? ($existingRun ? $existingRun->idtranstype : null);
 
             // ── 1. Resolve and validate the pay period ─────────────────────
             $period = PayPeriod::findOrFail($idpayperiod);
@@ -50,11 +52,12 @@ class SaveBonusRunHandler extends Handler
             }
 
             // ── 2. Resolve the transaction type (drives kind + taxability) ─
-            $transType = TransactionTypes::findOrFail($idtranstype);
+            $transType = !empty($idtranstype) ? TransactionTypes::find($idtranstype) : null;
 
             // entrytype: 'E' = earning, 'D' = deduction
-            $kind    = strtolower($transType->entrytype ?? 'E') === 'd' ? 'deduction' : 'earning';
-            $taxable = (bool)($transType->rate ?? false);
+            $kind    = $params['kind'] ?? ($transType ? (strtolower($transType->entrytype ?? 'E') === 'd' ? 'deduction' : 'earning') : 'earning');
+            $taxable = isset($params['taxable']) ? (bool)$params['taxable'] : ($transType ? ((int)($transType->istax ?? 0) === 1) : true);
+            $idtranstypeVal = !empty($idtranstype) ? (int)$idtranstype : null;
 
             $status = isset($params['status']) ? (int)$params['status'] : ($existingRun ? $existingRun->status : 0);
 
@@ -62,7 +65,7 @@ class SaveBonusRunHandler extends Handler
             if ($existingRun) {
                 $existingRun->update([
                     'idpayperiod' => $idpayperiod,
-                    'idtranstype' => $idtranstype,
+                    'idtranstype' => $idtranstypeVal,
                     'name'        => $params['name'] ?? $existingRun->name,
                     'kind'        => $kind,
                     'mode'        => $params['mode'] ?? $existingRun->mode,
@@ -72,7 +75,7 @@ class SaveBonusRunHandler extends Handler
             } else {
                 $run = PayrollBonusRun::create([
                     'idpayperiod' => $idpayperiod,
-                    'idtranstype' => $idtranstype,
+                    'idtranstype' => $idtranstypeVal,
                     'name'        => $params['name'] ?? '',
                     'kind'        => $kind,
                     'mode'        => $params['mode'] ?? 'fixed',
@@ -81,7 +84,7 @@ class SaveBonusRunHandler extends Handler
                 ]);
             }
 
-            // ── 4. Re-sync entries if passed in payload ───────────────────
+            // ── 4. Rebuild the run's per-employee entries in payroll_entry ────────────────
             if (isset($params['entries'])) {
                 $rawEntries = $params['entries'];
                 if (empty($rawEntries)) {
@@ -94,6 +97,7 @@ class SaveBonusRunHandler extends Handler
                     ->get()
                     ->keyBy('empid');
 
+                // Delete old payroll_entry rows for this run
                 PayrollEntry::where('source', 'bonus')
                     ->where('source_ref', $run->id)
                     ->delete();
@@ -106,7 +110,7 @@ class SaveBonusRunHandler extends Handler
                     $empid  = $e['empid']  ?? null;
                     $amount = (float)($e['amount'] ?? 0);
 
-                    if (!$empid || $amount < 0) {
+                    if (!$empid || $amount <= 0) {
                         continue;
                     }
 
@@ -125,7 +129,7 @@ class SaveBonusRunHandler extends Handler
                         'idtranstype' => $run->idtranstype,
                         'amount'      => $amount,
                         'taxable'     => $taxable ? 1 : 0,
-                        'status'      => 1,
+                        'status'      => $status === 1 ? 1 : 0, // 1=Posted (pending regular cycle), 0=Draft
                         'created_at'  => $now,
                         'updated_at'  => $now,
                     ];
@@ -141,6 +145,11 @@ class SaveBonusRunHandler extends Handler
                     'total_amount' => round($totalAmount, 2),
                     'headcount'    => count($entryRows),
                 ]);
+            } else {
+                // If only status was updated (e.g. Post Run button clicked)
+                PayrollEntry::where('source', 'bonus')
+                    ->where('source_ref', $run->id)
+                    ->update(['status' => $status === 1 ? 1 : 0]);
             }
 
             return $run->fresh();

@@ -96,9 +96,6 @@ Route::get('/year-end/years', [PayrollProcessingController::class, 'yearEndYears
 Route::get('/retro-active/roster', [PayrollProcessingController::class, 'retroActiveRoster']);
 Route::post('/retro-active/process', [PayrollProcessingController::class, 'processRetroActive']);
 
-// special pay processing (cycle='special')
-Route::get('/special-pay/roster', [PayrollProcessingController::class, 'specialPayRoster']);
-Route::post('/special-pay/process', [PayrollProcessingController::class, 'processSpecialPay']);
 
 
 

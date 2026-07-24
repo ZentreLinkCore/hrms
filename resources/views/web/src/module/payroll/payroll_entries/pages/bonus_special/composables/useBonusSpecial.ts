@@ -244,14 +244,25 @@ export function useBonusSpecial() {
       const { entries } = await api.getRunDetails(run.id);
       const allCandidates = await api.getCandidates();
 
-      const entryMap = new Map(entries.map((e) => [e.empid, e.amount]));
+      const entryMap = new Map<string, number>();
+      if (Array.isArray(entries)) {
+        for (const e of entries) {
+          if (e.empid) entryMap.set(String(e.empid).trim().toLowerCase(), Number(e.amount) || 0);
+          if ((e as any).idacct) entryMap.set(`id:${(e as any).idacct}`, Number(e.amount) || 0);
+        }
+      }
 
       formCandidates.value = allCandidates.map((c) => {
-        const isSelected = entryMap.has(c.empid);
+        const keyEmpid = c.empid ? String(c.empid).trim().toLowerCase() : '';
+        const keyIdacct = (c as any).idacct ? `id:${(c as any).idacct}` : ((c as any).id ? `id:${(c as any).id}` : '');
+
+        const isSelected = (Boolean(keyEmpid) && entryMap.has(keyEmpid)) || (Boolean(keyIdacct) && entryMap.has(keyIdacct));
+        const matchedAmount = (keyEmpid && entryMap.get(keyEmpid)) ?? (keyIdacct && entryMap.get(keyIdacct)) ?? 0;
+
         return {
           ...c,
           selected: isSelected,
-          amount: isSelected ? entryMap.get(c.empid)! : (run.mode === 'fixed' ? formDefaultFixedAmount.value : 0),
+          amount: isSelected ? matchedAmount : (run.mode === 'fixed' ? formDefaultFixedAmount.value : 0),
         };
       });
     } catch (err) {
@@ -325,7 +336,7 @@ export function useBonusSpecial() {
       return;
     }
 
-    if (!formIdTransType.value) {
+    if (!formIdTransType.value && transactionTypeOptions.value.length > 0) {
       await confirmAlert({
         type: 'warning',
         title: 'Validation Error',
@@ -373,12 +384,18 @@ export function useBonusSpecial() {
           : 'The draft bonus run has been saved successfully.',
         confirmText: 'OK',
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save bonus run:', err);
+      // Surface the real backend message (e.g. closed pay period, missing table)
+      // instead of a generic string, so save failures are diagnosable.
+      const serverMessage = err?.response?.data?.message;
       await confirmAlert({
         type: 'danger',
         title: 'Save Failed',
-        message: 'An error occurred while saving the bonus run. Please try again.',
+        message:
+          typeof serverMessage === 'string' && serverMessage
+            ? serverMessage
+            : 'An error occurred while saving the bonus run. Please try again.',
       });
     } finally {
       isSaving.value = false;

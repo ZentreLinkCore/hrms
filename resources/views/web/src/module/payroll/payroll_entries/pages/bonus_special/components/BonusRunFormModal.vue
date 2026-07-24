@@ -162,7 +162,7 @@
             Save as Draft
           </button>
 
-          <!-- Save & Post -->
+          <!-- Post Bonus Run -->
           <button
             type="button"
             :disabled="isSaving"
@@ -171,7 +171,7 @@
           >
             <i v-if="isSaving" class="mdi mdi-loading mdi-spin"></i>
             <i v-else class="mdi mdi-send-check-outline"></i>
-            Save & Post Immediately
+            Post Bonus Run
           </button>
         </div>
       </div>

@@ -6,6 +6,7 @@ use App\Handlers\Handler;
 use App\Models\PayrollBonusRun;
 use App\Models\PayrollEntry;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Exception;
 
 class DeleteBonusRunHandler extends Handler
@@ -32,7 +33,7 @@ class DeleteBonusRunHandler extends Handler
                 );
             }
 
-            // Cascade: remove all child payroll_entry rows for this run
+            // Cascade: remove all child rows for this run from payroll_entry queue.
             PayrollEntry::where('source', 'bonus')
                 ->where('source_ref', $run->id)
                 ->delete();

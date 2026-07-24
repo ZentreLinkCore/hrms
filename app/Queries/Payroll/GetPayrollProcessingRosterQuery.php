@@ -6,13 +6,15 @@ use App\Queries\Query;
 use App\Models\AccountDetailVW;
 use App\Models\TimesheetSummary;
 use App\Models\TimesheetSummaryLeave;
+use App\Models\PayPeriod;
+use App\Models\PayrollEntry;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
-use App\Models\PayPeriod;
-use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\SalaryHistory;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Support\PayrollPolicy;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class GetPayrollProcessingRosterQuery extends Query
 {
@@ -137,6 +139,16 @@ class GetPayrollProcessingRosterQuery extends Query
             ->where('status', 1)
             ->get()
             ->groupBy('idacct');
+
+
+        $specialEntriesByAcct = collect();
+        if (Schema::hasTable('payroll_entry')) {
+            $specialEntriesByAcct = PayrollEntry::where('idpayperiod', $periodId)
+                ->whereIn('idacct', $employeeIds)
+                ->whereIn('status', [1, 2]) // 1=Posted, 2=Processed (include both for reprocess)
+                ->get()
+                ->groupBy('idacct');
+        }
 
         $list = [];
         foreach ($activeEmployees as $employee) {
@@ -269,6 +281,46 @@ class GetPayrollProcessingRosterQuery extends Query
                 $total_deductions = max((float) $detail->total_deductions, $sumDeductions);
                 $net_pay = round($gross_pay - $total_deductions, 2);
                 $breakdown_json = $detail->breakdown_json;
+            } else {
+                // Populate adjustments and breakdown_json preview for pending/unprocessed state
+                $empSpecialEntries = $specialEntriesByAcct->get($employee->id, collect());
+                $previewAdj = 0.00;
+                $previewSpecialDeductions = 0.00;
+                $previewSpecialItems = [];
+
+                if ($empSpecialEntries->isNotEmpty()) {
+                    foreach ($empSpecialEntries as $se) {
+                        $amt = (float) $se->amount;
+                        if ($se->kind === 'earning') {
+                            $previewAdj += $amt;
+                        } else {
+                            $previewSpecialDeductions += $amt;
+                        }
+
+                        $previewSpecialItems[] = [
+                            'id'          => $se->id,
+                            'description' => $se->description,
+                            'kind'        => $se->kind,
+                            'source'      => $se->source,
+                            'amount'      => $amt,
+                            'taxable'     => (bool) $se->taxable,
+                        ];
+                    }
+                }
+
+                if (!empty($previewSpecialItems)) {
+                    $adjustments        = round($previewAdj, 2);
+                    $other_deductions   = round($previewSpecialDeductions, 2);
+                    $breakdown_json = [
+                        'special_items' => $previewSpecialItems,
+                        'earnings' => [
+                            'adjustments' => round($previewAdj, 2),
+                        ],
+                        'deductions' => [
+                            'other_deductions' => round($previewSpecialDeductions, 2),
+                        ],
+                    ];
+                }
             }
 
             $entry = [

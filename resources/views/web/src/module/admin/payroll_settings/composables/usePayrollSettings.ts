@@ -7,7 +7,6 @@ export function usePayrollSettings() {
 
   const settings = ref<PayrollPolicySetting[]>([]);
   const formValues = ref<Record<string, string>>({
-    special_pay_mode: 'separate',
     retro_pay_mode: 'separate',
     retro_tax_method: 'flat_10',
     default_days_per_month: '26',
