@@ -173,7 +173,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import type { BonusCandidate, BonusRunMode } from '../types/types.bonus_special';
 import { formatCurrency } from '@/src/utils/currency';
 
@@ -227,8 +227,14 @@ function toggleSelectAll(val: boolean) {
 }
 
 function onFixedAmountInput(e: any) {
-  const val = Number(e.value) || 0;
-  emit('update:defaultFixedAmount', val);
-  emit('applyFixedAmount', val);
+  if (e.value === null || e.value === undefined) {
+    // Ignore transient null value while user is clearing/editing text
+    return;
+  }
+  const val = Number(e.value);
+  if (!isNaN(val) && val >= 0) {
+    emit('update:defaultFixedAmount', val);
+    emit('applyFixedAmount', val);
+  }
 }
 </script>

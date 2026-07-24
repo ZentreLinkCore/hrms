@@ -38,7 +38,7 @@
             <CSelect
               :modelValue="idpayperiod"
               @update:modelValue="$emit('update:idpayperiod', Number($event))"
-              :options="payPeriods.map(p => ({ value: p.id, label: p.period_name + (p.pay_process_status === 1 ? ' (Closed & Locked)' : '') }))"
+              :options="payPeriods.map(p => ({ value: p.id, label: p.period_name + (p.is_closed ? ' (Closed)' : '') }))"
               placeholder="Select Pay Period"
             />
           </div>

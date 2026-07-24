@@ -12,6 +12,13 @@ use App\Handlers\Payroll\UpdateLoanHandler;
 use App\Handlers\Payroll\GenerateLoanAmortizationsHandler;
 use App\Handlers\Payroll\SaveBonusRunHandler;
 use App\Handlers\Payroll\DeleteBonusRunHandler;
+use App\Queries\Payroll\GetBatchEntriesQuery;
+use App\Handlers\Payroll\ImportPayrollBatchHandler;
+use App\Handlers\Payroll\CommitPayrollBatchHandler;
+use App\Handlers\Payroll\DeletePayrollBatchHandler;
+use App\Models\PayPeriod;
+use App\Models\TransactionTypes;
+use App\Models\TransactionClass;
 use App\Models\PayrollLoan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -235,6 +242,163 @@ class PayrollEntriesController extends Controller
         try {
             $data = GetBonusRunsQuery::detail($id);
             return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  BATCH ENTRIES
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * GET api/payroll/batch-entries
+     * Paginated list of payroll entry batch header records.
+     */
+    public function batchIndex(Request $request)
+    {
+        try {
+            $data = GetBatchEntriesQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/batch-entries/pay-periods
+     * Pay periods dropdown options list.
+     */
+    public function batchPayPeriods()
+    {
+        try {
+            $query = PayPeriod::orderBy('id', 'asc');
+
+            // Filter open periods (pay_process_status != 1 AND status != 1)
+            $openQuery = clone $query;
+            $openPeriods = $openQuery->where(function ($q) {
+                $q->where('pay_process_status', '!=', 1)
+                  ->orWhereNull('pay_process_status');
+            })->where(function ($q) {
+                $q->where('status', '!=', 1)
+                  ->orWhereNull('status');
+            })->get();
+
+            // Target open periods; fallback to all if no open periods exist
+            $targetList = $openPeriods->isNotEmpty() ? $openPeriods : $query->get();
+
+            $periods = $targetList->map(function ($p) {
+                $isClosed = (int)$p->pay_process_status === 1 || (int)$p->status === 1;
+                $periodName = $p->period;
+                if (empty($periodName) && !empty($p->period_start) && !empty($p->period_end)) {
+                    $periodName = date('M d, Y', strtotime($p->period_start)) . ' - ' . date('M d, Y', strtotime($p->period_end));
+                }
+                return [
+                    'id'                 => (int)$p->id,
+                    'period_name'        => $periodName ?? 'Pay Period #' . $p->id,
+                    'period_start'       => (string)$p->period_start,
+                    'period_end'         => (string)$p->period_end,
+                    'is_closed'          => $isClosed,
+                    'pay_process_status' => $isClosed ? 1 : 0,
+                ];
+            });
+
+            return response()->json($periods->values());
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/batch-entries/transaction-types
+     * Active transaction types dropdown options.
+     */
+    public function batchTransactionTypes()
+    {
+        try {
+            $classes = TransactionClass::all()->keyBy('id');
+            $types = TransactionTypes::where('status', 1)->get()->map(function ($t) use ($classes) {
+                $tclass = $classes->get($t->idclass);
+                $kind = 'earning';
+                if ($tclass && !empty($tclass->transtype)) {
+                    $kind = strtolower($tclass->transtype) === 'deduction' ? 'deduction' : 'earning';
+                }
+                $taxable = true;
+                if (isset($t->istax)) {
+                    $taxable = (bool)$t->istax;
+                } elseif ($tclass && isset($tclass->istax)) {
+                    $taxable = (bool)$tclass->istax;
+                }
+                return [
+                    'id'      => (int)$t->id,
+                    'name'    => $t->desc,
+                    'code'    => $t->code,
+                    'kind'    => $kind,
+                    'taxable' => $taxable,
+                ];
+            });
+            return response()->json($types);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/batch-entries/{id}
+     * Single batch header detail with all its payroll_entry rows.
+     */
+    public function batchShow(int $id)
+    {
+        try {
+            $data = GetBatchEntriesQuery::detail($id);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/batch-entries/upload
+     * Upload structured Excel file to validate and generate preview.
+     */
+    public function batchUpload(Request $request)
+    {
+        try {
+            $result = ImportPayrollBatchHandler::execute([
+                'idpayperiod' => $request->input('idpayperiod'),
+                'file'        => $request->file('file'),
+            ]);
+            return response()->json($result);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/batch-entries/commit
+     * Commit valid previewed rows into canonical payroll_entry records.
+     */
+    public function batchCommit(Request $request)
+    {
+        try {
+            $batch = CommitPayrollBatchHandler::execute(
+                array_merge($request->all(), ['created_by' => Auth::id()])
+            );
+            return response()->json($batch);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * DELETE api/payroll/batch-entries/{id}
+     * Delete a batch header and its created payroll_entry records.
+     */
+    public function batchDestroy(int $id)
+    {
+        try {
+            DeletePayrollBatchHandler::execute($id);
+            return response()->json(['message' => 'Batch deleted successfully.']);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
