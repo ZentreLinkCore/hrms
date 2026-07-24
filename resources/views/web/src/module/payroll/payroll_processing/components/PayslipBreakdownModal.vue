@@ -55,24 +55,33 @@
                 <i class="mdi mdi-cash-clock text-xs"></i>
                 Mid-Period Rate Change (eff. {{ midPeriod.effective_date }})
               </div>
-              <div class="flex justify-between items-center text-[11px]">
-                <span class="text-slate-400 font-medium">
-                  Basic at old rate ({{ formatCurrency(midPeriod.old_salary) }}/mo)
-                  <span class="text-slate-350">— {{ midPeriod.total_days }} day(s)</span>
+              <div class="flex justify-between items-center text-[11px] py-1 border-b border-slate-100 dark:border-slate-800/40">
+                <div class="flex flex-col space-y-0.5">
+                  <span class="text-slate-700 dark:text-slate-300 font-medium">
+                    Basic at old rate <span class="text-slate-400 dark:text-slate-500 font-normal">({{ formatCurrency(midPeriod.old_salary) }}/mo)</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                    — {{ midPeriod.total_days }} day(s)
+                  </span>
+                </div>
+                <span class="font-mono font-bold text-slate-700 dark:text-slate-200 text-right shrink-0">
+                  {{ formatCurrency(midPeriod.basic_at_old_rate) }}
                 </span>
-                <span class="font-mono font-bold text-slate-650 dark:text-slate-300">{{ formatCurrency(midPeriod.basic_at_old_rate) }}</span>
               </div>
-              <div class="flex justify-between items-center text-[11px]">
-                <span class="text-slate-400 font-medium flex items-center gap-1">
-                  <span>Raise increment ({{ formatCurrency(midPeriod.new_salary) }}/mo) — {{ midPeriod.days_after }} day(s)</span>
-                  <span v-if="isRetroPending" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-orange-500/10 text-orange-650 dark:text-orange-400 border border-orange-400/20">
-                    Requires Retro Active
+
+              <div class="flex justify-between items-center text-[11px] py-1">
+                <div class="flex flex-col space-y-0.5">
+                  <div class="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-medium">
+                    <span>Raise increment <span class="text-slate-400 dark:text-slate-500 font-normal">({{ formatCurrency(midPeriod.new_salary) }}/mo)</span></span>
+                    <span v-if="isRetroPending" class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-400/20 shrink-0">
+                      Requires Retro
+                    </span>
+                  </div>
+                  <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                    — {{ midPeriod.days_after }} day(s)
                   </span>
-                  <span v-else class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-650 dark:text-emerald-400 border border-emerald-400/20">
-                    Processed in Retro
-                  </span>
-                </span>
-                <span class="font-mono font-bold" :class="isRetroPending ? 'text-orange-600 dark:text-orange-400' : 'text-emerald-600 dark:text-emerald-400'">
+                </div>
+                <span class="font-mono font-bold text-right shrink-0" :class="isRetroPending ? 'text-orange-600 dark:text-orange-400' : 'text-slate-700 dark:text-slate-200'">
                   {{ formatCurrency(midPeriod.retro_increment) }}
                 </span>
               </div>

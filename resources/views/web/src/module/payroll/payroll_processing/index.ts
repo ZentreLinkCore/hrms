@@ -23,3 +23,9 @@ export { useRetroActive } from './composables/useRetroActive';
 export { useRetroActiveApi } from './api/retro_active.api';
 export * from './types/types.retro_active';
 
+// Special Pay cycle
+export { useSpecialPay } from './composables/useSpecialPay';
+export { useSpecialPayApi } from './api/special_pay.api';
+export * from './types/types.special_pay';
+
+

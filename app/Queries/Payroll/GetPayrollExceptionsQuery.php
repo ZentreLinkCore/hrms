@@ -66,93 +66,150 @@ class GetPayrollExceptionsQuery extends Query
         $exceptions = [];
 
         // Exception 1: Timekeeping not closed.
-        // While tk is still open, payroll-side exceptions (unprocessed/no rate/negative net) are not
-        // meaningful yet — the period gate blocker is the only thing that should surface until tk closes.
         if ($tk_process_status != 1) {
             $exceptions[] = [
                 'issue_type' => 'Timekeeping',
                 'description' => 'Timekeeping cutoff period is still open. Timesheets must be locked before payroll can close.',
                 'resolve_link' => '/timekeeping/timesheet-closing'
             ];
-        } else {
-            // Fetch unprocessed employees (status = 1 and no payroll run detail exists for this run)
-            $unprocessedEmployees = AccountDetailVW::where('status', 1)
-                ->whereNotExists(function ($query) use ($periodId, $cycle) {
-                    $query->select(DB::raw(1))
-                        ->from('payroll_run_detail')
-                        ->join('payroll_run', 'payroll_run.id', '=', 'payroll_run_detail.idpayrun')
-                        ->whereColumn('payroll_run_detail.idacct', 'vw_accounts_details.id')
-                        ->where('payroll_run.idpayperiod', $periodId)
-                        ->where('payroll_run.cycle', $cycle);
-                })
-                ->get();
+        }
 
-            // Fetch employees with No Rate configured (salary is null or <= 0)
-            $noRateEmployees = AccountDetailVW::where('status', 1)
-                ->whereNotExists(function ($query) {
-                    $query->select(DB::raw(1))
-                        ->from('accountjob')
-                        ->whereColumn('accountjob.idacct', 'vw_accounts_details.id')
-                        ->where('accountjob.salary', '>', 0);
-                })
-                ->get();
+        // Fetch unprocessed employees (status = 1 and no payroll run detail exists for this run)
+        $unprocessedEmployees = AccountDetailVW::where('status', 1)
+            ->whereNotExists(function ($query) use ($periodId, $cycle) {
+                $query->select(DB::raw(1))
+                    ->from('payroll_run_detail')
+                    ->join('payroll_run', 'payroll_run.id', '=', 'payroll_run_detail.idpayrun')
+                    ->whereColumn('payroll_run_detail.idacct', 'vw_accounts_details.id')
+                    ->where('payroll_run.idpayperiod', $periodId)
+                    ->where('payroll_run.cycle', $cycle);
+            })
+            ->get();
 
-            // Fetch negative net pay run details for active employees
-            $negativeNetDetails = PayrollRunDetail::select('payroll_run_detail.*', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.position', 'vw_accounts_details.unit')
-                ->join('payroll_run', 'payroll_run.id', '=', 'payroll_run_detail.idpayrun')
-                ->join('vw_accounts_details', 'vw_accounts_details.id', '=', 'payroll_run_detail.idacct')
-                ->where('vw_accounts_details.status', 1)
-                ->where('payroll_run.idpayperiod', $periodId)
-                ->where('payroll_run.cycle', $cycle)
-                ->where('payroll_run_detail.net_pay', '<', 0)
-                ->get();
+        // Fetch employees with No Rate configured (salary is null or <= 0)
+        $noRateEmployees = AccountDetailVW::where('status', 1)
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('accountjob')
+                    ->whereColumn('accountjob.idacct', 'vw_accounts_details.id')
+                    ->where('accountjob.salary', '>', 0);
+            })
+            ->get();
 
-            // Add Unprocessed
-            foreach ($unprocessedEmployees as $emp) {
-                $exceptions[] = [
-                    'empid' => $emp->empid,
-                    'fullname' => $emp->fullname,
-                    'position' => $emp->position ?? 'N/A',
-                    'unit' => $emp->unit ?? 'General',
-                    'issue_type' => 'Unprocessed',
-                    'description' => $cycle === '13th'
-                        ? '13th Month Pay calculations not yet processed for this year.'
-                        : ($cycle === 'year_end'
-                            ? 'Year-End Tax Annualization calculations not yet processed for this year.'
-                            : 'Calculations not yet processed for this cutoff.'),
-                    'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : ($cycle === 'year_end' ? '/payroll/year-end' : '/payroll/regular-cycle')
-                ];
+        // Fetch negative net pay run details for active employees
+        $negativeNetDetails = PayrollRunDetail::select('payroll_run_detail.*', 'vw_accounts_details.empid', 'vw_accounts_details.fullname', 'vw_accounts_details.position', 'vw_accounts_details.unit')
+            ->join('payroll_run', 'payroll_run.id', '=', 'payroll_run_detail.idpayrun')
+            ->join('vw_accounts_details', 'vw_accounts_details.id', '=', 'payroll_run_detail.idacct')
+            ->where('vw_accounts_details.status', 1)
+            ->where('payroll_run.idpayperiod', $periodId)
+            ->where('payroll_run.cycle', $cycle)
+            ->where('payroll_run_detail.net_pay', '<', 0)
+            ->get();
+
+        // Fetch pending retro employees
+        $addedEmpIds = [];
+        if ($cycle === 'regular') {
+            try {
+                $roster = \App\Queries\Payroll\GetPayrollProcessingRosterQuery::execute($params);
+                foreach ($roster as $emp) {
+                    if (isset($emp['payroll_status']) && $emp['payroll_status'] === 'Pending Retro') {
+                        $empid = $emp['empid'] ?? ('EMP-' . ($emp['id'] ?? '000'));
+                        if (!in_array($empid, $addedEmpIds)) {
+                            $addedEmpIds[] = $empid;
+                            $exceptions[] = [
+                                'empid' => $empid,
+                                'fullname' => $emp['fullname'] ?? 'Employee',
+                                'position' => $emp['position'] ?? 'N/A',
+                                'unit' => $emp['unit'] ?? 'General',
+                                'issue_type' => 'Pending Retro',
+                                'description' => 'Pending retroactive pay calculation in regular cycle roster. Must be processed before closing.',
+                                'resolve_link' => '/payroll/regular-cycle?tab=retro'
+                            ];
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fallback silently
             }
+        }
 
-            // Add No Rate
-            foreach ($noRateEmployees as $emp) {
-                $exceptions[] = [
-                    'empid' => $emp->empid,
-                    'fullname' => $emp->fullname,
-                    'position' => $emp->position ?? 'N/A',
-                    'unit' => $emp->unit ?? 'General',
-                    'issue_type' => 'No Rate',
-                    'description' => in_array($cycle, ['13th', 'year_end'])
-                        ? 'Employee has no basic salary rate configured to compute annual basics.'
-                        : 'Employee has worked hours but has no basic salary rate configured.',
-                    'resolve_link' => '/payroll/pay-groups'
-                ];
+        // Also check DB query for pending retro employees
+        $periodEnd = isset($cutoff['period_end']) ? $cutoff['period_end'] : null;
+        if ($cycle === 'regular' && !empty($periodEnd)) {
+            $retroRun = PayrollRun::where('idpayperiod', $periodId)->where('cycle', 'retro')->first();
+            $retroProcessedIds = $retroRun ? PayrollRunDetail::where('idpayrun', $retroRun->id)->pluck('idacct')->toArray() : [];
+            
+            $activeAccounts = AccountDetailVW::where('status', 1)->get();
+            $activeAccountIds = $activeAccounts->pluck('id');
+            
+            $employeesWithRaiseIds = \App\Models\SalaryHistory::whereIn('idacct', $activeAccountIds)
+                ->where('effective_date', '<=', $periodEnd)
+                ->pluck('idacct')
+                ->unique()
+                ->reject(fn($id) => in_array($id, $retroProcessedIds));
+                
+            $pendingRetroEmployees = $activeAccounts->whereIn('id', $employeesWithRaiseIds);
+            foreach ($pendingRetroEmployees as $emp) {
+                if (!in_array($emp->empid, $addedEmpIds)) {
+                    $addedEmpIds[] = $emp->empid;
+                    $exceptions[] = [
+                        'empid' => $emp->empid,
+                        'fullname' => $emp->fullname,
+                        'position' => $emp->position ?? 'N/A',
+                        'unit' => $emp->unit ?? 'General',
+                        'issue_type' => 'Pending Retro',
+                        'description' => 'Salary rate adjustment effective on or before cutoff end. Retroactive calculation must be processed before closing.',
+                        'resolve_link' => '/payroll/regular-cycle?tab=retro'
+                    ];
+                }
             }
+        }
 
-            // Add Negative Net
-            foreach ($negativeNetDetails as $detail) {
-                $exceptions[] = [
-                    'empid' => $detail->empid,
-                    'fullname' => $detail->fullname,
-                    'position' => $detail->position ?? 'N/A',
-                    'unit' => $detail->unit ?? 'General',
-                    'issue_type' => 'Negative Net',
-                    'description' => in_array($cycle, ['13th', 'year_end'])
-                        ? 'Anomalous net pay output detected (₱' . number_format($detail->net_pay, 2) . ').'
-                        : 'Anomalous net pay output detected (₱' . number_format($detail->net_pay, 2) . ') due to excess deductions.',
-                    'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : ($cycle === 'year_end' ? '/payroll/year-end' : '/payroll/regular-cycle')
-                ];
-            }
+        // Add Unprocessed
+        foreach ($unprocessedEmployees as $emp) {
+            $exceptions[] = [
+                'empid' => $emp->empid,
+                'fullname' => $emp->fullname,
+                'position' => $emp->position ?? 'N/A',
+                'unit' => $emp->unit ?? 'General',
+                'issue_type' => 'Unprocessed',
+                'description' => $cycle === '13th'
+                    ? '13th Month Pay calculations not yet processed for this year.'
+                    : ($cycle === 'year_end'
+                        ? 'Year-End Tax Annualization calculations not yet processed for this year.'
+                        : 'Calculations not yet processed for this cutoff.'),
+                'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : ($cycle === 'year_end' ? '/payroll/year-end' : '/payroll/regular-cycle')
+            ];
+        }
+
+        // Add No Rate
+        foreach ($noRateEmployees as $emp) {
+            $exceptions[] = [
+                'empid' => $emp->empid,
+                'fullname' => $emp->fullname,
+                'position' => $emp->position ?? 'N/A',
+                'unit' => $emp->unit ?? 'General',
+                'issue_type' => 'No Rate',
+                'description' => in_array($cycle, ['13th', 'year_end'])
+                    ? 'Employee has no basic salary rate configured to compute annual basics.'
+                    : 'Employee has worked hours but has no basic salary rate configured.',
+                'resolve_link' => '/payroll/pay-groups'
+            ];
+        }
+
+        // Add Negative Net
+        foreach ($negativeNetDetails as $detail) {
+            $exceptions[] = [
+                'empid' => $detail->empid,
+                'fullname' => $detail->fullname,
+                'position' => $detail->position ?? 'N/A',
+                'unit' => $detail->unit ?? 'General',
+                'issue_type' => 'Negative Net',
+                'description' => in_array($cycle, ['13th', 'year_end'])
+                    ? 'Anomalous net pay output detected (₱' . number_format($detail->net_pay, 2) . ').'
+                    : 'Anomalous net pay output detected (₱' . number_format($detail->net_pay, 2) . ') due to excess deductions.',
+                'resolve_link' => $cycle === '13th' ? '/payroll/13th-month-pay' : ($cycle === 'year_end' ? '/payroll/year-end' : '/payroll/regular-cycle')
+            ];
         }
 
         $page = isset($params['page']) ? (int)$params['page'] : null;

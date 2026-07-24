@@ -99,7 +99,18 @@
       :is-action-loading="isActionLoading"
       @print="batchPrint(toast)"
       @download="batchDownload(toast)"
-      @release="releasePeriodPayslips(toast)"
+      @release="promptReleasePayslips(toast)"
+    />
+
+    <!-- ── Release Confirmation Modal ── -->
+    <ProcessConfirmModal
+      :show="showReleaseConfirm"
+      title="Release All Payslips"
+      :message="`Are you sure you want to release payslips for all unreleased employees in pay period ${period.period_start} to ${period.period_end}? Once released, employees will immediately be able to view their payslip statement.`"
+      :count="unreleasedCount"
+      confirm-label="Release All Payslips"
+      @confirm="confirmRelease(toast)"
+      @cancel="showReleaseConfirm = false"
     />
 
     <!-- ── 5. Payslip Preview Overlay Modal (Themed Cyan) ── -->
@@ -110,6 +121,7 @@
       :company="payslipData?.company"
       :signatories="payslipData?.signatories"
       :ytd="payslipData?.ytd"
+      :loading="isModalLoading"
       accent="cyan"
     />
   </div>
@@ -122,6 +134,7 @@ import { usePayrollPayslip } from './composables/usePayrollPayslip';
 import PayslipRosterPanel from './components/PayslipRosterPanel.vue';
 import PayslipBatchBar from './components/PayslipBatchBar.vue';
 import PayslipDocumentModal from '@/src/components/payslip/PayslipDocumentModal.vue';
+import ProcessConfirmModal from '@/src/module/payroll/payroll_processing/components/ProcessConfirmModal.vue';
 
 const toast = useToast();
 const {
@@ -129,6 +142,7 @@ const {
   cycleOptions,
   onCycleChange,
   isLoading,
+  isModalLoading,
   isActionLoading,
   periodStart,
   periodEnd,
@@ -147,6 +161,10 @@ const {
   paginationData,
   viewEmployeePayslip,
   releasePeriodPayslips,
+  showReleaseConfirm,
+  unreleasedCount,
+  promptReleasePayslips,
+  confirmRelease,
   batchPrint,
   batchDownload,
   periodsList,

@@ -1,5 +1,12 @@
 <template>
-  <div class="overflow-x-auto w-full scrollbar-thin">
+  <div
+    ref="tableContainer"
+    class="overflow-x-auto w-full scrollbar-thin grow cursor-grab active:cursor-grabbing select-none"
+    @mousedown="handleMouseDown"
+    @mouseleave="handleMouseLeave"
+    @mouseup="handleMouseUp"
+    @mousemove="handleMouseMove"
+  >
     <table class="w-full text-left border-collapse select-none">
       <!-- Table Head -->
       <thead class="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
@@ -175,22 +182,33 @@
 
             <!-- Action Buttons -->
             <td class="p-3 text-center">
-              <div class="inline-flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-750 rounded-xl p-1 gap-1">
-                <!-- Single Recalculate -->
-                <button type="button"
-                  class="w-7 h-7 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:text-slate-555 cursor-pointer"
-                  :disabled="emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Pending Retro'" 
+              <div class="flex items-center justify-center gap-1.5">
+                <!-- Single Compute / Reprocess (Matching Retro Active behavior) -->
+                <button v-if="emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro'"
+                  type="button"
                   @click="$emit('singleProcess', emp.empid)"
-                  title="Compute/Reprocess Payroll">
-                  <i class="mdi mdi-calculator text-base"></i>
+                  :title="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'Reprocess Payroll' : 'Compute Payroll'"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  :disabled="emp.payroll_status === 'Closed'"
+                >
+                  <i class="mdi text-base" :class="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'mdi-refresh' : 'mdi-calculator-variant-outline'"></i>
+                </button>
+                <button v-else
+                  type="button"
+                  disabled
+                  :title="emp.payroll_status === 'Closed' ? 'Payroll finalized and locked' : 'Cannot process: Check rate or timesheet configuration'"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-500/10 text-slate-400 opacity-40 cursor-not-allowed"
+                >
+                  <i class="mdi text-base" :class="emp.payroll_status === 'Closed' ? 'mdi-lock-outline' : 'mdi-calculator-off'"></i>
                 </button>
 
-                <!-- Drilldown details -->
+                <!-- Drilldown Details Breakdown -->
                 <button type="button"
-                  class="w-7 h-7 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 cursor-pointer"
-                  :disabled="emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Closed'"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400 hover:bg-slate-500/20 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  :disabled="emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Closed' && emp.payroll_status !== 'Pending Retro'"
+                  :class="{ 'opacity-40 cursor-not-allowed': emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Closed' && emp.payroll_status !== 'Pending Retro' }"
                   @click="$emit('viewBreakdown', emp)"
-                  title="View Itemized Payslip">
+                  :title="emp.payroll_status === 'Processed' || emp.payroll_status === 'Closed' || emp.payroll_status === 'Pending Retro' ? 'View Itemized Payslip Breakdown' : 'Process payroll first to view breakdown'">
                   <i class="mdi mdi-receipt-text-outline text-base"></i>
                 </button>
               </div>
@@ -420,6 +438,52 @@ const localSelectedEmpIds = computed({
     emit("update:selectedEmpIds", val);
   }
 });
+
+// Grab-to-scroll kinetic scrolling for wide table
+const tableContainer = ref(null);
+let isDown = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function handleMouseDown(e) {
+  const target = e.target;
+  // Ignore clicks on buttons, inputs, selects, links, labels, icons so they remain clickable
+  if (target.closest('button, input, select, a, label, i')) {
+    return;
+  }
+  const container = tableContainer.value;
+  if (!container) return;
+  isDown = true;
+  container.style.userSelect = 'none';
+  startX = e.pageX - container.offsetLeft;
+  scrollLeft = container.scrollLeft;
+}
+
+function handleMouseLeave() {
+  isDown = false;
+  const container = tableContainer.value;
+  if (container) {
+    container.style.userSelect = '';
+  }
+}
+
+function handleMouseUp() {
+  isDown = false;
+  const container = tableContainer.value;
+  if (container) {
+    container.style.userSelect = '';
+  }
+}
+
+function handleMouseMove(e) {
+  if (!isDown) return;
+  const container = tableContainer.value;
+  if (!container) return;
+  e.preventDefault();
+  const x = e.pageX - container.offsetLeft;
+  const walk = (x - startX) * 1.5; // multiplier adjusts speed
+  container.scrollLeft = scrollLeft - walk;
+}
 
 // Checkbox select all helper
 const isAllSelected = computed({

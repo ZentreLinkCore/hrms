@@ -44,7 +44,6 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
 
   const cycleOptions = [
     { value: 'regular', label: 'Regular' },
-    { value: 'retro', label: 'Retroactive' },
     { value: 'final', label: 'Final Pay' }
   ];
 
@@ -54,6 +53,14 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
       periodsList.value = res.periods || [];
       availableYears.value = res.years || [];
       selectedYear.value = res.selected_year || year || '';
+
+      // Automatically select the latest period if available
+      if (periodsList.value.length > 0 && !selectedPeriodId.value) {
+        const latest = periodsList.value[0];
+        if (latest) {
+          onPeriodSelect(latest.id);
+        }
+      }
     } catch (err) {
       console.error('Failed to fetch payroll periods list', err);
     }
@@ -166,10 +173,14 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
     fetchRoster();
   });
 
+  const isModalLoading = ref(false);
+
   // Fetch individual payslip detail for modal preview
   async function viewEmployeePayslip(emp: RosterEmployee) {
     selectedEmployee.value = emp;
-    isLoading.value = true;
+    payslipData.value = null;
+    showPreview.value = true;
+    isModalLoading.value = true;
     try {
       const res = await api.getPayslip({
         empid: emp.empid,
@@ -177,12 +188,43 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
         cycle: cycle.value
       });
       payslipData.value = res;
-      showPreview.value = true;
     } catch (err) {
       console.error('Error fetching employee payslip detail:', err);
     } finally {
-      isLoading.value = false;
+      isModalLoading.value = false;
     }
+  }
+
+  const showReleaseConfirm = ref(false);
+  const unreleasedCount = computed(() => roster.value.filter(emp => !emp.released).length);
+
+  function promptReleasePayslips(toast: any) {
+    if (period.pay_process_status !== 1) {
+      toast.add({
+        severity: 'warn',
+        summary: 'Cannot Release',
+        detail: 'Cannot release payslips for a Draft period. The payroll must be closed first.',
+        life: 3000
+      });
+      return;
+    }
+
+    if (unreleasedCount.value === 0) {
+      toast.add({
+        severity: 'info',
+        summary: 'Up to Date',
+        detail: 'All payslips for this period have already been released.',
+        life: 3000
+      });
+      return;
+    }
+
+    showReleaseConfirm.value = true;
+  }
+
+  async function confirmRelease(toast: any) {
+    showReleaseConfirm.value = false;
+    await releasePeriodPayslips(toast);
   }
 
   // Batch action methods
@@ -226,9 +268,9 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
 
       toast.add({
         severity: 'success',
-        summary: 'Success',
-        detail: `Released ${unreleasedIds.length} employee payslips for this period.`,
-        life: 4000
+        summary: 'Payslips Released',
+        detail: `Successfully released ${unreleasedIds.length} employee payslips for this period. Employees can now view their pay statements.`,
+        life: 4500
       });
     } catch (err) {
       console.error('Failed to release payslips:', err);
@@ -295,6 +337,7 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
     cycleOptions,
     onCycleChange,
     isLoading,
+    isModalLoading,
     isActionLoading,
     periodStart,
     periodEnd,
@@ -314,6 +357,10 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
     fetchRoster,
     viewEmployeePayslip,
     releasePeriodPayslips,
+    showReleaseConfirm,
+    unreleasedCount,
+    promptReleasePayslips,
+    confirmRelease,
     batchPrint,
     batchDownload,
     periodsList,

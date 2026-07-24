@@ -152,7 +152,11 @@ const hasActiveFilters = computed(() =>
   register.selectedEmployeeType.value !== ""
 );
 
-const selectedPeriodId = ref(null);
+// Period dropdown state synced with register.period
+const selectedPeriodId = computed({
+  get: () => register.period.value.id || null,
+  set: (val) => onPeriodSelect(val)
+});
 const periodsOptions = computed(() =>
   register.periodsList.value.map(p => ({ value: p.id, label: `${p.period_start} to ${p.period_end}` }))
 );

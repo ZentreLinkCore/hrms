@@ -76,6 +76,21 @@ export function usePayrollRegister() {
     try {
       const res = await api.getPeriodsList();
       periodsList.value = res.periods || [];
+      // Automatically select the latest period if available
+      if (periodsList.value.length > 0 && !hasPeriod()) {
+        const latest = periodsList.value[0];
+        if (latest) {
+          period.value.id = latest.id;
+          period.value.period_start = latest.period_start;
+          period.value.period_end = latest.period_end;
+          currentPage.value = 1;
+          await fetchRegister({
+            idperiod: latest.id,
+            from: latest.period_start,
+            to: latest.period_end
+          });
+        }
+      }
     } catch (err) {
       console.error('Failed to fetch payroll periods list', err);
     }

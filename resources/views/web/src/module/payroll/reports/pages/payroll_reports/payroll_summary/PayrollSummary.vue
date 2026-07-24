@@ -243,8 +243,11 @@ const hasActiveFilters = computed(() => {
     summaryStore.selectedEmployeeType.value !== "";
 });
 
-// Period dropdown state
-const selectedPeriodId = ref(null);
+// Period dropdown state synced with summaryStore.period
+const selectedPeriodId = computed({
+  get: () => summaryStore.period.value.id || null,
+  set: (val) => onPeriodSelect(val)
+});
 const periodsOptions = computed(() =>
   summaryStore.periodsList.value.map(p => ({
     value: p.id,

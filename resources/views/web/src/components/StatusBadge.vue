@@ -45,6 +45,11 @@ const badgeStyles = computed(() => {
       dot: 'bg-emerald-500',
       label: 'Success'
     },
+    processed: {
+      container: 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30',
+      dot: 'bg-emerald-500',
+      label: 'Processed'
+    },
     1: { // Equivalent to Active/True
       container: 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30',
       dot: 'bg-emerald-500',
@@ -68,15 +73,15 @@ const badgeStyles = computed(() => {
       label: 'Warning'
     },
 
-    // Green (Success / Active / Approved / Closed / Finalized)
+    // Indigo/Slate (Closed / Finalized)
     closed: {
-      container: 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30',
-      dot: 'bg-emerald-500',
+      container: 'bg-indigo-50 text-indigo-700 border-indigo-200/50 dark:bg-indigo-950/20 dark:text-indigo-400 dark:border-indigo-900/30',
+      dot: 'bg-indigo-500',
       label: 'Closed'
     },
     finalized: {
-      container: 'bg-emerald-50 text-emerald-700 border-emerald-200/50 dark:bg-emerald-950/20 dark:text-emerald-400 dark:border-emerald-900/30',
-      dot: 'bg-emerald-500',
+      container: 'bg-indigo-50 text-indigo-700 border-indigo-200/50 dark:bg-indigo-950/20 dark:text-indigo-400 dark:border-indigo-900/30',
+      dot: 'bg-indigo-500',
       label: 'Finalized'
     },
 
@@ -97,7 +102,27 @@ const badgeStyles = computed(() => {
       label: 'Pending Retro'
     },
 
-    // Red (Danger / Inactive / Rejected / Cancelled)
+    // Red (Danger / Inactive / Rejected / Cancelled / No Rate / No Timesheet)
+    'no rate': {
+      container: 'bg-rose-50 text-rose-700 border-rose-200/50 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30',
+      dot: 'bg-rose-500',
+      label: 'No Rate'
+    },
+    no_rate: {
+      container: 'bg-rose-50 text-rose-700 border-rose-200/50 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30',
+      dot: 'bg-rose-500',
+      label: 'No Rate'
+    },
+    'no timesheet': {
+      container: 'bg-rose-50 text-rose-700 border-rose-200/50 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30',
+      dot: 'bg-rose-500',
+      label: 'No Timesheet'
+    },
+    no_timesheet: {
+      container: 'bg-rose-50 text-rose-700 border-rose-200/50 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30',
+      dot: 'bg-rose-500',
+      label: 'No Timesheet'
+    },
     inactive: {
       container: 'bg-rose-50 text-rose-700 border-rose-200/50 dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/30',
       dot: 'bg-rose-500',

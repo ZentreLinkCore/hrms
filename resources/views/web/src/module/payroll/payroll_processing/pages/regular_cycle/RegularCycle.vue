@@ -352,6 +352,7 @@
 
 <script setup>
 import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
 import RetroActive from "../retro_active/RetroActive.vue";
@@ -373,7 +374,20 @@ const toast = useToast();
 
 // In-page tabs: Regular Cycle | Retro Active (Retro Active is embedded here, not a
 // sidebar route). The notify prompt after a run switches to the Retro Active tab.
-const activeTab = ref("regular");
+const route = useRoute();
+const activeTab = ref(route.query.tab === 'retro' || route.query.tab === 'retro_active' ? 'retro' : 'regular');
+
+watch(
+  () => route.query.tab,
+  (tab) => {
+    if (tab === 'retro' || tab === 'retro_active') {
+      activeTab.value = 'retro';
+    } else if (tab === 'regular') {
+      activeTab.value = 'regular';
+    }
+  },
+  { immediate: true }
+);
 
 const {
   employees,

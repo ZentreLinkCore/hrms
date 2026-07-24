@@ -1,5 +1,12 @@
 <template>
-  <div class="overflow-x-auto w-full scrollbar-thin">
+  <div
+    ref="tableContainer"
+    class="overflow-x-auto w-full scrollbar-thin grow cursor-grab active:cursor-grabbing select-none"
+    @mousedown="handleMouseDown"
+    @mouseleave="handleMouseLeave"
+    @mouseup="handleMouseUp"
+    @mousemove="handleMouseMove"
+  >
     <table class="w-full text-left border-collapse select-none">
       <!-- Table Head -->
       <thead class="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
@@ -195,7 +202,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import type { FinalPayItem } from '../types/types.final_pay';
 import { formatCurrency } from '@/src/utils/currency';
 
@@ -237,4 +244,49 @@ const localSelectedEmpIds = computed({
     emit('update:selectedEmpIds', value);
   },
 });
+
+// Grab-to-scroll kinetic scrolling for wide table
+const tableContainer = ref<HTMLDivElement | null>(null);
+let isDown = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function handleMouseDown(e: MouseEvent) {
+  const target = e.target as HTMLElement;
+  if (target.closest('button, input, select, a, label, i')) {
+    return;
+  }
+  const container = tableContainer.value;
+  if (!container) return;
+  isDown = true;
+  container.style.userSelect = 'none';
+  startX = e.pageX - container.offsetLeft;
+  scrollLeft = container.scrollLeft;
+}
+
+function handleMouseLeave() {
+  isDown = false;
+  const container = tableContainer.value;
+  if (container) {
+    container.style.userSelect = '';
+  }
+}
+
+function handleMouseUp() {
+  isDown = false;
+  const container = tableContainer.value;
+  if (container) {
+    container.style.userSelect = '';
+  }
+}
+
+function handleMouseMove(e: MouseEvent) {
+  if (!isDown) return;
+  const container = tableContainer.value;
+  if (!container) return;
+  e.preventDefault();
+  const x = e.pageX - container.offsetLeft;
+  const walk = (x - startX) * 1.5;
+  container.scrollLeft = scrollLeft - walk;
+}
 </script>

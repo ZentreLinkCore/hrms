@@ -111,9 +111,25 @@ class LockPayrollPeriodHandler extends Handler
             throw new Exception("Target pay period not found.");
         }
 
-        // Gate: Timekeeping must be closed before payroll can lock
+        // Gate 1: Timekeeping must be closed before payroll can lock
         if ($payPeriod->tk_process_status != 1) {
             throw new Exception("Timekeeping is not yet closed. Payroll cannot be closed.");
+        }
+
+        // Gate 2: Validate zero pending exceptions (including Pending Retro, Unprocessed, No Rate)
+        $exceptions = \App\Queries\Payroll\GetPayrollExceptionsQuery::execute([
+            'period_key' => $periodKey,
+            'cycle' => $cycle,
+            'from' => $start,
+            'to' => $end
+        ]);
+
+        if (is_array($exceptions) && count($exceptions) > 0) {
+            $hasRetro = collect($exceptions)->contains('issue_type', 'Pending Retro');
+            if ($hasRetro) {
+                throw new Exception("Cannot close payroll: There are pending retroactive calculations that must be resolved first.");
+            }
+            throw new Exception("Cannot close payroll: There are unresolved validation exceptions in this period.");
         }
 
         return DB::transaction(function () use ($payPeriod, $userId, $comments) {
