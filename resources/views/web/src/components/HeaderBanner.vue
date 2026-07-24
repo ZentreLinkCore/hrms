@@ -130,10 +130,10 @@ const colorClasses = computed(() => {
       textTint: 'text-cyan-100/90'
     },
     admin: {
-      bg: 'bg-gradient-to-br from-purple-750 via-purple-600 to-indigo-650',
-      border: 'border-purple-500/20',
+      bg: 'bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950',
+      border: 'border-slate-700/50',
       glow: 'bg-indigo-500/20',
-      textTint: 'text-purple-100/90'
+      textTint: 'text-slate-200/90'
     }
   };
   return map[props.portal] || map.timekeeping;

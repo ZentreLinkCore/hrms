@@ -209,28 +209,16 @@
 
       <!-- Data Table -->
       <div class="grow flex flex-col">
-        <template v-if="filteredEmployees.length > 0">
-          <year-end-roster-table
-            :employees="paginatedEmployees"
-            v-model:selected-emp-ids="selectedEmpIds"
-            @single-process="handleSingleProcess"
-            @view-breakdown="handleViewBreakdown"
-            class="grow"
-          />
-        </template>
-
-        <!-- Empty State -->
-        <div v-else class="flex min-h-[320px] items-center justify-center p-8">
-          <div class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
-            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-              <i class="mdi mdi-account-search-outline text-2xl"></i>
-            </div>
-            <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No records found</h3>
-            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Adjust search queries, filter values, or change the selected year above to view year end processing rows.
-            </p>
-          </div>
-        </div>
+        <year-end-roster-table
+          :employees="paginatedEmployees"
+          v-model:selected-emp-ids="selectedEmpIds"
+          :gates="gates"
+          :has-active-filters="hasActiveFilters"
+          @single-process="handleSingleProcess"
+          @view-breakdown="handleViewBreakdown"
+          @reset-filters="resetFilters"
+          class="grow"
+        />
       </div>
 
       <!-- Pagination Footer -->

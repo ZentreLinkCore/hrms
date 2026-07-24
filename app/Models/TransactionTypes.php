@@ -19,6 +19,9 @@ class TransactionTypes extends Model
         'isdef',
         'idclass',
         'entrytype',
+        'istax',
+        'tax_ceiling',
+        'sequence',
         'coaids',
         'status'
     ];

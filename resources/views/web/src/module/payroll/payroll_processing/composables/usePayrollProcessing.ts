@@ -25,6 +25,7 @@ export function usePayrollProcessing() {
   });
 
   const isSeparateMode = ref<boolean>(true);
+  const isSpecialSeparateMode = ref<boolean>(true);
 
   // Selection
   const selectedEmpIds = ref<(string | number)[]>([]);
@@ -92,6 +93,12 @@ export function usePayrollProcessing() {
 
       if (res.is_separate_mode !== undefined) {
         isSeparateMode.value = Boolean(res.is_separate_mode);
+      }
+
+      if (res.is_special_separate_mode !== undefined) {
+        isSpecialSeparateMode.value = Boolean(res.is_special_separate_mode);
+      } else if (res.special_pay_mode !== undefined) {
+        isSpecialSeparateMode.value = res.special_pay_mode === 'separate';
       }
     } catch (err) {
       console.error("Failed to load payroll processing roster", err);
@@ -362,6 +369,7 @@ export function usePayrollProcessing() {
     showPendingRetroIfAny,
     dismissPendingRetro,
     isSeparateMode,
+    isSpecialSeparateMode,
     currentPage,
     perPage,
     paginatedEmployees,

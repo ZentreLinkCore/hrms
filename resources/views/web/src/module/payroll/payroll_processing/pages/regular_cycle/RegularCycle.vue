@@ -3,8 +3,8 @@
     <!-- Shared header — dynamically updates title and badges based on active tab -->
     <payroll-processing-header :active-tab="activeTab" />
 
-    <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (shown ONLY in separate mode) -->
-    <div v-if="isSeparateMode" class="flex border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 rounded-2xl p-1.5 shadow-xs backdrop-blur-sm max-w-xl">
+    <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (if separate) | Special Pay (if separate) -->
+    <div v-if="isSeparateMode || isSpecialSeparateMode" class="flex border border-slate-200/80 dark:border-slate-700/80 bg-white/90 dark:bg-slate-800/90 rounded-2xl p-1.5 shadow-xs backdrop-blur-sm max-w-2xl">
       <button
         @click="activeTab = 'regular'"
         class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
@@ -15,7 +15,9 @@
         <i class="mdi mdi-sync text-base"></i>
         <span>Regular Cycle</span>
       </button>
+
       <button
+        v-if="isSeparateMode"
         @click="activeTab = 'retro'"
         class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
         :class="activeTab === 'retro'
@@ -28,6 +30,18 @@
           class="inline-flex items-center justify-center min-w-[18px] h-4 px-1.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
           {{ pendingRetro.employees.length }}
         </span>
+      </button>
+
+      <button
+        v-if="isSpecialSeparateMode"
+        @click="activeTab = 'special'"
+        class="flex-1 py-2.5 px-4 text-xs font-black tracking-wider uppercase rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2"
+        :class="activeTab === 'special'
+          ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
+          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-slate-700/60'"
+      >
+        <i class="mdi mdi-gift-outline text-base"></i>
+        <span>Special Pay</span>
       </button>
     </div>
 
@@ -254,27 +268,15 @@
       <!-- simplebar Scroll wrapper around table -->
       <div class="grow flex flex-col">
         <simplebar style="max-height: 600px; overflow-y: auto;" class="grow">
-          <template v-if="filteredEmployees.length > 0">
-            <payroll-processing-table 
-              :employees="paginatedEmployees"
-              v-model:selectedEmpIds="selectedEmpIds"
-              @singleProcess="handleSingleProcess"
-              @viewBreakdown="handleViewBreakdown"
-            />
-          </template>
-          
-          <!-- Empty State -->
-          <div v-else class="flex min-h-[320px] items-center justify-center p-8">
-            <div class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
-              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-                <i class="mdi mdi-account-search-outline text-2xl"></i>
-              </div>
-              <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-250">No records found</h3>
-              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                Adjust search queries, filter values, or change the selected date period above to view payroll processing rows.
-              </p>
-            </div>
-          </div>
+          <payroll-processing-table 
+            :employees="paginatedEmployees"
+            v-model:selectedEmpIds="selectedEmpIds"
+            :gates="gates"
+            :has-active-filters="hasActiveFilters"
+            @singleProcess="handleSingleProcess"
+            @viewBreakdown="handleViewBreakdown"
+            @resetFilters="resetFilters"
+          />
         </simplebar>
       </div>
 
@@ -312,6 +314,9 @@
 
     <!-- Retro Active tab (embedded content only — shared header stays fixed above) -->
     <retro-active v-if="activeTab === 'retro'" :embedded="true" />
+
+    <!-- Special Pay tab (embedded content only — shared header stays fixed above) -->
+    <special-pay v-if="activeTab === 'special'" :embedded="true" />
 
     <!-- 1. Calculation Drilldown breakdown modal -->
     <payslip-breakdown-modal
@@ -356,6 +361,7 @@ import { useRoute } from "vue-router";
 import { useToast } from "primevue/usetoast";
 import { usePayrollProcessing } from "../../composables/usePayrollProcessing";
 import RetroActive from "../retro_active/RetroActive.vue";
+import SpecialPay from "../special_pay/SpecialPay.vue";
 import { formatCurrency } from "@/src/utils/currency";
 
 // Components imports
@@ -372,16 +378,21 @@ import simplebar from "simplebar-vue";
 const store = usePayrollProcessing();
 const toast = useToast();
 
-// In-page tabs: Regular Cycle | Retro Active (Retro Active is embedded here, not a
-// sidebar route). The notify prompt after a run switches to the Retro Active tab.
+// In-page tabs: Regular Cycle | Retro Active | Special Pay
 const route = useRoute();
-const activeTab = ref(route.query.tab === 'retro' || route.query.tab === 'retro_active' ? 'retro' : 'regular');
+const activeTab = ref(
+  route.query.tab === 'retro' || route.query.tab === 'retro_active'
+    ? 'retro'
+    : (route.query.tab === 'special' ? 'special' : 'regular')
+);
 
 watch(
   () => route.query.tab,
   (tab) => {
     if (tab === 'retro' || tab === 'retro_active') {
       activeTab.value = 'retro';
+    } else if (tab === 'special') {
+      activeTab.value = 'special';
     } else if (tab === 'regular') {
       activeTab.value = 'regular';
     }
@@ -416,12 +427,22 @@ const {
   showPendingRetroIfAny,
   dismissPendingRetro,
   isSeparateMode,
+  isSpecialSeparateMode,
   currentPage,
   perPage,
   paginatedEmployees,
   totalPages,
   paginationData
 } = store;
+
+// Reset active tab if selected tab mode is disabled (merged) by policy
+watch([isSeparateMode, isSpecialSeparateMode], () => {
+  if (activeTab.value === 'retro' && !isSeparateMode.value) {
+    activeTab.value = 'regular';
+  } else if (activeTab.value === 'special' && !isSpecialSeparateMode.value) {
+    activeTab.value = 'regular';
+  }
+});
 
 // Simulation settings toggles for design review
 const simulateTkOpen = ref(false);

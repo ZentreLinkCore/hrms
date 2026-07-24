@@ -8,11 +8,13 @@ use App\Queries\Payroll\GetFinalPayRosterQuery;
 use App\Queries\Payroll\GetThirteenthMonthPayRosterQuery;
 use App\Queries\Payroll\GetYearEndRosterQuery;
 use App\Queries\Payroll\GetRetroActiveRosterQuery;
+use App\Queries\Payroll\GetSpecialPayRosterQuery;
 use App\Handlers\Payroll\ProcessPayrollHandler;
 use App\Handlers\Payroll\ProcessFinalPayHandler;
 use App\Handlers\Payroll\ProcessThirteenthMonthPayHandler;
 use App\Handlers\Payroll\ProcessYearEndHandler;
 use App\Handlers\Payroll\ProcessRetroPayHandler;
+use App\Handlers\Payroll\ProcessSpecialPayHandler;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Exception;
@@ -238,6 +240,42 @@ class PayrollProcessingController extends Controller
             }
 
             $result = ProcessRetroPayHandler::execute([
+                'emp_ids' => $empIds,
+                'period'  => $request->all(),
+                'idacct'  => Auth::id(),
+            ]);
+
+            return response()->json($result);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Fetch special pay processing roster (cycle='special')
+     */
+    public function specialPayRoster(Request $request)
+    {
+        try {
+            $data = GetSpecialPayRosterQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Trigger special pay calculation for selected employees
+     */
+    public function processSpecialPay(Request $request)
+    {
+        try {
+            $empIds = $request->input('emp_ids', []);
+            if (empty($empIds)) {
+                throw new Exception('No employees selected for special pay processing.');
+            }
+
+            $result = ProcessSpecialPayHandler::execute([
                 'emp_ids' => $empIds,
                 'period'  => $request->all(),
                 'idacct'  => Auth::id(),

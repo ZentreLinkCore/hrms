@@ -19,31 +19,58 @@
               title="Select All Cleared Pending Employees" />
           </th>
           <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[200px]">
-            Employee
+            <div class="flex items-center gap-1.5">
+              <i class="mdi mdi-account-outline text-slate-400 text-sm"></i>
+              <span>Employee</span>
+            </div>
           </th>
           <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
-            Last Day
+            <div class="flex items-center gap-1.5">
+              <i class="mdi mdi-calendar-remove text-slate-400 text-sm"></i>
+              <span>Last Day</span>
+            </div>
           </th>
           <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
-            Reason
+            <div class="flex items-center gap-1.5">
+              <i class="mdi mdi-text-box-outline text-slate-400 text-sm"></i>
+              <span>Reason</span>
+            </div>
           </th>
           <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            Clearance
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="mdi mdi-clipboard-check-outline text-slate-400 text-sm"></i>
+              <span>Clearance</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
-            Final Earnings
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-cash-plus text-slate-400 text-sm"></i>
+              <span>Final Earnings</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
-            Deductions
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-cash-minus text-slate-400 text-sm"></i>
+              <span>Deductions</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
-            Final Net
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-wallet-outline text-slate-400 text-sm"></i>
+              <span>Final Net</span>
+            </div>
           </th>
           <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
-            Status
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="mdi mdi-list-status text-slate-400 text-sm"></i>
+              <span>Status</span>
+            </div>
           </th>
           <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            Actions
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="mdi mdi-cog-outline text-slate-400 text-sm"></i>
+              <span>Actions</span>
+            </div>
           </th>
         </tr>
       </thead>
@@ -196,6 +223,63 @@
             </td>
           </tr>
         </template>
+
+        <!-- Empty State Row (Table Header remains visible) -->
+        <tr v-if="employees.length === 0">
+          <td colspan="12" class="p-12 text-center">
+            <div class="max-w-md mx-auto space-y-3.5">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500/20 via-sky-500/10 to-teal-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-inner">
+                <i
+                  class="mdi text-2xl"
+                  :class="{
+                    'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
+                    'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && hasActiveFilters,
+                    'mdi-account-remove-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
+                  }"
+                ></i>
+              </div>
+
+              <div class="space-y-1.5">
+                <h4 class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
+                  <i class="mdi mdi-information-outline text-cyan-500 text-sm"></i>
+                  <template v-if="gates && !gates.tk_closed">Timekeeping Period Open</template>
+                  <template v-else-if="hasActiveFilters">No Matching Final Pay Records</template>
+                  <template v-else>No Separated Employees Found</template>
+                </h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
+                  <template v-if="gates && !gates.tk_closed">
+                    Timekeeping for this period must be locked first before final pay computations can be performed.
+                  </template>
+                  <template v-else-if="hasActiveFilters">
+                    No separated employee records match your active search filters. Try resetting your search filters.
+                  </template>
+                  <template v-else>
+                    No resigned or separated employees require final pay settlement for the selected pay period.
+                  </template>
+                </p>
+              </div>
+
+              <div class="pt-1 flex justify-center">
+                <button
+                  v-if="hasActiveFilters && gates?.tk_closed"
+                  type="button"
+                  @click="$emit('resetFilters')"
+                  class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <i class="mdi mdi-restore text-sm"></i>
+                  <span>Reset Active Filters</span>
+                </button>
+                <div
+                  v-else-if="gates && !gates.tk_closed"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 text-[11px] font-bold"
+                >
+                  <i class="mdi mdi-shield-lock-outline"></i>
+                  <span>Lock Timekeeping to Enable</span>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -203,18 +287,22 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import type { FinalPayItem } from '../types/types.final_pay';
+import type { FinalPayItem, FinalPayGates } from '../types/types.final_pay';
+import StatusBadge from '@/src/components/StatusBadge.vue';
 import { formatCurrency } from '@/src/utils/currency';
 
 const props = defineProps<{
   employees: FinalPayItem[];
   selectedEmpIds: (string | number)[];
+  gates?: FinalPayGates;
+  hasActiveFilters?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:selectedEmpIds', value: (string | number)[]): void;
   (e: 'singleProcess', empid: string): void;
-  (e: 'viewBreakdown', emp: FinalPayItem): void;
+  (e: 'viewBreakdown', employee: FinalPayItem): void;
+  (e: 'resetFilters'): void;
 }>();
 
 const eligibleEmployees = computed(() =>

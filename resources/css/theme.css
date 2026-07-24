@@ -250,15 +250,15 @@
     color: #111827;
   }
 
-  /* ── Active — Admin (Purple) ── */
+  /* ── Active — Admin (Indigo) ── */
   .nav-link-active-admin {
     @apply flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold shadow-sm;
-    background-color: #8B5CF6;
+    background-color: #4F46E5;
     color: #ffffff;
   }
   .dark .nav-link-active-admin {
-    background-color: #A78BFA;
-    color: #111827;
+    background-color: #6366F1;
+    color: #ffffff;
   }
 
   /* ── Active — Manager (Red) ── */

@@ -1,5 +1,4 @@
-import { ref, onMounted } from 'vue';
-import http from '@/app/axios/axiosInstance';
+import { ref } from 'vue';
 
 export interface SidebarItem {
   name: string;
@@ -315,11 +314,9 @@ export function useSidebarLinks() {
           items: [
             { name: "Regular Cycle", icon: "fas fa-sync-alt", route: "/payroll/regular-cycle" },
             { name: "Payroll Closing", icon: "fas fa-lock", route: "/payroll/payroll-closing" },
-            { name: "Special Pay", icon: "fas fa-gift", route: "/payroll/special-pay" },
             { name: "13th Month Pay", icon: "fas fa-calendar-check", route: "/payroll/13th-month-pay" },
-            // Retro Active is intentionally NOT a sidebar item — it is reached
-            // contextually via the "Retro Adjustment Pending" prompt shown after a
-            // regular run (separate mode). The route still exists for that redirect.
+            // Retro Active and Special Pay are intentionally embedded inside the Regular Cycle tab bar
+            // instead of separate sidebar items. The underlying routes still exist for direct links.
             { name: "Final Pay", icon: "fas fa-hand-holding-usd", route: "/payroll/final-pay" },
             { name: "Year End", icon: "fas fa-calendar-alt", route: "/payroll/year-end" },
           ]
@@ -391,29 +388,6 @@ export function useSidebarLinks() {
         }
       ]
     }
-  });
-
-  async function checkPolicySettings() {
-    try {
-      const res = await http.get('/api/admin/payroll-settings');
-      if (res.data?.map?.retro_pay_mode === 'merged') {
-        const payrollMenu = sidebarLinks.value.payroll?.menu;
-        if (payrollMenu) {
-          const processingSection = payrollMenu.find(s => s.name === 'Payroll Processing');
-          if (processingSection) {
-            processingSection.items = processingSection.items.filter(
-              item => item.route !== '/payroll/retro-active'
-            );
-          }
-        }
-      }
-    } catch (e) {
-      // Fallback: keep default links if network fails
-    }
-  }
-
-  onMounted(() => {
-    checkPolicySettings();
   });
 
   return {

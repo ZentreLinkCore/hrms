@@ -5,9 +5,13 @@ namespace App\Http\Controllers\payroll;
 use App\Http\Controllers\Controller;
 use App\Queries\Payroll\GetLoansQuery;
 use App\Queries\Payroll\GetLoanLedgerQuery;
+use App\Queries\Payroll\GetBonusRunsQuery;
+use App\Queries\Payroll\GetBonusCandidatesQuery;
 use App\Handlers\Payroll\SaveLoanHandler;
 use App\Handlers\Payroll\UpdateLoanHandler;
 use App\Handlers\Payroll\GenerateLoanAmortizationsHandler;
+use App\Handlers\Payroll\SaveBonusRunHandler;
+use App\Handlers\Payroll\DeleteBonusRunHandler;
 use App\Models\PayrollLoan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -125,6 +129,112 @@ class PayrollEntriesController extends Controller
                 'preview'  => (bool)$request->input('preview', false),
             ]);
             return response()->json($result);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  BONUS / SPECIAL PAY
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * GET api/payroll/bonus-special
+     * Paginated list of bonus runs with period + transaction type resolved.
+     */
+    public function bonusIndex(Request $request)
+    {
+        try {
+            $data = GetBonusRunsQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/bonus-special/candidates
+     * Active employees available for bonus assignment.
+     * Supports ?search= and ?department= filters.
+     */
+    public function bonusCandidates(Request $request)
+    {
+        try {
+            $data = GetBonusCandidatesQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/bonus-special
+     * Create a new bonus run with employee entries.
+     */
+    public function bonusStore(Request $request)
+    {
+        try {
+            $run = SaveBonusRunHandler::execute(
+                array_merge($request->all(), ['created_by' => Auth::id()])
+            );
+            return response()->json([
+                'message' => 'Bonus run created successfully.',
+                'id'      => $run->id,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * PUT api/payroll/bonus-special/{id}
+     * Update an existing bonus run and its employee entries.
+     * Also used to post a draft run (pass status=1).
+     */
+    public function bonusUpdate(Request $request, int $id)
+    {
+        try {
+            $run = SaveBonusRunHandler::execute(
+                array_merge($request->all(), ['id' => $id])
+            );
+            return response()->json([
+                'message' => 'Bonus run updated successfully.',
+                'data'    => [
+                    'id'           => $run->id,
+                    'total_amount' => (float)$run->total_amount,
+                    'headcount'    => (int)$run->headcount,
+                    'status'       => (int)$run->status,
+                ],
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * DELETE api/payroll/bonus-special/{id}
+     * Delete a Draft bonus run and cascade-delete its payroll_entry rows.
+     * Blocks deletion of Posted runs.
+     */
+    public function bonusDestroy(int $id)
+    {
+        try {
+            DeleteBonusRunHandler::execute($id);
+            return response()->json(['message' => 'Bonus run deleted successfully.']);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/bonus-special/{id}
+     * Single bonus run detail with its employee entries.
+     */
+    public function bonusShow(int $id)
+    {
+        try {
+            $data = GetBonusRunsQuery::detail($id);
+            return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

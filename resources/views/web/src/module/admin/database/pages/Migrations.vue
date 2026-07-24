@@ -1,28 +1,24 @@
 <template>
   <main class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 min-h-screen bg-slate-50/60 dark:bg-slate-950/40">
-    <!-- Header -->
-    <header class="mb-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Database Migration & Seeder Manager
-          </h1>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Control, execute, and monitor database schema updates and table seeders.
-          </p>
-        </div>
-        <div class="flex items-center gap-3">
-          <button
-            class="btn-secondary text-sm font-semibold flex items-center gap-2"
-            @click="fetchData"
-            :disabled="isLoading"
-          >
-            <i class="fas fa-sync" :class="{ 'animate-spin': isLoading }"></i>
-            <span>Refresh Status</span>
-          </button>
-        </div>
-      </div>
-    </header>
+    <!-- Header Banner -->
+    <HeaderBanner
+      title="Database Migration & Seeder Manager"
+      subtitle="Control, execute, and monitor database schema updates and table seeders."
+      portal="admin"
+      icon="fas fa-database"
+      class="mb-6"
+    >
+      <template #actions>
+        <button
+          class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md transition-all duration-150 shadow-sm"
+          @click="fetchData"
+          :disabled="isLoading"
+        >
+          <i class="fas fa-sync" :class="{ 'animate-spin': isLoading }"></i>
+          <span>Refresh Status</span>
+        </button>
+      </template>
+    </HeaderBanner>
 
     <!-- DB Stats and Info Card -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6 mb-6">
@@ -31,13 +27,13 @@
         <div>
           <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Database Connection</span>
           <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 mt-1 flex items-center gap-2">
-            <i class="fas fa-database text-teal-500"></i>
+            <i class="fas fa-database text-indigo-600 dark:text-indigo-400"></i>
             {{ dbInfo.name || 'Loading...' }}
           </h3>
         </div>
         <div class="mt-4 flex gap-4 text-xs text-slate-500 dark:text-slate-400 font-mono">
-          <div>Driver: <span class="font-semibold text-teal-500">{{ dbInfo.driver || 'N/A' }}</span></div>
-          <div>Env: <span class="font-semibold text-slate-700 dark:text-slate-350">{{ dbInfo.connection || 'N/A' }}</span></div>
+          <div>Driver: <span class="font-semibold text-indigo-600 dark:text-indigo-400">{{ dbInfo.driver || 'N/A' }}</span></div>
+          <div>Env: <span class="font-semibold text-slate-700 dark:text-slate-300">{{ dbInfo.connection || 'N/A' }}</span></div>
         </div>
       </div>
 
@@ -48,8 +44,8 @@
           <span class="text-3xl font-extrabold text-slate-900 dark:text-white">{{ counts.total_migrations }}</span>
           <span class="text-xs text-slate-400">files found</span>
         </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full mt-4 overflow-hidden">
-          <div class="bg-teal-500 h-full" :style="{ width: `${counts.total_migrations > 0 ? (counts.applied_migrations / counts.total_migrations) * 100 : 0}%` }"></div>
+        <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+          <div class="bg-indigo-600 h-full transition-all duration-300" :style="{ width: `${counts.total_migrations > 0 ? (counts.applied_migrations / counts.total_migrations) * 100 : 0}%` }"></div>
         </div>
       </div>
 
@@ -87,14 +83,14 @@
       <!-- Action Controls -->
       <div class="lg:col-span-1 card p-5 md:p-6 space-y-6">
         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <i class="fas fa-sliders-h text-teal-500"></i>
+          <i class="fas fa-sliders-h text-indigo-600 dark:text-indigo-400"></i>
           Database Controls
         </h3>
 
         <!-- Action: Run Migrations -->
-        <div class="bg-slate-50/50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/55 rounded-xl p-4 space-y-3">
+        <div class="bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 rounded-xl p-4 space-y-3">
           <div class="flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 mt-0.5">
+            <div class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30 mt-0.5">
               <i class="fas fa-database text-sm"></i>
             </div>
             <div>
@@ -105,7 +101,7 @@
             </div>
           </div>
           <button
-            class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             :disabled="isRunning"
             @click="confirmAction('migrate')"
           >
@@ -115,9 +111,9 @@
         </div>
 
         <!-- Action: Run Seeder -->
-        <div class="bg-slate-50/50 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-700/55 rounded-xl p-4 space-y-3">
+        <div class="bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 rounded-xl p-4 space-y-3">
           <div class="flex items-start gap-3">
-            <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mt-0.5">
+            <div class="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30 mt-0.5">
               <i class="fas fa-seedling text-sm"></i>
             </div>
             <div>
@@ -139,7 +135,7 @@
           </div>
 
           <button
-            class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             :disabled="isRunning"
             @click="confirmAction('seed')"
           >
@@ -150,9 +146,9 @@
       </div>
 
       <!-- Execution Console Log Output -->
-      <div class="lg:col-span-2 card bg-slate-950 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 flex flex-col min-h-[350px] overflow-hidden">
+      <div class="lg:col-span-2 card bg-slate-950 dark:bg-slate-950 border border-slate-800 flex flex-col min-h-[350px] overflow-hidden">
         <!-- Console Header -->
-        <div class="flex items-center justify-between px-4 py-3 bg-slate-900/60 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-700">
+        <div class="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-800">
           <div class="flex items-center gap-2">
             <span class="flex gap-1.5">
               <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
@@ -200,18 +196,18 @@
     <!-- Interactive Searchable Tables -->
     <div class="card flex-1 flex flex-col overflow-hidden">
       <!-- Tabs and Search Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 gap-4 bg-slate-50/20 dark:bg-slate-900/20">
-        <div class="flex border-b border-slate-200 dark:border-slate-700 -mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 gap-4 bg-slate-50/40 dark:bg-slate-900/40">
+        <div class="flex border-b border-slate-200 dark:border-slate-800 -mb-4">
           <button
             class="px-4 py-2.5 font-semibold text-sm transition-all duration-200 border-b-2 cursor-pointer"
-            :class="activeTab === 'migrations' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
+            :class="activeTab === 'migrations' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
             @click="activeTab = 'migrations'"
           >
             Migrations ({{ migrations.length }})
           </button>
           <button
             class="px-4 py-2.5 font-semibold text-sm transition-all duration-200 border-b-2 cursor-pointer"
-            :class="activeTab === 'seeders' ? 'border-teal-500 text-teal-600 dark:text-teal-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
+            :class="activeTab === 'seeders' ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
             @click="activeTab = 'seeders'"
           >
             Seeders ({{ seeders.length }})
@@ -219,7 +215,6 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <!-- Status Filter (Migrations Tab Only) -->
           <!-- Status Filter (Migrations Tab Only) -->
           <div v-if="activeTab === 'migrations'" class="w-36">
             <CSelect
@@ -237,26 +232,25 @@
               type="text"
               v-model="searchQuery"
               placeholder="Search items..."
-              class="w-60 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:border-teal-500 focus:outline-none"
+              class="w-60 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-1.5 text-slate-700 dark:text-slate-300 placeholder-slate-400 focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none"
             />
           </div>
         </div>
       </div>
 
       <!-- Tab: Migrations List Table -->
-      <!-- Tab: Migrations List Table -->
       <div v-show="activeTab === 'migrations'" class="flex-1 flex flex-col justify-between">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50/50 dark:bg-slate-900/20 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 select-none">
+              <tr class="bg-slate-50/80 dark:bg-slate-900/60 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 select-none">
                 <th class="px-6 py-3.5">Migration Name</th>
                 <th class="px-6 py-3.5">Status</th>
                 <th class="px-6 py-3.5">Batch</th>
                 <th class="px-6 py-3.5">File Location</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
               <tr v-if="filteredMigrations.length === 0">
                 <td colspan="4" class="px-6 py-8 text-center text-slate-400 italic">
                   No migrations matching the filters were found.
@@ -265,9 +259,9 @@
               <tr
                 v-for="migration in paginatedMigrations"
                 :key="migration.name"
-                class="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors duration-200"
+                class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors duration-150"
               >
-                <td class="px-6 py-3.5 font-semibold text-slate-700 dark:text-slate-250 break-all max-w-sm">
+                <td class="px-6 py-3.5 font-semibold text-slate-800 dark:text-slate-200 break-all max-w-sm">
                   {{ migration.name }}
                 </td>
                 <td class="px-6 py-3.5 select-none">
@@ -290,7 +284,7 @@
           </table>
         </div>
         <!-- Pagination -->
-        <div class="px-6 py-2 border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/10">
+        <div class="px-6 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
           <Pagination
             v-if="filteredMigrations.length > 0"
             :data="migrationsPaginationData"
@@ -303,18 +297,17 @@
       </div>
 
       <!-- Tab: Seeders List Table -->
-      <!-- Tab: Seeders List Table -->
       <div v-show="activeTab === 'seeders'" class="flex-1 flex flex-col justify-between">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50/50 dark:bg-slate-900/20 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 select-none">
+              <tr class="bg-slate-50/80 dark:bg-slate-900/60 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 dark:border-slate-800 select-none">
                 <th class="px-6 py-3.5">Seeder Class Name</th>
                 <th class="px-6 py-3.5">File Location</th>
                 <th class="px-6 py-3.5 text-right">Quick Run</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
               <tr v-if="filteredSeeders.length === 0">
                 <td colspan="3" class="px-6 py-8 text-center text-slate-400 italic">
                   No seeders matching the search query were found.
@@ -323,9 +316,9 @@
               <tr
                 v-for="seeder in paginatedSeeders"
                 :key="seeder.name"
-                class="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors duration-200"
+                class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors duration-150"
               >
-                <td class="px-6 py-3.5 font-semibold text-slate-700 dark:text-slate-250">
+                <td class="px-6 py-3.5 font-semibold text-slate-800 dark:text-slate-200">
                   {{ seeder.name }}
                 </td>
                 <td class="px-6 py-3.5 font-mono text-slate-400 text-xs break-all max-w-sm">
@@ -333,7 +326,7 @@
                 </td>
                 <td class="px-6 py-3.5 text-right select-none">
                   <button
-                    class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition-colors duration-150 disabled:opacity-50 cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors duration-150 disabled:opacity-50 cursor-pointer shadow-sm"
                     :disabled="isRunning"
                     @click="runSpecificSeeder(seeder.class || seeder.name)"
                   >
@@ -346,7 +339,7 @@
           </table>
         </div>
         <!-- Pagination -->
-        <div class="px-6 py-2 border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/10">
+        <div class="px-6 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
           <Pagination
             v-if="filteredSeeders.length > 0"
             :data="seedersPaginationData"
@@ -360,11 +353,10 @@
     </div>
 
     <!-- Confirm Modal -->
-    <!-- Confirm Modal -->
     <Modal :show="modal.show" @update:show="modal.show = $event">
       <div class="p-6 space-y-4">
         <div class="flex items-start gap-4">
-          <div class="p-3 rounded-full mt-0.5" :class="modal.action === 'migrate' ? 'bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-400' : 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400'">
+          <div class="p-3 rounded-full mt-0.5" :class="modal.action === 'migrate' ? 'bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400' : 'bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'">
             <i class="fas" :class="modal.action === 'migrate' ? 'fa-exclamation-triangle text-lg' : 'fa-seedling text-lg'"></i>
           </div>
           <div class="space-y-1">
@@ -379,14 +371,14 @@
 
         <div class="flex items-center justify-end gap-3 pt-2">
           <button
-            class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-450 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60"
+            class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors"
             @click="closeModal"
           >
             Cancel
           </button>
           <button
-            class="px-4 py-2 text-xs font-semibold rounded-lg text-white shadow-sm cursor-pointer"
-            :class="modal.action === 'migrate' ? 'bg-teal-600 hover:bg-teal-500' : 'bg-emerald-600 hover:bg-emerald-500'"
+            class="px-4 py-2 text-xs font-semibold rounded-lg text-white shadow-sm cursor-pointer transition-colors"
+            :class="modal.action === 'migrate' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-emerald-600 hover:bg-emerald-700'"
             @click="executeConfirmedAction"
           >
             Confirm & Run
@@ -401,6 +393,7 @@
 import { onMounted } from 'vue';
 import { useDatabase } from '../composables/useDatabase';
 import Modal from '@/src/components/Modal.vue';
+import HeaderBanner from '@/src/components/HeaderBanner.vue';
 
 const {
   isLoading,

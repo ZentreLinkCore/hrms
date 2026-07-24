@@ -19,28 +19,52 @@
               title="Select All Pending / Processed (not yet Closed) Employees" />
           </th>
           <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[200px]">
-            Employee
+            <div class="flex items-center gap-1.5">
+              <i class="mdi mdi-account-outline text-slate-400 text-sm"></i>
+              <span>Employee</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            YTD Taxable
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-cash-multiple text-slate-400 text-sm"></i>
+              <span>YTD Taxable</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            YTD Tax Withheld
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-cash-minus text-slate-400 text-sm"></i>
+              <span>YTD Tax Withheld</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            Annual Tax Due
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-calculator text-slate-400 text-sm"></i>
+              <span>Annual Tax Due</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            Adjustment
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-swap-horizontal text-slate-400 text-sm"></i>
+              <span>Adjustment</span>
+            </div>
           </th>
           <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
-            Resulting Net
+            <div class="flex items-center justify-end gap-1.5">
+              <i class="mdi mdi-wallet-outline text-slate-400 text-sm"></i>
+              <span>Resulting Net</span>
+            </div>
           </th>
           <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
-            Status
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="mdi mdi-list-status text-slate-400 text-sm"></i>
+              <span>Status</span>
+            </div>
           </th>
           <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
-            Actions
+            <div class="flex items-center justify-center gap-1.5">
+              <i class="mdi mdi-cog-outline text-slate-400 text-sm"></i>
+              <span>Actions</span>
+            </div>
           </th>
         </tr>
       </thead>
@@ -151,6 +175,63 @@
             </td>
           </tr>
         </template>
+
+        <!-- Empty State Row (Table Header remains visible) -->
+        <tr v-if="employees.length === 0">
+          <td colspan="12" class="p-12 text-center">
+            <div class="max-w-md mx-auto space-y-3.5">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500/20 via-sky-500/10 to-teal-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-inner">
+                <i
+                  class="mdi text-2xl"
+                  :class="{
+                    'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
+                    'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && hasActiveFilters,
+                    'mdi-calculator-off-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
+                  }"
+                ></i>
+              </div>
+
+              <div class="space-y-1.5">
+                <h4 class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
+                  <i class="mdi mdi-information-outline text-cyan-500 text-sm"></i>
+                  <template v-if="gates && !gates.tk_closed">Timekeeping Period Open</template>
+                  <template v-else-if="hasActiveFilters">No Matching Year-End Tax Items</template>
+                  <template v-else>No Year-End Tax Adjustments Found</template>
+                </h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
+                  <template v-if="gates && !gates.tk_closed">
+                    Timekeeping for this year cutoff must be closed before year-end annualized tax calculations can be performed.
+                  </template>
+                  <template v-else-if="hasActiveFilters">
+                    No employee tax refund or tax due records match your active search filters. Try resetting your search filters.
+                  </template>
+                  <template v-else>
+                    No annualized tax adjustments or tax refund/payable records found for the selected processing year.
+                  </template>
+                </p>
+              </div>
+
+              <div class="pt-1 flex justify-center">
+                <button
+                  v-if="hasActiveFilters && gates?.tk_closed"
+                  type="button"
+                  @click="$emit('resetFilters')"
+                  class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                >
+                  <i class="mdi mdi-restore text-sm"></i>
+                  <span>Reset Active Filters</span>
+                </button>
+                <div
+                  v-else-if="gates && !gates.tk_closed"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 text-[11px] font-bold"
+                >
+                  <i class="mdi mdi-shield-lock-outline"></i>
+                  <span>Lock Timekeeping to Enable</span>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -158,18 +239,21 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import type { YearEndEmployee } from '../types/types.year_end';
+import type { YearEndEmployee, YearEndGates } from '../types/types.year_end';
 import { formatCurrency } from '@/src/utils/currency';
 
 const props = defineProps<{
   employees: YearEndEmployee[];
   selectedEmpIds: (string | number)[];
+  gates?: YearEndGates;
+  hasActiveFilters?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:selectedEmpIds', value: (string | number)[]): void;
   (e: 'singleProcess', empid: string): void;
   (e: 'viewBreakdown', employee: YearEndEmployee): void;
+  (e: 'resetFilters'): void;
 }>();
 
 // Grab-to-scroll kinetic scrolling for wide table

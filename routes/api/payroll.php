@@ -66,6 +66,14 @@ Route::put('/loans/{id}',            [PayrollEntriesController::class, 'loanUpda
 Route::delete('/loans/{id}',         [PayrollEntriesController::class, 'loanDestroy']);
 Route::get('/loans/{id}/ledger',     [PayrollEntriesController::class, 'loanLedger']);
 
+// ─── Bonus / Special Pay (payroll_bonus_run) ──────────────────────────────
+Route::get('/bonus-special/candidates',  [PayrollEntriesController::class, 'bonusCandidates']);
+Route::get('/bonus-special',             [PayrollEntriesController::class, 'bonusIndex']);
+Route::post('/bonus-special',            [PayrollEntriesController::class, 'bonusStore']);
+Route::get('/bonus-special/{id}',        [PayrollEntriesController::class, 'bonusShow']);
+Route::put('/bonus-special/{id}',        [PayrollEntriesController::class, 'bonusUpdate']);
+Route::delete('/bonus-special/{id}',     [PayrollEntriesController::class, 'bonusDestroy']);
+
 // payroll processing (regular cycle)
 Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
 Route::post('/payroll-processing/process', [PayrollProcessingController::class, 'process']);
@@ -87,6 +95,11 @@ Route::get('/year-end/years', [PayrollProcessingController::class, 'yearEndYears
 // retro-active pay processing (cycle='retro')
 Route::get('/retro-active/roster', [PayrollProcessingController::class, 'retroActiveRoster']);
 Route::post('/retro-active/process', [PayrollProcessingController::class, 'processRetroActive']);
+
+// special pay processing (cycle='special')
+Route::get('/special-pay/roster', [PayrollProcessingController::class, 'specialPayRoster']);
+Route::post('/special-pay/process', [PayrollProcessingController::class, 'processSpecialPay']);
+
 
 
 

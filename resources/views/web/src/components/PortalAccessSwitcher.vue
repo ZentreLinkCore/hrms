@@ -299,10 +299,10 @@ const portals = ref([
         description: "System administration and settings",
         route: "/admin/dashboard",
         icon: 'bx bx-cog',
-        bgColor: "bg-purple-100 dark:bg-purple-900/30",
-        iconColor: "text-purple-600 dark:text-purple-400",
+        bgColor: "bg-slate-100 dark:bg-slate-900/60",
+        iconColor: "text-indigo-600 dark:text-indigo-400",
         activeRing:
-            "ring-2 ring-purple-500 ring-offset-2 dark:ring-offset-slate-800",
+            "ring-2 ring-indigo-600 ring-offset-2 dark:ring-offset-slate-800",
     },
 ]);
 
