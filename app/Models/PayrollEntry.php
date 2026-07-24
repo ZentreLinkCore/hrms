@@ -18,7 +18,9 @@ class PayrollEntry extends Model
         'idtranstype',
         'amount',
         'taxable',
+        'remarks',
         'status',
+        'created_by',
     ];
 
     protected $casts = [
@@ -29,6 +31,7 @@ class PayrollEntry extends Model
         'amount'      => 'float',
         'taxable'     => 'boolean',
         'status'      => 'integer',
+        'created_by'  => 'integer',
     ];
 
     public function account()

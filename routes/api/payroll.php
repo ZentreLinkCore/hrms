@@ -74,6 +74,15 @@ Route::get('/bonus-special/{id}',        [PayrollEntriesController::class, 'bonu
 Route::put('/bonus-special/{id}',        [PayrollEntriesController::class, 'bonusUpdate']);
 Route::delete('/bonus-special/{id}',     [PayrollEntriesController::class, 'bonusDestroy']);
 
+// ─── Batch Entries (payroll_entry_batch) ─────────────────────────────────
+Route::get('/batch-entries/pay-periods',       [PayrollEntriesController::class, 'batchPayPeriods']);
+Route::get('/batch-entries/transaction-types', [PayrollEntriesController::class, 'batchTransactionTypes']);
+Route::get('/batch-entries',                    [PayrollEntriesController::class, 'batchIndex']);
+Route::post('/batch-entries/upload',            [PayrollEntriesController::class, 'batchUpload']);
+Route::post('/batch-entries/commit',            [PayrollEntriesController::class, 'batchCommit']);
+Route::get('/batch-entries/{id}',               [PayrollEntriesController::class, 'batchShow']);
+Route::delete('/batch-entries/{id}',            [PayrollEntriesController::class, 'batchDestroy']);
+
 // payroll processing (regular cycle)
 Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
 Route::post('/payroll-processing/process', [PayrollProcessingController::class, 'process']);

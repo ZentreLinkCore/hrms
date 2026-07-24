@@ -88,7 +88,7 @@
           <div class="w-full">
             <CSelect
               v-model="filters.idpayperiod"
-              :options="payPeriodOptions.map(p => ({ value: p.id, label: p.period_name }))"
+              :options="payPeriodOptions.map(p => ({ value: p.id, label: p.period_name + (p.is_closed ? ' (Closed)' : '') }))"
               placeholder="All Pay Periods"
               clearable
             />
