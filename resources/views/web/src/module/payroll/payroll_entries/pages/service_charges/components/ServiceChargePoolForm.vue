@@ -32,15 +32,19 @@
           Pool Amount <span class="text-rose-500">*</span>
         </label>
         <div class="relative">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none">₱</span>
-          <input
-            :value="form.pool_amount || ''"
-            @input="$emit('update:pool_amount', Number(($event.target as HTMLInputElement).value) || 0)"
-            type="number"
-            min="0"
-            step="0.01"
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400 pointer-events-none z-10">₱</span>
+          <InputNumber
+            :modelValue="form.pool_amount || null"
+            @update:modelValue="$emit('update:pool_amount', $event ?? 0)"
+            inputId="service-charge-pool-amount"
+            mode="decimal"
+            locale="en-US"
+            :minFractionDigits="2"
+            :maxFractionDigits="2"
+            :unstyled="true"
             placeholder="0.00"
-            class="w-full pl-7 pr-3 py-2.5 text-sm font-mono font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all"
+            :pt="{ root: { class: 'w-full' } }"
+            :inputClass="'w-full pl-7 pr-3 py-2.5 text-sm font-mono font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all'"
           />
         </div>
       </div>
@@ -68,34 +72,43 @@
         </div>
       </div>
 
-      <!-- Transaction Type -->
+      <!-- Post Under (fixed to the Service Charge earning type — no selection needed) -->
       <div>
         <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
           Post Under
         </label>
-        <CSelect
-          :modelValue="form.idtranstype"
-          @update:modelValue="$emit('update:idtranstype', $event ? Number($event) : null)"
-          :options="transactionTypes.map(tt => ({ value: tt.id, label: `${tt.name} (${tt.code})` }))"
-          placeholder="Earning Type"
-          clearable
-        />
+        <div class="w-full px-3 py-2.5 text-sm bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 flex items-center gap-2 cursor-default" title="Service-charge shares always post under this earning type">
+          <i class="mdi mdi-tag-outline text-slate-400 shrink-0"></i>
+          <span class="font-semibold truncate">{{ postUnderLabel }}</span>
+        </div>
       </div>
     </div>
 
-    <!-- Footer: closed-period notice + distribute -->
+    <!-- Footer: closed-period notice / distributed notice + distribute -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
       <div class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
         <template v-if="isPeriodClosed">
           <i class="mdi mdi-lock-outline text-rose-500"></i>
           <span class="text-rose-600 dark:text-rose-400 font-semibold">Selected period is closed — distribution disabled.</span>
         </template>
+        <template v-else-if="isPeriodAlreadyDistributed">
+          <i class="mdi mdi-alert-outline text-amber-500 text-sm"></i>
+          <span class="text-amber-600 dark:text-amber-400 font-semibold">A service-charge pool is already distributed for this pay period. Delete the existing pool before re-distributing.</span>
+        </template>
         <template v-else>
           <i class="mdi mdi-information-outline text-slate-400"></i>
-          <span>{{ headcount }} eligible employee(s) · total weight {{ formatWeight }}</span>
+          <span v-if="form.method === 'hours'">
+            {{ headcount }} eligible · {{ formatWeight }} work hrs ·
+            <span class="font-bold text-cyan-600 dark:text-cyan-400">SC rate {{ formatCurrency(scHourlyRate) }}/hr</span>
+          </span>
+          <span v-else>
+            {{ headcount }} eligible ·
+            <span class="font-bold text-cyan-600 dark:text-cyan-400">{{ formatCurrency(perHeadAmount) }} each</span>
+          </span>
         </template>
       </div>
 
+      <!-- Distribute -->
       <button
         type="button"
         :disabled="!canDistribute || isDistributing"
@@ -117,7 +130,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import InputNumber from 'primevue/inputnumber';
 import type { PayPeriodOption, TransactionTypeOption, ServiceChargeMethod } from '../types/types.service_charges';
+import { formatCurrency } from '@/src/utils/currency';
 
 const props = defineProps<{
   form: {
@@ -129,13 +144,16 @@ const props = defineProps<{
   payPeriods: PayPeriodOption[];
   transactionTypes: TransactionTypeOption[];
   headcount: number;
-  totalWeight: number;
+  totalWorkhours: number;
+  scHourlyRate: number;
+  perHeadAmount: number;
   isPeriodClosed: boolean;
+  isPeriodAlreadyDistributed: boolean;
   canDistribute: boolean;
   isDistributing: boolean;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:idpayperiod', val: number | undefined): void;
   (e: 'update:idtranstype', val: number | null): void;
   (e: 'update:pool_amount', val: number): void;
@@ -144,12 +162,17 @@ defineEmits<{
 }>();
 
 const methods: { value: ServiceChargeMethod; label: string }[] = [
-  { value: 'equal', label: 'Equal' },
-  { value: 'points', label: 'Points' },
   { value: 'hours', label: 'Hours' },
+  { value: 'equal', label: 'Equal' },
 ];
 
 const formatWeight = computed(() =>
-  props.form.method === 'equal' ? `${props.headcount}` : props.totalWeight.toLocaleString('en-US')
+  props.form.method === 'equal' ? `${props.headcount}` : props.totalWorkhours.toLocaleString('en-US')
 );
+
+// Read-only label for where the shares post (defaulted to SERVICE CHARGE in the composable).
+const postUnderLabel = computed(() => {
+  const tt = props.transactionTypes.find((t) => t.id === props.form.idtranstype);
+  return tt ? `${tt.name} (${tt.code})` : 'Service Charge';
+});
 </script>

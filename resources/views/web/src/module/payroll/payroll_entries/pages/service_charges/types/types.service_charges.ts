@@ -1,6 +1,6 @@
 // Distribution method for a service-charge pool.
-// Mirrors payroll_service_charge.method (see spec §3): equal share, or weighted by points/hours.
-export type ServiceChargeMethod = 'equal' | 'points' | 'hours';
+// hours = weighted by worked hours (SC hourly rate); equal = statutory equal share.
+export type ServiceChargeMethod = 'hours' | 'equal';
 export type ServiceChargeStatus = 0 | 1; // 0: Draft, 1: Distributed
 
 /**
@@ -17,6 +17,8 @@ export interface ServiceChargePool {
   pool_amount: number;
   method: ServiceChargeMethod;
   total_weight: number;
+  total_workhours: number;
+  sc_hourly_rate: number;
   headcount: number;
   status: ServiceChargeStatus;
   created_by_name?: string;
@@ -36,9 +38,8 @@ export interface EligibleShare {
   fullname: string;
   unit: string;
   position: string;
-  points: number;
-  hours: number;
-  weight: number;       // resolved weight for the active method (equal = 1 each)
+  hours: number;        // worked hours in the period (hours-method weight)
+  weight: number;       // resolved weight for the active method (equal = 1 each, hours = worked hrs)
   share: number;        // computed = pool × weight / total_weight (or pool / headcount)
 }
 
@@ -55,6 +56,46 @@ export interface TransactionTypeOption {
   name: string;
   code: string;
   kind: 'earning' | 'deduction';
+}
+
+/** One employee row in the pool's transaction-detail modal. */
+export interface EmployeeShareDetail {
+  no: number;
+  idacct: number;
+  empid: string;
+  employee_name: string;
+  unit: string;
+  position: string;
+  default_hours: number;
+  no_of_days: number;
+  overtime_days: number;
+  overtime_hours: number;
+  add_hours: number;
+  absences_days: number;
+  absences_hours: number;
+  less_hours: number;
+  net_hours: number;
+  share_pct: number;
+  net_sc_per_employee: number;
+}
+
+/** Header + per-employee breakdown returned by scShow. */
+export interface ServiceChargePoolDetail {
+  pool: {
+    id: number;
+    idpayperiod: number;
+    cut_off_start: string;
+    cut_off_end: string;
+    method: ServiceChargeMethod;
+    transtype_name: string | null;
+    amount: number;
+    total_man_hours: number;
+    sc_hourly_rate: number;
+    total_employees: number;
+    total_net_sc: number;
+    status: ServiceChargeStatus;
+  };
+  employees: EmployeeShareDetail[];
 }
 
 export interface ServiceChargeFilterParams {

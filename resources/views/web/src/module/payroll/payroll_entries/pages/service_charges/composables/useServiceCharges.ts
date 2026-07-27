@@ -2,6 +2,7 @@ import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useServiceChargesApi } from '../api/service_charges.api';
 import type {
   ServiceChargePool,
+  ServiceChargePoolDetail,
   EligibleShare,
   PayPeriodOption,
   TransactionTypeOption,
@@ -18,6 +19,11 @@ export function useServiceCharges() {
   const isLoading = ref(false);          // pools list
   const isPreviewing = ref(false);       // eligible/share preview
   const isDistributing = ref(false);
+  const isLoadingDetail = ref(false);    // transaction-detail modal
+
+  // Transaction-detail modal state
+  const isDetailModalOpen = ref(false);
+  const selectedPoolDetail = ref<ServiceChargePoolDetail | null>(null);
 
   // Reference data
   const pools = ref<ServiceChargePool[]>([]);
@@ -38,7 +44,7 @@ export function useServiceCharges() {
     idpayperiod: undefined,
     idtranstype: null,
     pool_amount: 0,
-    method: 'equal',
+    method: 'hours',
   });
 
   // List filters
@@ -50,7 +56,8 @@ export function useServiceCharges() {
     per_page: 10,
   });
 
-  // Preview pagination (client-side over the eligible list)
+  // Preview pagination + search (client-side over the eligible list)
+  const previewSearch = ref('');
   const previewPage = ref(1);
   const previewPerPage = ref(10);
 
@@ -60,9 +67,13 @@ export function useServiceCharges() {
 
   const isPeriodClosed = computed(() => Boolean(selectedPeriod.value?.is_closed));
 
+  const isPeriodAlreadyDistributed = computed(() => {
+    if (!form.idpayperiod) return false;
+    return pools.value.some((p) => Number(p.idpayperiod) === Number(form.idpayperiod) && Number(p.status) === 1);
+  });
+
   // Resolve the weight for each employee based on the active method.
   function weightFor(emp: Omit<EligibleShare, 'weight' | 'share'>): number {
-    if (form.method === 'points') return Number(emp.points) || 0;
     if (form.method === 'hours') return Number(emp.hours) || 0;
     return 1; // equal → every eligible employee weighs 1 (headcount share)
   }
@@ -72,6 +83,25 @@ export function useServiceCharges() {
   );
 
   const headcount = computed(() => eligibleRaw.value.length);
+
+  // Σ worked hours of the eligible set (informational + hours-method denominator).
+  const totalWorkhours = computed(() =>
+    eligibleRaw.value.reduce((sum, e) => sum + (Number(e.hours) || 0), 0)
+  );
+
+  // SC hourly rate (hours method) = pool ÷ total worked hours.
+  const scHourlyRate = computed(() => {
+    const pool = Number(form.pool_amount) || 0;
+    if (form.method !== 'hours' || totalWorkhours.value <= 0 || pool <= 0) return 0;
+    return pool / totalWorkhours.value;
+  });
+
+  // Per-employee amount (equal method) = pool ÷ headcount.
+  const perHeadAmount = computed(() => {
+    const pool = Number(form.pool_amount) || 0;
+    if (form.method !== 'equal' || headcount.value <= 0 || pool <= 0) return 0;
+    return pool / headcount.value;
+  });
 
   /**
    * Computed per-employee shares with centavo-remainder reconciliation so
@@ -113,19 +143,31 @@ export function useServiceCharges() {
   const canDistribute = computed(() =>
     Boolean(form.idpayperiod) &&
     !isPeriodClosed.value &&
+    !isPeriodAlreadyDistributed.value &&
     Number(form.pool_amount) > 0 &&
     headcount.value > 0 &&
     totalWeight.value > 0
   );
 
+  // Client-side search filter over computed shares (does not affect totals/reconciliation).
+  const filteredEligibleShares = computed<EligibleShare[]>(() => {
+    const q = previewSearch.value.trim().toLowerCase();
+    if (!q) return eligibleShares.value;
+    return eligibleShares.value.filter(
+      (e) =>
+        e.fullname.toLowerCase().includes(q) ||
+        (e.empid ?? '').toLowerCase().includes(q)
+    );
+  });
+
   // Paginated preview rows
   const previewRows = computed<EligibleShare[]>(() => {
     const start = (previewPage.value - 1) * previewPerPage.value;
-    return eligibleShares.value.slice(start, start + previewPerPage.value);
+    return filteredEligibleShares.value.slice(start, start + previewPerPage.value);
   });
 
   const previewPagination = computed(() => {
-    const total = eligibleShares.value.length;
+    const total = filteredEligibleShares.value.length;
     const perPage = previewPerPage.value;
     const page = previewPage.value;
     return {
@@ -186,7 +228,9 @@ export function useServiceCharges() {
       payPeriodOptions.value = periods;
       transactionTypeOptions.value = transtypes;
       form.idpayperiod = periods.find((p) => !p.is_closed)?.id ?? periods[0]?.id;
-      form.idtranstype = transtypes[0]?.id ?? null;
+      // Default "Post Under" to the SERVICE CHARGE earning type; fall back to the
+      // first earning type if it hasn't been added to transactiontype yet.
+      form.idtranstype = transtypes.find((t) => t.code === 'SVC-CHG')?.id ?? transtypes[0]?.id ?? null;
     } catch (err) {
       console.error('Failed to fetch service-charge init data:', err);
     }
@@ -220,6 +264,11 @@ export function useServiceCharges() {
 
   // Method change only re-weights (no refetch); reset preview page.
   watch(() => form.method, () => {
+    previewPage.value = 1;
+  });
+
+  // Reset preview page when the search query changes.
+  watch(previewSearch, () => {
     previewPage.value = 1;
   });
 
@@ -263,6 +312,7 @@ export function useServiceCharges() {
         pool_amount: Number(form.pool_amount),
         method: form.method,
       });
+      filters.page = 1;
       await fetchPools();
       form.pool_amount = 0;
       await confirmAlert({
@@ -319,6 +369,24 @@ export function useServiceCharges() {
     }
   }
 
+  async function openDetailModal(pool: ServiceChargePool) {
+    selectedPoolDetail.value = null;
+    isDetailModalOpen.value = true;
+    isLoadingDetail.value = true;
+    try {
+      selectedPoolDetail.value = await api.getPoolDetail(pool.id);
+    } catch (err) {
+      console.error('Failed to load service-charge detail:', err);
+    } finally {
+      isLoadingDetail.value = false;
+    }
+  }
+
+  function closeDetailModal() {
+    isDetailModalOpen.value = false;
+    selectedPoolDetail.value = null;
+  }
+
   function handlePreviewPageChange(page: number) {
     previewPage.value = page;
   }
@@ -350,6 +418,11 @@ export function useServiceCharges() {
     isLoading,
     isPreviewing,
     isDistributing,
+    isLoadingDetail,
+
+    // detail modal
+    isDetailModalOpen,
+    selectedPoolDetail,
 
     // data
     pools,
@@ -360,14 +433,20 @@ export function useServiceCharges() {
     filters,
 
     // preview
+    previewSearch,
     previewRows,
     previewPagination,
     eligibleShares,
+    filteredEligibleShares,
     totalWeight,
+    totalWorkhours,
+    scHourlyRate,
+    perHeadAmount,
     headcount,
     distributedTotal,
     selectedPeriod,
     isPeriodClosed,
+    isPeriodAlreadyDistributed,
     canDistribute,
 
     // pool list
@@ -380,6 +459,8 @@ export function useServiceCharges() {
     fetchPools,
     distribute,
     deletePool,
+    openDetailModal,
+    closeDetailModal,
     handlePreviewPageChange,
     handlePoolPageChange,
     resetFilters,

@@ -66,8 +66,11 @@
       :payPeriods="payPeriodOptions"
       :transactionTypes="transactionTypeOptions"
       :headcount="headcount"
-      :totalWeight="totalWeight"
+      :totalWorkhours="totalWorkhours"
+      :scHourlyRate="scHourlyRate"
+      :perHeadAmount="perHeadAmount"
       :isPeriodClosed="isPeriodClosed"
+      :isPeriodAlreadyDistributed="isPeriodAlreadyDistributed"
       :canDistribute="canDistribute"
       :isDistributing="isDistributing"
       @update:idpayperiod="form.idpayperiod = $event"
@@ -84,9 +87,14 @@
       :totalWeight="totalWeight"
       :distributedTotal="distributedTotal"
       :poolAmount="form.pool_amount"
+      :scHourlyRate="scHourlyRate"
+      :perHeadAmount="perHeadAmount"
       :isLoading="isPreviewing"
       :pagination="previewPagination"
+      :searchQuery="previewSearch"
+      :totalEligible="headcount"
       @page-changed="handlePreviewPageChange"
+      @search-changed="(q) => (previewSearch = q)"
     />
 
     <!-- Past Pools List -->
@@ -132,6 +140,7 @@
         :pools="pools"
         :isLoading="isLoading"
         class="flex-1"
+        @view="openDetailModal"
         @delete="deletePool"
       />
 
@@ -145,6 +154,13 @@
         />
       </div>
     </div>
+
+    <!-- Transaction Detail Modal -->
+    <ServiceChargeDetailModal
+      v-model:show="isDetailModalOpen"
+      :detail="selectedPoolDetail"
+      :isLoading="isLoadingDetail"
+    />
   </div>
 </template>
 
@@ -154,12 +170,16 @@ import { useServiceCharges } from './composables/useServiceCharges';
 import ServiceChargePoolForm from './components/ServiceChargePoolForm.vue';
 import EligibleSharePreviewTable from './components/EligibleSharePreviewTable.vue';
 import ServiceChargeListTable from './components/ServiceChargeListTable.vue';
+import ServiceChargeDetailModal from './components/ServiceChargeDetailModal.vue';
 import { formatCurrency } from '@/src/utils/currency';
 
 const {
   isLoading,
   isPreviewing,
   isDistributing,
+  isLoadingDetail,
+  isDetailModalOpen,
+  selectedPoolDetail,
   pools,
   totalPools,
   payPeriodOptions,
@@ -167,13 +187,18 @@ const {
   form,
   filters,
 
+  previewSearch,
   previewRows,
   previewPagination,
   totalWeight,
+  totalWorkhours,
+  scHourlyRate,
+  perHeadAmount,
   headcount,
   distributedTotal,
   selectedPeriod,
   isPeriodClosed,
+  isPeriodAlreadyDistributed,
   canDistribute,
 
   poolPagination,
@@ -183,8 +208,10 @@ const {
 
   distribute,
   deletePool,
+  openDetailModal,
   handlePreviewPageChange,
   handlePoolPageChange,
   resetFilters,
 } = useServiceCharges();
 </script>
+

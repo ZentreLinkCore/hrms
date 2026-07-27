@@ -57,13 +57,25 @@
             </td>
 
             <td class="py-3.5 px-4 text-center">
-              <button
-                @click="$emit('delete', pool)"
-                title="Delete Pool"
-                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-rose-400 transition-colors cursor-pointer"
-              >
-                <i class="mdi mdi-trash-can-outline text-base"></i>
-              </button>
+              <div class="flex items-center justify-center gap-1">
+                <!-- View transaction details -->
+                <button
+                  @click="$emit('view', pool)"
+                  title="View Transaction Details"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-cyan-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                >
+                  <i class="mdi mdi-eye-outline text-base"></i>
+                </button>
+
+                <!-- Delete -->
+                <button
+                  @click="$emit('delete', pool)"
+                  title="Delete Pool"
+                  class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                >
+                  <i class="mdi mdi-trash-can-outline text-base"></i>
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -91,6 +103,7 @@ defineProps<{
 }>();
 
 defineEmits<{
+  (e: 'view', pool: ServiceChargePool): void;
   (e: 'delete', pool: ServiceChargePool): void;
 }>();
 </script>

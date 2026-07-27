@@ -74,6 +74,13 @@ Route::get('/bonus-special/{id}',        [PayrollEntriesController::class, 'bonu
 Route::put('/bonus-special/{id}',        [PayrollEntriesController::class, 'bonusUpdate']);
 Route::delete('/bonus-special/{id}',     [PayrollEntriesController::class, 'bonusDestroy']);
 
+// ─── Service Charges (payroll_service_charge) ─────────────────────────────
+Route::get('/service-charges',              [PayrollEntriesController::class, 'scIndex']);
+Route::post('/service-charges/preview',     [PayrollEntriesController::class, 'scPreview']);
+Route::post('/service-charges/distribute',  [PayrollEntriesController::class, 'scDistribute']);
+Route::get('/service-charges/{id}',         [PayrollEntriesController::class, 'scShow'])->whereNumber('id');
+Route::delete('/service-charges/{id}',      [PayrollEntriesController::class, 'scDestroy'])->whereNumber('id');
+
 // ─── Batch Entries (payroll_entry_batch) ─────────────────────────────────
 Route::get('/batch-entries/pay-periods',       [PayrollEntriesController::class, 'batchPayPeriods']);
 Route::get('/batch-entries/transaction-types', [PayrollEntriesController::class, 'batchTransactionTypes']);

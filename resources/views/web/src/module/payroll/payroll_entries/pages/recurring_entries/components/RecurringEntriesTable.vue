@@ -1,8 +1,8 @@
 <template>
-  <div class="overflow-x-auto rounded-xl border border-slate-200/60 dark:border-slate-700/80 bg-white dark:bg-slate-800 shadow-sm">
+  <div class="w-full overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead>
-        <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200/60 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200/60 dark:border-slate-700 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
           <th class="py-3.5 px-4">Employee</th>
           <th class="py-3.5 px-4">Transaction Item</th>
           <th class="py-3.5 px-4 text-center">Type</th>
@@ -13,19 +13,19 @@
           <th class="py-3.5 px-4 text-center">Actions</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-200/60 dark:divide-slate-700/60 text-xs">
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
         <tr
           v-for="entry in entries"
           :key="entry.id"
-          class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors"
+          class="hover:bg-slate-50/60 dark:hover:bg-slate-700/30 transition-colors"
         >
           <!-- Employee Info -->
-          <td class="py-3 px-4">
+          <td class="py-3.5 px-4">
             <div class="flex flex-col">
               <span class="font-bold text-slate-900 dark:text-slate-100">
                 {{ entry.employee_name }}
               </span>
-              <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
                 <span class="font-mono bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 font-medium">
                   {{ entry.empid }}
                 </span>
@@ -36,29 +36,29 @@
           </td>
 
           <!-- Transaction Item -->
-          <td class="py-3 px-4">
+          <td class="py-3.5 px-4">
             <div class="flex flex-col">
-              <span class="font-semibold text-slate-800 dark:text-slate-200">
+              <span class="font-bold text-slate-800 dark:text-slate-200">
                 {{ entry.transtype_name }}
               </span>
-              <span class="text-[11px] font-mono text-cyan-700 dark:text-cyan-400">
+              <span class="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">
                 {{ entry.transtype_code }}
               </span>
             </div>
           </td>
 
           <!-- Type Badge -->
-          <td class="py-3 px-4 text-center">
+          <td class="py-3.5 px-4 text-center">
             <span
               v-if="entry.kind === 'earning'"
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
             >
               <i class="mdi mdi-arrow-up-bold text-xs"></i>
               Earning
             </span>
             <span
               v-else
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
             >
               <i class="mdi mdi-arrow-down-bold text-xs"></i>
               Deduction
@@ -66,12 +66,12 @@
           </td>
 
           <!-- Amount -->
-          <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 dark:text-slate-100 text-sm">
+          <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 dark:text-slate-100 text-sm">
             {{ formatCurrency(entry.amount) }}
           </td>
 
           <!-- Frequency Badge -->
-          <td class="py-3 px-4 text-center">
+          <td class="py-3.5 px-4 text-center">
             <span
               v-if="entry.frequency === 'every'"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
@@ -103,7 +103,7 @@
           </td>
 
           <!-- Effective Window -->
-          <td class="py-3 px-4">
+          <td class="py-3.5 px-4">
             <div class="flex flex-col text-[11px]">
               <div v-if="entry.start_period_name || entry.end_period_name" class="flex flex-col gap-0.5 text-slate-700 dark:text-slate-300">
                 <span><span class="text-slate-400 font-medium">From:</span> {{ entry.start_period_name || 'Start' }}</span>
@@ -114,7 +114,7 @@
           </td>
 
           <!-- Active Switch -->
-          <td class="py-3 px-4 text-center">
+          <td class="py-3.5 px-4 text-center">
             <button
               type="button"
               @click="$emit('toggleActive', entry)"
@@ -133,12 +133,12 @@
           </td>
 
           <!-- Action Buttons -->
-          <td class="py-3 px-4 text-center">
+          <td class="py-3.5 px-4 text-center">
             <div class="flex items-center justify-center gap-1">
               <button
                 type="button"
                 @click="$emit('edit', entry)"
-                class="p-1.5 rounded-lg text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/50 transition-colors cursor-pointer"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-cyan-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-cyan-400 transition-colors cursor-pointer"
                 title="Edit Recurring Entry"
               >
                 <i class="mdi mdi-pencil-outline text-base"></i>
@@ -147,7 +147,7 @@
               <button
                 type="button"
                 @click="$emit('delete', entry)"
-                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+                class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-rose-400 transition-colors cursor-pointer"
                 title="Delete Recurring Entry"
               >
                 <i class="mdi mdi-trash-can-outline text-base"></i>

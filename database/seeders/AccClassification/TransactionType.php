@@ -36,6 +36,7 @@ class TransactionType extends Seeder
             ['code' => 'BASIC',       'desc' => 'BASIC PAY',                'class' => 'EARNINGS',     'entrytype' => 'R',  'isdef' => 1, 'istax' => 1, 'ceiling' => null,     'seq' => 10],
             ['code' => 'OT',          'desc' => 'OVERTIME PAY',             'class' => 'EARNINGS',     'entrytype' => 'B',  'isdef' => 0, 'istax' => 1, 'ceiling' => null,     'seq' => 20],
             ['code' => 'COLA',        'desc' => 'COST OF LIVING ALLOWANCE', 'class' => 'EARNINGS',     'entrytype' => 'R',  'isdef' => 0, 'istax' => 0, 'ceiling' => null,     'seq' => 30],
+            ['code' => 'SVC-CHG',     'desc' => 'SERVICE CHARGE',           'class' => 'EARNINGS',     'entrytype' => 'B',  'isdef' => 0, 'istax' => 1, 'ceiling' => null,     'seq' => 35],
 
             // DEDUCTIONS
             ['code' => 'ABSENT',      'desc' => 'ABSENT',                   'class' => 'DEDUCTIONS',   'entrytype' => 'B',  'isdef' => 1, 'istax' => 0, 'ceiling' => null,     'seq' => 40],

@@ -12,6 +12,11 @@ use App\Handlers\Payroll\UpdateLoanHandler;
 use App\Handlers\Payroll\GenerateLoanAmortizationsHandler;
 use App\Handlers\Payroll\SaveBonusRunHandler;
 use App\Handlers\Payroll\DeleteBonusRunHandler;
+use App\Queries\Payroll\GetServiceChargesQuery;
+use App\Queries\Payroll\GetServiceChargeEligibleQuery;
+use App\Queries\Payroll\GetServiceChargeDetailQuery;
+use App\Handlers\Payroll\DistributeServiceChargeHandler;
+use App\Handlers\Payroll\DeleteServiceChargeHandler;
 use App\Queries\Payroll\GetBatchEntriesQuery;
 use App\Handlers\Payroll\ImportPayrollBatchHandler;
 use App\Handlers\Payroll\CommitPayrollBatchHandler;
@@ -242,6 +247,86 @@ class PayrollEntriesController extends Controller
         try {
             $data = GetBonusRunsQuery::detail($id);
             return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  SERVICE CHARGES
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * GET api/payroll/service-charges
+     * Paginated list of service-charge pools with period + transaction type resolved.
+     */
+    public function scIndex(Request $request)
+    {
+        try {
+            $data = GetServiceChargesQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/service-charges/preview
+     * Eligible employees (accountjob.sc_stat = 1) with worked hours + default points.
+     * No write — the per-employee share is computed for preview only.
+     */
+    public function scPreview(Request $request)
+    {
+        try {
+            $data = GetServiceChargeEligibleQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/service-charges/distribute
+     * Create the pool header and one earning payroll_entry per eligible employee.
+     */
+    public function scDistribute(Request $request)
+    {
+        try {
+            $pool = DistributeServiceChargeHandler::execute(
+                array_merge($request->all(), ['created_by' => Auth::id()])
+            );
+            return response()->json([
+                'message' => 'Service charge distributed successfully.',
+                'id'      => $pool->id,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/service-charges/{id}
+     * Per-employee breakdown (transaction details) for a distributed pool.
+     */
+    public function scShow(int $id)
+    {
+        try {
+            $data = GetServiceChargeDetailQuery::execute($id);
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * DELETE api/payroll/service-charges/{id}
+     * Delete a service-charge pool and cascade-remove its payroll_entry rows + shares.
+     */
+    public function scDestroy(int $id)
+    {
+        try {
+            DeleteServiceChargeHandler::execute($id);
+            return response()->json(['message' => 'Service charge pool deleted successfully.']);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
