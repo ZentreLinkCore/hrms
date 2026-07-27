@@ -9,6 +9,7 @@
           <th class="py-3.5 px-4 text-right">Amount</th>
           <th class="py-3.5 px-4 text-center">Frequency</th>
           <th class="py-3.5 px-4">Effective Window</th>
+          <th class="py-3.5 px-4 text-center">Period Status</th>
           <th class="py-3.5 px-4 text-center">Active</th>
           <th class="py-3.5 px-4 text-center">Actions</th>
         </tr>
@@ -111,6 +112,33 @@
               </div>
               <span v-else class="text-slate-400 italic">Open-ended</span>
             </div>
+          </td>
+
+          <!-- Generated Status Badge -->
+          <td class="py-3.5 px-4 text-center">
+            <span
+              v-if="entry.is_generated"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800"
+              title="Materialized in payroll_entry for this pay period"
+            >
+              <i class="mdi mdi-check-decagram text-xs"></i>
+              Generated
+            </span>
+            <span
+              v-else-if="entry.active === 1"
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+              title="Ready to be materialized when Generate for Period is clicked"
+            >
+              <i class="mdi mdi-clock-outline text-xs"></i>
+              Pending
+            </span>
+            <span
+              v-else
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700"
+            >
+              <i class="mdi mdi-minus-circle-outline text-xs"></i>
+              Inactive
+            </span>
           </td>
 
           <!-- Active Switch -->

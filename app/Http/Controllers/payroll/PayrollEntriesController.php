@@ -18,13 +18,19 @@ use App\Queries\Payroll\GetServiceChargeDetailQuery;
 use App\Handlers\Payroll\DistributeServiceChargeHandler;
 use App\Handlers\Payroll\DeleteServiceChargeHandler;
 use App\Queries\Payroll\GetBatchEntriesQuery;
+use App\Queries\Payroll\GetRecurringEntriesQuery;
 use App\Handlers\Payroll\ImportPayrollBatchHandler;
 use App\Handlers\Payroll\CommitPayrollBatchHandler;
 use App\Handlers\Payroll\DeletePayrollBatchHandler;
+use App\Handlers\Payroll\SaveRecurringEntryHandler;
+use App\Handlers\Payroll\DeleteRecurringEntryHandler;
+use App\Handlers\Payroll\GenerateRecurringEntriesHandler;
 use App\Models\PayPeriod;
 use App\Models\TransactionTypes;
 use App\Models\TransactionClass;
 use App\Models\PayrollLoan;
+use App\Models\PayrollRecurringEntry;
+use App\Models\AccountDetailVW;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Exception;
@@ -374,13 +380,15 @@ class PayrollEntriesController extends Controller
 
             $periods = $targetList->map(function ($p) {
                 $isClosed = (int)$p->pay_process_status === 1 || (int)$p->status === 1;
-                $periodName = $p->period;
-                if (empty($periodName) && !empty($p->period_start) && !empty($p->period_end)) {
+                $periodName = null;
+                if (!empty($p->period_start) && !empty($p->period_end)) {
                     $periodName = date('M d, Y', strtotime($p->period_start)) . ' - ' . date('M d, Y', strtotime($p->period_end));
+                } elseif (!empty($p->period)) {
+                    $periodName = 'Period ' . $p->period;
                 }
                 return [
                     'id'                 => (int)$p->id,
-                    'period_name'        => $periodName ?? 'Pay Period #' . $p->id,
+                    'period_name'        => $periodName ?? ('Pay Period #' . $p->id),
                     'period_start'       => (string)$p->period_start,
                     'period_end'         => (string)$p->period_end,
                     'is_closed'          => $isClosed,
@@ -404,10 +412,37 @@ class PayrollEntriesController extends Controller
             $classes = TransactionClass::all()->keyBy('id');
             $types = TransactionTypes::where('status', 1)->get()->map(function ($t) use ($classes) {
                 $tclass = $classes->get($t->idclass);
-                $kind = 'earning';
-                if ($tclass && !empty($tclass->transtype)) {
-                    $kind = strtolower($tclass->transtype) === 'deduction' ? 'deduction' : 'earning';
+                $rawClassType = strtolower(trim((string)($tclass->transtype ?? '')));
+                $rawClassDesc = strtolower(trim((string)($tclass->desc ?? '')));
+                $rawEntryType = strtolower(trim((string)($t->entrytype ?? '')));
+                $rawCode      = strtolower(trim((string)($t->code ?? '')));
+                $rawDesc      = strtolower(trim((string)($t->desc ?? '')));
+
+                $deductionKeywords = [
+                    'deduct', 'absent', 'absence', 'late', 'tardy', 'undertime',
+                    'penalty', 'loan', 'fine', 'sss', 'philhealth', 'pagibig',
+                    'pag-ibig', 'wht', 'withholding', 'tax', 'fee', 'charge'
+                ];
+
+                $isDeduction = in_array($rawClassType, ['deduction', 'deductions', 'd', '2'])
+                    || in_array($rawEntryType, ['deduction', 'deductions', 'd', '2']);
+
+                if (!$isDeduction) {
+                    foreach ($deductionKeywords as $kw) {
+                        if (
+                            str_contains($rawClassType, $kw) ||
+                            str_contains($rawClassDesc, $kw) ||
+                            str_contains($rawEntryType, $kw) ||
+                            str_contains($rawCode, $kw) ||
+                            str_contains($rawDesc, $kw)
+                        ) {
+                            $isDeduction = true;
+                            break;
+                        }
+                    }
                 }
+
+                $kind = $isDeduction ? 'deduction' : 'earning';
                 $taxable = true;
                 if (isset($t->istax)) {
                     $taxable = (bool)$t->istax;
@@ -484,6 +519,127 @@ class PayrollEntriesController extends Controller
         try {
             DeletePayrollBatchHandler::execute($id);
             return response()->json(['message' => 'Batch deleted successfully.']);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    //  RECURRING ENTRIES
+    // ─────────────────────────────────────────────────────────────────────
+
+    /**
+     * GET api/payroll/recurring-entries
+     * Paginated recurring entry templates with employee + transaction item resolved.
+     */
+    public function recurringIndex(Request $request)
+    {
+        try {
+            $data = GetRecurringEntriesQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/recurring-entries
+     * Create a new recurring entry template.
+     */
+    public function recurringStore(Request $request)
+    {
+        try {
+            $entry = SaveRecurringEntryHandler::execute(array_merge(
+                $request->all(),
+                ['created_by' => Auth::id()]
+            ));
+            return response()->json([
+                'message' => 'Recurring entry template created successfully.',
+                'id'      => $entry->id,
+                'data'    => $entry,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * PUT api/payroll/recurring-entries/{id}
+     * Update an existing recurring entry template or toggle active status.
+     */
+    public function recurringUpdate(Request $request, int $id)
+    {
+        try {
+            if ($request->has('active') && count($request->all()) <= 2) {
+                $entry = DeleteRecurringEntryHandler::toggleActive($id, (int)$request->input('active'));
+            } else {
+                $entry = SaveRecurringEntryHandler::execute(array_merge(
+                    $request->all(),
+                    ['id' => $id]
+                ));
+            }
+            return response()->json([
+                'message' => 'Recurring entry template updated successfully.',
+                'data'    => $entry,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * DELETE api/payroll/recurring-entries/{id}
+     * Delete a recurring entry template.
+     */
+    public function recurringDestroy(int $id)
+    {
+        try {
+            DeleteRecurringEntryHandler::execute($id);
+            return response()->json(['message' => 'Recurring entry template deleted successfully.']);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * POST api/payroll/recurring-entries/generate
+     * Materialize active recurring entry templates for a pay period.
+     */
+    public function recurringGenerate(Request $request)
+    {
+        try {
+            $result = GenerateRecurringEntriesHandler::execute(array_merge(
+                $request->all(),
+                ['created_by' => Auth::id()]
+            ));
+            return response()->json($result);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * GET api/payroll/recurring-entries/employees
+     * Active employees list for dropdown selection.
+     */
+    public function recurringEmployees()
+    {
+        try {
+            $employees = AccountDetailVW::where('status', 1)
+                ->select(['id', 'empid', 'fname', 'lname', 'unit'])
+                ->orderBy('fname')
+                ->orderBy('lname')
+                ->get()
+                ->map(function ($emp) {
+                    return [
+                        'id'         => (int)$emp->id,
+                        'empid'      => $emp->empid,
+                        'full_name'  => trim("{$emp->fname} {$emp->lname}"),
+                        'department' => $emp->unit ?? 'General',
+                    ];
+                });
+
+            return response()->json($employees);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

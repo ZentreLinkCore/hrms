@@ -32,13 +32,36 @@
 
       <!-- Modal Body -->
       <form @submit.prevent="$emit('save')" class="p-6 overflow-y-auto space-y-4 max-h-[calc(85vh-130px)]">
-        <!-- Target Employee & Transaction Type -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Employee Select -->
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Target Employee <span class="text-rose-500">*</span>
+        <!-- Target Employee Mode Selection -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+              Target Employee(s) <span class="text-rose-500">*</span>
             </label>
+            <!-- Mode Toggle (Only when creating new entry) -->
+            <div v-if="!isEditing" class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+              <button
+                type="button"
+                @click="setSelectionMode('single')"
+                class="px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer"
+                :class="selectionMode === 'single' ? 'bg-white dark:bg-slate-700 text-cyan-600 dark:text-cyan-400 shadow-xs' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
+              >
+                Single Employee
+              </button>
+              <button
+                type="button"
+                @click="setSelectionMode('multiple')"
+                class="px-2.5 py-1 text-[11px] font-bold rounded-md transition-all cursor-pointer flex items-center gap-1"
+                :class="selectionMode === 'multiple' ? 'bg-cyan-600 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'"
+              >
+                <i class="mdi mdi-account-group text-xs"></i>
+                Multiple Employees
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Employee Select -->
+          <div v-if="selectionMode === 'single' || isEditing">
             <CSelect
               v-model="formState.idacct"
               :options="employeeOptions"
@@ -46,18 +69,72 @@
             />
           </div>
 
-          <!-- Transaction Type Select -->
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Transaction Item <span class="text-rose-500">*</span>
-            </label>
-            <CSelect
-              v-model="formState.idtranstype"
-              :options="transactionTypeOptions"
-              placeholder="Select Item"
-              @update:modelValue="onTransTypeChange"
-            />
+          <!-- Multiple Employees Selection Panel -->
+          <div v-else class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="relative flex-1">
+                <i class="mdi mdi-magnify absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input
+                  type="text"
+                  v-model="empSearchQuery"
+                  placeholder="Filter employees..."
+                  class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+              <button
+                type="button"
+                @click="selectAllFilteredEmployees"
+                class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-200 transition-colors cursor-pointer shrink-0"
+              >
+                Select All ({{ filteredEmployees.length }})
+              </button>
+              <button
+                type="button"
+                @click="clearAllSelectedEmployees"
+                class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 transition-colors cursor-pointer shrink-0"
+              >
+                Clear
+              </button>
+            </div>
+
+            <!-- Multi Select List Box -->
+            <div class="max-h-40 overflow-y-auto divide-y divide-slate-200/60 dark:divide-slate-700/60 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-1">
+              <label
+                v-for="emp in filteredEmployees"
+                :key="emp.id"
+                class="flex items-center gap-2.5 px-3 py-2 text-xs rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer select-none"
+              >
+                <input
+                  type="checkbox"
+                  :value="emp.id"
+                  :checked="isEmployeeSelected(emp.id)"
+                  @change="toggleEmployeeSelection(emp.id)"
+                  class="rounded text-cyan-600 focus:ring-cyan-500 w-4 h-4 cursor-pointer"
+                />
+                <span class="font-medium text-slate-900 dark:text-slate-100">{{ emp.full_name }}</span>
+                <span class="font-mono text-slate-400 text-[11px]">({{ emp.empid }})</span>
+                <span class="ml-auto text-[10px] text-slate-400 font-mono">{{ emp.department }}</span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 font-mono">
+              <span>Selected Employees: <strong class="text-cyan-600 dark:text-cyan-400 font-bold">{{ formState.idaccts.length }}</strong></span>
+              <span v-if="formState.idaccts.length === 0" class="text-rose-500 font-bold">Please select at least 1 employee</span>
+            </div>
           </div>
+        </div>
+
+        <!-- Transaction Type Select -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+            Transaction Item <span class="text-rose-500">*</span>
+          </label>
+          <CSelect
+            v-model="formState.idtranstype"
+            :options="transactionTypeOptions"
+            placeholder="Select Item"
+            @update:modelValue="onTransTypeChange"
+          />
         </div>
 
         <!-- Kind & Amount -->
@@ -65,23 +142,27 @@
           <!-- Kind Badge Preview -->
           <div>
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Entry Kind
+              Entry Kind <span class="text-rose-500">*</span>
             </label>
-            <div class="h-10 px-3 flex items-center bg-slate-50 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
-              <span
-                v-if="formState.kind === 'earning'"
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800"
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 h-10">
+              <button
+                type="button"
+                @click="formState.kind = 'earning'"
+                class="flex items-center justify-center gap-1 text-xs font-bold rounded-md transition-all cursor-pointer"
+                :class="formState.kind === 'earning' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
               >
                 <i class="mdi mdi-arrow-up-bold text-xs"></i>
-                Earning (Added to Pay)
-              </span>
-              <span
-                v-else
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800"
+                Earning
+              </button>
+              <button
+                type="button"
+                @click="formState.kind = 'deduction'"
+                class="flex items-center justify-center gap-1 text-xs font-bold rounded-md transition-all cursor-pointer"
+                :class="formState.kind === 'deduction' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'"
               >
                 <i class="mdi mdi-arrow-down-bold text-xs"></i>
-                Deduction (Subtracted from Pay)
-              </span>
+                Deduction
+              </button>
             </div>
           </div>
 
@@ -91,17 +172,21 @@
               Fixed Amount (₱) <span class="text-rose-500">*</span>
             </label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-mono text-xs">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 pointer-events-none z-10 font-mono">
                 ₱
               </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                v-model.number="formState.amount"
+              <InputNumber
+                :modelValue="formState.amount || null"
+                @update:modelValue="formState.amount = $event ?? 0"
+                inputId="recurring-entry-fixed-amount"
+                mode="decimal"
+                locale="en-US"
+                :minFractionDigits="2"
+                :maxFractionDigits="2"
+                :unstyled="true"
                 placeholder="0.00"
-                class="w-full pl-7 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-mono focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 outline-none"
-                required
+                :pt="{ root: { class: 'w-full' } }"
+                :inputClass="'w-full pl-7 pr-3 py-2 text-xs font-mono font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 transition-all'"
               />
             </div>
           </div>
@@ -214,7 +299,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed, watch } from 'vue';
+import InputNumber from 'primevue/inputnumber';
 import Modal from '@/src/components/Modal.vue';
 import type {
   TransactionTypeOption,
@@ -231,6 +317,7 @@ const props = defineProps<{
   formState: {
     id?: number;
     idacct: number | string;
+    idaccts: number[];
     idtranstype: number | string;
     kind: RecurringEntryKind;
     amount: number;
@@ -250,6 +337,49 @@ defineEmits<{
   (e: 'save'): void;
 }>();
 
+const selectionMode = ref<'single' | 'multiple'>('single');
+const empSearchQuery = ref('');
+
+function setSelectionMode(mode: 'single' | 'multiple') {
+  selectionMode.value = mode;
+  if (mode === 'single' && props.employees.length > 0 && !props.formState.idacct) {
+    props.formState.idacct = props.employees[0].id;
+  }
+}
+
+const filteredEmployees = computed(() => {
+  const q = empSearchQuery.value.trim().toLowerCase();
+  if (!q) return props.employees;
+  return props.employees.filter(
+    (e) =>
+      e.full_name.toLowerCase().includes(q) ||
+      e.empid.toLowerCase().includes(q) ||
+      (e.department && e.department.toLowerCase().includes(q))
+  );
+});
+
+function isEmployeeSelected(id: number): boolean {
+  return props.formState.idaccts.includes(id);
+}
+
+function toggleEmployeeSelection(id: number) {
+  const idx = props.formState.idaccts.indexOf(id);
+  if (idx >= 0) {
+    props.formState.idaccts.splice(idx, 1);
+  } else {
+    props.formState.idaccts.push(id);
+  }
+}
+
+function selectAllFilteredEmployees() {
+  const ids = filteredEmployees.value.map((e) => e.id);
+  props.formState.idaccts = Array.from(new Set([...props.formState.idaccts, ...ids]));
+}
+
+function clearAllSelectedEmployees() {
+  props.formState.idaccts = [];
+}
+
 const employeeOptions = computed(() =>
   props.employees.map((emp) => ({
     value: emp.id,
@@ -257,11 +387,26 @@ const employeeOptions = computed(() =>
   }))
 );
 
-const transactionTypeOptions = computed(() =>
-  props.transactionTypes.map((tt) => ({
+const transactionTypeOptions = computed(() => {
+  const matching = props.transactionTypes.filter((tt) => tt.kind === props.formState.kind);
+  const list = matching.length > 0 ? matching : props.transactionTypes;
+  return list.map((tt) => ({
     value: tt.id,
-    label: `${tt.description} [${tt.code}] (${tt.kind})`,
-  }))
+    label: `${tt.name || tt.description || tt.code} [${tt.code}]`,
+  }));
+});
+
+watch(
+  () => props.formState.kind,
+  (newKind) => {
+    const matching = props.transactionTypes.filter((tt) => tt.kind === newKind);
+    if (matching.length > 0) {
+      const exists = matching.some((tt) => tt.id === Number(props.formState.idtranstype));
+      if (!exists) {
+        props.formState.idtranstype = matching[0].id;
+      }
+    }
+  }
 );
 
 const periodOptions = computed(() => [

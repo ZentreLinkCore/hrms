@@ -5,6 +5,7 @@ export type RecurringEntryFrequency = 'every' | 'monthly' | 'first_half' | 'seco
 export interface PayrollRecurringEntry {
   id: number;
   idacct: number;
+  idaccts?: number[];
   employee_name?: string;
   empid?: string;
   department_name?: string;
@@ -19,6 +20,7 @@ export interface PayrollRecurringEntry {
   end_period: number | null;
   end_period_name?: string | null;
   active: number; // 1 | 0
+  is_generated?: boolean;
   remarks: string | null;
   created_by?: number | null;
   created_at?: string;
@@ -28,7 +30,8 @@ export interface PayrollRecurringEntry {
 export interface TransactionTypeOption {
   id: number;
   code: string;
-  description: string;
+  name?: string;
+  description?: string;
   kind: RecurringEntryKind;
 }
 
@@ -56,6 +59,7 @@ export interface GenerateResult {
 
 export interface RecurringEntriesFilter {
   search: string;
+  idpayperiod?: string | number;
   idtranstype: string | number;
   kind: string; // '' | 'earning' | 'deduction'
   frequency: string;

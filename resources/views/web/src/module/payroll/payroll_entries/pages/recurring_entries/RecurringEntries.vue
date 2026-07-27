@@ -69,9 +69,9 @@
     </div>
 
     <!-- Filters & Action Bar Card -->
-    <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl border border-slate-200/70 dark:border-slate-700/80 shadow-sm p-4 space-y-4 backdrop-blur-sm">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 flex-1">
+    <div class="bg-white/90 dark:bg-slate-800/90 rounded-3xl border border-slate-200/70 dark:border-slate-700/80 shadow-sm p-4 backdrop-blur-sm">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 flex-1">
           <!-- Search Input -->
           <div class="relative w-full">
             <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
@@ -88,6 +88,15 @@
             >
               <i class="mdi mdi-close-circle text-sm"></i>
             </button>
+          </div>
+
+          <!-- Target Pay Period Filter -->
+          <div class="w-full">
+            <CSelect
+              v-model="selectedPeriodId"
+              :options="periodFilterOptions"
+              placeholder="Select Pay Period"
+            />
           </div>
 
           <!-- Transaction Type Filter -->
@@ -124,7 +133,7 @@
         <!-- Reset Button -->
         <button
           @click="resetFilters"
-          class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+          class="px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
         >
           <i class="mdi mdi-restore text-sm"></i>
           <span>Reset</span>
@@ -276,8 +285,15 @@ const {
   resetFilters,
 } = useRecurringEntries();
 
+const periodFilterOptions = computed(() => [
+  ...periods.value.map((p) => ({
+    value: p.id,
+    label: `${p.period_name}${p.pay_process_status === 1 ? ' (Closed)' : ''}`,
+  })),
+]);
+
 const transTypeFilterOptions = computed(() => [
-  ...transactionTypes.value.map((t) => ({ value: t.id, label: `${t.description} [${t.code}]` })),
+  ...transactionTypes.value.map((t) => ({ value: t.id, label: `${t.name || t.description || t.code} [${t.code}]` })),
 ]);
 
 const kindFilterOptions = [

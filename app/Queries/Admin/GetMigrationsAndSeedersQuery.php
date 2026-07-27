@@ -101,7 +101,15 @@ class GetMigrationsAndSeedersQuery extends Query
             return strcmp($a['name'], $b['name']);
         });
 
-        $totalApplied = count($applied);
+        $totalApplied = 0;
+        $pendingCount = 0;
+        foreach ($migrationsList as $m) {
+            if ($m['status'] === 'applied') {
+                $totalApplied++;
+            } else {
+                $pendingCount++;
+            }
+        }
         $totalMigrations = count($migrationsList);
 
         return [
@@ -115,7 +123,7 @@ class GetMigrationsAndSeedersQuery extends Query
             'counts' => [
                 'total_migrations' => $totalMigrations,
                 'applied_migrations' => $totalApplied,
-                'pending_migrations' => max(0, $totalMigrations - $totalApplied),
+                'pending_migrations' => $pendingCount,
                 'seeders_count' => count($seeders),
             ]
         ];

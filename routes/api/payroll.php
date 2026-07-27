@@ -90,6 +90,14 @@ Route::post('/batch-entries/commit',            [PayrollEntriesController::class
 Route::get('/batch-entries/{id}',               [PayrollEntriesController::class, 'batchShow']);
 Route::delete('/batch-entries/{id}',            [PayrollEntriesController::class, 'batchDestroy']);
 
+// ─── Recurring Entries (payroll_recurring_entry) ─────────────────────────
+Route::get('/recurring-entries/employees',   [PayrollEntriesController::class, 'recurringEmployees']);
+Route::post('/recurring-entries/generate',   [PayrollEntriesController::class, 'recurringGenerate']);
+Route::get('/recurring-entries',             [PayrollEntriesController::class, 'recurringIndex']);
+Route::post('/recurring-entries',            [PayrollEntriesController::class, 'recurringStore']);
+Route::put('/recurring-entries/{id}',        [PayrollEntriesController::class, 'recurringUpdate']);
+Route::delete('/recurring-entries/{id}',     [PayrollEntriesController::class, 'recurringDestroy']);
+
 // payroll processing (regular cycle)
 Route::get('/payroll-processing/roster', [PayrollProcessingController::class, 'roster']);
 Route::post('/payroll-processing/process', [PayrollProcessingController::class, 'process']);

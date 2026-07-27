@@ -1,4 +1,5 @@
 import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useToast } from 'primevue/usetoast';
 import { useRecurringEntriesApi } from '../api/recurring_entries.api';
 import type {
   PayrollRecurringEntry,
@@ -13,6 +14,7 @@ import { debounce } from '@/src/utils/debounce';
 
 export function useRecurringEntries() {
   const api = useRecurringEntriesApi();
+  const toast = useToast();
 
   // Loading States
   const isLoading = ref(false);
@@ -42,6 +44,7 @@ export function useRecurringEntries() {
   const initialFormState = {
     id: undefined as number | undefined,
     idacct: '' as number | string,
+    idaccts: [] as number[],
     idtranstype: '' as number | string,
     kind: 'earning' as RecurringEntryKind,
     amount: 0,
@@ -69,7 +72,7 @@ export function useRecurringEntries() {
     debouncedFetch();
   });
 
-  watch([selectedTransType, selectedKind, selectedFrequency, selectedActive], () => {
+  watch([selectedTransType, selectedKind, selectedFrequency, selectedActive, selectedPeriodId], () => {
     currentPage.value = 1;
     fetchEntries();
   });
@@ -78,22 +81,19 @@ export function useRecurringEntries() {
     fetchEntries();
   });
 
+  // Server Metrics State
+  const serverMetrics = ref({
+    totalTemplatesCount: 0,
+    activeEarningsCount: 0,
+    activeDeductionsCount: 0,
+    totalActiveMonthlyAmount: 0,
+  });
+
   // Summary Metrics
-  const totalTemplatesCount = computed(() => totalItems.value);
-
-  const activeEarningsCount = computed(() => {
-    return entries.value.filter((e) => e.active === 1 && e.kind === 'earning').length;
-  });
-
-  const activeDeductionsCount = computed(() => {
-    return entries.value.filter((e) => e.active === 1 && e.kind === 'deduction').length;
-  });
-
-  const totalActiveMonthlyAmount = computed(() => {
-    return entries.value
-      .filter((e) => e.active === 1)
-      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-  });
+  const totalTemplatesCount = computed(() => serverMetrics.value.totalTemplatesCount || totalItems.value);
+  const activeEarningsCount = computed(() => serverMetrics.value.activeEarningsCount);
+  const activeDeductionsCount = computed(() => serverMetrics.value.activeDeductionsCount);
+  const totalActiveMonthlyAmount = computed(() => serverMetrics.value.totalActiveMonthlyAmount);
 
   const paginationData = computed(() => {
     const total = totalItems.value;
@@ -115,6 +115,7 @@ export function useRecurringEntries() {
     try {
       const res = await api.getRecurringEntries({
         search: searchQuery.value,
+        idpayperiod: selectedPeriodId.value || undefined,
         idtranstype: selectedTransType.value,
         kind: selectedKind.value,
         frequency: selectedFrequency.value,
@@ -124,6 +125,9 @@ export function useRecurringEntries() {
       });
       entries.value = res.data;
       totalItems.value = res.total;
+      if (res.metrics) {
+        serverMetrics.value = res.metrics;
+      }
     } catch (err) {
       console.error('Failed to fetch recurring entries:', err);
     } finally {
@@ -158,6 +162,7 @@ export function useRecurringEntries() {
     Object.assign(formState, {
       ...initialFormState,
       idacct: employees.value.length > 0 ? employees.value[0].id : '',
+      idaccts: [],
       idtranstype: transactionTypes.value.length > 0 ? transactionTypes.value[0].id : '',
       kind: transactionTypes.value.length > 0 ? transactionTypes.value[0].kind : 'earning',
     });
@@ -169,6 +174,7 @@ export function useRecurringEntries() {
     Object.assign(formState, {
       id: entry.id,
       idacct: entry.idacct,
+      idaccts: [entry.idacct],
       idtranstype: entry.idtranstype,
       kind: entry.kind,
       amount: entry.amount,
@@ -187,13 +193,21 @@ export function useRecurringEntries() {
   }
 
   async function handleSaveEntry() {
-    if (!formState.idacct || !formState.idtranstype || formState.amount <= 0) {
+    const hasEmployee = formState.idaccts.length > 0 || !!formState.idacct;
+    if (!hasEmployee || !formState.idtranstype || formState.amount <= 0) {
       return;
     }
 
     isSaving.value = true;
     try {
-      await api.saveRecurringEntry({ ...formState });
+      await api.saveRecurringEntry({
+        ...formState,
+        idacct: formState.idacct ? Number(formState.idacct) : undefined,
+        idaccts: formState.idaccts.map(Number),
+        idtranstype: Number(formState.idtranstype),
+        start_period: formState.start_period ? Number(formState.start_period) : null,
+        end_period: formState.end_period ? Number(formState.end_period) : null,
+      });
       closeFormModal();
       await fetchEntries();
     } catch (err) {
@@ -243,8 +257,22 @@ export function useRecurringEntries() {
     try {
       const res = await api.generateRecurringEntries(selectedPeriodId.value);
       generateResult.value = res;
-    } catch (err) {
+      await fetchEntries();
+
+      toast.add({
+        severity: 'success',
+        summary: 'Entries Materialized',
+        detail: `Generated +${res.generated_count} line items for ${res.period_name} (${res.skipped_count} skipped).`,
+        life: 3000,
+      });
+    } catch (err: any) {
       console.error('Failed to generate recurring entries:', err);
+      toast.add({
+        severity: 'error',
+        summary: 'Generation Failed',
+        detail: err?.response?.data?.message || 'Failed to materialize recurring entries.',
+        life: 4000,
+      });
     } finally {
       isGenerating.value = false;
     }

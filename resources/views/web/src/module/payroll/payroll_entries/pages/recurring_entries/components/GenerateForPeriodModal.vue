@@ -58,49 +58,61 @@
         <!-- Eligible Templates Preview Card -->
         <div
           v-else-if="selectedPeriodObj"
-          class="p-4 bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800 rounded-xl space-y-2"
+          class="p-4 bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800 rounded-xl space-y-2.5"
         >
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-600 dark:text-slate-300 font-medium">Target Cutoff Type:</span>
-            <span class="font-bold text-cyan-700 dark:text-cyan-400 capitalize font-mono">
-              {{ selectedPeriodObj.period_type.replace('_', ' ') }}
+            <span class="text-slate-600 dark:text-slate-300 font-medium">Detected Cutoff:</span>
+            <span
+              class="px-2.5 py-1 rounded-full text-[11px] font-bold font-mono border"
+              :class="detectedCutoffType === 'second_half' ? 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-800' : 'bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 border-cyan-300 dark:border-cyan-800'"
+            >
+              <i class="mdi mdi-calendar-clock mr-1"></i>
+              {{ detectedCutoffLabel }}
             </span>
           </div>
 
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-600 dark:text-slate-300 font-medium">Active Templates Available:</span>
+            <span class="text-slate-600 dark:text-slate-300 font-medium">Active Templates in System:</span>
             <span class="font-bold text-slate-900 dark:text-white font-mono text-sm">
               {{ activeTemplatesCount }} templates
             </span>
           </div>
 
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-cyan-200/60 dark:border-cyan-800/60">
-            <i class="mdi mdi-information-outline text-cyan-600"></i>
-            Materialization is <strong>idempotent</strong>: templates already generated for this period will be skipped automatically without creating duplicate entries.
-          </p>
+          <div class="text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-cyan-200/60 dark:border-cyan-800/60 space-y-1">
+            <p v-html="cutoffExplanation"></p>
+            <p class="text-slate-400 italic text-[10px] pt-0.5">
+              <i class="mdi mdi-shield-check text-emerald-500"></i> Idempotent: templates already generated for this period will be skipped automatically without creating duplicates.
+            </p>
+          </div>
         </div>
 
         <!-- Result Banner (After Execution) -->
         <div
           v-if="generateResult"
-          class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs space-y-2 animate-fade-in"
+          class="p-4 rounded-xl text-xs space-y-2 animate-fade-in border"
+          :class="generateResult.generated_count > 0 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800'"
         >
-          <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold">
-            <i class="mdi mdi-check-circle text-lg text-emerald-600"></i>
-            <span>Recurring Entries Materialized Successfully!</span>
+          <div
+            class="flex items-center gap-2 font-bold"
+            :class="generateResult.generated_count > 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'"
+          >
+            <i :class="generateResult.generated_count > 0 ? 'mdi mdi-check-circle text-lg text-emerald-600' : 'mdi mdi-information text-lg text-amber-500'"></i>
+            <span v-if="generateResult.generated_count > 0">Recurring Entries Materialized Successfully!</span>
+            <span v-else-if="generateResult.skipped_count > 0">No Entries Generated (Template Excluded / Skipped)</span>
+            <span v-else>No Active Templates Found for Period</span>
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300 pt-1">
-            <div class="p-2 bg-white dark:bg-slate-800 rounded-lg border border-emerald-200/60 dark:border-emerald-800/60">
+            <div class="p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
               <span class="text-slate-400 text-[10px] uppercase font-bold block">Generated Entries</span>
-              <span class="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+              <span class="text-base font-bold font-mono" :class="generateResult.generated_count > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'">
                 +{{ generateResult.generated_count }} rows
               </span>
             </div>
 
-            <div class="p-2 bg-white dark:bg-slate-800 rounded-lg border border-emerald-200/60 dark:border-emerald-800/60">
-              <span class="text-slate-400 text-[10px] uppercase font-bold block">Skipped (Already Exist)</span>
-              <span class="text-base font-bold text-slate-600 dark:text-slate-400 font-mono">
+            <div class="p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+              <span class="text-slate-400 text-[10px] uppercase font-bold block">Skipped / Excluded</span>
+              <span class="text-base font-bold text-amber-600 dark:text-amber-400 font-mono">
                 {{ generateResult.skipped_count }} rows
               </span>
             </div>
@@ -125,8 +137,9 @@
           class="px-5 py-2 text-xs font-bold bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white rounded-lg transition-all flex items-center gap-1.5 shadow-md shadow-cyan-600/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <i v-if="isGenerating" class="mdi mdi-loading mdi-spin"></i>
+          <i v-else-if="generateResult" class="mdi mdi-refresh"></i>
           <i v-else class="mdi mdi-flash"></i>
-          Generate Entries Now
+          <span>{{ generateResult ? 'Regenerate Entries' : 'Generate Entries Now' }}</span>
         </button>
       </div>
     </div>
@@ -163,4 +176,27 @@ const periodOptions = computed(() =>
 const selectedPeriodObj = computed(() =>
   props.periods.find((p) => p.id === props.selectedPeriodId)
 );
+
+const detectedCutoffType = computed(() => {
+  const p = selectedPeriodObj.value;
+  if (!p) return 'first_half';
+  if (p.period_type) return p.period_type;
+  if (p.period_start) {
+    const startDay = new Date(p.period_start).getDate();
+    return startDay > 15 ? 'second_half' : 'first_half';
+  }
+  return 'first_half';
+});
+
+const detectedCutoffLabel = computed(() => {
+  if (detectedCutoffType.value === 'second_half') return '2nd Half Cutoff (Day 16 - End)';
+  return '1st Half Cutoff (Day 1 - 15)';
+});
+
+const cutoffExplanation = computed(() => {
+  if (detectedCutoffType.value === 'second_half') {
+    return 'Generates templates set to <strong>Every Cutoff</strong> & <strong>2nd Half Only</strong>. Templates set to <em>1st Half Only</em> & <em>Monthly</em> will be skipped.';
+  }
+  return 'Generates templates set to <strong>Every Cutoff</strong>, <strong>1st Half Only</strong>, & <strong>Monthly</strong>. Templates set to <em>2nd Half Only</em> will be skipped.';
+});
 </script>
