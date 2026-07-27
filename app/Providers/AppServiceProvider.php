@@ -12,7 +12,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton('migrator', function ($app) {
+            $repository = $app['migration.repository'];
+
+            return new \App\Support\Migrations\CustomMigrator($repository, $app['db'], $app['files'], $app['events']);
+        });
     }
 
     /**
