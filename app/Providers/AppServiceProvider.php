@@ -12,10 +12,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton('migrator', function ($app) {
-            $repository = $app['migration.repository'];
-
-            return new \App\Support\Migrations\CustomMigrator($repository, $app['db'], $app['files'], $app['events']);
+        // Override the migrator with our date-based batch numbering. We must use
+        // extend() rather than singleton(): the framework's MigrationServiceProvider
+        // is a DeferrableProvider that also binds 'migrator', and it loads *after*
+        // this provider (when the migrate command is resolved), overwriting a plain
+        // singleton binding. Extenders survive that re-bind and run last, so ours wins.
+        $this->app->extend('migrator', function ($migrator, $app) {
+            return new \App\Support\Migrations\CustomMigrator(
+                $app['migration.repository'],
+                $app['db'],
+                $app['files'],
+                $app['events']
+            );
         });
     }
 
