@@ -36,21 +36,17 @@ class LoanTypeController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('id');
         
-        if (isset($status)) {
-            // gamit para filtering
+        if ($request->has('status') && $request->input('status') !== null && $request->input('status') !== '') {
             $query->where('status', '=', $status);
-        }else{
-            // default
-            $query->where('status', '=', 1);
         }
 
-        if (isset($desc)) {
+        if (isset($desc) && $desc !== '') {
             $query->where('desc', 'like', "%$desc%");
         }
-        if (isset($loan_code)) {
+        if (isset($loan_code) && $loan_code !== '') {
             $query->where('id', '=', $loan_code);
         }
-        if (isset($type)) {
+        if (isset($type) && $type !== '') {
             $query->where('type', '=', $type);
         }
         
@@ -71,7 +67,9 @@ class LoanTypeController extends Controller
             if (isset($loantype->idtrans)) {
                 $values = array_column($filter['trans_type'], 'id');
                 $index = array_search($loantype->idtrans, $values);
-                $loantype->trans_type = $filter['trans_type'][$index]['name'];
+                if ($index !== false && isset($filter['trans_type'][$index]['name'])) {
+                    $loantype->trans_type = $filter['trans_type'][$index]['name'];
+                }
             }
 
             $loantype->statname = $loantype->status == 1 ? 'Active' : 'Disable';
@@ -102,7 +100,7 @@ class LoanTypeController extends Controller
             'loan_mode' => $request->input('mode'),
             'idtrans' => $request->input('trans_type'),
             'priority' => $request->input('priority'),
-            'status' => 1,
+            'status' => $request->input('status', 1),
         ]);
         
         $loanTypeID = $newLoanType->id;
@@ -113,12 +111,12 @@ class LoanTypeController extends Controller
         $typeName = $request->input('type') == 1 ? 'Government' : ($request->input('type') == 2 ? 'Company' : 'Third Party');
 
         HandleGlobal::insertTransLog('Payroll Access',
-        'Added loan type.', '',
-      'Name: ' . $request->input('ltypes_desc') . '| Code: ' .  $request->input('code') .
-                '| Type: ' . $typeName  . '| Loan Mode: ' . $request->input('mode') . 
-                '| Transaction Type: ' . $tTypesName . '| Priority: ' .$request->input('priority'),
-    $this->createdBy,
-    $this->ipAddress
+            'Added loan type.', '',
+            'Name: ' . $request->input('ltypes_desc') . '| Code: ' .  $request->input('code') .
+            '| Type: ' . $typeName  . '| Loan Mode: ' . $request->input('mode') . 
+            '| Transaction Type: ' . $tTypesName . '| Priority: ' .$request->input('priority'),
+            $this->createdBy,
+            $this->ipAddress
         );
 
         return response()->json([
@@ -150,8 +148,8 @@ class LoanTypeController extends Controller
                 'action' => 'Description of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'type' => [
-                'current' => $loanType->type == 1 ? 'Govermnet' : ($loanType->type == 2 ? 'Company' : 'Third Party'),
-                'new' => $request->type == 1 ? 'Govermnet' : ($request->type == 2 ? 'Company' : 'Third Party'),
+                'current' => $loanType->type == 1 ? 'Government' : ($loanType->type == 2 ? 'Company' : 'Third Party'),
+                'new' => $request->type == 1 ? 'Government' : ($request->type == 2 ? 'Company' : 'Third Party'),
                 'action' => 'Type of "' . $request->ltypes_desc . '" from Loan Type Updated.'
             ],
             'mode' => [
