@@ -57,6 +57,58 @@ export function useRecurringEntries() {
 
   const formState = reactive({ ...initialFormState });
 
+  const formErrors = reactive({
+    idacct: '',
+    idtranstype: '',
+    amount: '',
+    periods: '',
+  });
+
+  function validateForm(): boolean {
+    formErrors.idacct = '';
+    formErrors.idtranstype = '';
+    formErrors.amount = '';
+    formErrors.periods = '';
+
+    let isValid = true;
+
+    const hasEmployee = formState.idaccts.length > 0 || !!formState.idacct;
+    if (!hasEmployee) {
+      formErrors.idacct = 'At least 1 target employee must be selected.';
+      isValid = false;
+    }
+
+    if (!formState.idtranstype) {
+      formErrors.idtranstype = 'Please select a transaction item.';
+      isValid = false;
+    }
+
+    if (!formState.amount || Number(formState.amount) <= 0) {
+      formErrors.amount = 'Fixed amount must be greater than ₱0.00.';
+      isValid = false;
+    }
+
+    if (
+      formState.start_period &&
+      formState.end_period &&
+      Number(formState.end_period) < Number(formState.start_period)
+    ) {
+      formErrors.periods = 'End pay period cannot be earlier than start pay period.';
+      isValid = false;
+    }
+
+    if (!isValid) {
+      toast.add({
+        severity: 'warn',
+        summary: 'Validation Warning',
+        detail: 'Please complete all required fields before saving.',
+        life: 4000,
+      });
+    }
+
+    return isValid;
+  }
+
   // Generate Modal State
   const isGenerateModalOpen = ref(false);
   const selectedPeriodId = ref<number | null>(null);
@@ -171,10 +223,15 @@ export function useRecurringEntries() {
 
   function openEditModal(entry: PayrollRecurringEntry) {
     editingEntry.value = entry;
+    const targetAccts = entry.idaccts && Array.isArray(entry.idaccts) && entry.idaccts.length > 0
+      ? entry.idaccts.map(Number)
+      : (entry.idacct ? [Number(entry.idacct)] : []);
+
+    Object.assign(formErrors, { idacct: '', idtranstype: '', amount: '', periods: '' });
     Object.assign(formState, {
       id: entry.id,
-      idacct: entry.idacct,
-      idaccts: [entry.idacct],
+      idacct: targetAccts.length > 0 ? targetAccts[0] : '',
+      idaccts: targetAccts,
       idtranstype: entry.idtranstype,
       kind: entry.kind,
       amount: entry.amount,
@@ -190,42 +247,91 @@ export function useRecurringEntries() {
   function closeFormModal() {
     isFormModalOpen.value = false;
     editingEntry.value = null;
+    Object.assign(formErrors, { idacct: '', idtranstype: '', amount: '', periods: '' });
+  }
+
+  // Delete Modal State
+  const isDeleteModalOpen = ref(false);
+  const entryToDelete = ref<PayrollRecurringEntry | null>(null);
+  const isDeleting = ref(false);
+
+  function promptDeleteEntry(entry: PayrollRecurringEntry) {
+    entryToDelete.value = entry;
+    isDeleteModalOpen.value = true;
+  }
+
+  function closeDeleteModal() {
+    isDeleteModalOpen.value = false;
+    entryToDelete.value = null;
+  }
+
+  async function executeDeleteEntry() {
+    if (!entryToDelete.value) return;
+    isDeleting.value = true;
+    try {
+      await api.deleteRecurringEntry(entryToDelete.value.id);
+      toast.add({
+        severity: 'success',
+        summary: 'Deleted',
+        detail: `Recurring entry template for ${entryToDelete.value.employee_name} deleted.`,
+        life: 3500,
+      });
+      closeDeleteModal();
+      await fetchEntries();
+    } catch (err: any) {
+      console.error('Failed to delete recurring entry:', err);
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: err?.response?.data?.message || 'Failed to delete recurring entry template.',
+        life: 4000,
+      });
+    } finally {
+      isDeleting.value = false;
+    }
   }
 
   async function handleSaveEntry() {
-    const hasEmployee = formState.idaccts.length > 0 || !!formState.idacct;
-    if (!hasEmployee || !formState.idtranstype || formState.amount <= 0) {
+    if (!validateForm()) {
       return;
     }
 
     isSaving.value = true;
     try {
-      await api.saveRecurringEntry({
+      const targetEmpIds = formState.idaccts.length > 0
+        ? formState.idaccts.map(Number)
+        : (formState.idacct ? [Number(formState.idacct)] : []);
+
+      const payload: any = {
         ...formState,
-        idacct: formState.idacct ? Number(formState.idacct) : undefined,
-        idaccts: formState.idaccts.map(Number),
+        idacct: targetEmpIds.length > 0 ? targetEmpIds[0] : null,
+        idaccts: targetEmpIds,
         idtranstype: Number(formState.idtranstype),
         start_period: formState.start_period ? Number(formState.start_period) : null,
         end_period: formState.end_period ? Number(formState.end_period) : null,
+      };
+
+      await api.saveRecurringEntry(payload);
+
+      toast.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: editingEntry.value ? 'Recurring entry updated successfully.' : 'Recurring entry template(s) created.',
+        life: 3000,
       });
+
       closeFormModal();
       await fetchEntries();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save recurring entry:', err);
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: err?.response?.data?.message || 'Failed to save recurring entry template.',
+        life: 4000,
+      });
     } finally {
       isSaving.value = false;
-    }
-  }
-
-  async function handleDeleteEntry(entry: PayrollRecurringEntry) {
-    if (!confirm(`Are you sure you want to delete recurring entry for "${entry.employee_name}"?`)) {
-      return;
-    }
-    try {
-      await api.deleteRecurringEntry(entry.id);
-      await fetchEntries();
-    } catch (err) {
-      console.error('Failed to delete recurring entry:', err);
     }
   }
 
@@ -234,8 +340,20 @@ export function useRecurringEntries() {
     try {
       await api.toggleActiveStatus(entry.id, newStatus);
       entry.active = newStatus;
-    } catch (err) {
+      toast.add({
+        severity: 'info',
+        summary: 'Status Updated',
+        detail: `Recurring template is now ${newStatus === 1 ? 'Active' : 'Inactive'}.`,
+        life: 2500,
+      });
+    } catch (err: any) {
       console.error('Failed to toggle active status:', err);
+      toast.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to update template active status.',
+        life: 4000,
+      });
     }
   }
 
@@ -320,11 +438,21 @@ export function useRecurringEntries() {
     isFormModalOpen,
     editingEntry,
     formState,
+    formErrors,
 
     // Generate Modal
     isGenerateModalOpen,
     selectedPeriodId,
     generateResult,
+
+    // Delete Modal
+    isDeleteModalOpen,
+    entryToDelete,
+    isDeleting,
+    promptDeleteEntry,
+    closeDeleteModal,
+    executeDeleteEntry,
+    handleDeleteEntry: promptDeleteEntry,
 
     // Metrics
     totalTemplatesCount,
@@ -339,7 +467,6 @@ export function useRecurringEntries() {
     openEditModal,
     closeFormModal,
     handleSaveEntry,
-    handleDeleteEntry,
     handleToggleActive,
     openGenerateModal,
     closeGenerateModal,

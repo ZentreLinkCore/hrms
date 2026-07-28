@@ -12,11 +12,12 @@ use Exception;
 class SaveRecurringEntryHandler extends Handler
 {
     /**
-     * Create or update recurring entry template(s).
-     * Supports single employee (idacct) or multiple employees (idaccts array).
+     * Create or update recurring entry template.
+     * Always creates 1 single template record in payroll_recurring_entry,
+     * storing target employee IDs in idaccts JSON array.
      *
      * @param array $params
-     * @return PayrollRecurringEntry|array
+     * @return PayrollRecurringEntry
      * @throws Exception
      */
     public static function execute($params = [])
@@ -30,7 +31,7 @@ class SaveRecurringEntryHandler extends Handler
             // Normalize employee IDs
             $employeeIds = [];
             if (!empty($idaccts) && is_array($idaccts)) {
-                $employeeIds = array_map('intval', array_filter($idaccts));
+                $employeeIds = array_values(array_unique(array_map('intval', array_filter($idaccts))));
             } elseif (!empty($idacct)) {
                 $employeeIds = [(int)$idacct];
             }
@@ -46,7 +47,9 @@ class SaveRecurringEntryHandler extends Handler
             }
 
             $kind = $params['kind'] ?? 'earning';
+
             $dataTemplate = [
+                'idaccts'      => $employeeIds,
                 'idtranstype'  => (int)$idtranstype,
                 'kind'         => $kind,
                 'amount'       => (float)$amount,
@@ -64,19 +67,12 @@ class SaveRecurringEntryHandler extends Handler
             // Single update by ID
             if (!empty($params['id'])) {
                 $entry = PayrollRecurringEntry::findOrFail($params['id']);
-                $entry->update(array_merge($dataTemplate, ['idacct' => $employeeIds[0]]));
+                $entry->update($dataTemplate);
                 return $entry;
             }
 
-            // Bulk create for all target employees
-            $createdEntries = [];
-            foreach ($employeeIds as $acctId) {
-                $createdEntries[] = PayrollRecurringEntry::create(
-                    array_merge($dataTemplate, ['idacct' => $acctId])
-                );
-            }
-
-            return count($createdEntries) === 1 ? $createdEntries[0] : $createdEntries;
+            // Create 1 single template record for multiple employees
+            return PayrollRecurringEntry::create($dataTemplate);
         });
     }
 }

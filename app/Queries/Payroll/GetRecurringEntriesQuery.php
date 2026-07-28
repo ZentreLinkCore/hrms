@@ -40,16 +40,11 @@ class GetRecurringEntriesQuery extends Query
         }
 
         $query = PayrollRecurringEntry::query()
-            ->leftJoin('vw_accounts_details', 'vw_accounts_details.id', '=', 'payroll_recurring_entry.idacct')
             ->leftJoin('transactiontype', 'transactiontype.id', '=', 'payroll_recurring_entry.idtranstype')
             ->leftJoin('payroll_period as start_p', 'start_p.id', '=', 'payroll_recurring_entry.start_period')
             ->leftJoin('payroll_period as end_p', 'end_p.id', '=', 'payroll_recurring_entry.end_period')
             ->select([
                 'payroll_recurring_entry.*',
-                'vw_accounts_details.empid',
-                'vw_accounts_details.fname',
-                'vw_accounts_details.lname',
-                'vw_accounts_details.unit as department_name',
                 'transactiontype.desc as transtype_name',
                 'transactiontype.code as transtype_code',
                 'start_p.period as start_period_name',
@@ -71,12 +66,22 @@ class GetRecurringEntriesQuery extends Query
 
         // ── Filters ────────────────────────────────────────────────────────
         if (!empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('vw_accounts_details.empid', 'like', "%{$search}%")
-                  ->orWhereRaw("CONCAT(vw_accounts_details.fname, ' ', vw_accounts_details.lname) LIKE ?", ["%{$search}%"])
-                  ->orWhere('transactiontype.desc', 'like', "%{$search}%")
+            $matchingAccountIds = DB::table('vw_accounts_details')
+                ->where('empid', 'like', "%{$search}%")
+                ->orWhereRaw("CONCAT(fname, ' ', lname) LIKE ?", ["%{$search}%"])
+                ->pluck('id')
+                ->all();
+
+            $query->where(function ($q) use ($search, $matchingAccountIds) {
+                $q->where('transactiontype.desc', 'like', "%{$search}%")
                   ->orWhere('transactiontype.code', 'like', "%{$search}%")
                   ->orWhere('payroll_recurring_entry.remarks', 'like', "%{$search}%");
+
+                if (!empty($matchingAccountIds)) {
+                    foreach ($matchingAccountIds as $acctId) {
+                        $q->orWhereJsonContains('payroll_recurring_entry.idaccts', (int)$acctId);
+                    }
+                }
             });
         }
 
@@ -112,14 +117,68 @@ class GetRecurringEntriesQuery extends Query
             'totalActiveMonthlyAmount'=> $totalActiveMonthlyAmount,
         ];
 
+        // Pre-fetch employee details for items with idaccts JSON arrays
+        $allTargetAcctIds = [];
+        foreach ($paginated->items() as $item) {
+            $rawAccts = $item->idaccts;
+            if (is_string($rawAccts)) {
+                $rawAccts = json_decode($rawAccts, true);
+            }
+            if (is_array($rawAccts) && count($rawAccts) > 0) {
+                foreach ($rawAccts as $aid) {
+                    $allTargetAcctIds[] = (int)$aid;
+                }
+            } elseif ($item->idacct) {
+                $allTargetAcctIds[] = (int)$item->idacct;
+            }
+        }
+        $allTargetAcctIds = array_values(array_unique($allTargetAcctIds));
+
+        $employeeMap = collect();
+        if (!empty($allTargetAcctIds)) {
+            $employeeMap = DB::table('vw_accounts_details')
+                ->whereIn('id', $allTargetAcctIds)
+                ->get(['id', 'empid', 'fname', 'lname', 'unit'])
+                ->keyBy('id');
+        }
+
         // Format items to match Gate-1 frontend interface shape
-        $formattedData = collect($paginated->items())->map(function ($item) {
+        $formattedData = collect($paginated->items())->map(function ($item) use ($employeeMap) {
+            $rawAccts = $item->idaccts;
+            if (is_string($rawAccts)) {
+                $rawAccts = json_decode($rawAccts, true);
+            }
+            $acctIds = (is_array($rawAccts) && count($rawAccts) > 0) ? array_map('intval', $rawAccts) : [(int)$item->idacct];
+
+            $empNames = [];
+            foreach ($acctIds as $aid) {
+                $emp = $employeeMap->get($aid);
+                if ($emp) {
+                    $empNames[] = trim("{$emp->fname} {$emp->lname}");
+                }
+            }
+
+            $empCount = count($acctIds);
+            if ($empCount > 2) {
+                $displayName = $empNames[0] . ', ' . $empNames[1] . ' (+' . ($empCount - 2) . ' more)';
+            } elseif ($empCount === 2) {
+                $displayName = implode(', ', $empNames);
+            } elseif ($empCount === 1) {
+                $displayName = $empNames[0] ?? '—';
+            } else {
+                $displayName = '—';
+            }
+
+            $firstEmp = count($acctIds) > 0 ? $employeeMap->get($acctIds[0]) : null;
+
             return [
                 'id'               => (int)$item->id,
-                'idacct'           => (int)$item->idacct,
-                'employee_name'    => trim("{$item->fname} {$item->lname}"),
-                'empid'            => $item->empid ?? '—',
-                'department_name'  => $item->department_name ?? 'General',
+                'idacct'           => $firstEmp ? (int)$firstEmp->id : ($acctIds[0] ?? 0),
+                'idaccts'          => $acctIds,
+                'employee_count'   => $empCount,
+                'employee_name'    => $displayName,
+                'empid'            => $empCount > 1 ? "{$empCount} Employees" : ($firstEmp->empid ?? '—'),
+                'department_name'  => $firstEmp->unit ?? 'General',
                 'idtranstype'      => (int)$item->idtranstype,
                 'transtype_name'   => $item->transtype_name ?? 'Item #' . $item->idtranstype,
                 'transtype_code'   => $item->transtype_code ?? 'ITEM',

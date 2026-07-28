@@ -549,14 +549,20 @@ class PayrollEntriesController extends Controller
     public function recurringStore(Request $request)
     {
         try {
-            $entry = SaveRecurringEntryHandler::execute(array_merge(
+            $result = SaveRecurringEntryHandler::execute(array_merge(
                 $request->all(),
                 ['created_by' => Auth::id()]
             ));
+
+            $isMultiple = is_array($result);
+            $firstId    = $isMultiple ? ($result[0]->id ?? null) : ($result->id ?? null);
+
             return response()->json([
-                'message' => 'Recurring entry template created successfully.',
-                'id'      => $entry->id,
-                'data'    => $entry,
+                'message' => $isMultiple
+                    ? count($result) . ' recurring entry templates created successfully.'
+                    : 'Recurring entry template created successfully.',
+                'id'      => $firstId,
+                'data'    => $result,
             ]);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

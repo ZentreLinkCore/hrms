@@ -32,14 +32,26 @@
 
       <!-- Modal Body -->
       <form @submit.prevent="$emit('save')" class="p-6 overflow-y-auto space-y-4 max-h-[calc(85vh-130px)]">
+        <!-- Validation Error Alert Banner -->
+        <div
+          v-if="hasFormErrors"
+          class="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2.5 animate-fade-in"
+        >
+          <i class="mdi mdi-alert-circle text-lg text-rose-500 shrink-0"></i>
+          <div>
+            <span class="font-bold block">Validation Warning</span>
+            <span>Please complete all required fields correctly before saving.</span>
+          </div>
+        </div>
+
         <!-- Target Employee Mode Selection -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
               Target Employee(s) <span class="text-rose-500">*</span>
             </label>
-            <!-- Mode Toggle (Only when creating new entry) -->
-            <div v-if="!isEditing" class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+            <!-- Mode Toggle -->
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
               <button
                 type="button"
                 @click="setSelectionMode('single')"
@@ -61,7 +73,7 @@
           </div>
 
           <!-- Single Employee Select -->
-          <div v-if="selectionMode === 'single' || isEditing">
+          <div v-if="selectionMode === 'single'">
             <CSelect
               v-model="formState.idacct"
               :options="employeeOptions"
@@ -122,6 +134,12 @@
               <span v-if="formState.idaccts.length === 0" class="text-rose-500 font-bold">Please select at least 1 employee</span>
             </div>
           </div>
+
+          <!-- Inline Error -->
+          <span v-if="formErrors?.idacct" class="text-rose-500 dark:text-rose-400 text-[11px] font-bold mt-1 flex items-center gap-1">
+            <i class="mdi mdi-alert-circle-outline"></i>
+            {{ formErrors.idacct }}
+          </span>
         </div>
 
         <!-- Transaction Type Select -->
@@ -135,6 +153,10 @@
             placeholder="Select Item"
             @update:modelValue="onTransTypeChange"
           />
+          <span v-if="formErrors?.idtranstype" class="text-rose-500 dark:text-rose-400 text-[11px] font-bold mt-1 flex items-center gap-1">
+            <i class="mdi mdi-alert-circle-outline"></i>
+            {{ formErrors.idtranstype }}
+          </span>
         </div>
 
         <!-- Kind & Amount -->
@@ -189,6 +211,10 @@
                 :inputClass="'w-full pl-7 pr-3 py-2 text-xs font-mono font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 transition-all'"
               />
             </div>
+            <span v-if="formErrors?.amount" class="text-rose-500 dark:text-rose-400 text-[11px] font-bold mt-1 flex items-center gap-1">
+              <i class="mdi mdi-alert-circle-outline"></i>
+              {{ formErrors.amount }}
+            </span>
           </div>
         </div>
 
@@ -235,28 +261,35 @@
         </div>
 
         <!-- Effective Period Window (Start & End) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              Start Period <span class="text-slate-400 font-normal">(Optional)</span>
-            </label>
-            <CSelect
-              v-model="formState.start_period"
-              :options="periodOptions"
-              placeholder="Immediate / Open Start"
-            />
+        <div class="space-y-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/70 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                Start Period <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <CSelect
+                v-model="formState.start_period"
+                :options="periodOptions"
+                placeholder="Immediate / Open Start"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                End Period <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <CSelect
+                v-model="formState.end_period"
+                :options="periodOptions"
+                placeholder="Open-ended / No End"
+              />
+            </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
-              End Period <span class="text-slate-400 font-normal">(Optional)</span>
-            </label>
-            <CSelect
-              v-model="formState.end_period"
-              :options="periodOptions"
-              placeholder="Open-ended / No End"
-            />
-          </div>
+          <span v-if="formErrors?.periods" class="text-rose-500 dark:text-rose-400 text-[11px] font-bold mt-1 flex items-center gap-1 px-1">
+            <i class="mdi mdi-alert-circle-outline"></i>
+            {{ formErrors.periods }}
+          </span>
         </div>
 
         <!-- Remarks -->
@@ -327,6 +360,12 @@ const props = defineProps<{
     active: number;
     remarks: string;
   };
+  formErrors?: {
+    idacct?: string;
+    idtranstype?: string;
+    amount?: string;
+    periods?: string;
+  };
   transactionTypes: TransactionTypeOption[];
   employees: EmployeeOption[];
   periods: PayPeriodOption[];
@@ -340,12 +379,41 @@ defineEmits<{
 const selectionMode = ref<'single' | 'multiple'>('single');
 const empSearchQuery = ref('');
 
+const hasFormErrors = computed(() => {
+  if (!props.formErrors) return false;
+  return Object.values(props.formErrors).some((msg) => !!msg);
+});
+
 function setSelectionMode(mode: 'single' | 'multiple') {
   selectionMode.value = mode;
   if (mode === 'single' && props.employees.length > 0 && !props.formState.idacct) {
     props.formState.idacct = props.employees[0].id;
   }
 }
+
+watch(
+  () => props.show,
+  (isOpen) => {
+    if (isOpen) {
+      if (props.formState.idaccts && props.formState.idaccts.length > 1) {
+        selectionMode.value = 'multiple';
+      } else {
+        selectionMode.value = 'single';
+      }
+    }
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.formState.idacct,
+  (newId) => {
+    if (newId && selectionMode.value === 'single') {
+      props.formState.idaccts = [Number(newId)];
+    }
+  },
+  { immediate: true }
+);
 
 const filteredEmployees = computed(() => {
   const q = empSearchQuery.value.trim().toLowerCase();

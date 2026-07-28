@@ -9,7 +9,7 @@ class PayrollRecurringEntry extends Model
     protected $table = 'payroll_recurring_entry';
 
     protected $fillable = [
-        'idacct',
+        'idaccts',
         'idtranstype',
         'kind',
         'amount',
@@ -22,7 +22,7 @@ class PayrollRecurringEntry extends Model
     ];
 
     protected $casts = [
-        'idacct'       => 'integer',
+        'idaccts'      => 'array',
         'idtranstype'  => 'integer',
         'amount'       => 'float',
         'start_period' => 'integer',
@@ -30,14 +30,6 @@ class PayrollRecurringEntry extends Model
         'active'       => 'integer',
         'created_by'   => 'integer',
     ];
-
-    /**
-     * Account / Employee relationship.
-     */
-    public function account()
-    {
-        return $this->belongsTo(Account::class, 'idacct', 'id');
-    }
 
     /**
      * Transaction type relationship.

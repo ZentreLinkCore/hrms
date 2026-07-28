@@ -110,13 +110,12 @@ class GenerateRecurringEntriesHandler extends Handler
                     continue; // monthly template applies on 1st cutoff
                 }
 
-                // 3. Idempotency check — skip if already materialized for this period
-                $alreadyExists = PayrollEntry::where('idpayperiod', $idperiod)
-                    ->where('source', 'recurring')
-                    ->where('source_ref', $template->id)
-                    ->exists();
+                // 3. Extract target employees for this template
+                $targetEmpIds = !empty($template->idaccts) && is_array($template->idaccts)
+                    ? array_map('intval', $template->idaccts)
+                    : ($template->idacct ? [(int)$template->idacct] : []);
 
-                if ($alreadyExists) {
+                if (empty($targetEmpIds)) {
                     $skippedCount++;
                     continue;
                 }
@@ -126,23 +125,43 @@ class GenerateRecurringEntriesHandler extends Handler
                 $description = $tt ? $tt->desc : "Recurring Item #{$template->idtranstype}";
                 $taxable     = isset($tt->istax) ? (bool)$tt->istax : true;
 
-                // Create payroll_entry row
-                PayrollEntry::create([
-                    'idacct'      => $template->idacct,
-                    'idpayperiod' => $idperiod,
-                    'description' => $description,
-                    'kind'        => $template->kind,
-                    'source'      => 'recurring',
-                    'source_ref'  => $template->id,
-                    'idtranstype' => $template->idtranstype,
-                    'amount'      => $template->amount,
-                    'taxable'     => $taxable,
-                    'remarks'     => $template->remarks,
-                    'status'      => 1,
-                    'created_by'  => $createdBy,
-                ]);
+                $templateGenerated = false;
 
-                $generatedCount++;
+                foreach ($targetEmpIds as $targetAcctId) {
+                    // Idempotency check per employee for this period
+                    $alreadyExists = PayrollEntry::where('idpayperiod', $idperiod)
+                        ->where('source', 'recurring')
+                        ->where('source_ref', $template->id)
+                        ->where('idacct', $targetAcctId)
+                        ->exists();
+
+                    if ($alreadyExists) {
+                        continue;
+                    }
+
+                    // Create payroll_entry row
+                    PayrollEntry::create([
+                        'idacct'      => $targetAcctId,
+                        'idpayperiod' => $idperiod,
+                        'description' => $description,
+                        'kind'        => $template->kind,
+                        'source'      => 'recurring',
+                        'source_ref'  => $template->id,
+                        'idtranstype' => $template->idtranstype,
+                        'amount'      => $template->amount,
+                        'taxable'     => $taxable,
+                        'remarks'     => $template->remarks,
+                        'status'      => 1,
+                        'created_by'  => $createdBy,
+                    ]);
+
+                    $generatedCount++;
+                    $templateGenerated = true;
+                }
+
+                if (!$templateGenerated) {
+                    $skippedCount++;
+                }
             }
 
             return [

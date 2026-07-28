@@ -15,7 +15,7 @@ return new class extends Migration
         if (!Schema::hasTable('payroll_recurring_entry')) {
             Schema::create('payroll_recurring_entry', function (Blueprint $table) {
                 $table->id();
-                $table->unsignedBigInteger('idacct')->index();
+                $table->json('idaccts')->nullable();
                 $table->unsignedBigInteger('idtranstype')->index();
                 $table->string('kind', 20)->default('earning');            // earning | deduction
                 $table->decimal('amount', 12, 2)->default(0.00);
