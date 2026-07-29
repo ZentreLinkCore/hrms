@@ -12,3 +12,15 @@ export type {
   ThirteenthMonthLine,
   PreviousEmployerBlock,
 } from './pages/bir/bir_form_2316/types/types.bir_form_2316';
+
+// SSS Contribution Table & Schedule Reference
+export { useSssContributionTable } from './pages/sss/table/composables/useSssContributionTable';
+export { useSssContributionTableApi } from './pages/sss/table/api/sss_contribution_table.api';
+export type {
+  SssContributionBracket,
+  SssContributionTableFilter,
+  SssContributionSummaryStats,
+  SssBracketLookupResult,
+  SssBracketFormData,
+} from './pages/sss/table/types/types.sss_contribution_table';
+

@@ -13,6 +13,7 @@ use App\Models\PayPeriod;
 use App\Models\PayrollEntry;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
+use App\Models\SssContributionTable;
 use App\Models\TransLog;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Support\PayrollPolicy;
@@ -613,11 +614,38 @@ class ProcessPayrollHandler extends Handler
                 $undertime_deduction = ($job->undertime == 1) ? round($ut_hrs * $hourlyRate, 2) : 0.00;
                 $absent_deduction = ($job->absences == 1) ? round($absents * $dailyRate, 2) : 0.00;
 
-                // 10. Statutory Deductions Gated by Cutoff Period
+                // 10. Statutory Deductions Gated by Cutoff Period (Dynamic SSS Contribution Schedule)
                 $sss = 0.00;
+                $sss_wisp = 0.00;
+                $sss_er = 0.00;
+                $sss_ec = 0.00;
+                $sss_wisp_er = 0.00;
+                $sss_msc = 0.00;
+                $sss_contributable_salary = 0.00;
+
                 $sss_periods = json_decode($job->sss_period_type, true) ?? [];
                 if (in_array($periodType, $sss_periods) || in_array((string)$periodType, $sss_periods)) {
-                    $sss = round((float) $job->sss_amount, 2);
+                    $statutoryYear = (int) date('Y', strtotime($payPeriod->period_start ?? 'now'));
+                    $monthlySalaryBase = (float) ($job->salary_rate ?? $gross_pay);
+                    if ($monthlySalaryBase <= 0) {
+                        $monthlySalaryBase = (float) $gross_pay;
+                    }
+
+                    // Query dynamic statutory schedule from sss_contribution_table
+                    $sssBracket = SssContributionTable::forSalary($monthlySalaryBase, $statutoryYear)->first();
+
+                    if ($sssBracket) {
+                        $sss = round((float) $sssBracket->ee_regular, 2);
+                        $sss_wisp = round((float) $sssBracket->wisp_ee, 2);
+                        $sss_er = round((float) $sssBracket->er_regular, 2);
+                        $sss_ec = round((float) $sssBracket->ec_share, 2);
+                        $sss_wisp_er = round((float) $sssBracket->wisp_er, 2);
+                        $sss_msc = round((float) $sssBracket->msc, 2);
+                        $sss_contributable_salary = round($monthlySalaryBase, 2);
+                    } else {
+                        // Fallback to employee fixed sss_amount if no dynamic bracket is matched
+                        $sss = round((float) $job->sss_amount, 2);
+                    }
                 }
 
                 $philhealth = 0.00;
@@ -641,11 +669,6 @@ class ProcessPayrollHandler extends Handler
                     $taxableIncome,
                     $job->internal_revenue === 'Table-Based'
                 );
-
-                // 11b. Statutory split — WISP (MPF) employee share.
-                // No WISP source configured yet (accountjob stores a single flat sss_amount),
-                // so this stays 0.00 until a WISP contribution rule/field feeds it.
-                $sss_wisp = 0.00;
 
                 // 12. Loans & Other Deductions
                 $hdmf_loan = $emp_hdmf_loan; // Pag-IBIG (HDMF) loan amortization

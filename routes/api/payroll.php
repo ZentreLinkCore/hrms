@@ -15,6 +15,7 @@ use App\Http\Controllers\payroll\PayrollProcessingController;
 use App\Http\Controllers\payroll\PayrollClosingController;
 use App\Http\Controllers\payroll\PayrollReportsController;
 use App\Http\Controllers\payroll\PayrollEntriesController;
+use App\Http\Controllers\payroll\SssContributionController;
 
 /*
 | Payroll portal routes — loaded from routes/api.php inside the
@@ -149,3 +150,7 @@ Route::get('/payroll-reports/alphalist/schedule-2', [PayrollReportsController::c
 Route::get('/payroll-reports/bir-2316/roster', [PayrollReportsController::class, 'bir2316Roster']);
 Route::get('/payroll-reports/bir-2316/detail', [PayrollReportsController::class, 'bir2316Certificate']);
 Route::get('/payroll-reports/bir-2316/pdf', [PayrollReportsController::class, 'bir2316Pdf']);
+
+// ─── Government Routines: SSS Contribution Table ─────────────────────────
+Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
+Route::apiResource('sss-contribution-table', SssContributionController::class);
