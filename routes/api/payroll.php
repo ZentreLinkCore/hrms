@@ -9,6 +9,7 @@ use App\Http\Controllers\payroll\LoanTypeController;
 use App\Http\Controllers\payroll\BankSetupController;
 use App\Http\Controllers\payroll\PayGroupController;
 use App\Http\Controllers\payroll\PayPeriodController;
+use App\Http\Controllers\payroll\PayAnnualPeriodController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\payroll\PayrollProcessingController;
 use App\Http\Controllers\payroll\PayrollClosingController;
@@ -51,6 +52,7 @@ Route::post('/uploadPayGroup', [PayGroupController::class, 'uploadPayGroup']); /
 // pay period
 Route::apiResource('payPeriod', PayPeriodController::class);
 Route::post('/uploadPayPeriod', [PayPeriodController::class, 'uploadPayPeriod']); // Uploader
+Route::apiResource('payAnnualPeriod', PayAnnualPeriodController::class);
 
 // overtime rates
 Route::apiResource('overtimeRate', OvertimeRateController::class);

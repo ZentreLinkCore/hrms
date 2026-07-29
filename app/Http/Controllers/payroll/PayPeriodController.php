@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Handlers\HandleGlobal;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
@@ -28,30 +29,44 @@ class PayPeriodController extends Controller
         $enddate = $request->input(key: 'enddate');
         $paydate = $request->input(key: 'paydate');
         $status = $request->input(key: 'status');
+        $search = $request->input('search');
         $year = $request->input('year');
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = ['id', 'period', 'period_start', 'period_end', 'paydate', 'month_end', 'year_end', 'hascontri', 'period_type',
-                            'grace_hour', 'daysno', 'headno', 'status'];
+        $selectedColumns = ['id', 'uuid', 'period', 'period_start', 'period_end', 'paydate', 'month_end', 'year_end', 'hascontri', 'period_type',
+                            'grace_hour', 'daysno', 'headno', 'tk_process_status', 'pay_process_status', 'status'];
         
         $query = DB::table('payroll_period')
                 ->select($selectedColumns)
-                ->orderBy('id');
+                ->orderBy('period_start', 'asc');
 
-        if (isset($startdate)) {
+        if (isset($startdate) && $startdate !== '') {
             $query->where('period_start', '=', $startdate);
         }
-        if (isset($enddate)) {
+        if (isset($enddate) && $enddate !== '') {
             $query->where('period_end', '=', $enddate);
         }
-        if (isset($paydate)) {
+        if (isset($paydate) && $paydate !== '') {
             $query->where('paydate', '=', $paydate);
         }
-        if (isset($status)) {
+        if (isset($status) && $status !== '') {
             $query->where('status', '=', $status);
         }
-        if (isset($year)) {
-            $query->where('year_end', '=', $year);
+        if (isset($year) && $year !== '') {
+            $query->where(function($q) use ($year) {
+                $q->whereYear('period_start', '=', $year)
+                  ->orWhere('year_end', '=', $year);
+            });
+        }
+        if (isset($search) && trim($search) !== '') {
+            $searchTerm = trim($search);
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('period', 'like', "%{$searchTerm}%")
+                  ->orWhere('period_start', 'like', "%{$searchTerm}%")
+                  ->orWhere('period_end', 'like', "%{$searchTerm}%")
+                  ->orWhere('paydate', 'like', "%{$searchTerm}%")
+                  ->orWhere('year_end', 'like', "%{$searchTerm}%");
+            });
         }
         
         $period = $query->paginate($entries);
@@ -89,18 +104,23 @@ class PayPeriodController extends Controller
             ]);
         }
 
+        $startDate = $request->input('startdate');
+        $monthEnd = date('Y-m-t', strtotime($startDate));
+        $yearEnd = date('Y', strtotime($startDate));
+
         $newPayPeriod = PayPeriod::create([
+            'uuid' => (string) Str::uuid(),
             'period' => $request->input('period'),
-            'period_start' => $request->input('startdate'),
+            'period_start' => $startDate,
             'period_end' => $request->input('enddate'),
             'paydate' => $request->input('paydate'),
-            'month_end' => $request->input('monthend'),
-            'year_end' => $request->input('yearend'),
-            'hascontri' => $request->input('hascontri'),
-            'period_type' => $request->input('period_type'),
-            'grace_hour' => $request->input('grace_hour'),
-            'daysno' => $request->input('daysno'),
-            'headno' => $request->input('headno'),
+            'month_end' => $monthEnd,
+            'year_end' => $yearEnd,
+            'hascontri' => $request->input('hascontri', 2),
+            'period_type' => $request->input('period_type', 1),
+            'grace_hour' => $this->parseGraceHour($request->input('grace_hour')),
+            'daysno' => $request->input('daysno', 0),
+            'headno' => $request->input('headno', 0),
             'status' => 0,
         ]);
         
@@ -202,19 +222,23 @@ class PayPeriodController extends Controller
             }
         }
 
+        $startDate = $request->input('startdate', $payPeriod->period_start);
+        $monthEnd = date('Y-m-t', strtotime($startDate));
+        $yearEnd = date('Y', strtotime($startDate));
+
         $updated = $payPeriod->update([
-                'period' => $request->period,
-                'period_start' => $request->startdate,
-                'period_end' => $request->enddate,
-                'paydate' => $request->paydate,
-                'month_end' => $request->month_end,
-                'year_end' => $request->year_end,
-                'hascontri' => $request->hascontri,
-                'period_type' => $request->period_type,
-                'grace_hour' => $request->grace_hour,
-                'daysno' => $request->daysno,
-                'headno' => $request->headno
-            ]);
+            'period' => $request->input('period', $payPeriod->period),
+            'period_start' => $startDate,
+            'period_end' => $request->input('enddate', $payPeriod->period_end),
+            'paydate' => $request->input('paydate', $payPeriod->paydate),
+            'month_end' => $monthEnd,
+            'year_end' => $yearEnd,
+            'hascontri' => $request->input('hascontri', $payPeriod->hascontri),
+            'period_type' => $request->input('period_type', $payPeriod->period_type),
+            'grace_hour' => $this->parseGraceHour($request->input('grace_hour')),
+            'daysno' => $request->input('daysno', $payPeriod->daysno),
+            'headno' => $request->input('headno', $payPeriod->headno),
+        ]);
 
         return response()->json([
             'success' => $updated ? true : false,
@@ -345,5 +369,19 @@ class PayPeriodController extends Controller
     
         $timestamp = strtotime(trim($value));
         return $timestamp ? date($format, $timestamp) : null;
+    }
+
+    private function parseGraceHour($graceHourInput) {
+        if ($graceHourInput === null || $graceHourInput === '' || $graceHourInput == 0) {
+            return null;
+        }
+        if (is_numeric($graceHourInput) && floatval($graceHourInput) > 0) {
+            $hours = floatval($graceHourInput);
+            return date('Y-m-d H:i:s', strtotime("+{$hours} hours", strtotime('2000-01-01 00:00:00')));
+        }
+        if (is_string($graceHourInput) && strtotime($graceHourInput) !== false) {
+            return date('Y-m-d H:i:s', strtotime($graceHourInput));
+        }
+        return null;
     }
 }
