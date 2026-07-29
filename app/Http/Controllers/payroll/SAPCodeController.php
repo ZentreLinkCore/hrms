@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Imports\GenericImport;
 use App\Models\SAPCodes;
 use App\Models\ChartofAccount;
+use App\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -23,9 +24,10 @@ class SAPCodeController extends Controller
     }
 
     public function index(Request $request) {
-        $desc = $request->input(key: 'desc');
-        $sap_code = $request->input(key: 'sap_code');
-        $status = $request->input(key: 'status');
+        $desc = $request->input('desc');
+        $sap_code = $request->input('sap_code');
+        $status = $request->input('status');
+        $search = $request->input('search');
         $entries = $request->input('entries', 10);
 
         $selectedColumns = ['id','sapcodes', 'desc', 'coaid', 'status'];
@@ -34,19 +36,27 @@ class SAPCodeController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('id');
         
-        if (isset($status)) {
+        if (isset($status) && $status !== '' && $status !== null) {
             // gamit para filtering
             $query->where('status', '=', $status);
-        }else{
+        } else {
             // default
             $query->where('status', '=', 1);
         }
 
-        if (isset($desc)) {
+        if (isset($desc) && $desc !== '' && $desc !== null) {
             $query->where('coaid', '=', $desc);
         }
-        if (isset($sap_code)) {
+
+        if (isset($sap_code) && $sap_code !== '' && $sap_code !== null) {
             $query->where('id', '=', $sap_code);
+        }
+
+        if (isset($search) && $search !== '' && $search !== null) {
+            $query->where(function($q) use ($search) {
+                $q->where('sapcodes', 'like', "%$search%")
+                  ->orWhere('desc', 'like', "%$search%");
+            });
         }
         
         $sapcode = $query->paginate($entries);
@@ -58,7 +68,13 @@ class SAPCodeController extends Controller
             if (isset($sap->coaid)) {
                 $values = array_column($filter['coa_desc'], 'id');
                 $index = array_search($sap->coaid, $values);
-                $sap->coa_desc = $filter['coa_desc'][$index]['text'];
+                if ($index !== false && isset($filter['coa_desc'][$index]['text'])) {
+                    $sap->coa_desc = $filter['coa_desc'][$index]['text'];
+                } else {
+                    $sap->coa_desc = 'Unmapped';
+                }
+            } else {
+                $sap->coa_desc = 'Unmapped';
             }
 
             $sap->statname = $sap->status == 1 ? 'Active' : 'Disable';

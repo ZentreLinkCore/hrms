@@ -39,5 +39,12 @@ return [
         ['id' => 4, 'text' => 'Calendar Month'],
         ['id' => 5, 'text' => 'Salary(%)'],
         ['id' => 6, 'text' => 'Earnings(%)'],
-    ]
+    ],
+    'account_type' => [
+        ['id' => 1, 'text' => 'Expense'],
+        ['id' => 2, 'text' => 'Liability'],
+        ['id' => 3, 'text' => 'Asset'],
+        ['id' => 4, 'text' => 'Equity'],
+        ['id' => 5, 'text' => 'Revenue'],
+    ],
 ];

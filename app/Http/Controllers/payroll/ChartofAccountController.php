@@ -23,9 +23,10 @@ class ChartofAccountController extends Controller
     }
 
     public function index(Request $request) {
-        $desc = $request->input(key: 'desc');
-        $type = $request->input(key: 'type');
-        $status = $request->input(key: 'status');
+        $desc = $request->input('desc');
+        $type = $request->input('type');
+        $status = $request->input('status');
+        $search = $request->input('search');
         $entries = $request->input('entries', 10);
 
         $selectedColumns = ['id','code', 'desc', 'type', 'status'];
@@ -34,24 +35,32 @@ class ChartofAccountController extends Controller
                 ->select($selectedColumns)
                 ->orderBy('id');
         
-        if (isset($status)) {
+        if (isset($status) && $status !== '' && $status !== null) {
             // gamit para filtering
             $query->where('status', '=', $status);
-        }else{
+        } else {
             // default
             $query->where('status', '=', 1);
         }
 
-        if (isset($desc)) {
+        if (isset($desc) && $desc !== '' && $desc !== null) {
             $query->where('id', '=', $desc);
         }
-        if (isset($type)) {
+
+        if (isset($search) && $search !== '' && $search !== null) {
+            $query->where(function($q) use ($search) {
+                $q->where('code', 'like', "%$search%")
+                  ->orWhere('desc', 'like', "%$search%")
+                  ->orWhere('type', 'like', "%$search%");
+            });
+        } elseif (isset($type) && $type !== '' && $type !== null) {
             $query->where('type', 'like', "%$type%");
         }
         
         $coa = $query->paginate($entries);
 
         $filter['coa_desc'] = HandleGlobal::getFilterChartofAccount();
+        $filter['account_type'] = config('const.account_type');
 
         foreach ($coa as $chartoa) {
             $chartoa->statname = $chartoa->status == 1 ? 'Active' : 'Disable';
