@@ -1,14 +1,7 @@
-export interface TransactionLogsItem {
-  id?: number | string;
-  [key: string]: any;
-}
+export * from '@/src/types/types.transaction_logs';
 
-export interface TransactionLogsFilters {
-  [key: string]: any;
-}
+import type { TransactionLog, TransactionLogFilters, TransactionLogResponse } from '@/src/types/types.transaction_logs';
 
-export interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data: T;
-}
+export type TransactionLogsItem = TransactionLog;
+export type TransactionLogsFilters = TransactionLogFilters;
+export type ApiResponse<T> = TransactionLogResponse;

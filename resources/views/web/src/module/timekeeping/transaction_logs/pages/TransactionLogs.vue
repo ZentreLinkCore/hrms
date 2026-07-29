@@ -1,7 +1,7 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
     <!-- LoadingState while loading -->
-    <LoadingState :isVisible="store.isLoading.value" message="Syncing Transaction Logs..." />
+    <LoadingState :isVisible="isLoading" message="Syncing Transaction Logs..." />
 
     <!-- Breadcrumb & Banner Header -->
     <TransactionLogHeader class="no-print" />
@@ -25,8 +25,9 @@
       >
         <KeepAlive>
           <component 
-            :is="store.viewMode.value === 'table' ? TransactionLogTable : TransactionLogGrid" 
+            :is="viewMode === 'table' ? TransactionLogTable : TransactionLogGrid" 
             :store="store"
+            :data="dataList.data"
           />
         </KeepAlive>
       </Transition>
@@ -36,19 +37,26 @@
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 no-print">
       <!-- Entries Summary Details -->
       <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
-        Showing {{ store.dataList.value.from }} to {{ store.dataList.value.to }} of {{ store.dataList.value.total }} audit records
+        Showing {{ dataList.from || 0 }} to {{ dataList.to || 0 }} of {{ dataList.total || 0 }} audit records
       </div>
 
       <!-- Pagination component -->
       <Pagination
-        :data="{ from: store.dataList.value.from, to: store.dataList.value.to, total: store.dataList.value.total }"
-        :currentPage="store.dataList.value.current_page || 1"
-        :totalPages="store.dataList.value.last_page || 1"
+        :data="{ from: dataList.from, to: dataList.to, total: dataList.total }"
+        :currentPage="dataList.current_page || 1"
+        :totalPages="dataList.last_page || 1"
         :limit="3"
-        :isLoading="store.isLoading.value"
+        :isLoading="isLoading"
         @page-changed="store.changePage"
       />
     </div>
+
+    <!-- Action Details Modal -->
+    <TransactionLogDetailModal
+      :show="isDetailOpen"
+      :log="selectedLog"
+      @close="closeDetailModal"
+    />
 
     <!-- Printable Report Layer (Hidden on web, visible during print) -->
     <div id="printTable" class="print-only">
@@ -56,8 +64,8 @@
         <h1 class="text-xl font-bold tracking-tight text-black">Start Up Builder Software Solutions Inc.</h1>
         <p class="text-xs text-slate-600">Mandaue City Cebu</p>
         <h2 class="text-sm font-black uppercase mt-3 tracking-wide">Timekeeping Access - Transaction Logs Report</h2>
-        <p v-if="store.filter.datefrom || store.filter.dateto" class="text-[10px] font-bold text-slate-600 mt-1">
-          Log Period: {{ store.filter.datefrom || 'Initial' }} to {{ store.filter.dateto || 'Current' }}
+        <p v-if="filter.datefrom || filter.dateto" class="text-[10px] font-bold text-slate-600 mt-1">
+          Log Period: {{ filter.datefrom || 'Initial' }} to {{ filter.dateto || 'Current' }}
         </p>
       </div>
 
@@ -74,7 +82,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-black text-[9px] font-medium text-black">
-          <tr v-for="log in store.dataList.value.data" :key="log.id" class="border-b border-black">
+          <tr v-for="log in dataList.data" :key="log.id" class="border-b border-black">
             <td class="py-2 px-3 border border-black text-center font-mono">{{ log.date }}</td>
             <td class="py-2 px-3 border border-black text-center font-mono">{{ log.time }}</td>
             <td class="py-2 px-3 border border-black text-center font-bold">{{ log.module }}</td>
@@ -97,8 +105,19 @@ import TransactionLogStats from "../components/TransactionLogStats.vue";
 import TransactionLogFilters from "../components/TransactionLogFilters.vue";
 import TransactionLogTable from "../components/TransactionLogTable.vue";
 import TransactionLogGrid from "../components/TransactionLogGrid.vue";
+import TransactionLogDetailModal from "@/src/components/TransactionLogDetailModal.vue";
+import Pagination from "@/src/components/Pagination.vue";
 
 const store = useTransactionLogs();
+const {
+  isLoading,
+  dataList,
+  filter,
+  viewMode,
+  isDetailOpen,
+  selectedLog,
+  closeDetailModal
+} = store;
 </script>
 
 <style>

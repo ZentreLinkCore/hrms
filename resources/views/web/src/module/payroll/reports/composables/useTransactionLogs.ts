@@ -1,7 +1,16 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useTransactionLogsApi } from '../api/transaction_logs.api';
+import type { TransactionLog, TransactionLogStats } from '@/src/types/types.transaction_logs';
 import { debounce } from '@/src/utils/debounce';
 import * as XLSX from 'xlsx';
+
+export interface Pagination {
+  current_page: number;
+  last_page: number;
+  from: number;
+  to: number;
+  total: number;
+}
 
 export function useTransactionLogs() {
   const api = useTransactionLogsApi();
@@ -14,7 +23,9 @@ export function useTransactionLogs() {
     total_inserts: 0,
     total_updates: 0,
     total_deletes: 0,
+    total_audits: 0,
   });
+  const modulesList = ref<string[]>([]);
   const moduleOptions = ref<{ value: string; label: string }[]>([]);
   const pagination = ref<Pagination>({
     current_page: 1,
@@ -44,7 +55,7 @@ export function useTransactionLogs() {
   async function fetchLogs(page = 1) {
     isLoading.value = true;
     try {
-      const res = await api.getLogs({
+      const res = await api.getTransactionLogs({
         search: searchQuery.value || undefined,
         module: selectedModule.value || undefined,
         action_type: selectedActionType.value || undefined,
@@ -64,8 +75,8 @@ export function useTransactionLogs() {
       };
       stats.value = res.stats ?? stats.value;
 
-      // Build module dropdown from distinct modules returned by API
       if (res.modules && Array.isArray(res.modules)) {
+        modulesList.value = res.modules;
         moduleOptions.value = res.modules.map((m: string) => ({ value: m, label: m }));
       }
     } catch (err) {
@@ -79,9 +90,33 @@ export function useTransactionLogs() {
   const debouncedSearch = debounce(() => fetchLogs(1), 300);
 
   watch(searchQuery, () => debouncedSearch());
-  watch([selectedModule, selectedActionType, dateFrom, dateTo], () => fetchLogs(1));
+  watch([selectedModule, selectedActionType, dateFrom, dateTo, perPage], () => fetchLogs(1));
 
-  // ── Actions ───────────────────────────────────────────────────────────
+  // ── Actions & Setters ─────────────────────────────────────────────────
+  function setSearch(val: string) {
+    searchQuery.value = val;
+  }
+
+  function setDateFrom(val: string) {
+    dateFrom.value = val;
+  }
+
+  function setDateTo(val: string) {
+    dateTo.value = val;
+  }
+
+  function setActionType(val: string) {
+    selectedActionType.value = val;
+  }
+
+  function setModule(val: string) {
+    selectedModule.value = val;
+  }
+
+  function setEntries(val: string | number) {
+    perPage.value = Number(val) || 20;
+  }
+
   function resetFilters() {
     searchQuery.value = '';
     selectedModule.value = '';
@@ -133,47 +168,31 @@ export function useTransactionLogs() {
     isLoading,
     logs,
     stats,
+    modules: modulesList,
     moduleOptions,
     pagination,
     searchQuery,
     selectedModule,
+    moduleFilter: selectedModule,
     selectedActionType,
+    actionTypeFilter: selectedActionType,
     dateFrom,
     dateTo,
     perPage,
+    entriesPerPage: perPage,
     hasActiveFilters,
     fetchLogs,
+    setSearch,
+    setDateFrom,
+    setDateTo,
+    setActionType,
+    setModule,
+    setEntries,
     resetFilters,
     changePage,
     exportToExcel,
+    exportCsv: exportToExcel,
   };
 }
 
-// ── Types ──────────────────────────────────────────────────────────────────
-export interface TransactionLog {
-  id: number;
-  date: string;
-  time: string;
-  action: string;
-  action_type: number;
-  action_type_str?: string;
-  module: string;
-  oldvalue: any;
-  newvalue: any;
-  createdby: string;
-}
-
-interface TransactionLogStats {
-  total_today: number;
-  total_inserts: number;
-  total_updates: number;
-  total_deletes: number;
-}
-
-interface Pagination {
-  current_page: number;
-  last_page: number;
-  from: number;
-  to: number;
-  total: number;
-}
+export type { TransactionLog, TransactionLogStats };

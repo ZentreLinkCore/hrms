@@ -1,4 +1,4 @@
-import type { TransactionLogsItem, TransactionLogsFilters } from '../types/types.transaction_logs';
+import type { TransactionLog, TransactionLogStats } from '../types/types.transaction_logs';
 import { ref, reactive, watch, onMounted, onUnmounted, computed } from "vue";
 import { useTransactionLogsApi } from '../api/transaction_logs.api';
 import { useToast } from "vue-toastification";
@@ -12,7 +12,7 @@ export function useTransactionLogs() {
   // Core loading & state
   const isLoading = ref<boolean>(true);
   const dataList = ref({
-    data: [],
+    data: [] as TransactionLog[],
     from: 0,
     to: 0,
     total: 0,
@@ -20,8 +20,24 @@ export function useTransactionLogs() {
     last_page: 1
   });
 
-  // Filter States
-  const filter = reactive<Record<string, any>>({ action: "",
+  // Action Details Modal state
+  const isDetailOpen = ref<boolean>(false);
+  const selectedLog = ref<TransactionLog | null>(null);
+
+  function openDetailModal(log: TransactionLog) {
+    selectedLog.value = log;
+    isDetailOpen.value = true;
+  }
+
+  function closeDetailModal() {
+    isDetailOpen.value = false;
+    selectedLog.value = null;
+  }
+
+  // Filter States - aligns action search to search keyword filter
+  const filter = reactive({
+    search: "",
+    action: "", // legacy alias
     module: "All",
     datefrom: "",
     dateto: ""
@@ -30,30 +46,41 @@ export function useTransactionLogs() {
   const entriesPerPage = ref("10");
   const viewMode = ref(localStorage.getItem("trans_logs_view_mode") || "table"); // 'table' or 'grid'
 
-  // Summary Metrics calculated dynamically
-  const stats = ref({
-    totalAudits: 0,
-    timesheetClosing: 0,
-    adjustments: 0,
-    biometricSyncs: 0
+  // Summary Metrics per transaction_logs.md Decision 5C (canonical metrics)
+  const stats = ref<TransactionLogStats>({
+    total_today: 0,
+    total_inserts: 0,
+    total_updates: 0,
+    total_deletes: 0,
+    total_audits: 0
   });
 
   // Fetch logs with current parameters
   async function fetchLogs(page = 1) {
     isLoading.value = true;
     try {
-      const res = await api.getTransLogs({
-        action: filter.action,
-        module: filter.module,
+      const searchVal = filter.search || filter.action;
+      const res = await api.getTransactionLogs({
+        search: searchVal,
+        action: searchVal,
+        module: filter.module === "All" ? "" : filter.module,
         datefrom: filter.datefrom,
         dateto: filter.dateto,
         page,
         entries: entriesPerPage.value
       });
 
-      dataList.value = res.translog;
+      if (res.translog) {
+        dataList.value = res.translog;
+      }
       if (res.stats) {
-        stats.value = res.stats;
+        stats.value = {
+          total_today: res.stats.total_today ?? 0,
+          total_inserts: res.stats.total_inserts ?? 0,
+          total_updates: res.stats.total_updates ?? 0,
+          total_deletes: res.stats.total_deletes ?? 0,
+          total_audits: res.stats.total_audits ?? res.translog?.total ?? 0
+        };
       }
     } catch (err) {
       console.error(err);
@@ -69,7 +96,7 @@ export function useTransactionLogs() {
   }, 300);
 
   // Watch text search for debounced changes
-  watch(() => filter.action, () => {
+  watch([() => filter.search, () => filter.action], () => {
     debouncedFetch();
   });
 
@@ -85,6 +112,7 @@ export function useTransactionLogs() {
 
   // Reset Filters
   function resetFilters() {
+    filter.search = "";
     filter.action = "";
     filter.module = "All";
     filter.datefrom = "";
@@ -94,7 +122,7 @@ export function useTransactionLogs() {
   }
 
   // Change page handler
-  function changePage(page) {
+  function changePage(page: number) {
     fetchLogs(page);
   }
 
@@ -103,7 +131,7 @@ export function useTransactionLogs() {
     window.print();
   }
 
-  // Excel exporter (matches legacy logic but updated for modern composable state)
+  // Excel exporter
   function exportExcel() {
     const table = document.getElementById("printTable");
     if (table) {
@@ -130,6 +158,10 @@ export function useTransactionLogs() {
     entriesPerPage,
     viewMode,
     stats,
+    isDetailOpen,
+    selectedLog,
+    openDetailModal,
+    closeDetailModal,
     fetchLogs,
     resetFilters,
     changePage,

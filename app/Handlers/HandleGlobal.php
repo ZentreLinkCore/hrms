@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AccountDetailVW;
 use App\Models\Unit;
+use App\Models\TransLog;
 
 class HandleGlobal extends Handler
 {
@@ -421,19 +422,23 @@ class HandleGlobal extends Handler
         return $filterBankSetup;
     }
 
-    // Insert Translogs
+    // Insert Translogs (Delegates to TransLog model)
     public static function insertTransLog($module, $action, $oldvalue = null, $newvalue = null, $createdBy = null, $ipAddress = null, $actionType = 1) {
-        DB::table('translog')->insert([
-            'module' => $module,
+        $old = is_string($oldvalue) ? (json_decode($oldvalue, true) ?? ['value' => $oldvalue]) : ($oldvalue ?? []);
+        $new = is_string($newvalue) ? (json_decode($newvalue, true) ?? ['value' => $newvalue]) : ($newvalue ?? []);
+
+        $userId = TransLog::resolveUserId($createdBy);
+        $resolvedType = TransLog::resolveActionType($actionType, (string)$action);
+
+        TransLog::create([
+            'module' => $module ?: TransLog::MODULE_PAYROLL_ACCESS,
             'action' => $action,
-            'action_type' => $actionType,
-            'oldvalue' => ($oldvalue !== null && $oldvalue !== '') ? json_encode($oldvalue) : null,
-            'newvalue' => ($newvalue !== null && $newvalue !== '') ? json_encode($newvalue) : null,
-            'createdby' => $createdBy ?? 0,
-            'ip_address' => $ipAddress ?? '127.0.0.1',
+            'action_type' => $resolvedType,
+            'oldvalue' => $old,
+            'newvalue' => $new,
+            'createdby' => $userId,
+            'ip_address' => $ipAddress ?: (request() ? request()->ip() : '127.0.0.1'),
             'mac_address' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
     }
     

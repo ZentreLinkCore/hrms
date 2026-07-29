@@ -67,7 +67,7 @@
                                 </div>
                                 <div class="col-span-2 sm:col-span-1">
                                     <p class="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Timestamp</p>
-                                    <p class="text-xs font-mono text-slate-800 dark:text-slate-200">{{ log.created_at ? formatDateTime(log.created_at) : 'N/A' }}</p>
+                                    <p class="text-xs font-mono text-slate-800 dark:text-slate-200">{{ formatAuditDateTime(log.created_at || (log.date + ' ' + log.time)) }}</p>
                                 </div>
                                 <div class="col-span-2 sm:col-span-1">
                                     <p class="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Module</p>
@@ -84,7 +84,7 @@
                             <!-- Action Description -->
                             <section class="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-4">
                                 <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-2">Description / Action</p>
-                                <p class="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed font-mono" v-html="log.action"></p>
+                                <p class="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed font-mono wrap-break-word" v-html="log.action"></p>
                             </section>
 
                             <!-- Values Comparison -->
@@ -94,18 +94,18 @@
                                     <h3 class="text-[9px] font-black text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2">Changes Made:</h3>
                                     <div class="border border-slate-100 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                                         <div
-                                            v-for="(value, key) in log.displayvalue"
-                                            :key="key"
+                                            v-for="(diff, idx) in parsedDiffs"
+                                            :key="idx"
                                             class="grid grid-cols-12 gap-3 p-3 text-xs bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
                                         >
-                                            <div class="col-span-4 font-bold text-slate-500 dark:text-slate-400 text-capitalize truncate">{{ value.key }}</div>
+                                            <div class="col-span-4 font-bold text-slate-700 dark:text-slate-300 text-capitalize truncate" :title="diff.label">{{ diff.label }}</div>
                                             <div class="col-span-8 flex flex-wrap items-center gap-2">
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">{{ value.old }}</span>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">{{ formatAuditValue(diff.old, diff.rawKey) }}</span>
                                                 <i class="mdi mdi-arrow-right text-slate-400"></i>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 font-semibold">{{ value.new }}</span>
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 font-semibold">{{ formatAuditValue(diff.new, diff.rawKey) }}</span>
                                             </div>
                                         </div>
-                                        <div v-if="!log.displayvalue || log.displayvalue.length === 0" class="p-4 text-center text-xs text-slate-400 bg-white dark:bg-slate-900">
+                                        <div v-if="parsedDiffs.length === 0" class="p-4 text-center text-xs text-slate-400 bg-white dark:bg-slate-900">
                                             No field value updates recorded
                                         </div>
                                     </div>
@@ -116,12 +116,12 @@
                                     <h3 class="text-[9px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">Inserted Values:</h3>
                                     <div class="border border-slate-100 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                                         <div
-                                            v-for="(value, key) in log.displayvalue"
-                                            :key="key"
+                                            v-for="(diff, idx) in parsedDiffs"
+                                            :key="idx"
                                             class="grid grid-cols-12 gap-3 p-3 text-xs bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
                                         >
-                                            <div class="col-span-4 font-bold text-slate-500 dark:text-slate-400 text-capitalize truncate">{{ value.key }}</div>
-                                            <div class="col-span-8 font-semibold text-emerald-600 dark:text-emerald-400">{{ value.new }}</div>
+                                            <div class="col-span-4 font-bold text-slate-700 dark:text-slate-300 text-capitalize truncate" :title="diff.label">{{ diff.label }}</div>
+                                            <div class="col-span-8 font-semibold text-emerald-600 dark:text-emerald-400">{{ formatAuditValue(diff.new, diff.rawKey) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -131,12 +131,12 @@
                                     <h3 class="text-[9px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-wider mb-2">Deleted Values:</h3>
                                     <div class="border border-slate-100 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                                         <div
-                                            v-for="(value, key) in log.displayvalue"
-                                            :key="key"
+                                            v-for="(diff, idx) in parsedDiffs"
+                                            :key="idx"
                                             class="grid grid-cols-12 gap-3 p-3 text-xs bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
                                         >
-                                            <div class="col-span-4 font-bold text-slate-500 dark:text-slate-400 text-capitalize truncate">{{ value.key }}</div>
-                                            <div class="col-span-8 font-semibold text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">{{ value.old }}</div>
+                                            <div class="col-span-4 font-bold text-slate-700 dark:text-slate-300 text-capitalize truncate" :title="diff.label">{{ diff.label }}</div>
+                                            <div class="col-span-8 font-semibold text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">{{ formatAuditValue(diff.old, diff.rawKey) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -169,16 +169,57 @@
 </template>
 
 <script setup>
-import { actionTypeClass, actionTypeLabel } from '../utils/transaction_logs.utils';
+import { computed } from 'vue';
+import { actionTypeClass, actionTypeLabel, humanizeFieldKey, formatAuditValue, formatAuditDateTime, EXCLUDED_AUDIT_FIELDS } from '../utils/transaction_logs.utils';
 
-defineProps({
+const props = defineProps({
     show: { type: Boolean, default: false },
     log: { type: Object, default: null },
-    formatDateTime: { type: Function, required: true },
+    formatDateTime: { type: Function, default: formatAuditDateTime },
 });
 
 defineEmits(["close", "print"]);
 
 const badgeClass = actionTypeClass;
 const actionLabel = actionTypeLabel;
+
+function normalizeVal(val) {
+    if (val === null || val === undefined) return {};
+    if (typeof val === 'object' && !Array.isArray(val)) return val;
+    if (Array.isArray(val)) {
+        return val.length === 1 && typeof val[0] !== 'object'
+            ? { value: val[0] }
+            : Object.assign({}, val);
+    }
+    return { value: val };
+}
+
+const parsedDiffs = computed(() => {
+    if (!props.log) return [];
+
+    let rawList = [];
+
+    if (Array.isArray(props.log.displayvalue) && props.log.displayvalue.length > 0) {
+        rawList = props.log.displayvalue;
+    } else {
+        const oldval = normalizeVal(props.log.oldvalue);
+        const newval = normalizeVal(props.log.newvalue);
+
+        const keys = Array.from(new Set([...Object.keys(oldval), ...Object.keys(newval)]));
+        rawList = keys.map((key) => ({
+            key,
+            old: oldval[key],
+            new: newval[key],
+        }));
+    }
+
+    return rawList
+        .filter((item) => !EXCLUDED_AUDIT_FIELDS.has(item.key) && (item.old !== undefined || item.new !== undefined))
+        .map((item) => ({
+            rawKey: item.key,
+            label: humanizeFieldKey(item.key),
+            old: item.old,
+            new: item.new,
+        }));
+});
 </script>

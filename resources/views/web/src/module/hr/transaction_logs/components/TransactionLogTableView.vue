@@ -4,43 +4,57 @@
             <table class="w-full border-collapse min-w-[1000px] text-xs">
                 <thead>
                     <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50 text-slate-400 dark:text-slate-500 uppercase font-black">
-                        <th class="px-6 py-3 text-left w-44">Created at</th>
-                        <th class="px-6 py-3 text-left w-40">Module</th>
-                        <th class="px-6 py-3 text-left">Description</th>
-                        <th class="px-6 py-3 text-center w-32">Action Type</th>
-                        <th class="px-6 py-3 text-center w-20">Details</th>
+                        <th class="px-6 py-3.5 text-left w-52">Performed By</th>
+                        <th class="px-4 py-3.5 text-left w-36">Action Type</th>
+                        <th class="px-4 py-3.5 text-left w-40">Audit Module</th>
+                        <th class="px-4 py-3.5 text-left">Action & Description</th>
+                        <th class="px-6 py-3.5 text-right w-44">Timestamp</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50 text-slate-700 dark:text-slate-300">
                     <tr
                         v-for="row in data"
                         :key="row.id"
-                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group"
+                        @click="$emit('select', row)"
+                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors cursor-pointer group"
+                        title="Click to view action details"
                     >
-                        <td class="px-6 py-4 whitespace-nowrap text-slate-500 dark:text-slate-400 font-mono">
-                            {{ formatDateTime(row.created_at) }}
+                        <!-- Performed By (First) -->
+                        <td class="px-6 py-4 text-left whitespace-nowrap">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center text-xs shrink-0 border border-slate-200/40 dark:border-slate-600">
+                                    {{ getInitials(row.createdby) }}
+                                </div>
+                                <div class="text-left min-w-0">
+                                    <p class="font-bold text-slate-800 dark:text-slate-200 leading-tight truncate">{{ row.createdby || 'System' }}</p>
+                                    <p class="text-[9px] font-black uppercase text-slate-400 tracking-wider mt-0.5">HR Officer</p>
+                                </div>
+                            </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span :class="['inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase', moduleBadge(row.module)]">
-                                {{ row.module || 'System' }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 max-w-[400px]">
-                            <p class="text-slate-900 dark:text-white font-medium" v-html="highlight(row.action)"></p>
-                        </td>
-                        <td class="px-6 py-4 text-center whitespace-nowrap">
-                            <span :class="['inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border', badgeClass(row.action_type)]">
+
+                        <!-- Action Type -->
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            <span :class="['inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border', badgeClass(row.action_type)]">
+                                <i :class="actionIcon(row.action_type)" class="text-xs"></i>
                                 {{ actionLabel(row.action_type) }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-center whitespace-nowrap">
-                            <button
-                                type="button"
-                                class="inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/30 transition-all cursor-pointer"
-                                @click="$emit('select', row)"
-                            >
-                                <i class="mdi mdi-eye-outline text-lg"></i>
-                            </button>
+
+                        <!-- Audit Module -->
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            <span :class="['inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase', moduleBadge(row.module)]">
+                                {{ row.module || 'System' }}
+                            </span>
+                        </td>
+
+                        <!-- Action & Description -->
+                        <td class="px-4 py-4 max-w-[400px]">
+                            <p class="text-slate-900 dark:text-white font-medium leading-relaxed" v-html="highlight(row.action)"></p>
+                        </td>
+
+                        <!-- Timestamp (Last) -->
+                        <td class="px-6 py-4 text-right whitespace-nowrap text-slate-500 dark:text-slate-400 font-mono text-xs">
+                            {{ formatDateTime(row.created_at) }}
                         </td>
                     </tr>
                     <tr v-if="!data || data.length === 0">
@@ -71,4 +85,18 @@ defineEmits(["select"]);
 const badgeClass = actionTypeClass;
 const actionLabel = actionTypeLabel;
 const moduleBadge = moduleBadgeClass;
+
+const actionIcon = (type) => {
+    const t = Number(type);
+    if (t === 0) return 'mdi mdi-plus-circle-outline';
+    if (t === 1) return 'mdi mdi-pencil-outline';
+    if (t === 2) return 'mdi mdi-delete-outline';
+    return 'mdi mdi-information-outline';
+};
+
+const getInitials = (name) => {
+    if (!name) return "SYS";
+    const parts = name.split(" ");
+    return parts.map(p => p[0]).slice(0, 2).join("").toUpperCase();
+};
 </script>

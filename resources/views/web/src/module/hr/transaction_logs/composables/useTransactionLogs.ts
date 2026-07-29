@@ -1,37 +1,92 @@
-import type { TransactionLogsItem, TransactionLogsFilters } from '../types/types.transaction_logs';
-import { getCurrentInstance, inject, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { ref, watch, onMounted, onUnmounted } from "vue";
 import { format } from "date-fns";
+import { useRouter } from "vue-router";
 import { useTransactionLogsApi } from "../api/transaction_logs.api";
+import { debounce } from "@/src/utils/debounce";
+import { formatAuditDateTime } from "../utils/transaction_logs.utils";
 
 export function useTransactionLogs() {
     const router = useRouter();
-    const printContent = inject<any>("printContent");
-    const { proxy } = getCurrentInstance() as any;
     const api = useTransactionLogsApi();
 
-    const isLoading = ref<boolean>(false);
-    const translog = ref<Record<string, any>>({ data: [] });
-    const stats = ref({
+    const isLoading = ref(true);
+    const translog = ref<any>({
+        current_page: 1,
+        data: [],
+        from: 0,
+        to: 0,
+        total: 0,
+        last_page: 1,
+    });
+
+    const stats = ref<any>({
         total_today: 0,
         total_inserts: 0,
         total_updates: 0,
         total_deletes: 0,
+        total_audits: 0,
     });
-    const modules = ref<any[]>([]);
 
-    const isListView = ref<boolean>(true);
+    const modules = ref<string[]>([]);
+    const isListView = ref(true);
     const entriesPerPage = ref("10");
     const actionTypeFilter = ref("");
     const moduleFilter = ref("");
     const sortOrder = ref("desc");
     const searchQuery = ref("");
-    const activeLog = ref<TransactionLogsItem | null>(null);
-    const isDetailOpen = ref<boolean>(false);
+    const dateFrom = ref("");
+    const dateTo = ref("");
 
-    watch([actionTypeFilter, moduleFilter, sortOrder], () => {
+    const activeLog = ref<any>(null);
+    const isDetailOpen = ref(false);
+
+    async function fetchTransactionLogs(page = 1) {
+        isLoading.value = true;
+        const params = {
+            page: page,
+            entries: entriesPerPage.value,
+            action_type: actionTypeFilter.value,
+            module: moduleFilter.value,
+            sort: sortOrder.value,
+            search: searchQuery.value,
+            datefrom: dateFrom.value,
+            dateto: dateTo.value,
+        };
+
+        try {
+            const response = await api.getTransactionLogs(params);
+            const data = response.translog;
+
+            translog.value = data;
+            stats.value = response.stats || {
+                total_today: 0,
+                total_inserts: 0,
+                total_updates: 0,
+                total_deletes: 0,
+                total_audits: 0,
+            };
+            modules.value = response.modules || [];
+        } catch (error) {
+            console.error("Failed to load transaction logs:", error);
+        } finally {
+            isLoading.value = false;
+        }
+    }
+
+    const debouncedFetch = debounce(() => {
         fetchTransactionLogs(1);
+    }, 300);
+
+    watch([searchQuery], () => {
+        debouncedFetch();
     });
+
+    watch(
+        [actionTypeFilter, moduleFilter, sortOrder, entriesPerPage, dateFrom, dateTo],
+        () => {
+            fetchTransactionLogs(1);
+        }
+    );
 
     function goBack() {
         router.back();
@@ -43,77 +98,21 @@ export function useTransactionLogs() {
     }
 
     function exportLogs() {
-        proxy.$exportTable("printTable", "HR Transaction Logs Audit.xlsx", "translogs");
+        window.print();
     }
 
-    async function fetchTransactionLogs(page = 1) {
-        isLoading.value = true;
-        const params = {
-            page,
-            entries: entriesPerPage.value,
-            action_type: actionTypeFilter.value,
-            module: moduleFilter.value,
-            sort: sortOrder.value,
-            search: searchQuery.value,
-        };
-
-        try {
-            const response = await api.getTransactionLogs(params);
-            const data = response.translog;
-            
-            if (data && data.data) {
-                data.data = data.data.map((item: any) => {
-                    const oldval = item.oldvalue || {};
-                    const newval = item.newvalue || {};
-                    
-                    if (Object.keys(oldval).length === 0) {
-                        item.displayvalue = Object.keys(newval).map((key) => {
-                            return {
-                                key: key,
-                                new: newval[key]
-                            };
-                        });
-                    } else {
-                        item.displayvalue = Object.keys(oldval).map((key) => {
-                            if (oldval[key] !== newval[key]) {
-                                return {
-                                    key: key,
-                                    old: oldval[key],
-                                    new: newval[key]
-                                };
-                            }
-                        }).filter(Boolean);
-                    }
-                    return item;
-                });
-            }
-
-            translog.value = data;
-            stats.value = response.stats || {
-                total_today: 0,
-                total_inserts: 0,
-                total_updates: 0,
-                total_deletes: 0,
-            };
-            modules.value = response.modules || [];
-        } catch (error) {
-            console.error("Failed to load transaction logs:", error);
-        } finally {
-            isLoading.value = false;
-        }
+    function changePage(page: number) {
+        fetchTransactionLogs(page);
     }
 
-    async function changePage(page: number) {
-        await fetchTransactionLogs(page);
-    }
-
-    async function handleFilterUpdate(type: string, val: string) {
-        if (type === "search") searchQuery.value = val;
-        if (type === "entries") entriesPerPage.value = val;
-        if (type === "action_type") actionTypeFilter.value = val;
-        if (type === "module") moduleFilter.value = val;
-        if (type === "sort") sortOrder.value = val;
-        await fetchTransactionLogs(1);
+    function handleFilterUpdate(type: string, value: any) {
+        if (type === "search") searchQuery.value = value;
+        if (type === "module") moduleFilter.value = value;
+        if (type === "actionType") actionTypeFilter.value = value;
+        if (type === "sort") sortOrder.value = value;
+        if (type === "entries") entriesPerPage.value = value;
+        if (type === "dateFrom") dateFrom.value = value;
+        if (type === "dateTo") dateTo.value = value;
     }
 
     function showDetails(log: any) {
@@ -127,15 +126,15 @@ export function useTransactionLogs() {
     }
 
     function printDetails() {
-        printContent("printDetails");
+        window.print();
     }
 
     function printTable() {
-        printContent("printTable");
+        window.print();
     }
 
     function highlightMatch(text: string) {
-        const search = searchQuery.value;
+        const search = searchQuery.value.trim();
         if (!search) return text;
 
         const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
@@ -148,9 +147,9 @@ export function useTransactionLogs() {
         );
     }
 
-    function formatDateTime(value: any, pattern = "MMM d, yyyy h:mm a") {
+    function formatDateTime(value: any) {
         if (!value) return "N/A";
-        return format(new Date(value), pattern);
+        return formatAuditDateTime(value);
     }
 
     onMounted(() => {
@@ -160,6 +159,10 @@ export function useTransactionLogs() {
         if (saved !== null) {
             isListView.value = saved === "true";
         }
+    });
+
+    onUnmounted(() => {
+        debouncedFetch.cancel();
     });
 
     return {
@@ -173,6 +176,8 @@ export function useTransactionLogs() {
         moduleFilter,
         sortOrder,
         searchQuery,
+        dateFrom,
+        dateTo,
         activeLog,
         isDetailOpen,
         goBack,

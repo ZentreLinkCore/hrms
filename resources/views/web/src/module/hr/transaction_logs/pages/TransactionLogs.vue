@@ -12,6 +12,7 @@
                 <!-- Redesigned Toolbar -->
                 <TransactionLogToolbar v-model:search-query="searchQuery" :module-filter="moduleFilter"
                     :action-type-filter="actionTypeFilter" :sort-order="sortOrder" :entries-per-page="entriesPerPage"
+                    :date-from="dateFrom" :date-to="dateTo"
                     :is-list-view="isListView" :modules="modules" @filter="handleFilterUpdate"
                     @search="(q) => handleFilterUpdate('search', q)" @toggle-view="toggleView" @print="printTable"
                     @export="exportLogs" />
@@ -45,11 +46,10 @@
             </div>
         </main>
 
-        <!-- Slide-out Details Panel (Replaces old Bootstrap Modal) -->
-        <TransactionLogDetailPanel :show="isDetailOpen" :log="activeLog" :format-date-time="formatDateTime"
-            @close="closeDetails" @print="printDetails" />
+        <!-- Unified Action Details Modal -->
+        <TransactionLogDetailModal :show="isDetailOpen" :log="activeLog" @close="closeDetails" />
 
-        <!-- Print-only Hidden Layout (For printing or exporting to PDF) -->
+        <!-- Print-only Hidden Layout -->
         <div id="printTable" class="print-only">
             <div
                 style="font-family: Arial, sans-serif; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
@@ -85,66 +85,6 @@
                 </tbody>
             </table>
         </div>
-
-        <div id="printDetails" class="print-only" v-if="activeLog">
-            <div
-                style="font-family: Arial, sans-serif; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
-                <h2 style="text-align: center; margin: 0; font-size: 18px; font-weight: bold;">Transaction Log Audit
-                    Details</h2>
-                <p style="text-align: center; margin: 5px 0 0 0; font-size: 11px; color: #555;">Log ID: #{{ activeLog.id
-                    }}</p>
-            </div>
-            <table style="width: 100%; font-family: Arial, sans-serif; font-size: 12px; margin-bottom: 20px;">
-                <tr>
-                    <td style="width: 30%; font-weight: bold; padding: 6px 0;">Performed By:</td>
-                    <td style="padding: 6px 0;">{{ activeLog.createdby || 'System' }}</td>
-                </tr>
-                <tr>
-                    <td style="font-weight: bold; padding: 6px 0;">Timestamp:</td>
-                    <td style="padding: 6px 0; font-family: monospace;">{{ formatDateTime(activeLog.created_at) }}</td>
-                </tr>
-                <tr>
-                    <td style="font-weight: bold; padding: 6px 0;">Module:</td>
-                    <td style="padding: 6px 0;">{{ activeLog.module || 'System' }}</td>
-                </tr>
-                <tr>
-                    <td style="font-weight: bold; padding: 6px 0;">Action Type:</td>
-                    <td style="padding: 6px 0; font-weight: bold;">{{ activeLog.action_type === 0 ? 'Insert' :
-                        activeLog.action_type === 1 ? 'Update' : 'Delete' }}</td>
-                </tr>
-                <tr>
-                    <td style="font-weight: bold; padding: 6px 0;">Network Info:</td>
-                    <td style="padding: 6px 0; font-family: monospace;">IP: {{ activeLog.ip_address || '—' }}</td>
-                </tr>
-                <tr>
-                    <td style="font-weight: bold; padding: 6px 0; vertical-align: top;">Description:</td>
-                    <td style="padding: 6px 0;" v-html="activeLog.action"></td>
-                </tr>
-            </table>
-
-            <h3
-                style="font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px;">
-                Field Value Changes</h3>
-            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px;">
-                <thead>
-                    <tr style="background-color: #f2f2f2; border-bottom: 2px solid #ddd;">
-                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd; width: 30%;">Field Key</th>
-                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">Old / Current Value</th>
-                        <th style="padding: 8px; text-align: left; border: 1px solid #ddd;">New Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="val in activeLog.displayvalue" :key="val.key" style="border-bottom: 1px solid #ddd;">
-                        <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">{{ val.key }}</td>
-                        <td
-                            style="padding: 8px; border: 1px solid #ddd; color: #a30000; text-decoration: line-through;">
-                            {{ val.old ?? '—' }}</td>
-                        <td style="padding: 8px; border: 1px solid #ddd; color: #006600; font-weight: bold;">{{ val.new
-                            ?? '—' }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
     </div>
 </template>
 
@@ -156,7 +96,7 @@ import TransactionLogHeader from "../components/TransactionLogHeader.vue";
 import TransactionLogToolbar from "../components/TransactionLogToolbar.vue";
 import TransactionLogTableView from "../components/TransactionLogTableView.vue";
 import TransactionLogGridView from "../components/TransactionLogGridView.vue";
-import TransactionLogDetailPanel from "../components/TransactionLogDetailPanel.vue";
+import TransactionLogDetailModal from "@/src/components/TransactionLogDetailModal.vue";
 import { useTransactionLogs } from "../composables/useTransactionLogs";
 
 const {
@@ -170,6 +110,8 @@ const {
     moduleFilter,
     sortOrder,
     searchQuery,
+    dateFrom,
+    dateTo,
     activeLog,
     isDetailOpen,
     goBack,
