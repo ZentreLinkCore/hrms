@@ -10,7 +10,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Handlers\HandleGlobal;
+use App\Queries\Payroll\GetPayGroupQuery;
 use Illuminate\Support\Facades\Validator;
+use Exception;
 
 class PayGroupController extends Controller
 {
@@ -23,46 +25,12 @@ class PayGroupController extends Controller
     }
 
     public function index(Request $request) {
-        $group = $request->input(key: 'group');
-        $period = $request->input(key: 'period');
-        $status = $request->input(key: 'status');
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['id','code', 'group', 'period', 'flags'];
-        
-        $query = DB::table('paygroup')
-                ->select($selectedColumns)
-                ->orderBy('id');
-        
-        if (isset($status)) {
-            // gamit para filtering
-            $query->where('flags', '=', $status);
-        }else{
-            // default
-            $query->where('flags', '=', 1);
+        try {
+            $data = GetPayGroupQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
         }
-
-        if (isset($group)) {
-            $query->where('id', '=', $group);
-        }
-        if (isset($period)) {
-            $query->where('period', 'like', "%$period%");
-        }
-        
-        $paygrp = $query->paginate($entries);
-
-        $filter['pay_grp'] = HandleGlobal::getFilterPayGroup();
-
-        foreach ($paygrp as $paygroup) {
-            $paygroup->statname = $paygroup->flags == 1 ? 'Active' : 'Disable';
-        }
-
-        return response()->json([
-            'list' => $paygrp->total(),
-            'paygroup' => $paygrp,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
-        ]);
     }
 
     private function validatePayGroup(Request $request, $id = null){
@@ -80,7 +48,7 @@ class PayGroupController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()
+                'message' => $validator->errors()->first()
             ]);
         }
 
@@ -88,23 +56,24 @@ class PayGroupController extends Controller
             'code' => $request->input('code'),
             'group' => $request->input('group'),
             'period' => $request->input('period'),
-            'status' => 1,
+            'flags' => $request->input('status', 1),
         ]);
         
-        $payGroupID = $newPayGroup->id;
+        $newPayGroup->statname = $newPayGroup->flags == 1 ? 'Active' : 'Disable';
 
-        $newpaygroup = PayGroup::find($payGroupID);
-
-        HandleGlobal::insertTransLog('Payroll Access',
-        'Added pay group.', '',
-      'Code: ' . $request->input('code') . '| Group: ' .  $request->input('group') . '| Period: ' . $request->input('period'),
-        $this->createdBy, $this->ipAddress
+        HandleGlobal::insertTransLog(
+            'Payroll Access',
+            'Added pay group.',
+            '',
+            'Code: ' . $request->input('code') . '| Group: ' . $request->input('group') . '| Period: ' . $request->input('period'),
+            $this->createdBy,
+            $this->ipAddress
         );
 
         return response()->json([
             'success' => true,
             'message' => 'Pay group added successfully.',
-            'paygroup' => $newpaygroup,
+            'paygroup' => $newPayGroup,
         ], 201);
     }
 
@@ -114,7 +83,7 @@ class PayGroupController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()
+                'message' => $validator->errors()->first()
             ]);
         }
 
@@ -155,11 +124,12 @@ class PayGroupController extends Controller
         }
 
         $updated = $payGroup->update([
-                'code' => $request->code,
-                'group' => $request->group,
-                'flags' => $request->status,
-                'updated_at' => now()
-            ]);
+            'code' => $request->code,
+            'group' => $request->group,
+            'period' => $request->period,
+            'flags' => $request->status ?? $payGroup->flags,
+            'updated_at' => now()
+        ]);
 
         return response()->json([
             'success' => $updated ? true : false,
@@ -179,9 +149,13 @@ class PayGroupController extends Controller
             ]);
         }
 
-        HandleGlobal::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog(
+            'Payroll Access',
             'The Pay Group "' . $payGroup->group . '" Deleted.',
-            '', '', $this->createdBy, $this->ipAddress
+            '',
+            '',
+            $this->createdBy,
+            $this->ipAddress
         );
 
         return response()->json([
@@ -257,7 +231,7 @@ class PayGroupController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pay group successfully imported.']
-        );
+            'message' => 'Pay group successfully imported.'
+        ]);
     }
 }

@@ -47,4 +47,11 @@ return [
         ['id' => 4, 'text' => 'Equity'],
         ['id' => 5, 'text' => 'Revenue'],
     ],
+    'processing_period' => [
+        ['id' => 1, 'text' => 'Semi-Monthly'],
+        ['id' => 2, 'text' => 'Monthly'],
+        ['id' => 3, 'text' => 'Weekly'],
+        ['id' => 4, 'text' => 'Bi-Weekly'],
+        ['id' => 5, 'text' => 'Daily'],
+    ],
 ];
