@@ -37,10 +37,16 @@ class TransactionTypesController extends Controller
         $status = $request->input(key: 'status');
         $entries = $request->input('entries', 10);
 
-        $selectedColumns = ['tt.id','tt.code', 'tt.desc', 'tt.isdef', 'tt.idclass', 'tt.entrytype', 'tt.coaids', 'tt.status', 'ca.code as coa_code'];
-        
+        $selectedColumns = [
+            'tt.id', 'tt.code', 'tt.desc', 'tt.isdef', 'tt.idclass',
+            'tt.entrytype', 'tt.coaids', 'tt.status', 'tt.rate',
+            'ca.code as coa_code', 'ca.desc as coa_desc_raw',
+            'tc.code as class_code', 'tc.desc as class_desc_raw',
+        ];
+
         $query = DB::table('transactiontype as tt')
                 ->leftJoin('chartofaccounts as ca', 'tt.coaids', '=', 'ca.id')
+                ->leftJoin('transactionclass as tc', 'tt.idclass', '=', 'tc.id')
                 ->select($selectedColumns)
                 ->orderBy('tt.id');
         
@@ -66,16 +72,14 @@ class TransactionTypesController extends Controller
         $filter['ttype_code'] = HandleGlobal::getFilterTransTypesCode();
 
         foreach ($ttypes as $transtypes) {
-            if (isset($transtypes->idclass)) {
-                $values = array_column($filter['tclassdesc'], 'id');
-                $index = array_search($transtypes->idclass, $values);
-                $transtypes->tclassdesc = $filter['tclassdesc'][$index]['text'];
-            }
-            if (isset($transtypes->coaids)) {
-                $values = array_column($filter['coa_desc'], 'id');
-                $index = array_search($transtypes->coaids, $values);
-                $transtypes->coa_desc = $filter['coa_desc'][$index]['text'];
-            }
+            // class human-readable fields (use joined columns, falls back to filter array)
+            $transtypes->classname = $transtypes->class_desc_raw ?? null;
+            $transtypes->classcode = $transtypes->class_code     ?? null;
+
+            // COA human-readable fields
+            $transtypes->coaname = $transtypes->coa_desc_raw ?? null;
+            $transtypes->coacode = $transtypes->coa_code     ?? null;
+
             if (isset($transtypes->entrytype)) {
                 $entryTypes = array_map('trim', explode(',', $transtypes->entrytype));
             
@@ -184,42 +188,51 @@ class TransactionTypesController extends Controller
         $entrytype = is_array($request->input('entrytype')) ? implode(',', $request->input('entrytype')) : $request->input('entrytype');
 
         $coaOld = ChartOfAccount::find($transactionType->coaids)?->desc;
-        $coaNew = ChartOfAccount::find($request->coa)?->desc;
+        $coaNew = ChartOfAccount::find($request->input('coa'))?->desc;
 
         $tclassOld = TransactionClass::find($transactionType->idclass)?->desc;
-        $tclassNew = TransactionClass::find($request->tclass)?->desc;
+        $tclassNew = TransactionClass::find($request->input('tclass'))?->desc;
+
+        $newStatus  = (int) $request->input('status', 1);
+        $newDesc    = $request->input('ttype_desc');
+        $newCode    = $request->input('code');
 
         $fieldsToCheck = [
             'code' => [
                 'current' => $transactionType->code,
-                'new' => $request->code,
-                'action' => "Update transaction type code for \"{$request->ttype_desc}.\""
+                'new'     => $newCode,
+                'action'  => "Update transaction type code for \"{$newDesc}.\"",
             ],
             'ttype_desc' => [
                 'current' => $transactionType->desc,
-                'new' => $request->ttype_desc,
-                'action' => "Update transaction type description for \"{$request->ttype_desc}.\""
+                'new'     => $newDesc,
+                'action'  => "Update transaction type description for \"{$newDesc}.\"",
             ],
             'coa' => [
                 'current' => $coaOld,
-                'new' => $coaNew,
-                'action' => "Update chart of account for \"{$request->ttype_desc}\" from transaction type."
+                'new'     => $coaNew,
+                'action'  => "Update chart of account for \"{$newDesc}\" from transaction type.",
             ],
             'tclass' => [
                 'current' => $tclassOld,
-                'new' => $tclassNew,
-                'action' => "Update transaction class for \"{$request->ttype_desc}\" from transaction type."
+                'new'     => $tclassNew,
+                'action'  => "Update transaction class for \"{$newDesc}\" from transaction type.",
             ],
             'entrytype' => [
                 'current' => $entryTypeOldString,
-                'new' => $entryTypeString,
-                'action' => "Update transaction type entry type for \"{$request->ttype_desc}.\""
+                'new'     => $entryTypeString,
+                'action'  => "Update transaction type entry type for \"{$newDesc}.\"",
             ],
             'status' => [
                 'current' => $transactionType->status == 1 ? 'Active' : 'Disable',
-                'new' => $request->status == 1 ? 'Active' : 'Disable',
-                'action' => "Update transaction type status for \"{$request->ttype_desc}.\""
-            ]
+                'new'     => $newStatus == 1 ? 'Active' : 'Disable',
+                'action'  => "Update transaction type status for \"{$newDesc}.\"",
+            ],
+            'isdef' => [
+                'current' => $transactionType->isdef == 1 ? 'Default' : 'Optional',
+                'new'     => (int) $request->input('isdef', 0) == 1 ? 'Default' : 'Optional',
+                'action'  => "Update default payroll setting for \"{$newDesc}.\"",
+            ],
         ];
 
         foreach ($fieldsToCheck as $field => $details) {
@@ -236,13 +249,15 @@ class TransactionTypesController extends Controller
         }
 
         $updated = $transactionType->update([
-            'code'       => $request->code,
-            'desc'       => $request->ttype_desc,
-            'coaids'     => $request->coa,
-            'idclass'    => $request->tclass,
+            'code'       => $request->input('code'),
+            'desc'       => $request->input('ttype_desc'),
+            'coaids'     => $request->input('coa'),
+            'idclass'    => $request->input('tclass'),
             'entrytype'  => $entrytype,
-            'status'     => $request->status,
-            'updated_at' => now()
+            'rate'       => $request->input('rate', 0),
+            'isdef'      => (int) $request->input('isdef', 0),
+            'status'     => $request->input('status', 1),
+            'updated_at' => now(),
         ]);
 
         return response()->json([

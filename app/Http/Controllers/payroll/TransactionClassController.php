@@ -183,7 +183,7 @@ class TransactionClassController extends Controller
             'desc' => $request->tclass_desc,
             'istax' => $request->istax,
             'transtype' => $request->transtype,
-            'status' => $request->status,
+            'status' => ($request->has('status') && $request->status !== null) ? $request->status : $transactionClass->status,
             'updated_at' => now()
         ]);
 

@@ -417,17 +417,18 @@ class HandleGlobal extends Handler
     }
 
     // Insert Translogs
-    public static function insertTransLog($module, $action, $oldvalue, $newvalue, $createdBy, $ipAddress) {
+    public static function insertTransLog($module, $action, $oldvalue = null, $newvalue = null, $createdBy = null, $ipAddress = null, $actionType = 1) {
         DB::table('translog')->insert([
-            'date' => Carbon::now()->toDateString(),
-            'time' => Carbon::now()->toTimeString(),
             'module' => $module,
             'action' => $action,
-            'oldvalue' => $oldvalue,
-            'newvalue' => $newvalue,
-            'createdby' => $createdBy,
-            'ip_address' => $ipAddress,
+            'action_type' => $actionType,
+            'oldvalue' => ($oldvalue !== null && $oldvalue !== '') ? json_encode($oldvalue) : null,
+            'newvalue' => ($newvalue !== null && $newvalue !== '') ? json_encode($newvalue) : null,
+            'createdby' => $createdBy ?? 0,
+            'ip_address' => $ipAddress ?? '127.0.0.1',
             'mac_address' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
     
