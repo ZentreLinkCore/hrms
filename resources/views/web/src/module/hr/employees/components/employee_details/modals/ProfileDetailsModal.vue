@@ -421,6 +421,7 @@
                             <v-date-picker v-model:value="editForm.pag_ibig_date" format="YYYY-MM-DD" valueType="format" placeholder="Select Pag-IBIG Date" style="width: 100% !important;" class="v-datepicker" :inputClass="'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all'" />
                         </div>
                     </div>
+
                 </div>
             </div>
 

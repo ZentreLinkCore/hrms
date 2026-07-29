@@ -207,6 +207,20 @@ class HandleAccountDetails extends Handler
             AccountJob::where('idacct', $req['id'])->update($updateData);
         }
 
+        $acctUpdate = [];
+        if (array_key_exists('bankid', $req)) {
+            $acctUpdate['bankid'] = $req['bankid'];
+        }
+        if (array_key_exists('bank_acc_no', $req)) {
+            $acctUpdate['bank_account'] = $req['bank_acc_no'];
+        } elseif (array_key_exists('bank_account', $req)) {
+            $acctUpdate['bank_account'] = $req['bank_account'];
+        }
+
+        if (!empty($acctUpdate)) {
+            Account::where('id', $req['id'])->update($acctUpdate);
+        }
+
         return ['status' => 200, 'message' => 'Payroll configuration updated successfully.'];
     }
 

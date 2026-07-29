@@ -10,7 +10,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Handlers\HandleGlobal;
+use App\Queries\Payroll\GetBankListQuery;
 use Illuminate\Support\Facades\Validator;
+use Exception;
 
 class BankSetupController extends Controller
 {
@@ -23,46 +25,12 @@ class BankSetupController extends Controller
     }
 
     public function index(Request $request) {
-        $bank = $request->input(key: 'bank');
-        $acronym = $request->input(key: 'acronym');
-        $status = $request->input(key: 'status');
-        $entries = $request->input('entries', 10);
-
-        $selectedColumns = ['id','acronym', 'bank','status'];
-        
-        $query = DB::table('banklist')
-                ->select($selectedColumns)
-                ->orderBy('id');
-        
-        if (isset($status)) {
-            // gamit para filtering
-            $query->where('status', '=', $status);
-        }else{
-            // default
-            $query->where('status', '=', 1);
+        try {
+            $data = GetBankListQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
         }
-
-        if (isset($bank)) {
-            $query->where('bank', 'like', "%$bank%");
-        }
-        if (isset($acronym)) {
-            $query->where('id', '=', $acronym);
-        }
-        
-        $blist = $query->paginate($entries);
-
-        $filter['flr_bnklist'] = HandleGlobal::getFilterBankList();
-
-        foreach ($blist as $banklist) {
-            $banklist->statname = $banklist->status == 1 ? 'Active' : 'Disable';
-        }
-
-        return response()->json([
-            'list' => $blist->total(),
-            'banklist' => $blist,
-            'filter' => $filter,
-            'column' => count($selectedColumns)
-        ]);
     }
 
     private function validateBankList(Request $request, $id = null){
@@ -80,31 +48,31 @@ class BankSetupController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()
+                'message' => $validator->errors()->first()
             ]);
         }
 
         $newBankSetup = BankSetup::create([
             'acronym' => $request->input('acronym'),
             'bank' => $request->input('bank'),
-            'status' => 1,
+            'status' => $request->input('status', 1),
         ]);
         
-        $bankListID = $newBankSetup->id;
+        $newBankSetup->statname = $newBankSetup->status == 1 ? 'Active' : 'Disable';
 
-        $newbanksetup = BankSetup::find($bankListID);
-
-        HandleGlobal::insertTransLog('Payroll Access',
-        'Added bank list.', '',
-      'Acronym: ' . $request->input('acronym') . '| Bank: ' .  $request->input('bank'),
-    $this->createdBy,
-    $this->ipAddress
+        HandleGlobal::insertTransLog(
+            'Payroll Access',
+            'Added bank list.',
+            '',
+            'Acronym: ' . $request->input('acronym') . '| Bank: ' . $request->input('bank'),
+            $this->createdBy,
+            $this->ipAddress
         );
 
         return response()->json([
             'success' => true,
             'message' => 'Bank list added successfully.',
-            'banklist' => $newbanksetup,
+            'banklist' => $newBankSetup,
         ], 201);
     }
 
@@ -114,7 +82,7 @@ class BankSetupController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()
+                'message' => $validator->errors()->first()
             ]);
         }
 
@@ -152,7 +120,7 @@ class BankSetupController extends Controller
         $updated = $bankList->update([
             'acronym' => $request->acronym,
             'bank' => $request->bank,
-            'status' => $request->status,
+            'status' => $request->status ?? $bankList->status,
             'updated_at' => now()
         ]);
 
@@ -174,9 +142,13 @@ class BankSetupController extends Controller
             ]);
         }
 
-        HandleGlobal::insertTransLog('Payroll Access',
+        HandleGlobal::insertTransLog(
+            'Payroll Access',
             'The Bank "' . $bankList->bank . '" Deleted.',
-            '', '', $this->createdBy, $this->ipAddress
+            '',
+            '',
+            $this->createdBy,
+            $this->ipAddress
         );
 
         return response()->json([
@@ -251,7 +223,7 @@ class BankSetupController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Bank successfully imported.']
-        );
+            'message' => 'Bank successfully imported.'
+        ]);
     }
 }

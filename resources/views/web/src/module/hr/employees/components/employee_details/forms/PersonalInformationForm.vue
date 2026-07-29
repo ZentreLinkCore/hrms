@@ -379,27 +379,7 @@
                             :inputClass="'form-control inline-bottom'"
                         />
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label" for="bank">Bank</label>
-                        <select class="form-select inline-bottom" id="weight" v-model="editEmployeeDetails.bankid" @change="clearError('bankid')">
-                            <option selected value="">Select Bank Type</option>
-                            <option value="1">Security Bank</option>
-                            <option value="2">BDO</option>
-                        </select>
-                        <span v-if="error.bankid" class="text-danger">{{ error.bankid }}</span>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label" for="bank-account-no">Bank Account No</label>
-                        <InputMask
-                            v-model="editEmployeeDetails.bank_acc_no"
-                            id="bank-account-no"
-                            mask="9999-9999-99" 
-                            placeholder="1234-1234-12" 
-                            :class="'form-control inline-bottom'"
-                            @complete="clearError('bank_acc_no')"
-                        />
-                        <span v-if="error.bank_acc_no" class="text-danger">{{ error.bank_acc_no }}</span>
-                    </div>
+
                     <div class="col-md-4 mb-3">
                         <label class="form-label" for="prc-license">PRC License</label>
                         <InputMask

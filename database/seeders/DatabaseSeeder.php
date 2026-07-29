@@ -34,6 +34,7 @@ use Database\Seeders\Leaves\Leaves;
 use Database\Seeders\Licences\LicensesSeeder;
 use Database\Seeders\PayGroup\PayGroup;
 use Database\Seeders\Payroll\AnnualPeriod;
+use Database\Seeders\Payroll\BankSeeder;
 use Database\Seeders\Payroll\Period;
 use Database\Seeders\Position\Position;
 use Database\Seeders\Preferences\PreferencesSeeder;
@@ -97,7 +98,8 @@ class DatabaseSeeder extends Seeder
             AttendanceResolutionSeeder::class,
             ShiftExtraColumnsSeeder::class,
             LeavesExtraColumnsSeeder::class,
-            NsdTableSeeder::class
+            NsdTableSeeder::class,
+            BankSeeder::class
         ]);
     }
 }

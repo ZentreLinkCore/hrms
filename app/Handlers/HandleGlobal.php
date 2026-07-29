@@ -405,10 +405,15 @@ class HandleGlobal extends Handler
         $filterBankSetup = [];
         if(!empty($banklist)){
             foreach($banklist as $blist){
+                $label = !empty($blist->bank) && !empty($blist->acronym)
+                    ? "{$blist->bank} ({$blist->acronym})"
+                    : (!empty($blist->bank) ? $blist->bank : $blist->acronym);
+
                 $filterBankSetup[] = array(
-                    'id' => $blist->id,
-                    'text' => $blist->acronym,
-                    'name' => $blist->bank
+                    'id'      => $blist->id,
+                    'text'    => $label,
+                    'acronym' => $blist->acronym,
+                    'name'    => $blist->bank
                 );
             }
         }

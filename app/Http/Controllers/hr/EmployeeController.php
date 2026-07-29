@@ -84,7 +84,7 @@ class EmployeeController extends Controller
         $leaves        = HandleGlobal::getLeavesType();
         $laborTypes = config('const.labor_type');
         $shiftTypes = config('const.shift_type');
-        $bankTypes = config('const.bank_type');
+        $bankTypes = HandleGlobal::getFilterBankList();
         $paytypes = config('const.paytype');
         $govtypes = config('const.govtype');
         $allowance_method = config('const.allowance_method');
@@ -263,6 +263,7 @@ class EmployeeController extends Controller
             'acctype' => $acctype,
             'paygrp' => $paygrp,
             'banktypes' => $bankTypes,
+            'banklist' => $bankTypes,
             'paytypes' => $paytypes,
             'govtypes' => $govtypes,
             'allowances'             => $allowances,

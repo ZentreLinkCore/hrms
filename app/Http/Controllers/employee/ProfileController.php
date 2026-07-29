@@ -67,7 +67,7 @@ class ProfileController extends Controller
             $user->nationalityname = $this->getTextById(HandleGlobal::getFilterNationality(), $user->nationality);
             $user->paygroupname = $this->getTextById(HandleGlobal::getFilterPayGroup(), $user->idpaygrp);
             $user->laborname = $this->getTextById(config('const.labor_type'), $user->laborid);
-            $user->shifttypename = $this->getTextById(config('const.bank_type'), $user->wshifttype_id);
+            $user->shifttypename = $this->getTextById(config('const.shift_type'), $user->wshifttype_id);
         }
 
         $types = [

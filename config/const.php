@@ -11,16 +11,6 @@ return [
         ['id' => 1, 'text' => 'Admin'],
         ['id' => 2, 'text' => 'Operation'],
     ],
-    'bank_type' => [
-        ['id' => 1, 'text' => 'Security Bank'],
-        ['id' => 2, 'text' => 'BDO Unibank'],
-        ['id' => 3, 'text' => 'Unionbank'],
-        ['id' => 4, 'text' => 'RCBC'],
-        ['id' => 5, 'text' => 'PNB'],
-        ['id' => 6, 'text' => 'Metrobank'],
-        ['id' => 7, 'text' => 'EastWest Bank'],
-        ['id' => 8, 'text' => 'Asia United Bank'],
-    ],
     'paytype' => [
         ['id' => 1, 'text' => 'Default'],
         ['id' => 2, 'text' => 'Custom'],

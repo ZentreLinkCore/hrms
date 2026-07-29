@@ -343,11 +343,18 @@
         <!-- Banking Information Footer -->
         <div
             class="bg-gradient-to-r from-slate-50 to-white dark:from-slate-700/30 dark:to-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-            <h3
-                class="text-sm font-bold text-slate-900 dark:text-white mb-4 uppercase tracking-widest flex items-center gap-2">
-                <i class="fa fa-credit-card text-cyan-500"></i>
-                Banking Information
-            </h3>
+            <div class="flex items-center justify-between mb-4">
+                <h3
+                    class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2">
+                    <i class="fa fa-credit-card text-cyan-500"></i>
+                    Banking Information
+                </h3>
+                <button v-if="isBankAccVisible" @click="isBankingInfoModalVisible = true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-cyan-600 bg-cyan-50 dark:bg-cyan-900/20 hover:bg-cyan-100 transition-all border border-cyan-100 dark:border-cyan-800/50 cursor-pointer">
+                    <i class="fa fa-pencil-alt"></i>
+                    Edit
+                </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div class="flex items-center gap-4">
                     <div
@@ -397,6 +404,8 @@
         @save="handlePreviousEmployerSave" @cancel="handlePreviousEmployerCancel" />
 
     <PayrollConfiguration v-model:show="isPayrollConfigModalVisible" :data="data" @success="$emit('success')" />
+
+    <BankingInformationModal v-model:show="isBankingInfoModalVisible" :data="data" @success="$emit('success')" />
 </template>
 
 <script setup>
@@ -407,6 +416,7 @@ import Allowance from '../modals/AllowanceModal.vue';
 import ManualProcessingSettings from '../modals/ManualProcessingSettingsModal.vue';
 import PreviousEmployer from '../modals/PreviousEmployerModal.vue';
 import PayrollConfiguration from '../modals/PayrollConfigurationModal.vue';
+import BankingInformationModal from '../modals/BankingInformationModal.vue';
 
 import { useEmployeesDetails } from '../../../composables/useEmployeesDetails';
 import { useEmployeesApi } from '../../../api/employees.api';
@@ -435,6 +445,7 @@ const showAllowanceModal = ref(false);
 const isManualCompModalVisible = ref(false);
 const isPreviousEmployerModalVisible = ref(false);
 const isPayrollConfigModalVisible = ref(false);
+const isBankingInfoModalVisible = ref(false);
 
 const showManualCompDropdown = ref(false);
 const manualCompDropdownRef = ref(null);
