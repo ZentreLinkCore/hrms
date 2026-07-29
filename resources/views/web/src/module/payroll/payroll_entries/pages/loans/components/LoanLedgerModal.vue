@@ -67,7 +67,11 @@
             v-for="row in schedule"
             :key="row.id"
             class="border-b border-slate-100 dark:border-slate-800/70 transition-colors"
-            :class="row.paid ? 'bg-emerald-50/40 dark:bg-emerald-900/5' : 'hover:bg-slate-50/60 dark:hover:bg-slate-700/10'"
+            :class="{
+              'bg-emerald-50/40 dark:bg-emerald-900/5': row.status_key === 'paid',
+              'bg-cyan-50/30 dark:bg-cyan-950/20': row.status_key === 'for_processing',
+              'hover:bg-slate-50/60 dark:hover:bg-slate-700/10': !row.status_key || row.status_key === 'pending',
+            }"
           >
             <td class="px-4 py-2.5 text-center font-black text-slate-400 dark:text-slate-600 font-mono text-[11px]">{{ row.seq }}</td>
             <td class="px-4 py-2.5 text-slate-600 dark:text-slate-400 font-semibold">{{ row.period_label ?? '—' }}</td>
@@ -78,12 +82,21 @@
             <td class="px-4 py-2.5 text-center">
               <span
                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wide"
-                :class="row.paid
-                  ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400'"
+                :class="{
+                  'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400': row.status_key === 'paid',
+                  'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 border border-cyan-300 dark:border-cyan-700/50': row.status_key === 'for_processing',
+                  'bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400': !row.status_key || row.status_key === 'pending',
+                }"
               >
-                <i :class="row.paid ? 'mdi mdi-check-circle' : 'mdi mdi-clock-outline'" class="text-xs"></i>
-                {{ row.paid ? 'Paid' : 'Pending' }}
+                <i
+                  :class="{
+                    'mdi mdi-check-circle text-emerald-500': row.status_key === 'paid',
+                    'mdi mdi-progress-clock text-cyan-500': row.status_key === 'for_processing',
+                    'mdi mdi-clock-outline text-slate-400': !row.status_key || row.status_key === 'pending',
+                  }"
+                  class="text-xs"
+                ></i>
+                {{ row.status_label ?? (row.paid ? 'Paid' : 'Pending') }}
               </span>
             </td>
           </tr>

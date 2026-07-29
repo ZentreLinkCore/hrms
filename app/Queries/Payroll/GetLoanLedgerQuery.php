@@ -56,12 +56,25 @@ class GetLoanLedgerQuery extends Query
         $schedule = $scheduleRows->map(function ($row) use (&$runningBalance, &$loan) {
             $runningBalance -= (float)$row->due_amount;
 
-            // Resolve period label
+            // Resolve period label and fine-grained amortization status
             $periodLabel = '—';
+            $statusLabel = 'Pending';
+            $statusKey   = 'pending';
+
             if ($row->idpayperiod) {
                 $period = PayPeriod::find($row->idpayperiod);
                 if ($period) {
                     $periodLabel = "{$period->period_start} to {$period->period_end}";
+                    if ($period->pay_process_status == 1 && (int)$row->paid === 1) {
+                        $statusLabel = 'Paid';
+                        $statusKey   = 'paid';
+                    } else {
+                        $statusLabel = 'For Processing';
+                        $statusKey   = 'for_processing';
+                    }
+                } else {
+                    $statusLabel = (int)$row->paid === 1 ? 'Paid' : 'For Processing';
+                    $statusKey   = (int)$row->paid === 1 ? 'paid' : 'for_processing';
                 }
             }
 
@@ -71,9 +84,11 @@ class GetLoanLedgerQuery extends Query
                 'seq'             => $row->seq,
                 'idpayperiod'     => $row->idpayperiod,
                 'due_amount'      => (float)$row->due_amount,
-                'paid'            => $row->paid,
+                'paid'            => (int)$row->paid === 1 ? 1 : 0,
                 'idpayrollentry'  => $row->idpayrollentry,
                 'period_label'    => $periodLabel,
+                'status_label'    => $statusLabel,
+                'status_key'      => $statusKey,
                 'running_balance' => round($runningBalance, 2),
             ];
         })->values()->toArray();

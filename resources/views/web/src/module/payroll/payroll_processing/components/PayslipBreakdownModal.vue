@@ -201,10 +201,10 @@
 
             <div class="h-px bg-slate-100 dark:bg-slate-700/60 my-1"></div>
 
-            <!-- Other Deductions -->
-            <div class="flex justify-between items-center py-0.5">
+            <!-- Other Deductions / Loans -->
+            <div v-if="!hasItemizedLoanDeductions && (employee.loans || 0) > 0" class="flex justify-between items-center py-0.5">
               <span class="text-slate-450 font-medium">Loan Amortizations</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.loans || 0) }}</span>
+              <span class="font-mono font-bold text-rose-500">-{{ formatCurrency(employee.loans) }}</span>
             </div>
             <!-- Other Deductions / Dynamic Transaction Type Deductions -->
             <template v-if="deductionSpecialItems.length">
@@ -310,6 +310,13 @@ const retroBreakdown = computed(() => parsedBreakdown.value?.retro_breakdown || 
 const specialItems = computed(() => parsedBreakdown.value?.special_items || []);
 const earningSpecialItems = computed(() => specialItems.value.filter(i => (i.kind || 'earning') === 'earning'));
 const deductionSpecialItems = computed(() => specialItems.value.filter(i => i.kind === 'deduction'));
+
+const hasItemizedLoanDeductions = computed(() => {
+  return deductionSpecialItems.value.some(i => {
+    const name = String(i.transtype_name || i.description || '').toUpperCase();
+    return i.source === 'loan' || name.startsWith('LOAN-') || name.includes('LOAN');
+  });
+});
 
 // Subtract special item earnings from total adjustments to isolate late-approved timesheet adjustments
 const netAdjustments = computed(() => {

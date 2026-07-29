@@ -266,7 +266,7 @@ const selectedValues = computed(() => {
 // Get selected option (single mode) - for icon/image display
 const selectedOption = computed(() => {
     if (props.multiple) return null;
-    return normalizedOptions.value.find(opt => opt.value === props.modelValue) || null;
+    return normalizedOptions.value.find(opt => String(opt.value) === String(props.modelValue)) || null;
 });
 
 // Get selected option label (single mode)
@@ -275,16 +275,16 @@ const selectedLabel = computed(() => {
         if (!Array.isArray(props.modelValue) || props.modelValue.length === 0) return '';
         return `${props.modelValue.length} selected`;
     }
-    const selected = normalizedOptions.value.find(opt => opt.value === props.modelValue);
+    const selected = normalizedOptions.value.find(opt => String(opt.value) === String(props.modelValue));
     return selected ? selected.label : '';
 });
 
 // Check if option is selected
 const isSelected = (value) => {
     if (props.multiple) {
-        return Array.isArray(props.modelValue) && props.modelValue.includes(value);
+        return Array.isArray(props.modelValue) && props.modelValue.some(val => String(val) === String(value));
     }
-    return props.modelValue === value;
+    return String(props.modelValue) === String(value);
 };
 
 // Calculate dropdown position

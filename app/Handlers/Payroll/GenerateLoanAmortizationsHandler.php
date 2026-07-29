@@ -5,6 +5,7 @@ namespace App\Handlers\Payroll;
 use App\Handlers\Handler;
 use App\Models\PayrollLoan;
 use App\Models\PayrollLoanSchedule;
+use App\Models\PayrollEntry;
 use App\Models\PayPeriod;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -14,26 +15,27 @@ class GenerateLoanAmortizationsHandler extends Handler
     /**
      * Generate deduction entries for all active loans for a given payroll period.
      *
-     * Rules (spec §4 + §6):
+     * Rules (spec §4 + §6 + §7.1):
      *   - Only processes loans with status = 'active'.
      *   - Only processes loans whose start_period <= $idperiod.
      *   - Deduction = min(amort_amount, balance) so balance lands exactly at 0.
      *   - Decrements payroll_loan.balance after each deduction.
-     *   - Marks the schedule row paid and sets idpayperiod.
+     *   - Posts a deduction PayrollEntry (source='loan', source_ref=loan.id).
+     *   - Marks the schedule row paid, sets idpayperiod, and links idpayrollentry.
      *   - Sets loan status = 'paid' when balance <= 0.
-     *   - **Idempotent**: skips any loan already processed for this period
-     *     (schedule row with this idpayperiod already exists and paid = 1).
+     *   - **Idempotent**: skips any loan already processed for this period.
      *   - **Blocks** if payroll_period.pay_process_status = 1 (period closed/locked).
      *
      * Returns preview when $params['preview'] = true (does not write).
      *
-     * @param array $params  Requires: idperiod (int). Optional: preview (bool).
+     * @param array $params  Requires: idperiod (int). Optional: preview (bool), created_by (int).
      * @return array
      */
     public static function execute($params = [])
     {
-        $idperiod = $params['idperiod'] ?? null;
-        $preview  = (bool)($params['preview'] ?? false);
+        $idperiod  = $params['idperiod'] ?? null;
+        $preview   = (bool)($params['preview'] ?? false);
+        $createdBy = $params['created_by'] ?? null;
 
         if (!$idperiod) throw new Exception('idperiod is required.');
 
@@ -46,7 +48,7 @@ class GenerateLoanAmortizationsHandler extends Handler
         }
 
         // ── Gather eligible active loans ──────────────────────────────────
-        $loans = PayrollLoan::with(['account:id,empid,fname,lname', 'loanType:id,desc'])
+        $loans = PayrollLoan::with(['account:id,empid,fname,lname', 'loanType:id,code,desc,idtrans'])
             ->where('status', 'active')
             ->where('start_period', '<=', $idperiod)
             ->get();
@@ -60,7 +62,12 @@ class GenerateLoanAmortizationsHandler extends Handler
             $alreadyProcessed = PayrollLoanSchedule::where('idloan', $loan->id)
                 ->where('idpayperiod', $idperiod)
                 ->where('paid', 1)
-                ->exists();
+                ->exists()
+                || PayrollEntry::where('idpayperiod', $idperiod)
+                    ->where('source', 'loan')
+                    ->where('source_ref', $loan->id)
+                    ->where('idacct', $loan->idacct)
+                    ->exists();
 
             if ($alreadyProcessed) continue;
 
@@ -87,12 +94,30 @@ class GenerateLoanAmortizationsHandler extends Handler
 
             // ── If not a preview, write the deductions ────────────────────
             if (!$preview) {
-                DB::transaction(function () use ($loan, $nextRow, $deductionAmount, $idperiod) {
-                    // Mark schedule row as paid
-                    $nextRow->update([
-                        'paid'        => 1,
+                DB::transaction(function () use ($loan, $nextRow, $deductionAmount, $idperiod, $createdBy) {
+                    // Create PayrollEntry record for the loan amortization deduction (§7.1)
+                    $desc = ($loan->loanType->desc ?? 'Loan Amortization') . ($loan->reference_no ? " ({$loan->reference_no})" : '');
+                    $entry = PayrollEntry::create([
+                        'idacct'      => $loan->idacct,
                         'idpayperiod' => $idperiod,
-                        'due_amount'  => $deductionAmount, // final instalment may differ
+                        'description' => $desc,
+                        'kind'        => 'deduction',
+                        'source'      => 'loan',
+                        'source_ref'  => $loan->id,
+                        'idtranstype' => $loan->loanType->idtrans ?? null,
+                        'amount'      => $deductionAmount,
+                        'taxable'     => false,
+                        'remarks'     => $loan->reference_no,
+                        'status'      => 1, // 1 = Posted / Pending payroll processing
+                        'created_by'  => $createdBy,
+                    ]);
+
+                    // Mark schedule row as paid and link entry
+                    $nextRow->update([
+                        'paid'           => 1,
+                        'idpayperiod'    => $idperiod,
+                        'due_amount'     => $deductionAmount, // final instalment may differ
+                        'idpayrollentry' => $entry->id,
                     ]);
 
                     // Decrement loan balance

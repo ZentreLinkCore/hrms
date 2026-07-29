@@ -26,11 +26,6 @@ return new class extends Migration
             // Compound index for idempotency check (loan + period)
             $table->index(['idloan', 'idpayperiod']);
             $table->index(['idloan', 'seq']);
-
-            $table->foreign('idloan')
-                ->references('id')
-                ->on('payroll_loan')
-                ->onDelete('cascade');
         });
     }
 

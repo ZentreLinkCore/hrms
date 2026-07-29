@@ -49,7 +49,8 @@ class GetLoansQuery extends Query
                     ->where('payroll_loan_schedule.paid', 1),
                 'paid_terms'
             )
-            ->orderBy('payroll_loan.id', 'desc');
+            ->orderBy('accounts.fname', 'asc')
+            ->orderBy('accounts.lname', 'asc');
 
         // ── Filters ────────────────────────────────────────────────────────
         if (!empty($search)) {

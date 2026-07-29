@@ -35,6 +35,7 @@ export function useLoans() {
   // ─── Supporting data ──────────────────────────────────────────────────────
   const loanTypes = ref<LoanType[]>([]);
   const periods = ref<PayrollPeriod[]>([]);
+  const employees = ref<{ id: number; empid: string; fullname: string }[]>([]);
 
   // ─── Modal: Loan Form (issue / edit) ──────────────────────────────────────
   const isLoanFormOpen = ref(false);
@@ -109,12 +110,53 @@ export function useLoans() {
 
   async function fetchSupportingData() {
     try {
-      const [lt, pd] = await Promise.all([api.getLoanTypes(), api.getPeriods()]);
-      loanTypes.value = lt;
-      periods.value = pd;
-    } catch (err) {
-      console.error('[useLoans] fetchSupportingData error:', err);
+      const lt = await api.getLoanTypes();
+      loanTypes.value = (lt || []).map(l => ({
+        id: l.id,
+        value: l.id,
+        name: l.name,
+        label: l.name,
+        code: l.code,
+      }));
+    } catch (e) {
+      console.error('[useLoans] getLoanTypes error:', e);
     }
+
+    try {
+      const pd = await api.getPeriods();
+      periods.value = pd || [];
+    } catch (e) {
+      console.error('[useLoans] getPeriods error:', e);
+    }
+
+    try {
+      const emp = await api.getEmployees();
+      employees.value = (emp || []).map(e => {
+        const text = e.empid ? `${e.empid} - ${e.fullname || e.full_name || ''}` : `${e.fullname || e.full_name || ''}`;
+        return {
+          id: e.id,
+          value: e.id,
+          name: text,
+          label: text,
+          fullname: e.fullname || e.full_name || '',
+          empid: e.empid || '',
+        };
+      });
+    } catch (e) {
+      console.error('[useLoans] getEmployees error:', e);
+    }
+  }
+
+  // ─── Reference No generator ────────────────────────────────────────────────
+  function generateReferenceNo(loanTypeCode?: string): string {
+    const year = new Date().getFullYear();
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    let prefix = 'LN';
+    if (loanTypeCode) {
+      prefix = loanTypeCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (prefix.length > 8) prefix = prefix.substring(0, 8);
+    }
+    return `${prefix}-${year}-${rand}`;
   }
 
   // ─── Debounced search ──────────────────────────────────────────────────────
@@ -145,7 +187,7 @@ export function useLoans() {
     loanForm.value = {
       idacct: null,
       idloantype: null,
-      reference_no: '',
+      reference_no: generateReferenceNo(),
       principal: '',
       term_count: '',
       amort_amount: '',
@@ -159,13 +201,13 @@ export function useLoans() {
     isEditMode.value = true;
     editingLoanId.value = loan.id;
     loanForm.value = {
-      idacct: loan.idacct,
-      idloantype: loan.idloantype,
+      idacct: loan.idacct ? Number(loan.idacct) : null,
+      idloantype: loan.idloantype ? Number(loan.idloantype) : null,
       reference_no: loan.reference_no ?? '',
       principal: loan.principal,
       term_count: loan.term_count,
       amort_amount: loan.amort_amount,
-      start_period: loan.start_period,
+      start_period: loan.start_period ? Number(loan.start_period) : null,
       remarks: loan.remarks ?? '',
     };
     isLoanFormOpen.value = true;
@@ -174,6 +216,7 @@ export function useLoans() {
   async function submitLoanForm() {
     isSubmitting.value = true;
     try {
+      deriveAmort(); // Guarantee amort_amount is mathematically derived right before submission
       if (isEditMode.value && editingLoanId.value) {
         await api.updateLoan(editingLoanId.value, loanForm.value);
       } else {
@@ -191,7 +234,8 @@ export function useLoans() {
   // ─── Suspend shortcut ─────────────────────────────────────────────────────
   async function suspendLoan(loan: PayrollLoan) {
     try {
-      await api.updateLoan(loan.id, { ...loanForm.value, status: 'suspended' } as any);
+      const nextStatus = loan.status === 'suspended' ? 'active' : 'suspended';
+      await api.updateLoan(loan.id, { status: nextStatus } as any);
       await fetchLoans();
     } catch (err) {
       console.error('[useLoans] suspendLoan error:', err);
@@ -227,7 +271,7 @@ export function useLoans() {
     if (!generatePeriodId.value) return;
     isGenerateLoading.value = true;
     try {
-      const res = await api.previewGenerate({ idperiod: generatePeriodId.value });
+      const res = await api.previewGenerate(generatePeriodId.value);
       generatePreviewItems.value = res.items;
       generateTotalAmount.value = res.total_amount;
       isPreviewed.value = true;
@@ -242,7 +286,7 @@ export function useLoans() {
     if (!generatePeriodId.value) return;
     isGenerateSubmitting.value = true;
     try {
-      await api.generateAmortizations({ idperiod: generatePeriodId.value });
+      await api.generateAmortizations(generatePeriodId.value);
       isGenerateOpen.value = false;
       await fetchLoans();
     } catch (err) {
@@ -289,7 +333,7 @@ export function useLoans() {
     // filters + pagination
     filters, changePage, paginationFrom, paginationTo,
     // supporting data
-    loanTypes, periods,
+    loanTypes, periods, employees,
     // loan form
     isLoanFormOpen, isEditMode, isSubmitting, loanForm,
     openAddLoan, openEditLoan, submitLoanForm, deriveAmort,

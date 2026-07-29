@@ -179,26 +179,37 @@ class GetEmployeePayslipQuery extends Query
                 $deductions[] = ['label' => 'Retro Withholding Tax (10%)', 'sub' => '10% tax on retro pay', 'amount' => $retroTax];
             }
         }
-        if ((float)$detail->loans > 0) {
-            $deductions[] = ['label' => 'Loans', 'sub' => 'SSS/PAG-IBIG active loans', 'amount' => (float)$detail->loans];
-        }
-
         // Special item deductions (or generic fallback)
         $specialDeductionsTotal = 0.00;
         $specialDeductions = [];
+        $hasItemizedLoanDeductions = false;
+
         if (!empty($detail->breakdown_json['special_items'])) {
             foreach ($detail->breakdown_json['special_items'] as $item) {
                 if (($item['kind'] ?? '') === 'deduction' && (float)($item['amount'] ?? 0) > 0) {
                     $amt = (float) $item['amount'];
-                    $specialDeductionsTotal += $amt;
                     $label = !empty($item['transtype_name']) ? $item['transtype_name'] : ($item['description'] ?? 'Other Deduction');
+                    $source = $item['source'] ?? '';
+                    $isLoanItem = ($source === 'loan') || str_starts_with($label, 'LOAN-') || str_contains(strtoupper($label), 'LOAN');
+
+                    if ($isLoanItem) {
+                        $hasItemizedLoanDeductions = true;
+                    } else {
+                        $specialDeductionsTotal += $amt;
+                    }
+
                     $specialDeductions[] = [
                         'label'  => $label,
-                        'sub'    => 'Special Pay / Deduction',
+                        'sub'    => $isLoanItem ? 'Loan Amortization' : 'Special Pay / Deduction',
                         'amount' => $amt,
                     ];
                 }
             }
+        }
+
+        // Only add generic summary 'Loans' line if no itemized loan entries were found in breakdown_json
+        if (!$hasItemizedLoanDeductions && (float)$detail->loans > 0) {
+            $deductions[] = ['label' => 'Loans', 'sub' => 'SSS/PAG-IBIG active loans', 'amount' => (float)$detail->loans];
         }
 
         foreach ($specialDeductions as $sd) {

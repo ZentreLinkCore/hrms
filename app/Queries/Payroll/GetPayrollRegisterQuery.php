@@ -41,12 +41,16 @@ class GetPayrollRegisterQuery extends Query
             ->select(
                 'payroll_run_detail.*',
                 'vw_accounts_details.empid',
+                'vw_accounts_details.fname',
+                'vw_accounts_details.lname',
                 'vw_accounts_details.fullname',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
                 'vw_accounts_details.status as employee_status',
                 'employee_status.type as employee_type'
             )
+            ->orderBy('vw_accounts_details.fname', 'asc')
+            ->orderBy('vw_accounts_details.lname', 'asc')
             ->get();
 
         // Per-leave-type breakdown (Days) from the timesheet snapshot.
@@ -127,7 +131,14 @@ class GetPayrollRegisterQuery extends Query
                 $ttKey   = $si['transtype_key']  ?? null;
                 $ttName  = $si['transtype_name'] ?? ($si['description'] ?? 'Other');
                 $kind    = $si['kind']   ?? 'earning';
+                $source  = $si['source'] ?? '';
                 $amt     = (float) ($si['amount'] ?? 0);
+
+                // Skip loan entries from dynamic deduction columns since loans have their own dedicated LOANS column
+                $isLoan = ($source === 'loan') || str_starts_with(strtoupper($ttName), 'LOAN-') || str_contains(strtoupper($ttName), 'LOAN');
+                if ($kind === 'deduction' && $isLoan) {
+                    continue;
+                }
 
                 // Fallback key when old breakdown_json has no transtype_key yet
                 if (!$ttKey) {

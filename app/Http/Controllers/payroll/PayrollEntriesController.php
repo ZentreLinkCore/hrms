@@ -112,6 +112,7 @@ class PayrollEntriesController extends Controller
                 );
             }
 
+            $loan->schedule()->delete();
             $loan->delete();
 
             return response()->json(['message' => 'Loan deleted successfully.']);
@@ -143,8 +144,9 @@ class PayrollEntriesController extends Controller
     {
         try {
             $result = GenerateLoanAmortizationsHandler::execute([
-                'idperiod' => $request->input('idperiod'),
-                'preview'  => (bool)$request->input('preview', false),
+                'idperiod'   => $request->input('idperiod'),
+                'preview'    => (bool)$request->input('preview', false),
+                'created_by' => $request->user()?->id,
             ]);
             return response()->json($result);
         } catch (Exception $e) {

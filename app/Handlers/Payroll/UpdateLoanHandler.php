@@ -37,7 +37,16 @@ class UpdateLoanHandler extends Handler
             }
 
             $allowed = ['reference_no', 'idloantype', 'amort_amount', 'start_period', 'remarks', 'status'];
-            $updates = array_intersect_key($params, array_flip($allowed));
+            $updates = [];
+            foreach ($allowed as $field) {
+                if (array_key_exists($field, $params) && $params[$field] !== null && $params[$field] !== '') {
+                    $updates[$field] = $params[$field];
+                }
+            }
+
+            if (empty($updates)) {
+                return $loan;
+            }
 
             // Guard: status can only be set to 'active' or 'suspended' via this handler
             if (isset($updates['status']) && !in_array($updates['status'], ['active', 'suspended'])) {

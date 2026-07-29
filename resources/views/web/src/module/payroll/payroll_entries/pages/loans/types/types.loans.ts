@@ -55,6 +55,8 @@ export interface PayrollLoanSchedule {
   idpayrollentry: number | null;
   // Resolved
   period_label?: string;
+  status_label?: string;
+  status_key?: string;
   running_balance?: number;
 }
 

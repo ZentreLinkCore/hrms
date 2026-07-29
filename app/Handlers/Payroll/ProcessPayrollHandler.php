@@ -18,6 +18,7 @@ use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Support\PayrollPolicy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Exception;
 
@@ -64,6 +65,7 @@ class ProcessPayrollHandler extends Handler
         }
 
         $periodId = $cutoff_period['id'];
+        $createdBy = $periodParams['created_by'] ?? Auth::id();
 
         // Retrieve actual database columns for gating
         $payPeriod = PayPeriod::find($periodId);
@@ -128,8 +130,16 @@ class ProcessPayrollHandler extends Handler
         $separateRetroByAcct        = collect();
         $priorRegularByAcct         = collect();
 
+        // Auto-generate active loan amortizations for this pay period if not yet generated
+        try {
+            GenerateLoanAmortizationsHandler::execute(['idperiod' => $periodId, 'created_by' => $createdBy]);
+        } catch (\Throwable $e) {
+            Log::info('[PAYROLL-PROCESS] Auto-generate loans notice: ' . $e->getMessage());
+        }
+
         $specialEntriesByAcct = collect();
         $specialTransTypeNames = collect(); // idtranstype => desc lookup
+        $specialTransTypeCodes = collect(); // idtranstype => code lookup
         if (Schema::hasTable('payroll_entry')) {
             // Include status=1 (Posted/pending) AND status=2 (already processed) so that
             // reprocessing a run still picks up all active bonus/adjustment entries.
@@ -140,12 +150,14 @@ class ProcessPayrollHandler extends Handler
                 ->get()
                 ->groupBy('idacct');
 
-            // Pre-fetch transaction type names for all referenced idtranstype values
+            // Pre-fetch transaction type names and codes for all referenced idtranstype values
             $ttIds = $specialEntriesByAcct->flatten()->pluck('idtranstype')->filter()->unique()->values();
             if ($ttIds->isNotEmpty()) {
-                $specialTransTypeNames = DB::table('transactiontype')
+                $ttRecords = DB::table('transactiontype')
                     ->whereIn('id', $ttIds)
-                    ->pluck('desc', 'id');
+                    ->get(['id', 'code', 'desc']);
+                $specialTransTypeNames = $ttRecords->pluck('desc', 'id');
+                $specialTransTypeCodes = $ttRecords->pluck('code', 'id');
             }
         }
 
@@ -218,10 +230,10 @@ class ProcessPayrollHandler extends Handler
         $empTimings = [];
 
         DB::transaction(function () use (
-            $employees, $summaries, $accountJobs, $run, $periodId, $periodType,
+            $employees, $employeeIds, $summaries, $accountJobs, $run, $periodId, $periodType,
             $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
             $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct,
-            $specialEntriesByAcct, $specialTransTypeNames,
+            $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
             &$midPeriodCount, &$retroMergedCount, &$retroMergedTotal
         ) {
@@ -418,11 +430,14 @@ class ProcessPayrollHandler extends Handler
                     $basic_pay = max($basic_pay - $leave_pay, 0.00);
                 }
 
-                // 7. Adjustments + Retro + Special Pay Items (Bonuses, Incentives, Allowances)
+                // 7. Adjustments + Retro + Special Pay Items (Bonuses, Incentives, Allowances, Loans)
                 $empSpecialEntries = $specialEntriesByAcct->get($employee->id, collect());
                 $adjustments         = 0.00;      // total earnings adjustments
                 $taxable_adjustments = 0.00;  // taxable earnings adjustments (subject to BIR W-Tax)
                 $special_deductions  = 0.00;
+                $emp_hdmf_loan       = 0.00;
+                $emp_sss_loan        = 0.00;
+                $emp_other_loans     = 0.00;
                 $special_items_breakdown = [];
 
                 if ($empSpecialEntries->isNotEmpty()) {
@@ -434,7 +449,21 @@ class ProcessPayrollHandler extends Handler
                                 $taxable_adjustments += $amt;
                             }
                         } else {
-                            $special_deductions += $amt;
+                            // Check if this deduction is a loan entry (source === 'loan' or LOAN- code)
+                            $ttCode = $specialTransTypeCodes->get($specialEntry->idtranstype);
+                            $isLoan = ($specialEntry->source === 'loan') || ($ttCode && str_starts_with($ttCode, 'LOAN-'));
+
+                            if ($isLoan) {
+                                if ($ttCode === 'LOAN-SSS') {
+                                    $emp_sss_loan += $amt;
+                                } elseif ($ttCode === 'LOAN-HDMF') {
+                                    $emp_hdmf_loan += $amt;
+                                } else {
+                                    $emp_other_loans += $amt;
+                                }
+                            } else {
+                                $special_deductions += $amt;
+                            }
                         }
 
                         $special_items_breakdown[] = [
@@ -455,6 +484,9 @@ class ProcessPayrollHandler extends Handler
                 $adjustments = round($adjustments, 2);
                 $taxable_adjustments = round($taxable_adjustments, 2);
                 $special_deductions = round($special_deductions, 2);
+                $emp_hdmf_loan = round($emp_hdmf_loan, 2);
+                $emp_sss_loan = round($emp_sss_loan, 2);
+                $emp_other_loans = round($emp_other_loans, 2);
 
                 $retro_pay       = $midRetro; // start with the mid-cutoff raise increment (section 2)
                 $retro_breakdown = [];
@@ -590,9 +622,9 @@ class ProcessPayrollHandler extends Handler
                 $sss_wisp = 0.00;
 
                 // 12. Loans & Other Deductions
-                $hdmf_loan = 0.00; // Pag-IBIG (HDMF) loan amortization
-                $sss_loan = 0.00;  // SSS salary loan amortization
-                $loans = round($hdmf_loan + $sss_loan, 2); // Aggregate loan amortizations
+                $hdmf_loan = $emp_hdmf_loan; // Pag-IBIG (HDMF) loan amortization
+                $sss_loan = $emp_sss_loan;   // SSS salary loan amortization
+                $loans = round($hdmf_loan + $sss_loan + $emp_other_loans, 2); // Aggregate loan amortizations
                 $other_deductions = $special_deductions;
 
                 // 13. Summary Totals
@@ -713,8 +745,15 @@ class ProcessPayrollHandler extends Handler
                 $processed++;
             }
 
-            // Update run header totals
+            // Update run header totals and mark processed entries
             if ($processed > 0) {
+                if (Schema::hasTable('payroll_entry')) {
+                    PayrollEntry::where('idpayperiod', $periodId)
+                        ->whereIn('idacct', $employeeIds)
+                        ->where('status', 1)
+                        ->update(['status' => 2]);
+                }
+
                 $run->headcount = PayrollRunDetail::where('idpayrun', $run->id)->count();
                 $run->total_gross = PayrollRunDetail::where('idpayrun', $run->id)->sum('gross_pay');
                 $run->total_net = PayrollRunDetail::where('idpayrun', $run->id)->sum('net_pay');

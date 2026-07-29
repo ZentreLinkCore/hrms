@@ -219,7 +219,12 @@ const earningSpecialCols = computed(() =>
   (props.specialItemTypes || []).filter(c => c.kind === 'earning')
 );
 const deductionSpecialCols = computed(() =>
-  (props.specialItemTypes || []).filter(c => c.kind === 'deduction')
+  (props.specialItemTypes || []).filter(c => {
+    const lbl = String(c.label || '').toUpperCase();
+    const key = String(c.key || '').toUpperCase();
+    const isLoan = lbl.includes('LOAN') || key.includes('LOAN');
+    return c.kind === 'deduction' && !isLoan;
+  })
 );
 
 const statCols = [
