@@ -24,3 +24,14 @@ export type {
   SssBracketFormData,
 } from './pages/sss/table/types/types.sss_contribution_table';
 
+// Monthly Contribution Compliance Report (SSS, PhilHealth, Pag-IBIG)
+export { useMonthlyContribution } from './composables/useMonthlyContribution';
+export { useMonthlyContributionApi } from './api/monthly_contribution.api';
+export type {
+  GovernmentAgencyType,
+  PeriodFilterMode,
+  MonthlyContributionEmployee,
+  MonthlyContributionSummaryStats,
+  MonthlyContributionResponse,
+  MonthlyContributionParams,
+} from './types/types.monthly_contribution';

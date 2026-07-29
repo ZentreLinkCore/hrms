@@ -1,5 +1,17 @@
 export default [
   {
+    path: 'payroll/government-routines/monthly-contribution',
+    name: 'payroll_government_routines_monthly_contribution',
+    component: () => import('@/src/module/payroll/government_routines/pages/monthly_contribution/MonthlyContributionReport.vue'),
+    meta: { title: 'Monthly Contribution Compliance Report' }
+  },
+  {
+    path: 'payroll/monthly-contribution',
+    name: 'payroll_monthly_contribution',
+    component: () => import('@/src/module/payroll/government_routines/pages/monthly_contribution/MonthlyContributionReport.vue'),
+    meta: { title: 'Monthly Contribution Report' }
+  },
+  {
     path: 'payroll/sss',
     name: 'payroll_sss',
     component: () => import('@/src/module/payroll/government_routines/pages/sss/SSS.vue'),

@@ -1,6 +1,7 @@
 <template>
-    <div>
-        <h1>SSS Monthly Contribution</h1>
-        <p>This is the SSS monthly contribution page.</p>
-    </div>
+  <MonthlyContributionReport defaultAgency="sss" />
 </template>
+
+<script setup>
+import MonthlyContributionReport from '../../monthly_contribution/MonthlyContributionReport.vue';
+</script>

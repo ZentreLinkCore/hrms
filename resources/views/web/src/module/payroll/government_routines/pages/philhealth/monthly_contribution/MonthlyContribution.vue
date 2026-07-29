@@ -1,6 +1,7 @@
 <template>
-    <div>
-        <h1>PhilHealth Monthly Contribution</h1>
-        <p>This is the PhilHealth monthly contribution page.</p>
-    </div>
+  <MonthlyContributionReport defaultAgency="philhealth" />
 </template>
+
+<script setup>
+import MonthlyContributionReport from '../../monthly_contribution/MonthlyContributionReport.vue';
+</script>
