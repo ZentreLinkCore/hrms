@@ -26,26 +26,25 @@ class OvertimeRateController extends Controller
     }
 
     public function index(Request $request) {
-        $otdesc = $request->input(key: 'otdesc');
-        $status = $request->input(key: 'status');
-        $entries = $request->input('entries', 10);
+        $otdesc = $request->input('search') ?? $request->input('otdesc');
+        $status = $request->input('status');
+        $entries = $request->input('per_page') ?? $request->input('entries', 10);
 
         $selectedColumns = ['id','code', 'desc', 'rate', 'payregfields', 'idclass', 'coaids', 'status'];
         
         $query = DB::table('overtime_rates')
                 ->select($selectedColumns)
-                ->orderBy('desc');
+                ->orderBy('code', 'asc');
         
-        if (isset($status)) {
-            // gamit para filtering
+        if ($request->has('status') && $request->status !== null && $request->status !== '') {
             $query->where('status', '=', $status);
-        }else{
-            // default
-            $query->where('status', '=', 1);
         }
 
-        if (isset($otdesc)) {
-            $query->where('desc', 'like', '%' . $otdesc . '%');
+        if (!empty($otdesc)) {
+            $query->where(function($q) use ($otdesc) {
+                $q->where('desc', 'like', '%' . $otdesc . '%')
+                  ->orWhere('code', 'like', '%' . $otdesc . '%');
+            });
         }
         
         $otrates = $query->paginate($entries);
@@ -57,12 +56,16 @@ class OvertimeRateController extends Controller
             if (isset($overtimerates->idclass)) {
                 $values = array_column($filter['tclassdesc'], 'id');
                 $index = array_search($overtimerates->idclass, $values);
-                $overtimerates->tclassdesc = $filter['tclassdesc'][$index]['text'];
+                if ($index !== false && isset($filter['tclassdesc'][$index])) {
+                    $overtimerates->tclassdesc = $filter['tclassdesc'][$index]['text'];
+                }
             }
             if (isset($overtimerates->coaids)) {
                 $values = array_column($filter['coadesc'], 'id');
                 $index = array_search($overtimerates->coaids, $values);
-                $overtimerates->coadesc = $filter['coadesc'][$index]['text'];
+                if ($index !== false && isset($filter['coadesc'][$index])) {
+                    $overtimerates->coadesc = $filter['coadesc'][$index]['text'];
+                }
             }
             $overtimerates->statname = $overtimerates->status == 1 ? 'Active' : 'Disable';
         }

@@ -106,6 +106,33 @@ class ProcessPayrollHandler extends Handler
             ->get()
             ->keyBy('idacct');
 
+        // Fetch dynamic overtime rate multipliers from database table overtime_rates
+        $dbOtRates = Schema::hasTable('overtime_rates')
+            ? DB::table('overtime_rates')->where('status', 1)->pluck('rate', 'payregfields')->toArray()
+            : [];
+        $dbOtRatesByCode = Schema::hasTable('overtime_rates')
+            ? DB::table('overtime_rates')->where('status', 1)->pluck('rate', 'code')->toArray()
+            : [];
+
+        $resolveRate = function (string $field, string $code, float $default) use ($dbOtRates, $dbOtRatesByCode): float {
+            if (isset($dbOtRates[$field]) && is_numeric($dbOtRates[$field]) && (float) $dbOtRates[$field] > 0) {
+                return (float) $dbOtRates[$field];
+            }
+            if (isset($dbOtRatesByCode[$code]) && is_numeric($dbOtRatesByCode[$code]) && (float) $dbOtRatesByCode[$code] > 0) {
+                return (float) $dbOtRatesByCode[$code];
+            }
+            return $default;
+        };
+
+        $otRegMult   = $resolveRate('ot_reg',   'OT01', 1.25);
+        $otRdMult    = $resolveRate('ot_rd',    'OT02', 1.30);
+        $otShMult    = $resolveRate('ot_sh',    'OT03', 1.30);
+        $otShrdMult  = $resolveRate('ot_shrd',  'OT04', 1.50);
+        $otLhMult    = $resolveRate('ot_lh',    'OT05', 2.00);
+        $otLhrdMult  = $resolveRate('ot_lhrd',  'OT06', 2.60);
+        $otLshMult   = $resolveRate('ot_lsh',   'OT07', 3.00);
+        $otLshrdMult = $resolveRate('ot_lshrd', 'OT08', 3.90);
+
         // Resolve or create payroll_run header
         $run = PayrollRun::firstOrCreate(
             ['idpayperiod' => $periodId, 'cycle' => 'regular'],
@@ -234,6 +261,7 @@ class ProcessPayrollHandler extends Handler
             $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
             $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct,
             $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes,
+            $otRegMult, $otRdMult, $otShMult, $otShrdMult, $otLhMult, $otLhrdMult, $otLshMult, $otLshrdMult,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
             &$midPeriodCount, &$retroMergedCount, &$retroMergedTotal
         ) {
@@ -360,18 +388,16 @@ class ProcessPayrollHandler extends Handler
                     $basic_pay = round(($worked_hrs / $reg_hrs) * $semiMonthlyBasic, 2);
                 }
 
-                // 3. Overtime Pay calculations (using hourly rate & standard multipliers).
-                //    Each category is recorded (hrs + amount) for the payroll register;
-                //    the total is summed raw then rounded once (identical to before).
+                // 3. Overtime Pay calculations (using hourly rate & dynamic multipliers from overtime_rates table).
                 $otSpec = [
-                    'ot_reg' => ['adj' => 'adj_ot_reg', 'mult' => 1.25],
-                    'ot_rd' => ['adj' => 'adj_ot_rd', 'mult' => 1.30],
-                    'ot_sh' => ['adj' => 'adj_ot_sh', 'mult' => 1.30],
-                    'ot_shrd' => ['adj' => 'adj_ot_shrd', 'mult' => 1.50],
-                    'ot_lh' => ['adj' => 'adj_ot_lh', 'mult' => 2.00],
-                    'ot_lhrd' => ['adj' => 'adj_ot_lhrd', 'mult' => 2.60],
-                    'ot_lsh' => ['adj' => 'adj_ot_lsh', 'mult' => 3.00],
-                    'ot_lshrd' => ['adj' => 'adj_ot_lshrd', 'mult' => 3.90],
+                    'ot_reg'   => ['adj' => 'adj_ot_reg',   'mult' => $otRegMult],
+                    'ot_rd'    => ['adj' => 'adj_ot_rd',    'mult' => $otRdMult],
+                    'ot_sh'    => ['adj' => 'adj_ot_sh',    'mult' => $otShMult],
+                    'ot_shrd'  => ['adj' => 'adj_ot_shrd',  'mult' => $otShrdMult],
+                    'ot_lh'    => ['adj' => 'adj_ot_lh',    'mult' => $otLhMult],
+                    'ot_lhrd'  => ['adj' => 'adj_ot_lhrd',  'mult' => $otLhrdMult],
+                    'ot_lsh'   => ['adj' => 'adj_ot_lsh',   'mult' => $otLshMult],
+                    'ot_lshrd' => ['adj' => 'adj_ot_lshrd', 'mult' => $otLshrdMult],
                 ];
                 $otCats = [];
                 $ot_pay_raw = 0.0;
@@ -385,14 +411,14 @@ class ProcessPayrollHandler extends Handler
 
                 // 4. Night Differential Premium calculations (10% premium multiplier)
                 $npSpec = [
-                    'np_npreg' => ['adj' => 'adj_np_reg', 'mult' => 0.10],
-                    'np_rd' => ['adj' => 'adj_np_rd', 'mult' => 1.30 * 0.10],
-                    'np_sh' => ['adj' => 'adj_np_sh', 'mult' => 1.30 * 0.10],
-                    'np_lh' => ['adj' => 'adj_np_lh', 'mult' => 2.00 * 0.10],
-                    'npot_npot' => ['adj' => 'adj_npot_reg', 'mult' => 1.25 * 0.10],
-                    'npot_rd' => ['adj' => 'adj_npot_rd', 'mult' => 1.30 * 1.25 * 0.10],
-                    'npot_sh' => ['adj' => 'adj_npot_sh', 'mult' => 1.30 * 1.25 * 0.10],
-                    'npot_lh' => ['adj' => 'adj_npot_lh', 'mult' => 2.00 * 1.25 * 0.10],
+                    'np_npreg'  => ['adj' => 'adj_np_reg',   'mult' => 0.10],
+                    'np_rd'     => ['adj' => 'adj_np_rd',    'mult' => $otRdMult * 0.10],
+                    'np_sh'     => ['adj' => 'adj_np_sh',    'mult' => $otShMult * 0.10],
+                    'np_lh'     => ['adj' => 'adj_np_lh',    'mult' => $otLhMult * 0.10],
+                    'npot_npot' => ['adj' => 'adj_npot_reg', 'mult' => $otRegMult * 0.10],
+                    'npot_rd'   => ['adj' => 'adj_npot_rd',  'mult' => $otRdMult * $otRegMult * 0.10],
+                    'npot_sh'   => ['adj' => 'adj_npot_sh',  'mult' => $otShMult * $otRegMult * 0.10],
+                    'npot_lh'   => ['adj' => 'adj_npot_lh',  'mult' => $otLhMult * $otRegMult * 0.10],
                 ];
                 $npCats = [];
                 $night_diff_raw = 0.0;
