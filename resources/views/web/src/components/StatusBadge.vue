@@ -1,10 +1,8 @@
 <template>
-  <span
-    :class="[
-      'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold select-none border transition-all duration-150',
-      badgeStyles.container
-    ]"
-  >
+  <span :class="[
+    'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-all duration-150',
+    badgeStyles.container
+  ]">
     <span :class="['w-1.5 h-1.5 rounded-full', badgeStyles.dot]"></span>
     {{ badgeStyles.label }}
   </span>
@@ -26,7 +24,7 @@ const props = defineProps({
 
 const badgeStyles = computed(() => {
   const normStatus = String(props.status).toLowerCase().trim();
-  
+
   // Default configurations
   const styles = {
     // Green (Success / Active / Approved)

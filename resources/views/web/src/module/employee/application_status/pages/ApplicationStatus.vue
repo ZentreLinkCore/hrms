@@ -1,5 +1,5 @@
 <template>
-    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 select-none h-full overflow-hidden">
+    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 h-full overflow-hidden">
 
         <!-- ── Page Header ──────────────────────────────── -->
         <header>

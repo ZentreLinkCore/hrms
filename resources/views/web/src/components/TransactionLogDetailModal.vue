@@ -1,22 +1,18 @@
 <template>
   <Modal :show="show" dialogClass="max-w-2xl" @update:show="$emit('close')">
-    <div v-if="log" class="p-6 space-y-6 select-none">
+    <div v-if="log" class="p-6 space-y-6">
       <!-- Modal Header -->
       <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div class="flex items-center gap-3">
-          <div
-            class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 shadow-xs"
-            :class="badgeIconBg(log.action_type)"
-          >
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 shadow-xs"
+            :class="badgeIconBg(log.action_type)">
             <i :class="badgeIcon(log.action_type)"></i>
           </div>
           <div>
             <div class="flex items-center gap-2">
               <h3 class="text-base font-black text-slate-900 dark:text-white">Audit Log #{{ log.id }}</h3>
-              <span
-                class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
-                :class="badgeStyle(log.action_type)"
-              >
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
+                :class="badgeStyle(log.action_type)">
                 {{ log.action_type_str || actionTypeLabel(log.action_type) }}
               </span>
             </div>
@@ -25,24 +21,24 @@
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          @click="$emit('close')"
-          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-        >
+        <button type="button" @click="$emit('close')"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
           <i class="mdi mdi-close text-xl"></i>
         </button>
       </div>
 
       <!-- Overview Metadata Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
+      <div
+        class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800/80">
         <div>
           <p class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Performed By</p>
-          <p class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-1 truncate">{{ log.createdby || 'System' }}</p>
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-1 truncate">{{ log.createdby || 'System' }}
+          </p>
         </div>
         <div>
           <p class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Date & Time</p>
-          <p class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 mt-1">{{ formatDateTime(log.created_at || (log.date + ' ' + log.time)) }}</p>
+          <p class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 mt-1">{{
+            formatDateTime(log.created_at || (log.date + ' ' + log.time)) }}</p>
         </div>
         <div>
           <p class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Module</p>
@@ -50,14 +46,18 @@
         </div>
         <div>
           <p class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">IP Address</p>
-          <p class="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 mt-1">{{ log.ip_address || '127.0.0.1' }}</p>
+          <p class="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 mt-1">{{ log.ip_address ||
+            '127.0.0.1' }}</p>
         </div>
       </div>
 
       <!-- Action Description -->
       <div>
-        <p class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Description / Action Taken</p>
-        <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 font-mono text-xs text-slate-800 dark:text-slate-200 leading-relaxed wrap-break-word" v-html="log.action"></div>
+        <p class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Description /
+          Action Taken</p>
+        <div
+          class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 font-mono text-xs text-slate-800 dark:text-slate-200 leading-relaxed wrap-break-word"
+          v-html="log.action"></div>
       </div>
 
       <!-- Value Changes Section -->
@@ -71,39 +71,43 @@
           </span>
         </div>
 
-        <div class="border border-slate-200/60 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto">
-          <div
-            v-for="(diff, idx) in parsedDiffs"
-            :key="idx"
-            class="grid grid-cols-12 gap-3 p-3 text-xs bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
-          >
-            <div class="col-span-4 font-bold text-slate-700 dark:text-slate-300 truncate text-[11px]" :title="diff.label">
+        <div
+          class="border border-slate-200/60 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto">
+          <div v-for="(diff, idx) in parsedDiffs" :key="idx"
+            class="grid grid-cols-12 gap-3 p-3 text-xs bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
+            <div class="col-span-4 font-bold text-slate-700 dark:text-slate-300 truncate text-[11px]"
+              :title="diff.label">
               {{ diff.label }}
             </div>
             <div class="col-span-8 flex flex-wrap items-center gap-2 font-mono text-[11px]">
               <template v-if="log.action_type === 1">
-                <span class="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">
+                <span
+                  class="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">
                   {{ formatVal(diff.old, diff.rawKey) }}
                 </span>
                 <i class="mdi mdi-arrow-right text-slate-400 text-xs"></i>
-                <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 font-bold">
+                <span
+                  class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 font-bold">
                   {{ formatVal(diff.new, diff.rawKey) }}
                 </span>
               </template>
               <template v-else-if="log.action_type === 0">
-                <span class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 font-bold">
+                <span
+                  class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 font-bold">
                   {{ formatVal(diff.new, diff.rawKey) }}
                 </span>
               </template>
               <template v-else-if="log.action_type === 2">
-                <span class="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">
+                <span
+                  class="px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 line-through decoration-rose-400/50">
                   {{ formatVal(diff.old, diff.rawKey) }}
                 </span>
               </template>
             </div>
           </div>
 
-          <div v-if="parsedDiffs.length === 0" class="p-6 text-center text-xs text-slate-400 dark:text-slate-500 italic bg-white dark:bg-slate-900">
+          <div v-if="parsedDiffs.length === 0"
+            class="p-6 text-center text-xs text-slate-400 dark:text-slate-500 italic bg-white dark:bg-slate-900">
             No specific field property modifications recorded for this log.
           </div>
         </div>
@@ -111,11 +115,8 @@
 
       <!-- Modal Footer -->
       <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
-        <button
-          type="button"
-          @click="$emit('close')"
-          class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer"
-        >
+        <button type="button" @click="$emit('close')"
+          class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer">
           Close
         </button>
       </div>

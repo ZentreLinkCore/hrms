@@ -1,33 +1,43 @@
 <template>
-  <div
-    ref="scroller"
-    class="overflow-x-auto overflow-y-auto max-h-[78vh] min-h-[560px] select-none border border-slate-100 dark:border-slate-700/60 rounded-xl bg-white dark:bg-slate-800"
-    :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
-    @mousedown="onDragStart"
-  >
+  <div ref="scroller"
+    class="overflow-x-auto overflow-y-auto max-h-[78vh] min-h-[560px] border border-slate-100 dark:border-slate-700/60 rounded-xl bg-white dark:bg-slate-800"
+    :class="dragging ? 'cursor-grabbing' : 'cursor-grab'" @mousedown="onDragStart">
     <table id="payrollRegisterTable" class="text-[11px]" :style="{ minWidth: minWidth + 'px' }">
       <thead>
         <!-- Group header row -->
         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
-          <th rowspan="2" class="sticky top-0 left-0 z-40 bg-slate-50 dark:bg-slate-900 min-w-[85px] max-w-[85px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r border-b border-slate-200 dark:border-slate-700">Emp No</th>
-          <th rowspan="2" class="sticky top-0 left-[85px] z-40 bg-slate-50 dark:bg-slate-900 min-w-[180px] max-w-[180px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r border-b border-slate-200 dark:border-slate-700">Employee Name</th>
-          <th rowspan="2" class="sticky top-0 left-[265px] z-40 bg-slate-50 dark:bg-slate-900 min-w-[120px] max-w-[120px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r-2 border-b border-slate-250 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)]">Department</th>
+          <th rowspan="2"
+            class="sticky top-0 left-0 z-40 bg-slate-50 dark:bg-slate-900 min-w-[85px] max-w-[85px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r border-b border-slate-200 dark:border-slate-700">
+            Emp No</th>
+          <th rowspan="2"
+            class="sticky top-0 left-[85px] z-40 bg-slate-50 dark:bg-slate-900 min-w-[180px] max-w-[180px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r border-b border-slate-200 dark:border-slate-700">
+            Employee Name</th>
+          <th rowspan="2"
+            class="sticky top-0 left-[265px] z-40 bg-slate-50 dark:bg-slate-900 min-w-[120px] max-w-[120px] px-3 py-2 text-left font-black text-slate-600 dark:text-slate-300 uppercase tracking-wider whitespace-nowrap border-r-2 border-b border-slate-250 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)]">
+            Department</th>
 
-          <th v-if="visibleBaseCols.length" :colspan="visibleBaseCols.length" :class="groupTh('sky')">Rate &amp; Attendance</th>
+          <th v-if="visibleBaseCols.length" :colspan="visibleBaseCols.length" :class="groupTh('sky')">Rate &amp;
+            Attendance</th>
           <th v-if="leaveCols.length" :colspan="leaveCols.length * 2" :class="groupTh('violet')">Leaves</th>
           <th v-if="visibleOtCats.length" :colspan="visibleOtCats.length * 2" :class="groupTh('emerald')">Overtime</th>
-          <th v-if="visibleHolidayCats.length" :colspan="visibleHolidayCats.length * 2" :class="groupTh('amber')">Holiday Premium</th>
-          <th v-if="visibleNightCats.length" :colspan="visibleNightCats.length * 2" :class="groupTh('teal')">Night Differential</th>
-          <th v-if="visibleOtherCols.length + earningSpecialCols.length" :colspan="visibleOtherCols.length + earningSpecialCols.length" :class="groupTh('sky')">Other Earnings</th>
+          <th v-if="visibleHolidayCats.length" :colspan="visibleHolidayCats.length * 2" :class="groupTh('amber')">
+            Holiday Premium</th>
+          <th v-if="visibleNightCats.length" :colspan="visibleNightCats.length * 2" :class="groupTh('teal')">Night
+            Differential</th>
+          <th v-if="visibleOtherCols.length + earningSpecialCols.length"
+            :colspan="visibleOtherCols.length + earningSpecialCols.length" :class="groupTh('sky')">Other Earnings</th>
           <th rowspan="2" :class="groupTh('emerald', true)">Gross Income</th>
-          <th v-if="visibleStatCols.length + deductionSpecialCols.length" :colspan="visibleStatCols.length + deductionSpecialCols.length" :class="groupTh('rose')">Statutory &amp; Deductions</th>
+          <th v-if="visibleStatCols.length + deductionSpecialCols.length"
+            :colspan="visibleStatCols.length + deductionSpecialCols.length" :class="groupTh('rose')">Statutory &amp;
+            Deductions</th>
           <th v-if="visibleLoanCols.length" :colspan="visibleLoanCols.length" :class="groupTh('orange')">Loans</th>
           <th rowspan="2" :class="groupTh('rose', true)">Total Ded.</th>
           <th rowspan="2" :class="groupTh('cyan', true)">Net Pay</th>
         </tr>
         <!-- Leaf header row -->
         <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700">
-          <th v-for="(c, i) in visibleBaseCols" :key="'bh-' + c.key" :class="leafTh(c.deduction ? 'rose' : 'sky', i === 0)">{{ c.label }}</th>
+          <th v-for="(c, i) in visibleBaseCols" :key="'bh-' + c.key"
+            :class="leafTh(c.deduction ? 'rose' : 'sky', i === 0)">{{ c.label }}</th>
           <template v-for="(lc, i) in leaveCols" :key="'lh-' + lc.alias">
             <th :class="leafTh('violet', i === 0)">{{ lc.label }} Days</th>
             <th :class="leafTh('violet', false)">{{ lc.label }} Amt</th>
@@ -46,23 +56,33 @@
           </template>
           <th v-for="(c, i) in visibleOtherCols" :key="'eh-' + c.key" :class="leafTh('sky', i === 0)">{{ c.label }}</th>
           <!-- Dynamic earning special items (e.g. "13th Month Pay", "Incentive Bonus") -->
-          <th v-for="(c, i) in earningSpecialCols" :key="'esi-' + c.key" :class="leafTh('sky', i === 0 && !visibleOtherCols.length)">{{ c.label }}</th>
+          <th v-for="(c, i) in earningSpecialCols" :key="'esi-' + c.key"
+            :class="leafTh('sky', i === 0 && !visibleOtherCols.length)">{{ c.label }}</th>
           <th v-for="(c, i) in visibleStatCols" :key="'sh-' + c.key" :class="leafTh('rose', i === 0)">{{ c.label }}</th>
           <!-- Dynamic deduction special items (e.g. "Cash Advance", "Deduction") -->
-          <th v-for="(c, i) in deductionSpecialCols" :key="'dsi-' + c.key" :class="leafTh('rose', i === 0 && !visibleStatCols.length)">{{ c.label }}</th>
-          <th v-for="(c, i) in visibleLoanCols" :key="'lnh-' + c.key" :class="leafTh('orange', i === 0)">{{ c.label }}</th>
+          <th v-for="(c, i) in deductionSpecialCols" :key="'dsi-' + c.key"
+            :class="leafTh('rose', i === 0 && !visibleStatCols.length)">{{ c.label }}</th>
+          <th v-for="(c, i) in visibleLoanCols" :key="'lnh-' + c.key" :class="leafTh('orange', i === 0)">{{ c.label }}
+          </th>
         </tr>
       </thead>
 
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
-        <tr v-for="emp in employees" :key="emp.empid" class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors group">
-          <td class="sticky left-0 z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[85px] max-w-[85px] px-3 py-2 font-bold font-mono text-slate-700 dark:text-slate-200 whitespace-nowrap border-r border-slate-100 dark:border-slate-700/60">{{ emp.empid }}</td>
-          <td class="sticky left-[85px] z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[180px] max-w-[180px] px-3 py-2 whitespace-nowrap border-r border-slate-100 dark:border-slate-700/60">
+        <tr v-for="emp in employees" :key="emp.empid"
+          class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors group">
+          <td
+            class="sticky left-0 z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[85px] max-w-[85px] px-3 py-2 font-bold font-mono text-slate-700 dark:text-slate-200 whitespace-nowrap border-r border-slate-100 dark:border-slate-700/60">
+            {{ emp.empid }}</td>
+          <td
+            class="sticky left-[85px] z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[180px] max-w-[180px] px-3 py-2 whitespace-nowrap border-r border-slate-100 dark:border-slate-700/60">
             <span class="font-black text-slate-800 dark:text-white truncate block">{{ emp.fullname }}</span>
           </td>
-          <td class="sticky left-[265px] z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[120px] max-w-[120px] px-3 py-2 text-slate-600 dark:text-slate-300 whitespace-nowrap border-r-2 border-slate-250 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)] truncate">{{ emp.unit || dash }}</td>
+          <td
+            class="sticky left-[265px] z-20 bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-900 min-w-[120px] max-w-[120px] px-3 py-2 text-slate-600 dark:text-slate-300 whitespace-nowrap border-r-2 border-slate-250 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)] truncate">
+            {{ emp.unit || dash }}</td>
 
-          <td v-for="(c, i) in visibleBaseCols" :key="'b-' + emp.empid + c.key" :class="numTd(c.deduction ? 'rose' : 'sky', i === 0)">
+          <td v-for="(c, i) in visibleBaseCols" :key="'b-' + emp.empid + c.key"
+            :class="numTd(c.deduction ? 'rose' : 'sky', i === 0)">
             {{ c.money ? formatCurrency(emp[c.key]) : formatQty(emp[c.key]) }}
           </td>
 
@@ -90,17 +110,21 @@
             {{ formatCurrency(emp[c.key]) }}
           </td>
           <!-- Dynamic earning special items -->
-          <td v-for="(c, i) in earningSpecialCols" :key="'esi-' + emp.empid + c.key" :class="numTd('sky', i === 0 && !visibleOtherCols.length)">
+          <td v-for="(c, i) in earningSpecialCols" :key="'esi-' + emp.empid + c.key"
+            :class="numTd('sky', i === 0 && !visibleOtherCols.length)">
             {{ formatCurrency(emp[c.key] || 0) }}
           </td>
 
-          <td class="px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/5 whitespace-nowrap">{{ formatCurrency(emp.gross_pay) }}</td>
+          <td
+            class="px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/5 whitespace-nowrap">
+            {{ formatCurrency(emp.gross_pay) }}</td>
 
           <td v-for="(c, i) in visibleStatCols" :key="'s-' + emp.empid + c.key" :class="numTd('rose', i === 0)">
             {{ formatCurrency(emp[c.key]) }}
           </td>
           <!-- Dynamic deduction special items -->
-          <td v-for="(c, i) in deductionSpecialCols" :key="'dsi-' + emp.empid + c.key" :class="numTd('rose', i === 0 && !visibleStatCols.length)">
+          <td v-for="(c, i) in deductionSpecialCols" :key="'dsi-' + emp.empid + c.key"
+            :class="numTd('rose', i === 0 && !visibleStatCols.length)">
             {{ formatCurrency(emp[c.key] || 0) }}
           </td>
 
@@ -108,17 +132,22 @@
             {{ formatCurrency(emp[c.key]) }}
           </td>
 
-          <td class="px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/5 whitespace-nowrap">{{ formatCurrency(emp.total_deductions) }}</td>
-          <td class="px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 whitespace-nowrap">{{ formatCurrency(emp.net_pay) }}</td>
+          <td
+            class="px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/5 whitespace-nowrap">
+            {{ formatCurrency(emp.total_deductions) }}</td>
+          <td class="px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 whitespace-nowrap">{{
+            formatCurrency(emp.net_pay) }}</td>
         </tr>
       </tbody>
 
       <tfoot>
         <tr class="bg-slate-50/70 dark:bg-slate-900/60 font-black border-t border-slate-200 dark:border-slate-700">
-          <td colspan="3" class="sticky bottom-0 left-0 z-40 bg-slate-100 dark:bg-slate-900 min-w-[385px] max-w-[385px] px-3 py-2 uppercase tracking-wider text-slate-700 dark:text-slate-200 whitespace-nowrap border-r-2 border-slate-200 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)]">
+          <td colspan="3"
+            class="sticky bottom-0 left-0 z-40 bg-slate-100 dark:bg-slate-900 min-w-[385px] max-w-[385px] px-3 py-2 uppercase tracking-wider text-slate-700 dark:text-slate-200 whitespace-nowrap border-r-2 border-slate-200 dark:border-slate-600 shadow-[4px_0_8px_-2px_rgba(0,0,0,0.06)] dark:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.3)]">
             Total <span class="text-slate-400">({{ employees.length }})</span>
           </td>
-          <td v-for="(c, i) in visibleBaseCols" :key="'bf-' + c.key" :class="footTd(c.deduction ? 'rose' : 'sky', i === 0)">
+          <td v-for="(c, i) in visibleBaseCols" :key="'bf-' + c.key"
+            :class="footTd(c.deduction ? 'rose' : 'sky', i === 0)">
             {{ c.money ? formatCurrency(sumKey(c.key)) : formatQty(sumKey(c.key)) }}
           </td>
           <template v-for="(lc, i) in leaveCols" :key="'lf-' + lc.alias">
@@ -137,16 +166,27 @@
             <td :class="footTd('teal', i === 0)">{{ formatQty(sumCat('night', c.key, 'hrs')) }}</td>
             <td :class="footTd('teal', false)">{{ formatCurrency(sumCat('night', c.key, 'amt')) }}</td>
           </template>
-          <td v-for="(c, i) in visibleOtherCols" :key="'ef-' + c.key" :class="footTd('sky', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
+          <td v-for="(c, i) in visibleOtherCols" :key="'ef-' + c.key" :class="footTd('sky', i === 0)">{{
+            formatCurrency(sumKey(c.key)) }}</td>
           <!-- Footer: dynamic earning special items -->
-          <td v-for="(c, i) in earningSpecialCols" :key="'esif-' + c.key" :class="footTd('sky', i === 0 && !visibleOtherCols.length)">{{ formatCurrency(sumKey(c.key)) }}</td>
-          <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('gross_pay')) }}</td>
-          <td v-for="(c, i) in visibleStatCols" :key="'sf-' + c.key" :class="footTd('rose', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
+          <td v-for="(c, i) in earningSpecialCols" :key="'esif-' + c.key"
+            :class="footTd('sky', i === 0 && !visibleOtherCols.length)">{{ formatCurrency(sumKey(c.key)) }}</td>
+          <td
+            class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-emerald-650 dark:text-emerald-400 bg-emerald-500/10 whitespace-nowrap">
+            {{ formatCurrency(sumKey('gross_pay')) }}</td>
+          <td v-for="(c, i) in visibleStatCols" :key="'sf-' + c.key" :class="footTd('rose', i === 0)">{{
+            formatCurrency(sumKey(c.key)) }}</td>
           <!-- Footer: dynamic deduction special items -->
-          <td v-for="(c, i) in deductionSpecialCols" :key="'dsif-' + c.key" :class="footTd('rose', i === 0 && !visibleStatCols.length)">{{ formatCurrency(sumKey(c.key)) }}</td>
-          <td v-for="(c, i) in visibleLoanCols" :key="'lnf-' + c.key" :class="footTd('orange', i === 0)">{{ formatCurrency(sumKey(c.key)) }}</td>
-          <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('total_deductions')) }}</td>
-          <td class="sticky bottom-0 z-30 px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 bg-cyan-500/10 whitespace-nowrap">{{ formatCurrency(sumKey('net_pay')) }}</td>
+          <td v-for="(c, i) in deductionSpecialCols" :key="'dsif-' + c.key"
+            :class="footTd('rose', i === 0 && !visibleStatCols.length)">{{ formatCurrency(sumKey(c.key)) }}</td>
+          <td v-for="(c, i) in visibleLoanCols" :key="'lnf-' + c.key" :class="footTd('orange', i === 0)">{{
+            formatCurrency(sumKey(c.key)) }}</td>
+          <td
+            class="sticky bottom-0 z-30 px-3 py-2 text-right font-bold font-mono text-rose-650 dark:text-rose-400 bg-rose-500/10 whitespace-nowrap">
+            {{ formatCurrency(sumKey('total_deductions')) }}</td>
+          <td
+            class="sticky bottom-0 z-30 px-3 py-2 text-right font-black font-mono text-cyan-650 dark:text-cyan-400 bg-cyan-500/10 whitespace-nowrap">
+            {{ formatCurrency(sumKey('net_pay')) }}</td>
         </tr>
       </tfoot>
     </table>

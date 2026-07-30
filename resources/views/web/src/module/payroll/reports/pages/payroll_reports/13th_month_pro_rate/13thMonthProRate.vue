@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- 1. Header & Breadcrumbs Banner -->
     <thirteenth-month-header />
 
@@ -11,15 +11,13 @@
         <div class="flex flex-wrap items-center gap-3 grow">
           <!-- Year selector (primary axis — re-fetches) -->
           <div class="w-full sm:w-40">
-            <c-select v-model="store.year.value" :options="yearOptions" placeholder="Select Year"
-              :searchable="false" />
+            <c-select v-model="store.year.value" :options="yearOptions" placeholder="Select Year" :searchable="false" />
           </div>
 
           <!-- Search input -->
           <div class="relative w-full sm:w-72">
             <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-            <input v-model="store.searchQuery.value" type="text"
-              placeholder="Search employee name or ID..."
+            <input v-model="store.searchQuery.value" type="text" placeholder="Search employee name or ID..."
               class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm" />
           </div>
 
@@ -64,7 +62,8 @@
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
             {{ store.totals.value.headcount }}
           </p>
-          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Headcount</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">
+            Headcount</p>
         </div>
       </div>
 
@@ -79,7 +78,8 @@
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
             {{ formatCurrency(store.totals.value.total_basic) }}
           </p>
-          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Total Basic (YTD)</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">
+            Total Basic (YTD)</p>
         </div>
       </div>
 
@@ -94,7 +94,8 @@
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
             {{ formatCurrency(store.totals.value.total_net) }}
           </p>
-          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Total 13th-Month Liability</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">
+            Total 13th-Month Liability</p>
         </div>
       </div>
     </div>
@@ -127,7 +128,8 @@
             {{ store.total.value }} rows
           </span>
         </div>
-        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:inline">
+        <span
+          class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:inline">
           Basic &divide; 12 &nbsp;&middot;&nbsp; projection only
         </span>
       </div>

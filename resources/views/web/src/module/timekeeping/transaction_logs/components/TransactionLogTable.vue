@@ -2,7 +2,8 @@
   <div class="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-xl">
     <table class="w-full text-left text-xs min-w-[1000px]">
       <!-- Table Header -->
-      <thead class="bg-slate-50/80 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 uppercase font-black tracking-wider border-b border-slate-100 dark:border-slate-800 select-none">
+      <thead
+        class="bg-slate-50/80 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 uppercase font-black tracking-wider border-b border-slate-100 dark:border-slate-800">
         <tr>
           <th scope="col" class="py-3.5 px-6 w-52">Performed By</th>
           <th scope="col" class="py-3.5 px-4 w-36">Action Type</th>
@@ -23,22 +24,19 @@
         </tr>
 
         <!-- Log Rows -->
-        <tr
-          v-else
-          v-for="log in logs"
-          :key="log.id"
-          @click="store.openDetailModal(log)"
+        <tr v-else v-for="log in logs" :key="log.id" @click="store.openDetailModal(log)"
           class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors cursor-pointer group"
-          title="Click to view action details"
-        >
+          title="Click to view action details">
           <!-- Performed By (First) -->
           <td class="py-4 px-6 text-left whitespace-nowrap">
             <div class="flex items-center gap-2.5">
-              <div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-[10px] uppercase shrink-0 border border-blue-200 dark:border-blue-800">
+              <div
+                class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 flex items-center justify-center font-bold text-[10px] uppercase shrink-0 border border-blue-200 dark:border-blue-800">
                 {{ getInitials(log.createdby) }}
               </div>
               <div class="text-left min-w-0">
-                <p class="font-bold text-slate-800 dark:text-slate-200 leading-tight truncate">{{ log.createdby || 'Timekeeper' }}</p>
+                <p class="font-bold text-slate-800 dark:text-slate-200 leading-tight truncate">{{ log.createdby ||
+                  'Timekeeper' }}</p>
                 <p class="text-[9px] font-black uppercase text-slate-400 tracking-wider mt-0.5">Timekeeper</p>
               </div>
             </div>
@@ -48,8 +46,7 @@
           <td class="py-4 px-4 whitespace-nowrap">
             <span
               class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border"
-              :class="getActionTypeClasses(log.action_type)"
-            >
+              :class="getActionTypeClasses(log.action_type)">
               <i :class="getActionTypeIcon(log.action_type)" class="text-xs"></i>
               {{ log.action_type_str || getActionTypeLabel(log.action_type) }}
             </span>
@@ -57,10 +54,8 @@
 
           <!-- Audit Module -->
           <td class="py-4 px-4 whitespace-nowrap">
-            <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
-              :class="getModuleClasses(log.module)"
-            >
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border"
+              :class="getModuleClasses(log.module)">
               <span class="w-1.5 h-1.5 rounded-full" :class="getModuleDotClass(log.module)"></span>
               {{ log.module || 'System' }}
             </span>

@@ -1,9 +1,5 @@
 <template>
-  <Modal
-    :show="isOpen"
-    dialogClass="max-w-2xl"
-    @update:show="$emit('close')"
-  >
+  <Modal :show="isOpen" dialogClass="max-w-2xl" @update:show="$emit('close')">
     <div class="p-6 space-y-5">
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
@@ -11,28 +7,24 @@
           <i class="mdi mdi-table-edit text-cyan-600 dark:text-cyan-400 text-lg"></i>
           {{ isEditing ? 'Edit SSS Contribution Bracket' : 'Add New SSS Contribution Bracket' }}
         </h3>
-        <button
-          type="button"
-          @click="$emit('close')"
-          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
+        <button type="button" @click="$emit('close')"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
           <i class="mdi mdi-close text-xl"></i>
         </button>
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-5">
         <!-- Section 1: Effective Year & Schedule Range -->
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 space-y-4">
+        <div
+          class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span
+              class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <i class="mdi mdi-calendar-range text-cyan-600 dark:text-cyan-400"></i>
               Schedule & Effective Validity
             </span>
-            <button
-              type="button"
-              @click="applyAutoRa11199"
-              class="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer"
-            >
+            <button type="button" @click="applyAutoRa11199"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer">
               <i class="mdi mdi-auto-fix"></i>
               Auto-Calculate RA 11199 Rates
             </button>
@@ -46,14 +38,8 @@
                   Effective Statutory Year <span class="text-rose-500">*</span>
                 </label>
               </div>
-              <input
-                v-model.number="form.effective_year"
-                type="number"
-                min="2020"
-                max="2035"
-                required
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
+              <input v-model.number="form.effective_year" type="number" min="2020" max="2035" required
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
             </div>
 
             <div>
@@ -62,14 +48,8 @@
                   Effective Date <span class="text-rose-500">*</span>
                 </label>
               </div>
-              <VDatePicker
-                v-model:value="form.effective_date"
-                valueType="format"
-                format="YYYY-MM-DD"
-                placeholder="Select effective date"
-                :input-class="dateInputClass"
-                class="w-full"
-              />
+              <VDatePicker v-model:value="form.effective_date" valueType="format" format="YYYY-MM-DD"
+                placeholder="Select effective date" :input-class="dateInputClass" class="w-full" />
             </div>
           </div>
 
@@ -79,43 +59,27 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Min Salary Range (₱) <span class="text-rose-500">*</span>
               </label>
-              <input
-                v-model.number="form.salary_min"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
+              <input v-model.number="form.salary_min" type="number" step="0.01" min="0" required
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Max Salary Range (₱)
               </label>
-              <input
-                v-if="!form.is_top_bracket"
-                v-model.number="form.salary_max"
-                type="number"
-                step="0.01"
-                min="0"
+              <input v-if="!form.is_top_bracket" v-model.number="form.salary_max" type="number" step="0.01" min="0"
                 required
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
-              <div
-                v-else
-                class="h-10 flex items-center justify-center w-full rounded-xl border border-dashed border-cyan-300 dark:border-cyan-700 bg-cyan-50/60 dark:bg-cyan-950/40 px-3.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 text-center"
-              >
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
+              <div v-else
+                class="h-10 flex items-center justify-center w-full rounded-xl border border-dashed border-cyan-300 dark:border-cyan-700 bg-cyan-50/60 dark:bg-cyan-950/40 px-3.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 text-center">
                 Top Bracket (No Max Cap)
               </div>
               <div class="mt-1.5 flex items-center">
-                <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    v-model="form.is_top_bracket"
-                    class="rounded text-cyan-600 focus:ring-cyan-500"
-                  />
-                  <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Set as Top Bracket ("And Above")</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" v-model="form.is_top_bracket"
+                    class="rounded text-cyan-600 focus:ring-cyan-500" />
+                  <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Set as Top Bracket ("And
+                    Above")</span>
                 </label>
               </div>
             </div>
@@ -124,22 +88,16 @@
               <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Monthly Salary Credit (MSC) <span class="text-rose-500">*</span>
               </label>
-              <input
-                v-model.number="form.msc"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                @input="onMscChange"
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-black text-cyan-600 dark:text-cyan-400 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
+              <input v-model.number="form.msc" type="number" step="0.01" min="0" required @input="onMscChange"
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-black text-cyan-600 dark:text-cyan-400 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
             </div>
           </div>
         </div>
 
         <!-- Section 2: Regular SSS & EC Shares -->
         <div class="space-y-3">
-          <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <h4
+            class="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <i class="mdi mdi-shield-half-full text-blue-500"></i>
             Regular SSS & EC Fixed Tier Shares
           </h4>
@@ -151,14 +109,8 @@
                   Regular EE Share (₱) <span class="text-slate-400 font-normal">(4.5%)</span>
                 </label>
               </div>
-              <input
-                v-model.number="form.ee_regular"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
+              <input v-model.number="form.ee_regular" type="number" step="0.01" min="0" required
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
             </div>
 
             <div>
@@ -167,14 +119,8 @@
                   Regular ER Share (₱) <span class="text-slate-400 font-normal">(9.5%)</span>
                 </label>
               </div>
-              <input
-                v-model.number="form.er_regular"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
+              <input v-model.number="form.er_regular" type="number" step="0.01" min="0" required
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
             </div>
 
             <div>
@@ -183,33 +129,27 @@
                   EC Share (₱) <span class="text-slate-400 font-normal">(Fixed P10 / P30)</span>
                 </label>
               </div>
-              <input
-                v-model.number="form.ec_share"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20"
-              />
+              <input v-model.number="form.ec_share" type="number" step="0.01" min="0" required
+                class="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-900 dark:text-white focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20" />
             </div>
           </div>
         </div>
 
         <!-- Section 3: Mandatory WISP Provident Fund -->
-        <div class="rounded-xl border border-purple-200 dark:border-purple-900/50 bg-purple-50/50 dark:bg-purple-950/20 p-4 space-y-3">
+        <div
+          class="rounded-xl border border-purple-200 dark:border-purple-900/50 bg-purple-50/50 dark:bg-purple-950/20 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+            <h4
+              class="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
               <i class="mdi mdi-piggy-bank-outline text-purple-600 dark:text-purple-400"></i>
               Mandatory WISP Provident Fund (MSC > ₱20,000 Cap)
             </h4>
-            <span
-              :class="[
-                'px-2 py-0.5 text-[10px] font-black rounded-full uppercase',
-                form.msc > 20000
-                  ? 'bg-purple-200 dark:bg-purple-900/80 text-purple-800 dark:text-purple-200'
-                  : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-              ]"
-            >
+            <span :class="[
+              'px-2 py-0.5 text-[10px] font-black rounded-full uppercase',
+              form.msc > 20000
+                ? 'bg-purple-200 dark:bg-purple-900/80 text-purple-800 dark:text-purple-200'
+                : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+            ]">
               {{ form.msc > 20000 ? 'WISP Active' : 'No WISP Split' }}
             </span>
           </div>
@@ -221,13 +161,8 @@
                   WISP Employee Share (EE ₱)
                 </label>
               </div>
-              <input
-                v-model.number="form.wisp_ee"
-                type="number"
-                step="0.01"
-                min="0"
-                class="h-10 w-full rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-purple-950 dark:text-purple-100 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-              />
+              <input v-model.number="form.wisp_ee" type="number" step="0.01" min="0"
+                class="h-10 w-full rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-purple-950 dark:text-purple-100 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20" />
             </div>
 
             <div>
@@ -236,13 +171,8 @@
                   WISP Employer Share (ER ₱)
                 </label>
               </div>
-              <input
-                v-model.number="form.wisp_er"
-                type="number"
-                step="0.01"
-                min="0"
-                class="h-10 w-full rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-purple-950 dark:text-purple-100 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
-              />
+              <input v-model.number="form.wisp_er" type="number" step="0.01" min="0"
+                class="h-10 w-full rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-purple-950 dark:text-purple-100 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20" />
             </div>
           </div>
         </div>
@@ -267,7 +197,8 @@
             <div>
               <span class="block text-[10px] font-semibold text-slate-400 uppercase">Grand Total</span>
               <span class="text-base font-black text-emerald-400 font-mono">
-                ₱{{ computedGrandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
+                ₱{{ computedGrandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                }}
               </span>
             </div>
           </div>
@@ -276,26 +207,17 @@
         <!-- Active Status & Actions -->
         <div class="flex items-center justify-between pt-2">
           <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              v-model="form.is_active"
-              class="rounded text-cyan-600 focus:ring-cyan-500"
-            />
+            <input type="checkbox" v-model="form.is_active" class="rounded text-cyan-600 focus:ring-cyan-500" />
             <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Active Contribution Schedule</span>
           </label>
 
           <div class="flex items-center gap-2">
-            <button
-              type="button"
-              @click="$emit('close')"
-              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-            >
+            <button type="button" @click="$emit('close')"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
               Cancel
             </button>
-            <button
-              type="submit"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-5 py-2 text-xs font-bold text-white hover:bg-cyan-500 transition-colors shadow-sm cursor-pointer"
-            >
+            <button type="submit"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-5 py-2 text-xs font-bold text-white hover:bg-cyan-500 transition-colors shadow-sm cursor-pointer">
               <i class="mdi mdi-check-circle-outline"></i>
               {{ isEditing ? 'Update Bracket' : 'Save Bracket' }}
             </button>
@@ -426,19 +348,23 @@ function handleSubmit() {
 :deep(.mx-datepicker) {
   width: 100%;
 }
+
 :deep(.mx-input) {
   box-shadow: none;
 }
+
 :deep(.mx-icon-calendar),
 :deep(.mx-icon-clear) {
   color: #64748b;
   fill: #64748b;
 }
+
 .dark :deep(.mx-icon-calendar),
 .dark :deep(.mx-icon-clear) {
   color: #94a3b8 !important;
   fill: #94a3b8 !important;
 }
+
 .dark :deep(.mx-icon-calendar path),
 .dark :deep(.mx-icon-clear path) {
   fill: #94a3b8 !important;

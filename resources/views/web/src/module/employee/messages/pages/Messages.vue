@@ -1,5 +1,5 @@
 <template>
-    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 select-none h-full overflow-hidden">
+    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 h-full overflow-hidden">
 
         <!-- Global loading overlay -->
         <LoadingState :is-visible="isLoading" message="Loading conversations..." />
@@ -8,18 +8,15 @@
         <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-12 gap-4">
 
             <!-- Left sidebar: conversations directory -->
-            <div class="col-span-12 xl:col-span-3 min-h-0 h-full"
-                :class="{ 'hidden xl:block': activeConversation }">
+            <div class="col-span-12 xl:col-span-3 min-h-0 h-full" :class="{ 'hidden xl:block': activeConversation }">
                 <MessagesSidebar :search-query="searchQuery" :active-conversation="activeConversation"
                     :filtered-conversations="filteredConversations" :announcements-list="announcementsList"
-                    :channels-list="channelsList" :dms-list="dmsList"
-                    @update:search-query="searchQuery = $event" @select="selectConversation"
-                    @new-conversation="showNewMessageModal = true" />
+                    :channels-list="channelsList" :dms-list="dmsList" @update:search-query="searchQuery = $event"
+                    @select="selectConversation" @new-conversation="showNewMessageModal = true" />
             </div>
 
             <!-- Right area: active chat + ticket panel -->
-            <div v-if="activeConversation"
-                class="col-span-12 xl:col-span-9 grid grid-cols-12 gap-4 min-h-0 h-full">
+            <div v-if="activeConversation" class="col-span-12 xl:col-span-9 grid grid-cols-12 gap-4 min-h-0 h-full">
 
                 <!-- Chat area column -->
                 <div class="min-h-0 h-full"
@@ -33,14 +30,13 @@
                         :recipients="recipients" :is-read-only-conversation="isReadOnlyConversation"
                         @back="activeConversation = null" @view-profile="viewEmployeeProfile"
                         @toggle-ticket-panel="showTicketPanel = !showTicketPanel" @mock-action="mockAction"
-                        @toggle-reaction="toggleReaction"
-                        @reply-to="replyingTo = $event"
+                        @toggle-reaction="toggleReaction" @reply-to="replyingTo = $event"
                         @edit-message="(msg) => { editingMessage = msg; messageInput = msg.text; }"
                         @forward-message="forwardMessage" @delete-message="deleteMessage"
                         @update:model-value="onMessageInput" @cancel-reply="replyingTo = null"
-                        @cancel-edit="editingMessage = null; messageInput = ''"
-                        @remove-attachment="removeAttachment" @add-attachment="addMockAttachment"
-                        @inject-emoji="injectEmoji" @inject-template="injectTemplate"
+                        @cancel-edit="editingMessage = null; messageInput = ''" @remove-attachment="removeAttachment"
+                        @add-attachment="addMockAttachment" @inject-emoji="injectEmoji"
+                        @inject-template="injectTemplate"
                         @inject-mention="(name) => { messageInput += `${name} `; showMentionDropdown = false; }"
                         @toggle-emoji="showEmojiPicker = !showEmojiPicker; showTemplatePicker = false;"
                         @toggle-template="showTemplatePicker = !showTemplatePicker; showEmojiPicker = false;"
@@ -69,7 +65,8 @@
                     <!-- Ticket content -->
                     <div class="p-4 space-y-4">
                         <!-- Ticket card -->
-                        <div class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <div
+                            class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span
                                     class="text-[9px] font-bold uppercase bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400 px-2 py-0.5 rounded-md">
@@ -94,7 +91,8 @@
 
                         <!-- Activity timeline -->
                         <div>
-                            <h6 class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
+                            <h6
+                                class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
                                 Activity History
                             </h6>
                             <div
@@ -159,9 +157,10 @@
 
         <!-- ── Employee Profile Modal ─────────────────── -->
         <Modal v-model:show="showProfileModal" dialogClass="max-w-md">
-            <div v-if="selectedProfile" class="overflow-hidden rounded-2xl select-none">
+            <div v-if="selectedProfile" class="overflow-hidden rounded-2xl">
                 <!-- Banner -->
-                <div class="h-24 bg-linear-to-tr from-teal-500 to-indigo-600 dark:from-teal-600 dark:to-indigo-700 relative">
+                <div
+                    class="h-24 bg-linear-to-tr from-teal-500 to-indigo-600 dark:from-teal-600 dark:to-indigo-700 relative">
                     <button @click="showProfileModal = false"
                         class="absolute top-3 right-3 text-white/80 hover:text-white bg-black/20 hover:bg-black/40 rounded-full p-1.5 transition-all">
                         <i class="mdi mdi-close text-base leading-none"></i>
@@ -170,8 +169,7 @@
                 <!-- Body -->
                 <div class="px-6 pb-6 bg-white dark:bg-slate-800 relative">
                     <div class="absolute -top-10 left-6">
-                        <div
-                            class="w-20 h-20 rounded-2xl border-4 border-white dark:border-slate-800 shadow-lg flex items-center justify-center text-white text-xl font-black"
+                        <div class="w-20 h-20 rounded-2xl border-4 border-white dark:border-slate-800 shadow-lg flex items-center justify-center text-white text-xl font-black"
                             :class="getAvatarGradient(selectedProfile.avatarColor)">
                             {{ getInitials(selectedProfile.name) }}
                         </div>
@@ -209,7 +207,7 @@
                                 <span
                                     class="block text-[9px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-0.5">Contact</span>
                                 <span class="font-medium text-slate-700 dark:text-slate-300">{{ selectedProfile.phone
-                                    }}</span>
+                                }}</span>
                             </div>
                         </div>
                         <div class="flex gap-2.5">
@@ -264,7 +262,7 @@
                             </h5>
                             <span class="text-[10px] text-slate-500 dark:text-slate-400">
                                 {{ recipient.department }}<span v-if="recipient.jobTitle"> · {{ recipient.jobTitle
-                                    }}</span>
+                                }}</span>
                             </span>
                         </div>
                     </button>
@@ -283,8 +281,9 @@
         </Modal>
 
         <!-- ── Linked HR Ticket Modal (Mobile only) ─────────────────── -->
-        <Modal :show="isMobile && showTicketPanel && activeLinkedTicket" @update:show="showTicketPanel = $event" dialogClass="max-w-md">
-            <div class="overflow-hidden rounded-2xl select-none bg-white dark:bg-slate-800">
+        <Modal :show="isMobile && showTicketPanel && activeLinkedTicket" @update:show="showTicketPanel = $event"
+            dialogClass="max-w-md">
+            <div class="overflow-hidden rounded-2xl bg-white dark:bg-slate-800">
                 <!-- Panel header -->
                 <div
                     class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700/60 shrink-0">
@@ -302,7 +301,8 @@
                 <!-- Ticket content -->
                 <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto scrollbar">
                     <!-- Ticket card -->
-                    <div class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div
+                        class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span
                                 class="text-[9px] font-bold uppercase bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400 px-2.5 py-0.5 rounded-md">
@@ -327,7 +327,8 @@
 
                     <!-- Activity timeline -->
                     <div>
-                        <h6 class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
+                        <h6
+                            class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
                             Activity History
                         </h6>
                         <div

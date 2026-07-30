@@ -1,22 +1,20 @@
 <template>
-  <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col min-h-[300px]">
+  <div
+    class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col min-h-[300px]">
     <!-- Card Header -->
-    <div class="p-4 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center justify-between">
+    <div
+      class="p-4 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <i class="mdi mdi-alert-circle-outline text-lg text-amber-550"></i>
         <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
           Exception Validation Tracker
         </h5>
-        <span 
-          v-if="exceptions.length > 0"
-          class="bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 px-2 py-0.5 rounded-lg text-[9px] font-black font-mono uppercase"
-        >
+        <span v-if="exceptions.length > 0"
+          class="bg-amber-100 text-amber-700 dark:bg-amber-950/20 dark:text-amber-400 px-2 py-0.5 rounded-lg text-[9px] font-black font-mono uppercase">
           {{ exceptions.length }} Warnings
         </span>
-        <span 
-          v-else
-          class="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 px-2 py-0.5 rounded-lg text-[9px] font-black font-mono uppercase"
-        >
+        <span v-else
+          class="bg-emerald-100 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 px-2 py-0.5 rounded-lg text-[9px] font-black font-mono uppercase">
           All Clear
         </span>
       </div>
@@ -24,26 +22,34 @@
 
     <!-- Exceptions Table -->
     <div class="grow overflow-x-auto scrollbar-thin">
-      <table v-if="exceptions.length > 0" class="w-full text-left border-collapse select-none">
+      <table v-if="exceptions.length > 0" class="w-full text-left border-collapse">
         <thead>
           <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40">
-            <th class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider min-w-[200px]">Employee</th>
-            <th class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider w-36">Department</th>
-            <th class="p-3 text-center text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider w-28">Issue Type</th>
-            <th class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider min-w-[250px]">Issue Description</th>
-            <th class="p-3 text-center text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider w-24">Resolve</th>
+            <th
+              class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider min-w-[200px]">
+              Employee</th>
+            <th
+              class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider w-36">
+              Department</th>
+            <th
+              class="p-3 text-center text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider w-28">
+              Issue Type</th>
+            <th
+              class="p-3 text-left text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider min-w-[250px]">
+              Issue Description</th>
+            <th
+              class="p-3 text-center text-[11px] font-black uppercase text-slate-450 dark:text-slate-450 tracking-wider w-24">
+              Resolve</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
-          <tr 
-            v-for="item in exceptions" 
-            :key="item.empid"
-            class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors"
-          >
+          <tr v-for="item in exceptions" :key="item.empid"
+            class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
             <!-- Employee Column -->
             <td class="p-3">
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 overflow-hidden shrink-0">
+                <div
+                  class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 overflow-hidden shrink-0">
                   <span>{{ item.fullname.charAt(0) }}{{ item.fullname.split(' ')[1]?.charAt(0) || '' }}</span>
                 </div>
                 <div class="min-w-0">
@@ -76,11 +82,9 @@
 
             <!-- Action button -->
             <td class="p-3 text-center">
-              <button 
-                type="button" 
+              <button type="button"
                 class="px-2.5 py-1.5 border border-slate-250 dark:border-slate-750 text-slate-650 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-[10px] font-black rounded-lg uppercase tracking-wider transition-colors cursor-pointer"
-                @click="resolveException(item.resolve_link)"
-              >
+                @click="resolveException(item.resolve_link)">
                 <span>Fix</span>
                 <i class="mdi mdi-chevron-right ml-0.5"></i>
               </button>
@@ -90,15 +94,18 @@
       </table>
 
       <!-- Empty State: No exceptions -->
-      <div v-else class="grow flex flex-col items-center justify-center py-10 p-6 text-center select-none" style="min-height: 250px;">
-        <div class="w-12 h-12 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-3 shadow-sm border border-emerald-250/20 dark:border-emerald-800/30">
+      <div v-else class="grow flex flex-col items-center justify-center py-10 p-6 text-center"
+        style="min-height: 250px;">
+        <div
+          class="w-12 h-12 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-3 shadow-sm border border-emerald-250/20 dark:border-emerald-800/30">
           <i class="mdi mdi-checkbox-marked-circle-outline"></i>
         </div>
         <h6 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider mb-1">
           No Pending Exceptions
         </h6>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm font-semibold">
-          All timesheet hours, leaves, change shift approvals, and adjustments have been finalized. This period is ready to lock.
+          All timesheet hours, leaves, change shift approvals, and adjustments have been finalized. This period is ready
+          to lock.
         </p>
       </div>
     </div>

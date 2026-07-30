@@ -1,24 +1,23 @@
 <template>
-  <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col">
-    
+  <div
+    class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col">
+
     <!-- Table Header Toolbar -->
-    <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div
+      class="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-2">
         <h3 class="text-sm font-extrabold text-slate-800 dark:text-white">Pay Period Breakdown</h3>
-        <span class="text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full text-slate-500 dark:text-slate-400">
+        <span
+          class="text-[10px] font-black uppercase bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full text-slate-500 dark:text-slate-400">
           {{ records.length }} records
         </span>
       </div>
 
       <!-- Search filter -->
       <div class="relative w-full sm:max-w-xs">
-        <input 
-          type="text" 
-          :value="searchQuery"
-          @input="$emit('update:searchQuery', $event.target.value)"
+        <input type="text" :value="searchQuery" @input="$emit('update:searchQuery', $event.target.value)"
           placeholder="Search by month, gross, net..."
-          class="w-full pl-9 pr-4 py-2 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-650 transition-all text-slate-700 dark:text-slate-200 placeholder-slate-400"
-        />
+          class="w-full pl-9 pr-4 py-2 text-xs font-semibold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/10 focus:border-indigo-650 transition-all text-slate-700 dark:text-slate-200 placeholder-slate-400" />
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
           <i class="mdi mdi-magnify text-base"></i>
         </div>
@@ -29,16 +28,19 @@
     <div class="overflow-x-auto">
       <table id="ytdMonthlyTable" class="w-full border-collapse text-left">
         <thead>
-          <tr class="border-b border-slate-250 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/20 text-[10px] uppercase font-bold text-slate-450 dark:text-slate-500 tracking-wider select-none">
-            
-            <th @click="$emit('toggle-sort', 'monthIndex')" class="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-350 transition-colors">
+          <tr
+            class="border-b border-slate-250 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/20 text-[10px] uppercase font-bold text-slate-450 dark:text-slate-500 tracking-wider">
+
+            <th @click="$emit('toggle-sort', 'monthIndex')"
+              class="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-350 transition-colors">
               <div class="flex items-center gap-1">
                 <span>Month</span>
                 <i class="mdi text-xs" :class="getSortIcon('monthIndex')"></i>
               </div>
             </th>
 
-            <th @click="$emit('toggle-sort', 'gross')" class="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-350 transition-colors text-right">
+            <th @click="$emit('toggle-sort', 'gross')"
+              class="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-350 transition-colors text-right">
               <div class="flex items-center justify-end gap-1">
                 <span>Gross Earnings</span>
                 <i class="mdi text-xs" :class="getSortIcon('gross')"></i>
@@ -51,7 +53,8 @@
             <th class="px-6 py-4 text-right">SSS/Phil/Pag</th>
             <th class="px-6 py-4 text-right">Loans</th>
 
-            <th @click="$emit('toggle-sort', 'net')" class="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-350 transition-colors text-right">
+            <th @click="$emit('toggle-sort', 'net')"
+              class="px-6 py-4 cursor-pointer hover:text-slate-700 dark:hover:text-slate-350 transition-colors text-right">
               <div class="flex items-center justify-end gap-1">
                 <span>Net Pay</span>
                 <i class="mdi text-xs" :class="getSortIcon('net')"></i>
@@ -62,10 +65,11 @@
             <th class="px-4 py-4 text-center">Breakdown</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs font-semibold text-slate-700 dark:text-slate-300">
+        <tbody
+          class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <template v-for="row in records" :key="row.month">
             <tr class="hover:bg-slate-50/40 dark:hover:bg-slate-800/20 transition-colors">
-              
+
               <!-- Month -->
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="font-extrabold text-slate-800 dark:text-slate-200 block">{{ row.month }}</span>
@@ -109,18 +113,18 @@
 
               <!-- Status -->
               <td class="px-6 py-4 text-center whitespace-nowrap">
-                <span class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-450 border border-emerald-500/10">
+                <span
+                  class="inline-flex px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-450 border border-emerald-500/10">
                   {{ row.status }}
                 </span>
               </td>
 
               <!-- Expansion trigger button -->
               <td class="px-4 py-4 text-center whitespace-nowrap">
-                <button 
-                  @click="toggleRow(row.month)"
-                  class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer border-none bg-transparent"
-                >
-                  <i class="mdi text-base" :class="expandedMonth === row.month ? 'mdi-chevron-up' : 'mdi-chevron-down'"></i>
+                <button @click="toggleRow(row.month)"
+                  class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer border-none bg-transparent">
+                  <i class="mdi text-base"
+                    :class="expandedMonth === row.month ? 'mdi-chevron-up' : 'mdi-chevron-down'"></i>
                 </button>
               </td>
             </tr>
@@ -128,11 +132,12 @@
             <!-- Expanded Breakdown Details Row -->
             <tr v-if="expandedMonth === row.month" class="bg-slate-50/20 dark:bg-slate-900/10">
               <td colspan="10" class="px-8 py-4 border-t border-b border-slate-200/50 dark:border-slate-700/60">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs select-none">
-                  
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+
                   <!-- Basic & Allowances List -->
                   <div class="space-y-1">
-                    <p class="font-extrabold text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">Earnings Details</p>
+                    <p class="font-extrabold text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                      Earnings Details</p>
                     <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                       <span>Basic Pay:</span>
                       <span class="font-bold text-slate-800 dark:text-slate-200">₱{{ fmt(row.basic) }}</span>
@@ -149,7 +154,8 @@
 
                   <!-- Government Contributions Breakdown -->
                   <div class="space-y-1">
-                    <p class="font-extrabold text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">Government Contributions</p>
+                    <p class="font-extrabold text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                      Government Contributions</p>
                     <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                       <span>SSS Contribution:</span>
                       <span class="font-bold text-slate-800 dark:text-slate-200">₱{{ fmt(row.sss) }}</span>
@@ -166,7 +172,8 @@
 
                   <!-- Taxes & Net Calc -->
                   <div class="space-y-1">
-                    <p class="font-extrabold text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">Net Formula Summary</p>
+                    <p class="font-extrabold text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wider">Net
+                      Formula Summary</p>
                     <div class="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
                       <span>Gross Salary:</span>
                       <span class="font-bold text-slate-800 dark:text-slate-200">₱{{ fmt(row.gross) }}</span>

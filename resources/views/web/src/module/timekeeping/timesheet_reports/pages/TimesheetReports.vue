@@ -3,54 +3,45 @@
 .group:hover .group-hover\:translate-x-1 {
   transform: translateX(4px);
 }
+
 .group:hover .group-hover\:scale-110 {
   transform: scale(1.1);
 }
 </style>
 
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- Spinner while loading -->
-    <Spinner v-if="isLoading" :isVisible="isLoading"/>
+    <Spinner v-if="isLoading" :isVisible="isLoading" />
 
-    <HeaderBanner
-      portal="timekeeping"
-      :breadcrumbs="[
-        { label: 'Timekeeping' },
-        { label: 'Timesheet Reports' }
-      ]"
-      title="Timesheet Reports"
+    <HeaderBanner portal="timekeeping" :breadcrumbs="[
+      { label: 'Timekeeping' },
+      { label: 'Timesheet Reports' }
+    ]" title="Timesheet Reports"
       description="Access detailed analytics and summary sheets. Verify regular hours, overtime distributions, night premiums, absences, and tardiness metrics."
-      icon-class="mdi-chart-box-multiple-outline"
-    />
+      icon-class="mdi-chart-box-multiple-outline" />
 
     <!-- Grid of Reports Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      <div 
-        v-for="(tsr, index) in tsreport" 
-        :key="index" 
+      <div v-for="(tsr, index) in tsreport" :key="index"
         class="group relative bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between"
-        :class="tsr.glowClass"
-      >
+        :class="tsr.glowClass">
         <div>
           <!-- Icon & Accent Badge -->
           <div class="flex items-start justify-between mb-4">
-            <div 
-              class="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300"
-              :class="tsr.iconBg"
-            >
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300"
+              :class="tsr.iconBg">
               <i :class="[tsr.icon, tsr.colorClass]" style="font-size: 26px;"></i>
             </div>
-            <span 
-              class="px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest"
-              :class="[tsr.bgClass, tsr.colorClass]"
-            >
+            <span class="px-2.5 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-widest"
+              :class="[tsr.bgClass, tsr.colorClass]">
               {{ tsr.accent }}
             </span>
           </div>
 
           <!-- Report Name & Description -->
-          <h3 class="text-sm font-extrabold text-slate-800 dark:text-white group-hover:text-teal-650 dark:group-hover:text-teal-450 transition-colors duration-200 mb-2">
+          <h3
+            class="text-sm font-extrabold text-slate-800 dark:text-white group-hover:text-teal-650 dark:group-hover:text-teal-450 transition-colors duration-200 mb-2">
             {{ tsr.name }}
           </h3>
           <p class="text-xs text-slate-450 dark:text-slate-400 leading-relaxed mb-6">
@@ -60,10 +51,8 @@
 
         <!-- Action Button / Link -->
         <div class="mt-auto">
-          <router-link 
-            :to="tsr.path"
-            class="w-full py-2.5 px-4 bg-slate-50 hover:bg-teal-600 dark:bg-slate-900/50 dark:hover:bg-teal-600 text-slate-650 hover:text-white dark:text-slate-300 dark:hover:text-white rounded-xl text-xs font-bold transition-all duration-205 flex items-center justify-center gap-1.5 border border-slate-100 dark:border-slate-800 hover:border-teal-600 dark:hover:border-teal-600 shadow-sm cursor-pointer"
-          >
+          <router-link :to="tsr.path"
+            class="w-full py-2.5 px-4 bg-slate-50 hover:bg-teal-600 dark:bg-slate-900/50 dark:hover:bg-teal-600 text-slate-650 hover:text-white dark:text-slate-300 dark:hover:text-white rounded-xl text-xs font-bold transition-all duration-205 flex items-center justify-center gap-1.5 border border-slate-100 dark:border-slate-800 hover:border-teal-600 dark:hover:border-teal-600 shadow-sm cursor-pointer">
             <span>View Report</span>
             <i class="mdi mdi-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1"></i>
           </router-link>
@@ -80,9 +69,9 @@ import HeaderBanner from '@/src/components/HeaderBanner.vue';
 const isLoading = ref(false);
 
 const tsreport = [
-  { 
-    name: "Timesheet Details", 
-    icon: "mdi mdi-file-document-check-outline", 
+  {
+    name: "Timesheet Details",
+    icon: "mdi mdi-file-document-check-outline",
     path: "/timekeeping/timesheet-reports/timesheet-details",
     description: "Detailed daily logs listing punch-in/out times, roster schedules, adjustments, and shift deviations.",
     accent: "Details",
@@ -91,9 +80,9 @@ const tsreport = [
     iconBg: "bg-teal-50 dark:bg-teal-950/40 border border-teal-100 dark:border-teal-900/30",
     glowClass: "hover:border-teal-500/50 dark:hover:border-teal-500/30 hover:shadow-teal-500/5"
   },
-  { 
-    name: "Timesheet Summary", 
-    icon: "mdi mdi-file-sign", 
+  {
+    name: "Timesheet Summary",
+    icon: "mdi mdi-file-sign",
     path: "/timekeeping/timesheet-reports/timesheet-summary",
     description: "High-level summary of total regular hours, tardiness, undertime, absences, and total overtime parameters.",
     accent: "Summary",
@@ -102,9 +91,9 @@ const tsreport = [
     iconBg: "bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/30",
     glowClass: "hover:border-indigo-500/50 dark:hover:border-indigo-500/30 hover:shadow-indigo-500/5"
   },
-  { 
-    name: "Absences", 
-    icon: "mdi mdi-account-minus-outline", 
+  {
+    name: "Absences",
+    icon: "mdi mdi-account-minus-outline",
     path: "/timekeeping/timesheet-reports/absences",
     description: "Tracks active absences, missing shift logs, unexcused leaves, and unpaid day totals.",
     accent: "Absences",
@@ -113,9 +102,9 @@ const tsreport = [
     iconBg: "bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/30",
     glowClass: "hover:border-rose-500/50 dark:hover:border-rose-500/30 hover:shadow-rose-500/5"
   },
-  { 
-    name: "Tardiness", 
-    icon: "mdi mdi-account-alert-outline", 
+  {
+    name: "Tardiness",
+    icon: "mdi mdi-account-alert-outline",
     path: "/timekeeping/timesheet-reports/tardiness",
     description: "Logs late clock-ins, total late minutes, and frequency of late arrivals across pay periods.",
     accent: "Tardiness",
@@ -124,9 +113,9 @@ const tsreport = [
     iconBg: "bg-amber-50 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/30",
     glowClass: "hover:border-amber-500/50 dark:hover:border-amber-500/30 hover:shadow-amber-500/5"
   },
-  { 
-    name: "Undertime", 
-    icon: "mdi mdi-account-clock-outline", 
+  {
+    name: "Undertime",
+    icon: "mdi mdi-account-clock-outline",
     path: "/timekeeping/timesheet-reports/undertime",
     description: "Tracks check-out records occurring before shifts end and early leave logs.",
     accent: "Undertime",
@@ -135,9 +124,9 @@ const tsreport = [
     iconBg: "bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-900/30",
     glowClass: "hover:border-orange-500/50 dark:hover:border-orange-500/30 hover:shadow-orange-500/5"
   },
-  { 
-    name: "Overtime", 
-    icon: "mdi mdi-file-clock-outline", 
+  {
+    name: "Overtime",
+    icon: "mdi mdi-file-clock-outline",
     path: "/timekeeping/timesheet-reports/overtime",
     description: "Audit breakdown of pre-approved overtime hours, night overtime, and holiday hours.",
     accent: "Overtime",
@@ -146,9 +135,9 @@ const tsreport = [
     iconBg: "bg-purple-50 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/30",
     glowClass: "hover:border-purple-500/50 dark:hover:border-purple-500/30 hover:shadow-purple-500/5"
   },
-  { 
-    name: "Night Premium", 
-    icon: "mdi mdi-sun-clock-outline", 
+  {
+    name: "Night Premium",
+    icon: "mdi mdi-sun-clock-outline",
     path: "/timekeeping/timesheet-reports/night-premium",
     description: "Monitors shifts falling within late night premium schedules and night differential pay credits.",
     accent: "Premiums",

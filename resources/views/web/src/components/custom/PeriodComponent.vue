@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-2 select-none">
+  <div class="flex items-center gap-2">
     <!-- Unified Date Navigation & Picker Control Group -->
     <div
       class="period-picker-group flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl h-[38px] px-1 gap-1 shadow-sm shrink-0">

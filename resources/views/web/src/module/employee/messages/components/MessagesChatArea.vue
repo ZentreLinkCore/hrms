@@ -76,8 +76,7 @@
         </div>
 
         <!-- ── Messages Body ───────────────────────────── -->
-        <div ref="chatContainerRef"
-            @scroll="handleScroll"
+        <div ref="chatContainerRef" @scroll="handleScroll"
             class="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-4 bg-slate-50/30 dark:bg-slate-900/10 scrollbar">
 
             <!-- Skeleton loaders -->
@@ -157,14 +156,13 @@
                             </div>
 
                             <!-- Bubble -->
-                            <div class="px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm"
-                                :class="[
-                                    msg.isDeleted
-                                        ? 'bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 italic'
-                                        : msg.isSent
-                                            ? 'bg-linear-to-br from-teal-500 to-teal-600 text-white rounded-tr-sm'
-                                            : 'bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 rounded-tl-sm',
-                                ]">
+                            <div class="px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-sm" :class="[
+                                msg.isDeleted
+                                    ? 'bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-400 italic'
+                                    : msg.isSent
+                                        ? 'bg-linear-to-br from-teal-500 to-teal-600 text-white rounded-tr-sm'
+                                        : 'bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 rounded-tl-sm',
+                            ]">
                                 <!-- Group channel sender name -->
                                 <span v-if="!msg.isSent && activeConversation.type !== 'dm'"
                                     class="block text-[9px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-1.5">
@@ -176,8 +174,7 @@
 
                                 <!-- Linked ticket card -->
                                 <div v-if="msg.linkedTicket"
-                                    class="mt-3 p-2.5 rounded-xl border flex items-center justify-between gap-3"
-                                    :class="msg.isSent
+                                    class="mt-3 p-2.5 rounded-xl border flex items-center justify-between gap-3" :class="msg.isSent
                                         ? 'bg-teal-600/40 border-teal-400/50'
                                         : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700'">
                                     <div class="min-w-0">
@@ -204,8 +201,7 @@
                                 <!-- Attachments -->
                                 <div v-if="msg.attachments?.length > 0" class="mt-2 space-y-1.5">
                                     <div v-for="(file, fIdx) in msg.attachments" :key="fIdx"
-                                        class="flex items-center justify-between gap-2 p-2 rounded-xl border"
-                                        :class="msg.isSent
+                                        class="flex items-center justify-between gap-2 p-2 rounded-xl border" :class="msg.isSent
                                             ? 'bg-teal-600/30 border-teal-400/40'
                                             : 'bg-slate-50 dark:bg-slate-900 border-slate-150 dark:border-slate-700'">
                                         <div class="flex items-center gap-2 min-w-0">
@@ -231,31 +227,29 @@
                         </div>
 
                         <!-- Footer: reactions + timestamp + read receipt -->
-                        <div class="flex flex-col mt-1 px-0.5 gap-1"
-                            :class="msg.isSent ? 'items-end' : 'items-start'">
+                        <div class="flex flex-col mt-1 px-0.5 gap-1" :class="msg.isSent ? 'items-end' : 'items-start'">
                             <div v-if="msg.reactions?.length > 0" class="flex flex-wrap gap-1">
-                                <div v-for="rx in msg.reactions" :key="rx.emoji"
-                                    class="relative group/rx">
+                                <div v-for="rx in msg.reactions" :key="rx.emoji" class="relative group/rx">
                                     <!-- Reactor tooltip (shown on hover) -->
-                                    <div
-                                        class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 pointer-events-none
+                                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-30 pointer-events-none
                                                opacity-0 group-hover/rx:opacity-100 transition-opacity duration-150
                                                whitespace-nowrap">
                                         <div class="bg-slate-900 dark:bg-slate-950 text-white text-[10px] font-semibold
                                                     px-2 py-1 rounded-lg shadow-xl border border-slate-700/60
                                                     flex items-center gap-1">
                                             <span class="text-sm leading-none">{{ rx.emoji }}</span>
-                                            <span class="text-slate-300">{{ (rx.reactors || []).join(', ') || rx.count + ' reaction' }}</span>
+                                            <span class="text-slate-300">{{ (rx.reactors || []).join(', ') || rx.count +
+                                                ' reaction' }}</span>
                                         </div>
                                         <!-- Arrow -->
-                                        <div class="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0
+                                        <div
+                                            class="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0
                                                     border-l-4 border-r-4 border-t-4
                                                     border-l-transparent border-r-transparent border-t-slate-900 dark:border-t-slate-950">
                                         </div>
                                     </div>
                                     <!-- Reaction pill button -->
-                                    <button
-                                        @click="$emit('toggle-reaction', msg.id, rx.emoji)"
+                                    <button @click="$emit('toggle-reaction', msg.id, rx.emoji)"
                                         class="flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold transition-all shadow-sm"
                                         :class="rx.userReacted
                                             ? 'bg-teal-50 border-teal-300 text-teal-700 dark:bg-teal-900/20 dark:border-teal-700 dark:text-teal-400 scale-105'
@@ -266,8 +260,7 @@
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <span class="text-[9px] text-slate-400 dark:text-slate-500 tracking-wide">
-                                    {{ msg.time }}<span v-if="msg.edited"
-                                        class="ml-1 italic opacity-75">(edited)</span>
+                                    {{ msg.time }}<span v-if="msg.edited" class="ml-1 italic opacity-75">(edited)</span>
                                 </span>
                                 <i v-if="msg.isSent" class="mdi mdi-check-all text-[10px] leading-none"
                                     :class="msg.read ? 'text-teal-500' : 'text-slate-400 dark:text-slate-600'"></i>
@@ -279,7 +272,7 @@
 
             <!-- Empty state -->
             <template v-else>
-                <div class="flex flex-col items-center justify-center flex-1 py-16 text-center select-none">
+                <div class="flex flex-col items-center justify-center flex-1 py-16 text-center">
                     <div
                         class="w-16 h-16 rounded-2xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center mb-4 shadow-inner">
                         <i class="mdi mdi-send text-teal-500 dark:text-teal-400 text-2xl"></i>
@@ -316,7 +309,9 @@
                     <i class="mdi mdi-reply text-teal-500 text-sm shrink-0"></i>
                     <span class="font-semibold text-teal-700 dark:text-teal-400 shrink-0">Replying to
                         {{ replyingTo.sender }}</span>
-                    <span class="text-slate-500 dark:text-slate-400 truncate italic">"{{ replyingTo.text || 'File attachment' }}"</span>
+                    <span class="text-slate-500 dark:text-slate-400 truncate italic">"{{ replyingTo.text || 'File
+                        attachment'
+                        }}"</span>
                 </div>
                 <button @click="$emit('cancel-reply')"
                     class="inline-flex items-center justify-center w-6 h-6 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all shrink-0">
@@ -434,8 +429,7 @@
 
             <!-- Input row -->
             <div class="flex items-end gap-2.5 px-4 pb-3 pt-2.5">
-                <textarea ref="textareaRef" :value="modelValue"
-                    @input="$emit('update:modelValue', $event.target.value)"
+                <textarea ref="textareaRef" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)"
                     @keydown.enter.exact.prevent="handleSend" rows="1"
                     :placeholder="isReadOnlyConversation ? 'This channel is read-only for your current role.' : 'Type a message... (Enter to send, Shift+Enter for new line)'"
                     :disabled="isReadOnlyConversation"

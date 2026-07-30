@@ -3,7 +3,7 @@
 
     <!-- ================= TABLE 1: PRESENT EMPLOYER (MWE EXEMPTIONS) ================= -->
     <div ref="t1Ref"
-      class="w-full overflow-x-auto border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 shadow-sm p-4 select-none [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 dark:[&::-webkit-scrollbar-track]:bg-slate-800/50 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:rounded-full">
+      class="w-full overflow-x-auto border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 shadow-sm p-4 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 dark:[&::-webkit-scrollbar-track]:bg-slate-800/50 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:rounded-full">
       <div
         class="mb-2 text-xs font-black uppercase text-slate-700 dark:text-slate-300 flex justify-between items-center pointer-events-none">
         <span>Schedule 2 – Alphalist of Minimum Wage Earners <span
@@ -130,7 +130,7 @@
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 text-left font-semibold">{{
               splitName(emp.fullname).last }}</td>
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 text-left">{{ splitName(emp.fullname).first
-              }}</td>
+            }}</td>
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 text-left">{{ splitName(emp.fullname).middle
               || '—' }}</td>
             <td
@@ -267,7 +267,7 @@
 
     <!-- ================= TABLE 2: PREVIOUS EMPLOYER ================= -->
     <div ref="t2Ref"
-      class="w-full overflow-x-auto border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 shadow-sm p-4 select-none [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 dark:[&::-webkit-scrollbar-track]:bg-slate-800/50 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:rounded-full">
+      class="w-full overflow-x-auto border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 shadow-sm p-4 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 dark:[&::-webkit-scrollbar-track]:bg-slate-800/50 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:rounded-full">
       <div
         class="mb-2 text-xs font-black uppercase text-slate-700 dark:text-slate-300 flex justify-between items-center pointer-events-none">
         <span>Schedule 2 (continuation)</span>
@@ -364,7 +364,7 @@
           </tr>
           <tr v-else v-for="emp in employees" :key="emp.id" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/10">
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 font-mono text-[9px]">{{ emp.prev_tin || '—'
-              }}</td>
+            }}</td>
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 text-center text-slate-400">—</td>
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 text-center text-slate-400">—</td>
             <td class="border border-slate-300 dark:border-slate-700 p-1.5 text-center text-slate-400">—</td>
@@ -451,7 +451,7 @@
 
     <!-- ================= TABLE 3: TAX DUE & ADJUSTMENTS ================= -->
     <div ref="t3Ref"
-      class="w-full overflow-x-auto border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 shadow-sm p-4 select-none [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 dark:[&::-webkit-scrollbar-track]:bg-slate-800/50 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:rounded-full">
+      class="w-full overflow-x-auto border border-slate-300 dark:border-slate-700 rounded bg-white dark:bg-slate-900 shadow-sm p-4 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 dark:[&::-webkit-scrollbar-track]:bg-slate-800/50 [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-600 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:rounded-full">
       <div
         class="mb-2 text-xs font-black uppercase text-slate-700 dark:text-slate-300 flex justify-between items-center pointer-events-none">
         <span>Schedule 2 (continuation)</span>

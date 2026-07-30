@@ -1,13 +1,7 @@
 <template>
-  <div
-    ref="tableContainer"
-    class="overflow-x-auto w-full scrollbar-thin grow cursor-grab active:cursor-grabbing select-none"
-    @mousedown="handleMouseDown"
-    @mouseleave="handleMouseLeave"
-    @mouseup="handleMouseUp"
-    @mousemove="handleMouseMove"
-  >
-    <table class="w-full text-left border-collapse select-none">
+  <div ref="tableContainer" class="overflow-x-auto w-full scrollbar-thin grow cursor-grab active:cursor-grabbing"
+    @mousedown="handleMouseDown" @mouseleave="handleMouseLeave" @mouseup="handleMouseUp" @mousemove="handleMouseMove">
+    <table class="w-full text-left border-collapse">
       <!-- Table Head -->
       <thead class="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
         <tr>
@@ -17,67 +11,78 @@
               class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer"
               :disabled="eligibleEmployees.length === 0" title="Select All Pending Employees" />
           </th>
-          <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[200px]">
+          <th
+            class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[200px]">
             <div class="flex items-center gap-1.5">
               <i class="mdi mdi-account-outline text-slate-400 text-sm"></i>
               <span>Employee</span>
             </div>
           </th>
-          <th class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
+          <th
+            class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[120px]">
             <div class="flex items-center gap-1.5">
               <i class="mdi mdi-domain text-slate-400 text-sm"></i>
               <span>Department</span>
             </div>
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 w-16">
+          <th
+            class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 w-16">
             <div class="flex items-center justify-center gap-1">
               <i class="mdi mdi-clock-outline text-slate-400 text-xs"></i>
               <span>Worked</span>
             </div>
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 w-16">
+          <th
+            class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 w-16">
             <div class="flex items-center justify-center gap-1">
               <i class="mdi mdi-clock-fast text-slate-400 text-xs"></i>
               <span>OT Hrs</span>
             </div>
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[95px]">
+          <th
+            class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[95px]">
             <div class="flex items-center justify-center gap-1">
               <i class="mdi mdi-timer-sand-warn text-slate-400 text-xs"></i>
               <span>Late/UT</span>
             </div>
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
+          <th
+            class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             <div class="flex items-center justify-end gap-1.5">
               <i class="mdi mdi-currency-usd text-slate-400 text-xs"></i>
               <span>Daily Rate</span>
             </div>
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
+          <th
+            class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             <div class="flex items-center justify-end gap-1.5">
               <i class="mdi mdi-cash-plus text-slate-400 text-xs"></i>
               <span>Gross Pay</span>
             </div>
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
+          <th
+            class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             <div class="flex items-center justify-end gap-1.5">
               <i class="mdi mdi-cash-minus text-slate-400 text-xs"></i>
               <span>Deductions</span>
             </div>
           </th>
-          <th class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
+          <th
+            class="p-3.5 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             <div class="flex items-center justify-end gap-1.5">
               <i class="mdi mdi-wallet-outline text-slate-400 text-xs"></i>
               <span>Net Pay</span>
             </div>
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
+          <th
+            class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[110px]">
             <div class="flex items-center justify-center gap-1.5">
               <i class="mdi mdi-list-status text-slate-400 text-xs"></i>
               <span>Status</span>
             </div>
           </th>
-          <th class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
+          <th
+            class="p-3.5 text-center text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[130px]">
             <div class="flex items-center justify-center gap-1.5">
               <i class="mdi mdi-cog-outline text-slate-400 text-xs"></i>
               <span>Actions</span>
@@ -89,11 +94,10 @@
       <!-- Table Body -->
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
         <template v-for="emp in employees" :key="emp.empid">
-          <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors"
-            :class="{ 
-              'opacity-60 bg-slate-50/30 dark:bg-slate-900/10': emp.payroll_status === 'Closed',
-              'bg-red-500/5 dark:bg-red-950/10': emp.payroll_status === 'No Rate' || emp.payroll_status === 'No Timesheet'
-            }">
+          <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors" :class="{
+            'opacity-60 bg-slate-50/30 dark:bg-slate-900/10': emp.payroll_status === 'Closed',
+            'bg-red-500/5 dark:bg-red-950/10': emp.payroll_status === 'No Rate' || emp.payroll_status === 'No Timesheet'
+          }">
             <!-- Checkbox Column -->
             <td class="p-3 text-center">
               <input type="checkbox" :value="emp.empid" v-model="localSelectedEmpIds"
@@ -117,7 +121,7 @@
                   <div
                     class="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-teal-600 dark:from-cyan-600 dark:to-teal-700 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm">
                     <img v-if="emp.profile" class="w-full h-full object-cover" :src="emp.profile" alt="" />
-                    <span v-else class="tracking-tight select-none">
+                    <span v-else class="tracking-tight">
                       {{ emp.fullname.charAt(0) }}{{ emp.fullname.split(' ')[1]?.charAt(0) || '' }}
                     </span>
                   </div>
@@ -179,7 +183,9 @@
               <span v-if="emp.daily_rate !== null">
                 {{ formatCurrency(emp.daily_rate) }}
               </span>
-              <span v-else class="text-rose-500 font-semibold uppercase tracking-wider text-[9px] px-2 py-0.5 rounded-md bg-rose-500/10" title="Set employee rate in accountjob">
+              <span v-else
+                class="text-rose-500 font-semibold uppercase tracking-wider text-[9px] px-2 py-0.5 rounded-md bg-rose-500/10"
+                title="Set employee rate in accountjob">
                 No Rate Configured
               </span>
             </td>
@@ -217,22 +223,20 @@
             <td class="p-3 text-center">
               <div class="flex items-center justify-center gap-1.5">
                 <!-- Single Compute / Reprocess (Matching Retro Active behavior) -->
-                <button v-if="emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro'"
-                  type="button"
-                  @click="$emit('singleProcess', emp.empid)"
+                <button
+                  v-if="emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro'"
+                  type="button" @click="$emit('singleProcess', emp.empid)"
                   :title="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'Reprocess Payroll' : 'Compute Payroll'"
                   class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  :disabled="emp.payroll_status === 'Closed'"
-                >
-                  <i class="mdi text-base" :class="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'mdi-refresh' : 'mdi-calculator-variant-outline'"></i>
+                  :disabled="emp.payroll_status === 'Closed'">
+                  <i class="mdi text-base"
+                    :class="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'mdi-refresh' : 'mdi-calculator-variant-outline'"></i>
                 </button>
-                <button v-else
-                  type="button"
-                  disabled
+                <button v-else type="button" disabled
                   :title="emp.payroll_status === 'Closed' ? 'Payroll finalized and locked' : 'Cannot process: Check rate or timesheet configuration'"
-                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-500/10 text-slate-400 opacity-40 cursor-not-allowed"
-                >
-                  <i class="mdi text-base" :class="emp.payroll_status === 'Closed' ? 'mdi-lock-outline' : 'mdi-calculator-off'"></i>
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-500/10 text-slate-400 opacity-40 cursor-not-allowed">
+                  <i class="mdi text-base"
+                    :class="emp.payroll_status === 'Closed' ? 'mdi-lock-outline' : 'mdi-calculator-off'"></i>
                 </button>
 
                 <!-- Drilldown Details Breakdown -->
@@ -254,9 +258,11 @@
               <div
                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200/60 dark:border-slate-700 shadow-inner">
                 <!-- Holidays Group -->
-                <div class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
+                <div
+                  class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/50 dark:border-slate-700/50">
-                    <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-450 flex items-center justify-center">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-450 flex items-center justify-center">
                       <i class="mdi mdi-calendar-star text-base"></i>
                     </div>
                     <span class="text-xs font-bold text-slate-750 dark:text-slate-200">Holiday Hours</span>
@@ -264,35 +270,43 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Special Holiday</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_sh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_sh)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Special Holiday Rest Day</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_shrd) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_shrd)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular Holiday</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lh)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular Holiday Rest Day</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lhrd) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lhrd)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Double Holiday</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lsh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lsh)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Double Holiday Rest Day</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lshrd) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.h_lshrd)
+                        }}</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Overtime Group -->
-                <div class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
+                <div
+                  class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/50 dark:border-slate-700/50">
-                    <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-650 dark:text-purple-400 flex items-center justify-center">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-650 dark:text-purple-400 flex items-center justify-center">
                       <i class="mdi mdi-clock-fast text-base"></i>
                     </div>
                     <span class="text-xs font-bold text-slate-750 dark:text-slate-200">Overtime Details</span>
@@ -300,27 +314,33 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_reg) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_reg)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Rest Day OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_rd) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_rd)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Special Holiday OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_sh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_sh)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular Holiday OT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.ot_lh)
+                        }}</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Night Premium Group -->
-                <div class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
+                <div
+                  class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/50 dark:border-slate-700/50">
-                    <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                       <i class="mdi mdi-weather-night text-base"></i>
                     </div>
                     <span class="text-xs font-bold text-slate-750 dark:text-slate-200">Night Premium</span>
@@ -328,27 +348,33 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_npreg) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_npreg)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Rest Day NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_rd) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_rd)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Special Holiday NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_sh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_sh)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular Holiday NP</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.np_lh)
+                        }}</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Night Premium OT Group -->
-                <div class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
+                <div
+                  class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/50 dark:border-slate-700/50">
-                    <div class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-650 dark:text-teal-400 flex items-center justify-center">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-teal-500/10 text-teal-650 dark:text-teal-400 flex items-center justify-center">
                       <i class="mdi mdi-clock-alert-outline text-base"></i>
                     </div>
                     <span class="text-xs font-bold text-slate-750 dark:text-slate-200">Night Premium OT</span>
@@ -356,37 +382,46 @@
                   <div class="space-y-2 text-[11px]">
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_npot) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_npot)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Rest Day NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_rd) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_rd)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Special Holiday NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_sh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_sh)
+                        }}</span>
                     </div>
                     <div class="flex justify-between items-center">
                       <span class="text-slate-550 dark:text-slate-400">Regular Holiday NPOT</span>
-                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_lh) }}</span>
+                      <span class="font-bold text-slate-750 dark:text-slate-250 font-mono">{{ formatHours(emp.npot_lh)
+                        }}</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Leave Breakdown Group -->
-                <div class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
+                <div
+                  class="bg-slate-50 dark:bg-slate-900/45 rounded-xl p-3.5 border border-slate-100 dark:border-slate-800">
                   <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-200/50 dark:border-slate-700/50">
-                    <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                       <i class="mdi mdi-calendar-check text-base"></i>
                     </div>
                     <span class="text-xs font-bold text-slate-750 dark:text-slate-200">Leave Breakdown</span>
                   </div>
                   <div class="space-y-2 text-[11px]">
                     <template v-if="emp.leave_breakdown && emp.leave_breakdown.length > 0">
-                      <div v-for="lb in emp.leave_breakdown" :key="lb.idleave || lb.leave_alias" class="flex justify-between items-center gap-2">
+                      <div v-for="lb in emp.leave_breakdown" :key="lb.idleave || lb.leave_alias"
+                        class="flex justify-between items-center gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="text-slate-550 dark:text-slate-400 truncate">{{ lb.leave_type || lb.leave_alias }}</span>
-                          <span v-if="lb.is_carryover" class="shrink-0 text-[8px] font-black uppercase tracking-wider px-1 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-400/20">
+                          <span class="text-slate-550 dark:text-slate-400 truncate">{{ lb.leave_type || lb.leave_alias
+                            }}</span>
+                          <span v-if="lb.is_carryover"
+                            class="shrink-0 text-[8px] font-black uppercase tracking-wider px-1 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-400/20">
                             Carryover
                           </span>
                         </div>
@@ -407,19 +442,18 @@
         <tr v-if="employees.length === 0">
           <td colspan="12" class="p-12 text-center">
             <div class="max-w-md mx-auto space-y-3.5">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500/20 via-sky-500/10 to-teal-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-inner">
-                <i
-                  class="mdi text-2xl"
-                  :class="{
-                    'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
-                    'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && hasActiveFilters,
-                    'mdi-account-search-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
-                  }"
-                ></i>
+              <div
+                class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500/20 via-sky-500/10 to-teal-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-inner">
+                <i class="mdi text-2xl" :class="{
+                  'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
+                  'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && hasActiveFilters,
+                  'mdi-account-search-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
+                }"></i>
               </div>
 
               <div class="space-y-1.5">
-                <h4 class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
+                <h4
+                  class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
                   <i class="mdi mdi-information-outline text-cyan-500 text-sm"></i>
                   <template v-if="gates && !gates.tk_closed">Timekeeping Period Open</template>
                   <template v-else-if="hasActiveFilters">No Matching Payroll Roster Rows</template>
@@ -427,7 +461,8 @@
                 </h4>
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
                   <template v-if="gates && !gates.tk_closed">
-                    Timekeeping for this cutoff period must be locked first before regular payroll calculations can be performed.
+                    Timekeeping for this cutoff period must be locked first before regular payroll calculations can be
+                    performed.
                   </template>
                   <template v-else-if="hasActiveFilters">
                     No employees match your active search filters. Try resetting your search filters.
@@ -439,19 +474,13 @@
               </div>
 
               <div class="pt-1 flex justify-center">
-                <button
-                  v-if="hasActiveFilters && gates?.tk_closed"
-                  type="button"
-                  @click="$emit('resetFilters')"
-                  class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
-                >
+                <button v-if="hasActiveFilters && gates?.tk_closed" type="button" @click="$emit('resetFilters')"
+                  class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
                   <i class="mdi mdi-restore text-sm"></i>
                   <span>Reset Active Filters</span>
                 </button>
-                <div
-                  v-else-if="gates && !gates.tk_closed"
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 text-[11px] font-bold"
-                >
+                <div v-else-if="gates && !gates.tk_closed"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 text-[11px] font-bold">
                   <i class="mdi mdi-shield-lock-outline"></i>
                   <span>Lock Timekeeping to Enable</span>
                 </div>
@@ -512,9 +541,9 @@ const formatHours = (val) => {
 
 // Filter list to get employees that are Pending, Processed, or Pending Retro to process
 const eligibleEmployees = computed(() => {
-  return props.employees.filter(e => 
-    e.payroll_status === 'Pending' || 
-    e.payroll_status === 'Processed' || 
+  return props.employees.filter(e =>
+    e.payroll_status === 'Pending' ||
+    e.payroll_status === 'Processed' ||
     e.payroll_status === 'Pending Retro'
   );
 });

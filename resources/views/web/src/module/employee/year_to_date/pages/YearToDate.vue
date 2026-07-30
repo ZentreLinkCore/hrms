@@ -1,12 +1,12 @@
 <template>
   <div class="flex-1 flex flex-col relative h-full min-h-0 bg-slate-50/40 dark:bg-slate-900/10">
     <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 gap-6 overflow-y-auto">
-      
+
       <!-- Loading indicator -->
       <LoadingState :isVisible="isLoading" message="Retrieving year-to-date summary..." :absolute="true" />
 
       <!-- Breadcrumb -->
-      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 select-none">
+      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
         <span class="font-medium">Employee</span>
         <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
         <span class="font-medium">Compensation</span>
@@ -15,9 +15,10 @@
       </nav>
 
       <!-- Dashboard Title Toolbar -->
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 select-none">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div>
-          <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Year to Date (YTD)</h1>
+          <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Year to Date (YTD)
+          </h1>
           <p class="text-slate-550 dark:text-slate-400 text-sm font-medium mt-0.5">
             View your cumulative earnings, tax withholdings, contributions, and Net pay trend.
           </p>
@@ -25,7 +26,7 @@
 
         <!-- Controls Toolbar -->
         <div class="flex flex-wrap items-center gap-3">
-          
+
           <!-- Year Selector dropdown -->
           <div class="flex items-center gap-2 shrink-0">
             <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Year:</label>
@@ -47,28 +48,22 @@
           <!-- Export & Action Buttons -->
           <div class="flex flex-wrap items-center gap-2">
             <!-- Excel button -->
-            <button 
-              @click="exportToExcel"
-              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
-            >
+            <button @click="exportToExcel"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer">
               <i class="mdi mdi-file-excel-outline text-base text-emerald-600 dark:text-emerald-500"></i>
               <span>Excel</span>
             </button>
 
             <!-- PDF button -->
-            <button 
-              @click="exportToPDF"
-              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
-            >
+            <button @click="exportToPDF"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer">
               <i class="mdi mdi-file-pdf-box text-base text-rose-500"></i>
               <span>PDF</span>
             </button>
 
             <!-- Print button -->
-            <button 
-              @click="printTable"
-              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
-            >
+            <button @click="printTable"
+              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer">
               <i class="mdi mdi-printer text-base text-indigo-500"></i>
               <span>Print</span>
             </button>
@@ -79,7 +74,7 @@
 
       <!-- Main YTD Dashboard Content (v-if check to make sure content loads correctly) -->
       <template v-if="!isLoading || ytdData.monthly.length > 0">
-        
+
         <!-- YTD summary metric cards -->
         <YtdSummaryCards :summary="ytdData.summary" />
 
@@ -87,19 +82,11 @@
         <YtdChart :monthlyData="ytdData.monthly" />
 
         <!-- Breakdown details -->
-        <YtdBreakdown 
-          :earnings="ytdData.earningsBreakdown" 
-          :deductions="ytdData.deductionsBreakdown" 
-        />
+        <YtdBreakdown :earnings="ytdData.earningsBreakdown" :deductions="ytdData.deductionsBreakdown" />
 
         <!-- Detailed tabular monthly view -->
-        <YtdMonthlyTable 
-          :records="filteredMonthlyData"
-          v-model:searchQuery="searchQuery"
-          :sortBy="sortBy"
-          :sortDesc="sortDesc"
-          @toggle-sort="toggleSort"
-        />
+        <YtdMonthlyTable :records="filteredMonthlyData" v-model:searchQuery="searchQuery" :sortBy="sortBy"
+          :sortDesc="sortDesc" @toggle-sort="toggleSort" />
 
       </template>
     </div>
@@ -133,12 +120,25 @@ const {
 
 <style scoped>
 @media print {
+
   /* Hide headers, breadcrumbs, inputs, filters, charts, and buttons during print */
-  nav, button, select, label, .h-px, .mdi-magnify, input, .xl\:flex-row, #ytdMonthlyTable td:last-child, #ytdMonthlyTable th:last-child {
+  nav,
+  button,
+  select,
+  label,
+  .h-px,
+  .mdi-magnify,
+  input,
+  .xl\:flex-row,
+  #ytdMonthlyTable td:last-child,
+  #ytdMonthlyTable th:last-child {
     display: none !important;
   }
-  
-  body, .flex-1, .page-content, #ytdMonthlyTable {
+
+  body,
+  .flex-1,
+  .page-content,
+  #ytdMonthlyTable {
     background: white !important;
     color: black !important;
     padding: 0 !important;

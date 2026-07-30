@@ -1,48 +1,61 @@
 <template>
-  <div
-    ref="scroller"
-    class="overflow-x-auto select-none border border-slate-100 dark:border-slate-700/60 rounded-xl bg-white dark:bg-slate-800"
-    :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
-    @mousedown="onDragStart"
-  >
+  <div ref="scroller"
+    class="overflow-x-auto border border-slate-100 dark:border-slate-700/60 rounded-xl bg-white dark:bg-slate-800"
+    :class="dragging ? 'cursor-grabbing' : 'cursor-grab'" @mousedown="onDragStart">
     <table class="min-w-[3200px] w-full divide-y divide-slate-100 dark:divide-slate-700 text-xs">
       <thead>
         <!-- Row 1: Months & Spans -->
-        <tr class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 text-center font-black text-slate-700 dark:text-slate-300">
-          <th rowspan="2" class="px-4 py-3 text-left w-28 uppercase tracking-wider sticky left-0 z-20 bg-slate-50 dark:bg-slate-900 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-200 dark:border-slate-700">Employee ID</th>
-          <th rowspan="2" class="px-4 py-3 text-left w-56 uppercase tracking-wider sticky left-28 z-20 bg-slate-50 dark:bg-slate-900 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-200 dark:border-slate-700">Employee Name</th>
+        <tr
+          class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 text-center font-black text-slate-700 dark:text-slate-300">
+          <th rowspan="2"
+            class="px-4 py-3 text-left w-28 uppercase tracking-wider sticky left-0 z-20 bg-slate-50 dark:bg-slate-900 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-200 dark:border-slate-700">
+            Employee ID</th>
+          <th rowspan="2"
+            class="px-4 py-3 text-left w-56 uppercase tracking-wider sticky left-28 z-20 bg-slate-50 dark:bg-slate-900 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-200 dark:border-slate-700">
+            Employee Name</th>
           <th rowspan="2" class="px-4 py-3 text-left w-44 uppercase tracking-wider">Department</th>
           <th rowspan="2" class="px-4 py-3 text-left w-32 uppercase tracking-wider">Hired Date</th>
           <th rowspan="2" class="px-4 py-3 text-center w-28 uppercase tracking-wider">Status</th>
 
           <!-- 12 Months with Color-coded Headers -->
-          <th colspan="4" v-for="(month, idx) in MONTH_NAMES" :key="month" 
+          <th colspan="4" v-for="(month, idx) in MONTH_NAMES" :key="month"
             :class="['px-2 py-3 uppercase tracking-wider text-center font-black border-l', getMonthTheme(idx + 1).header]">
             {{ month }}
           </th>
 
-          <th rowspan="2" class="px-4 py-3 text-right w-40 uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">
+          <th rowspan="2"
+            class="px-4 py-3 text-right w-40 uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">
             Total Net<br>(13th Month)
           </th>
         </tr>
-        
+
         <!-- Row 2: Sub-columns with Matching Sub-header Backgrounds -->
-        <tr class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-700 text-right font-black text-[10px] text-slate-500 dark:text-slate-400">
+        <tr
+          class="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-700 text-right font-black text-[10px] text-slate-500 dark:text-slate-400">
           <template v-for="(month, idx) in MONTH_NAMES" :key="'sub-' + month">
-            <th :class="['px-2 py-2 border-l border-slate-200/60 dark:border-slate-700/60', getMonthTheme(idx + 1).subHeader]">Basic Salary</th>
+            <th
+              :class="['px-2 py-2 border-l border-slate-200/60 dark:border-slate-700/60', getMonthTheme(idx + 1).subHeader]">
+              Basic Salary</th>
             <th :class="['px-2 py-2 text-emerald-600 dark:text-emerald-400', getMonthTheme(idx + 1).subHeader]">Add</th>
             <th :class="['px-2 py-2 text-rose-600 dark:text-rose-400', getMonthTheme(idx + 1).subHeader]">Less</th>
-            <th :class="['px-2 py-2 font-bold border-r border-slate-200/40 dark:border-slate-700/40', getMonthTheme(idx + 1).subHeader, getMonthTheme(idx + 1).textColor]">Pro-rate<br>÷ 12</th>
+            <th
+              :class="['px-2 py-2 font-bold border-r border-slate-200/40 dark:border-slate-700/40', getMonthTheme(idx + 1).subHeader, getMonthTheme(idx + 1).textColor]">
+              Pro-rate<br>÷ 12</th>
           </template>
         </tr>
       </thead>
 
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
-        <tr v-for="emp in employees" :key="emp.empid" class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors">
+        <tr v-for="emp in employees" :key="emp.empid"
+          class="hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors">
           <!-- Sticky columns -->
-          <td class="px-4 py-3 font-bold font-mono text-slate-700 dark:text-slate-200 sticky left-0 z-10 bg-white dark:bg-slate-800 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-100 dark:border-slate-700/60">{{ emp.empid }}</td>
-          <td class="px-4 py-3 font-black text-slate-800 dark:text-slate-200 truncate sticky left-28 z-10 bg-white dark:bg-slate-800 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-100 dark:border-slate-700/60">{{ emp.fullname }}</td>
-          
+          <td
+            class="px-4 py-3 font-bold font-mono text-slate-700 dark:text-slate-200 sticky left-0 z-10 bg-white dark:bg-slate-800 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-100 dark:border-slate-700/60">
+            {{ emp.empid }}</td>
+          <td
+            class="px-4 py-3 font-black text-slate-800 dark:text-slate-200 truncate sticky left-28 z-10 bg-white dark:bg-slate-800 shadow-[2px_0_5px_rgba(0,0,0,0.05)] border-r border-slate-100 dark:border-slate-700/60">
+            {{ emp.fullname }}</td>
+
           <td class="px-4 py-3 text-slate-600 dark:text-slate-300 truncate">{{ emp.unit || dash }}</td>
           <td class="px-4 py-3 text-slate-600 dark:text-slate-300 font-medium">{{ formatHireDate(emp.hire_date) }}</td>
           <td class="px-4 py-3 text-center">
@@ -54,22 +67,26 @@
 
           <!-- Monthly details with matching color codes -->
           <template v-for="m in 12" :key="m">
-            <td :class="['px-2 py-3 text-right font-mono text-slate-600 dark:text-slate-400 border-l border-slate-100 dark:border-slate-700/60', getMonthTheme(m).cell]">
+            <td
+              :class="['px-2 py-3 text-right font-mono text-slate-600 dark:text-slate-400 border-l border-slate-100 dark:border-slate-700/60', getMonthTheme(m).cell]">
               {{ formatCurrencyValue(emp.months[m]?.basic_salary) }}
             </td>
-            <td :class="['px-2 py-3 text-right font-mono text-emerald-600 dark:text-emerald-400', getMonthTheme(m).cell]">
+            <td
+              :class="['px-2 py-3 text-right font-mono text-emerald-600 dark:text-emerald-400', getMonthTheme(m).cell]">
               {{ formatCurrencyValue(emp.months[m]?.add) }}
             </td>
             <td :class="['px-2 py-3 text-right font-mono text-rose-600 dark:text-rose-400', getMonthTheme(m).cell]">
               {{ formatCurrencyValue(emp.months[m]?.less) }}
             </td>
-            <td :class="['px-2 py-3 text-right font-mono font-bold border-r border-slate-100 dark:border-slate-700/60', getMonthTheme(m).cell, getMonthTheme(m).textColor]">
+            <td
+              :class="['px-2 py-3 text-right font-mono font-bold border-r border-slate-100 dark:border-slate-700/60', getMonthTheme(m).cell, getMonthTheme(m).textColor]">
               {{ formatCurrencyValue(emp.months[m]?.pro_rate) }}
             </td>
           </template>
 
           <!-- Total Net -->
-          <td class="px-4 py-3 text-right text-sm font-black font-mono text-cyan-700 dark:text-cyan-300 border-l border-slate-200 dark:border-slate-700 bg-cyan-500/5 dark:bg-cyan-500/10">
+          <td
+            class="px-4 py-3 text-right text-sm font-black font-mono text-cyan-700 dark:text-cyan-300 border-l border-slate-200 dark:border-slate-700 bg-cyan-500/5 dark:bg-cyan-500/10">
             {{ formatCurrency(emp.total_net) }}
           </td>
         </tr>
@@ -78,16 +95,20 @@
       <!-- Footer Totals -->
       <tfoot>
         <tr class="bg-slate-50/70 dark:bg-slate-900/60 font-black border-t border-slate-200 dark:border-slate-700">
-          <td colspan="5" class="px-4 py-3 text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 sticky left-0 z-10 bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-700 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">
-            Total Headcount: <span class="text-cyan-600 dark:text-cyan-400 font-black font-mono text-sm ml-1">{{ totals.headcount }}</span>
+          <td colspan="5"
+            class="px-4 py-3 text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 sticky left-0 z-10 bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-700 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">
+            Total Headcount: <span class="text-cyan-600 dark:text-cyan-400 font-black font-mono text-sm ml-1">{{
+              totals.headcount }}</span>
           </td>
 
           <!-- Monthly Totals with Matching Color codes -->
           <template v-for="m in 12" :key="'foot-' + m">
-            <td :class="['px-2 py-3 text-right font-mono text-slate-700 dark:text-slate-300 border-l', getMonthTheme(m).cell]">
+            <td
+              :class="['px-2 py-3 text-right font-mono text-slate-700 dark:text-slate-300 border-l', getMonthTheme(m).cell]">
               {{ formatCurrency(monthlyTotals[m].basic_salary) }}
             </td>
-            <td :class="['px-2 py-3 text-right font-mono text-emerald-700 dark:text-emerald-400', getMonthTheme(m).cell]">
+            <td
+              :class="['px-2 py-3 text-right font-mono text-emerald-700 dark:text-emerald-400', getMonthTheme(m).cell]">
               {{ formatCurrency(monthlyTotals[m].add) }}
             </td>
             <td :class="['px-2 py-3 text-right font-mono text-rose-700 dark:text-rose-400', getMonthTheme(m).cell]">
@@ -99,7 +120,8 @@
           </template>
 
           <!-- Grand Total -->
-          <td class="px-4 py-3 text-right text-sm font-black font-mono text-cyan-700 dark:text-cyan-300 border-l border-slate-200 dark:border-slate-700 bg-cyan-500/10 dark:bg-cyan-500/20">
+          <td
+            class="px-4 py-3 text-right text-sm font-black font-mono text-cyan-700 dark:text-cyan-300 border-l border-slate-200 dark:border-slate-700 bg-cyan-500/10 dark:bg-cyan-500/20">
             {{ formatCurrency(totals.total_net) }}
           </td>
         </tr>

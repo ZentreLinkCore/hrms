@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none min-h-screen">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 min-h-screen">
     <!-- Header Banner using HRMS System Component -->
     <HeaderBanner portal="admin" :breadcrumbs="[
       { label: 'Admin', link: '/admin/dashboard' },
@@ -33,7 +33,8 @@
     <div v-else class="flex flex-col lg:flex-row gap-6 items-start">
 
       <!-- Admin Sidebar Navigation (Sticky top-6) -->
-      <aside class="w-full lg:w-72 sticky top-6 z-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-sm shrink-0 space-y-4">
+      <aside
+        class="w-full lg:w-72 sticky top-6 z-10 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-sm shrink-0 space-y-4">
         <div>
           <div class="px-3 py-1.5 text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
             Policy Categories
@@ -46,7 +47,8 @@
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'
             ]">
               <div class="flex items-center gap-2.5">
-                <i class="mdi mdi-view-dashboard-outline text-base" :class="activeTab === 'all' ? 'text-white' : 'text-indigo-600'"></i>
+                <i class="mdi mdi-view-dashboard-outline text-base"
+                  :class="activeTab === 'all' ? 'text-white' : 'text-indigo-600'"></i>
                 <span>All Settings</span>
               </div>
               <span :class="[
@@ -62,7 +64,8 @@
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'
             ]">
               <div class="flex items-center gap-2.5">
-                <i class="mdi mdi-sync text-base" :class="activeTab === 'cycles' ? 'text-white' : 'text-indigo-600'"></i>
+                <i class="mdi mdi-sync text-base"
+                  :class="activeTab === 'cycles' ? 'text-white' : 'text-indigo-600'"></i>
                 <span>Processing Cycles</span>
               </div>
               <span :class="[
@@ -78,7 +81,8 @@
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'
             ]">
               <div class="flex items-center gap-2.5">
-                <i class="mdi mdi-calculator text-base" :class="activeTab === 'rates' ? 'text-white' : 'text-indigo-600'"></i>
+                <i class="mdi mdi-calculator text-base"
+                  :class="activeTab === 'rates' ? 'text-white' : 'text-indigo-600'"></i>
                 <span>Calculations & Rates</span>
               </div>
               <span :class="[
@@ -94,7 +98,8 @@
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60'
             ]">
               <div class="flex items-center gap-2.5">
-                <i class="mdi mdi-shield-account text-base" :class="activeTab === 'statutory' ? 'text-white' : 'text-indigo-600'"></i>
+                <i class="mdi mdi-shield-account text-base"
+                  :class="activeTab === 'statutory' ? 'text-white' : 'text-indigo-600'"></i>
                 <span>Statutory Timing</span>
               </div>
               <span :class="[
@@ -125,9 +130,10 @@
         <!-- SECTION 1: PROCESSING CYCLES -->
         <section v-if="activeTab === 'all' || activeTab === 'cycles'"
           class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm divide-y divide-slate-100 dark:divide-slate-700/80 overflow-hidden">
-          
+
           <div class="p-6 bg-slate-50/50 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700/80">
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <h2
+              class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <i class="mdi mdi-sync text-indigo-600 dark:text-indigo-400 text-lg"></i>
               <span>Payroll Processing Cycle Rules</span>
             </h2>
@@ -146,7 +152,8 @@
                 <span>Retro Active Pay Mode</span>
               </label>
               <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Controls whether backdated pay adjustments are reviewed as a separate cycle or automatically merged into regular payroll.
+                Controls whether backdated pay adjustments are reviewed as a separate cycle or automatically merged into
+                regular payroll.
               </p>
             </div>
 
@@ -196,9 +203,10 @@
         <!-- SECTION 2: CALCULATIONS & RATES -->
         <section v-if="activeTab === 'all' || activeTab === 'rates'"
           class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm divide-y divide-slate-100 dark:divide-slate-700/80 overflow-hidden">
-          
+
           <div class="p-6 bg-slate-50/50 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700/80">
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <h2
+              class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <i class="mdi mdi-calculator text-indigo-600 dark:text-indigo-400 text-lg"></i>
               <span>Calculations & Taxation Rates</span>
             </h2>
@@ -337,9 +345,10 @@
         <!-- SECTION 3: STATUTORY TIMING -->
         <section v-if="activeTab === 'all' || activeTab === 'statutory'"
           class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm divide-y divide-slate-100 dark:divide-slate-700/80 overflow-hidden">
-          
+
           <div class="p-6 bg-slate-50/50 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-700/80">
-            <h2 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <h2
+              class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
               <i class="mdi mdi-shield-account text-indigo-600 dark:text-indigo-400 text-lg"></i>
               <span>Statutory Contribution Cutoff Schedule</span>
             </h2>
@@ -356,7 +365,8 @@
                 <span>Deduction Allocation Timing</span>
               </label>
               <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Defines whether statutory monthly deductions are split 50/50 or applied 100% on the 1st or 2nd semi-monthly cutoffs.
+                Defines whether statutory monthly deductions are split 50/50 or applied 100% on the 1st or 2nd
+                semi-monthly cutoffs.
               </p>
             </div>
 
@@ -372,7 +382,8 @@
                   <span class="font-bold text-xs text-slate-900 dark:text-slate-100">50/50 Split</span>
                   <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
                     :class="formValues.statutory_deduction_timing === 'split_equal' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'">
-                    <i v-if="formValues.statutory_deduction_timing === 'split_equal'" class="fas fa-check text-[8px]"></i>
+                    <i v-if="formValues.statutory_deduction_timing === 'split_equal'"
+                      class="fas fa-check text-[8px]"></i>
                   </div>
                 </div>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
@@ -391,7 +402,8 @@
                   <span class="font-bold text-xs text-slate-900 dark:text-slate-100">2nd Cutoff Only</span>
                   <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
                     :class="formValues.statutory_deduction_timing === 'second_cutoff' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'">
-                    <i v-if="formValues.statutory_deduction_timing === 'second_cutoff'" class="fas fa-check text-[8px]"></i>
+                    <i v-if="formValues.statutory_deduction_timing === 'second_cutoff'"
+                      class="fas fa-check text-[8px]"></i>
                   </div>
                 </div>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
@@ -410,7 +422,8 @@
                   <span class="font-bold text-xs text-slate-900 dark:text-slate-100">1st Cutoff Only</span>
                   <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0"
                     :class="formValues.statutory_deduction_timing === 'first_cutoff' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'">
-                    <i v-if="formValues.statutory_deduction_timing === 'first_cutoff'" class="fas fa-check text-[8px]"></i>
+                    <i v-if="formValues.statutory_deduction_timing === 'first_cutoff'"
+                      class="fas fa-check text-[8px]"></i>
                   </div>
                 </div>
                 <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">

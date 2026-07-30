@@ -5,47 +5,38 @@
       <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
         <i class="mdi mdi-account-search text-xl"></i>
       </div>
-      <input
-        v-model="store.searchQuery.value"
-        type="text"
-        placeholder="Enter your name or Employee ID..."
+      <input v-model="store.searchQuery.value" type="text" placeholder="Enter your name or Employee ID..."
         class="w-full pl-11 pr-10 py-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-150 text-sm font-medium shadow-inner"
-        @focus="onFocus"
-        @keydown.esc="closeDropdown"
-      />
+        @focus="onFocus" @keydown.esc="closeDropdown" />
       <!-- Clear Button -->
-      <button
-        v-if="store.searchQuery.value"
+      <button v-if="store.searchQuery.value"
         class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition duration-150"
-        @click="clearSearch"
-      >
+        @click="clearSearch">
         <i class="mdi mdi-close-circle text-lg"></i>
       </button>
     </div>
 
     <!-- Search Results Dropdown -->
     <transition name="fade-slide">
-      <div
-        v-if="store.showDropdown.value && store.searchResults.value.length > 0"
-        class="absolute z-30 w-full mt-2 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-xl max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/50 backdrop-blur-md"
-      >
-        <div
-          v-for="emp in store.searchResults.value"
-          :key="emp.empid"
-          class="flex items-center gap-3.5 p-3.5 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30 transition duration-150 select-none group"
-          @click="selectEmployee(emp)"
-        >
+      <div v-if="store.showDropdown.value && store.searchResults.value.length > 0"
+        class="absolute z-30 w-full mt-2 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 rounded-2xl shadow-xl max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/50 backdrop-blur-md">
+        <div v-for="emp in store.searchResults.value" :key="emp.empid"
+          class="flex items-center gap-3.5 p-3.5 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/30 transition duration-150 group"
+          @click="selectEmployee(emp)">
           <!-- Initials Avatar -->
-          <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center shrink-0 border border-blue-200/50 dark:border-blue-900/30 shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <div
+            class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center shrink-0 border border-blue-200/50 dark:border-blue-900/30 shadow-sm transition-transform duration-200 group-hover:scale-105">
             {{ getInitials(emp.fullname) }}
           </div>
-          
+
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between">
-              <p class="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-150">
+              <p
+                class="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-150">
                 {{ emp.fullname }}
               </p>
-              <span class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full uppercase tracking-wider">
+              <span
+                class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full uppercase tracking-wider">
                 {{ emp.empid }}
               </span>
             </div>
@@ -118,13 +109,16 @@ const getInitials = (name) => {
 ::-webkit-scrollbar {
   width: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
 }
+
 .dark ::-webkit-scrollbar-thumb {
   background: #475569;
 }

@@ -1,34 +1,30 @@
 <template>
   <div>
-    <div v-if="!logs || logs.length === 0" class="text-center py-8 text-slate-450 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+    <div v-if="!logs || logs.length === 0"
+      class="text-center py-8 text-slate-450 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
       No transaction logs match current filters.
     </div>
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div 
-        v-for="log in logs" 
-        :key="log.id" 
-        @click="store.openDetailModal(log)"
+      <div v-for="log in logs" :key="log.id" @click="store.openDetailModal(log)"
         class="p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-500/50 dark:hover:border-blue-500/50 cursor-pointer"
-        title="Click to view action details"
-      >
+        title="Click to view action details">
         <!-- Top header row -->
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-2">
             <span
-              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border select-none shrink-0"
-              :class="actionBadgeClass(log.action_type)"
-            >
+              class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border shrink-0"
+              :class="actionBadgeClass(log.action_type)">
               <i :class="actionIcon(log.action_type)" class="text-xs"></i>
               {{ log.action_type_str || actionTypeLabel(log.action_type) }}
             </span>
-            <span class="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">{{ log.date }} • {{ log.time }}</span>
+            <span class="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">{{ log.date }} • {{
+              log.time }}</span>
           </div>
-          
-          <span 
-            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border select-none shrink-0"
-            :class="getModuleClasses(log.module)"
-          >
+
+          <span
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border shrink-0"
+            :class="getModuleClasses(log.module)">
             {{ log.module }}
           </span>
         </div>
@@ -45,9 +41,11 @@
           <span class="text-[9px] font-black uppercase text-slate-400 tracking-wider">Executed By:</span>
           <div class="flex items-center gap-2">
             <div class="text-right">
-              <p class="text-xs font-bold text-slate-800 dark:text-slate-200 leading-none">{{ log.createdby || 'Timekeeper' }}</p>
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-200 leading-none">{{ log.createdby ||
+                'Timekeeper' }}</p>
             </div>
-            <div class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-350 font-black flex items-center justify-center text-[10px] shrink-0 border border-slate-200/40 dark:border-slate-650">
+            <div
+              class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-350 font-black flex items-center justify-center text-[10px] shrink-0 border border-slate-200/40 dark:border-slate-650">
               {{ getInitials(log.createdby) }}
             </div>
           </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- LoadingState while loading -->
     <LoadingState :isVisible="isLoading" message="Syncing Transaction Logs..." />
 
@@ -14,49 +14,33 @@
 
     <!-- Main Content Logs Grid/Table with Transitions -->
     <div class="mt-0 no-print">
-      <Transition 
-        mode="out-in" 
-        enter-active-class="transition duration-150 ease-out" 
-        enter-from-class="opacity-0 translate-y-1" 
-        enter-to-class="opacity-100 translate-y-0" 
-        leave-active-class="transition duration-100 ease-in" 
-        leave-from-class="opacity-100 translate-y-0" 
-        leave-to-class="opacity-0 translate-y-1"
-      >
+      <Transition mode="out-in" enter-active-class="transition duration-150 ease-out"
+        enter-from-class="opacity-0 translate-y-1" enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-100 ease-in" leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 translate-y-1">
         <KeepAlive>
-          <component 
-            :is="viewMode === 'table' ? TransactionLogTable : TransactionLogGrid" 
-            :store="store"
-            :data="dataList.data"
-          />
+          <component :is="viewMode === 'table' ? TransactionLogTable : TransactionLogGrid" :store="store"
+            :data="dataList.data" />
         </KeepAlive>
       </Transition>
     </div>
 
     <!-- Pagination Footer -->
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 no-print">
+    <div
+      class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/60 no-print">
       <!-- Entries Summary Details -->
       <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
         Showing {{ dataList.from || 0 }} to {{ dataList.to || 0 }} of {{ dataList.total || 0 }} audit records
       </div>
 
       <!-- Pagination component -->
-      <Pagination
-        :data="{ from: dataList.from, to: dataList.to, total: dataList.total }"
-        :currentPage="dataList.current_page || 1"
-        :totalPages="dataList.last_page || 1"
-        :limit="3"
-        :isLoading="isLoading"
-        @page-changed="store.changePage"
-      />
+      <Pagination :data="{ from: dataList.from, to: dataList.to, total: dataList.total }"
+        :currentPage="dataList.current_page || 1" :totalPages="dataList.last_page || 1" :limit="3"
+        :isLoading="isLoading" @page-changed="store.changePage" />
     </div>
 
     <!-- Action Details Modal -->
-    <TransactionLogDetailModal
-      :show="isDetailOpen"
-      :log="selectedLog"
-      @close="closeDetailModal"
-    />
+    <TransactionLogDetailModal :show="isDetailOpen" :log="selectedLog" @close="closeDetailModal" />
 
     <!-- Printable Report Layer (Hidden on web, visible during print) -->
     <div id="printTable" class="print-only">
@@ -130,9 +114,12 @@ const {
   body * {
     visibility: hidden;
   }
-  #printTable, #printTable * {
+
+  #printTable,
+  #printTable * {
     visibility: visible;
   }
+
   #printTable {
     display: block !important;
     position: absolute;
@@ -140,6 +127,7 @@ const {
     top: 0;
     width: 100%;
   }
+
   .no-print {
     display: none !important;
   }

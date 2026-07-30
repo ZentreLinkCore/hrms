@@ -74,7 +74,7 @@
                     </div>
                     
                     <!-- Large Error Code -->
-                    <h1 class="text-6xl font-extrabold tracking-tight bg-gradient-to-r from-[#00E5FF] to-[#00A3FF] bg-clip-text text-transparent mb-1 select-none" style="background-image: linear-gradient(to right, #00E5FF, #00A3FF);">
+                    <h1 class="text-6xl font-extrabold tracking-tight bg-gradient-to-r from-[#00E5FF] to-[#00A3FF] bg-clip-text text-transparent mb-1" style="background-image: linear-gradient(to right, #00E5FF, #00A3FF);">
                         404
                     </h1>
                 </div>
@@ -106,7 +106,7 @@
     </main>
 
     <!-- Footer Watermark Branding -->
-    <footer class="relative z-10 w-full text-center pb-8 flex justify-center items-center select-none">
+    <footer class="relative z-10 w-full text-center pb-8 flex justify-center items-center">
         <div class="flex items-center gap-2 opacity-35 text-[10px] tracking-widest text-slate-400 font-bold uppercase">
             <span class="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse"></span>
             Zentre Link Core

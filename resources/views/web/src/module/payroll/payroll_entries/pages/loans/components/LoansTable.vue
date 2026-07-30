@@ -2,32 +2,31 @@
   <!-- Skeleton loading state -->
   <TableSkeleton v-if="isLoading" :columns="9" :rows="5" :has-avatar="true" />
 
-  <div v-else class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden">
+  <div v-else
+    class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden">
     <!-- Table header bar -->
-    <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/10">
+    <div
+      class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/10">
       <div class="flex items-center gap-2">
         <i class="mdi mdi-bank-outline text-cyan-500 text-lg"></i>
         <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
           Employee Loans
         </h5>
-        <span class="bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase font-mono">
+        <span
+          class="bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase font-mono">
           {{ total }} record{{ total !== 1 ? 's' : '' }}
         </span>
       </div>
 
       <!-- Action Buttons on Table Side -->
       <div class="flex items-center gap-2 shrink-0">
-        <button
-          @click="$emit('openGenerate')"
-          class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs transition-all cursor-pointer hover:border-cyan-500/40"
-        >
+        <button @click="$emit('openGenerate')"
+          class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs transition-all cursor-pointer hover:border-cyan-500/40">
           <i class="mdi mdi-eye-outline text-cyan-500 text-sm"></i>
           <span>Preview Cutoff Deductions</span>
         </button>
-        <button
-          @click="$emit('openAddLoan')"
-          class="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-xs transition-all cursor-pointer"
-        >
+        <button @click="$emit('openAddLoan')"
+          class="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-xs transition-all cursor-pointer">
           <i class="mdi mdi-plus text-sm"></i>
           <span>Issue Loan</span>
         </button>
@@ -35,52 +34,58 @@
     </div>
 
     <!-- Table (Drag to scroll) -->
-    <div
-      ref="scrollContainerRef"
-      @mousedown="startDrag"
-      @mouseleave="stopDrag"
-      @mouseup="stopDrag"
-      @mousemove="onMouseMove"
-      class="overflow-x-auto transition-colors"
-      :class="isDragging ? 'cursor-grabbing select-none' : 'cursor-grab'"
-    >
+    <div ref="scrollContainerRef" @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag"
+      @mousemove="onMouseMove" class="overflow-x-auto transition-colors"
+      :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'">
       <table class="w-full text-xs">
         <thead>
           <tr class="bg-slate-50/70 dark:bg-slate-900/20 border-b border-slate-100 dark:border-slate-700/60">
-            <th class="text-left px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Employee</th>
-            <th class="text-left px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Loan Type</th>
-            <th class="text-left px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Reference</th>
-            <th class="text-right px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Principal</th>
-            <th class="text-right px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Amort/Period</th>
-            <th class="text-right px-4 py-3 font-black text-[10px] uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Balance</th>
-            <th class="text-center px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Terms (Paid/Total)</th>
-            <th class="text-center px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">Status</th>
-            <th class="text-center px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 w-28">Actions</th>
+            <th
+              class="text-left px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Employee</th>
+            <th
+              class="text-left px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Loan Type</th>
+            <th
+              class="text-left px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Reference</th>
+            <th
+              class="text-right px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Principal</th>
+            <th
+              class="text-right px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Amort/Period</th>
+            <th
+              class="text-right px-4 py-3 font-black text-[10px] uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+              Balance</th>
+            <th
+              class="text-center px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Terms (Paid/Total)</th>
+            <th
+              class="text-center px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Status</th>
+            <th
+              class="text-center px-4 py-3 font-black text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 w-28">
+              Actions</th>
           </tr>
         </thead>
         <tbody>
           <!-- Empty state -->
           <tr v-if="!loans.length">
             <td colspan="9" class="py-16 text-center">
-              <EmptyState
-                icon="mdi-bank-off-outline"
-                title="No Loans Found"
-                description="No employee loans match the current filters. Issue a new loan to get started."
-              />
+              <EmptyState icon="mdi-bank-off-outline" title="No Loans Found"
+                description="No employee loans match the current filters. Issue a new loan to get started." />
             </td>
           </tr>
 
           <!-- Loan rows -->
-          <tr
-            v-else
-            v-for="loan in loans"
-            :key="loan.id"
-            class="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50/60 dark:hover:bg-slate-700/20 transition-colors duration-150"
-          >
+          <tr v-else v-for="loan in loans" :key="loan.id"
+            class="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50/60 dark:hover:bg-slate-700/20 transition-colors duration-150">
             <!-- Employee -->
             <td class="px-4 py-3">
               <div class="flex items-center gap-2.5">
-                <div class="w-7 h-7 rounded-full bg-linear-to-br from-cyan-500 to-sky-600 flex items-center justify-center text-white text-[10px] font-black shrink-0">
+                <div
+                  class="w-7 h-7 rounded-full bg-linear-to-br from-cyan-500 to-sky-600 flex items-center justify-center text-white text-[10px] font-black shrink-0">
                   {{ initials(loan.employee?.fullname) }}
                 </div>
                 <div class="min-w-0">
@@ -129,34 +134,26 @@
                   {{ loan.paid_terms ?? 0 }} / {{ loan.term_count }}
                 </span>
                 <div class="w-16 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
-                  <div
-                    class="h-full bg-cyan-500 rounded-full transition-all duration-300"
-                    :style="{ width: `${Math.min(100, ((loan.paid_terms ?? 0) / loan.term_count) * 100)}%` }"
-                  ></div>
+                  <div class="h-full bg-cyan-500 rounded-full transition-all duration-300"
+                    :style="{ width: `${Math.min(100, ((loan.paid_terms ?? 0) / loan.term_count) * 100)}%` }"></div>
                 </div>
               </div>
             </td>
 
             <!-- Status -->
             <td class="px-4 py-3 text-center">
-              <span
-                v-if="loan.status === 'active'"
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 uppercase tracking-wider"
-              >
+              <span v-if="loan.status === 'active'"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 uppercase tracking-wider">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 Active
               </span>
-              <span
-                v-else-if="loan.status === 'paid'"
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 uppercase tracking-wider"
-              >
+              <span v-else-if="loan.status === 'paid'"
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800/40 uppercase tracking-wider">
                 <i class="mdi mdi-check-circle-outline text-xs"></i>
                 Paid
               </span>
-              <span
-                v-else
-                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40 uppercase tracking-wider"
-              >
+              <span v-else
+                class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40 uppercase tracking-wider">
                 <i class="mdi mdi-pause-circle-outline text-xs"></i>
                 Suspended
               </span>
@@ -165,29 +162,21 @@
             <!-- Actions -->
             <td class="px-4 py-3 text-center">
               <div class="flex items-center justify-center gap-1">
-                <button
-                  @click="$emit('openLedger', loan)"
+                <button @click="$emit('openLedger', loan)"
                   class="p-1.5 text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-900/30 rounded-lg transition-colors"
-                  title="View Ledger"
-                >
+                  title="View Ledger">
                   <i class="mdi mdi-book-open-outline text-base"></i>
                 </button>
-                <button
-                  @click="$emit('editLoan', loan)"
+                <button @click="$emit('editLoan', loan)"
                   class="p-1.5 text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-900/30 rounded-lg transition-colors"
-                  title="Edit Loan"
-                >
+                  title="Edit Loan">
                   <i class="mdi mdi-pencil-outline text-base"></i>
                 </button>
-                <button
-                  @click="$emit('suspendLoan', loan)"
+                <button @click="$emit('suspendLoan', loan)"
                   class="p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-lg transition-colors"
-                  :title="loan.status === 'suspended' ? 'Activate / Resume Loan' : 'Suspend Loan'"
-                >
-                  <i
-                    class="mdi text-base"
-                    :class="loan.status === 'suspended' ? 'mdi-play-circle-outline text-emerald-600 dark:text-emerald-400' : 'mdi-pause-circle-outline text-amber-500'"
-                  ></i>
+                  :title="loan.status === 'suspended' ? 'Activate / Resume Loan' : 'Suspend Loan'">
+                  <i class="mdi text-base"
+                    :class="loan.status === 'suspended' ? 'mdi-play-circle-outline text-emerald-600 dark:text-emerald-400' : 'mdi-pause-circle-outline text-amber-500'"></i>
                 </button>
               </div>
             </td>
@@ -197,17 +186,9 @@
     </div>
 
     <!-- Pagination footer -->
-    <div
-      v-if="loans.length > 0"
-      class="px-5 py-2 border-t border-slate-100 dark:border-slate-700/80"
-    >
-      <Pagination
-        :data="{ from: paginationFrom, to: paginationTo, total: total }"
-        :current-page="currentPage"
-        :total-pages="lastPage"
-        :is-loading="isLoading"
-        @page-changed="(p: number) => $emit('pageChanged', p)"
-      />
+    <div v-if="loans.length > 0" class="px-5 py-2 border-t border-slate-100 dark:border-slate-700/80">
+      <Pagination :data="{ from: paginationFrom, to: paginationTo, total: total }" :current-page="currentPage"
+        :total-pages="lastPage" :is-loading="isLoading" @page-changed="(p: number) => $emit('pageChanged', p)" />
     </div>
   </div>
 </template>

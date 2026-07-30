@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- LoadingState Overlay -->
     <Teleport to="body">
       <LoadingState :isVisible="isLoading" message="Processing SSS Contribution Schedule..." />

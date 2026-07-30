@@ -20,10 +20,11 @@
 
     <!-- Chart container -->
     <div class="relative h-60 w-full" ref="chartContainer">
-      <div v-if="!monthlyData || monthlyData.length === 0" class="h-full flex items-center justify-center text-slate-400 font-semibold italic text-xs">
+      <div v-if="!monthlyData || monthlyData.length === 0"
+        class="h-full flex items-center justify-center text-slate-400 font-semibold italic text-xs">
         No monthly trend data available.
       </div>
-      
+
       <svg v-else class="w-full h-full overflow-visible" viewBox="0 0 600 200" preserveAspectRatio="none">
         <!-- Definitions for gradients -->
         <defs>
@@ -38,9 +39,8 @@
         </defs>
 
         <!-- Grid Lines -->
-        <line v-for="grid in grids" :key="grid" 
-              x1="0" :y1="grid" x2="600" :y2="grid" 
-              class="stroke-slate-100 dark:stroke-slate-700/60" stroke-width="1" stroke-dasharray="4 4" />
+        <line v-for="grid in grids" :key="grid" x1="0" :y1="grid" x2="600" :y2="grid"
+          class="stroke-slate-100 dark:stroke-slate-700/60" stroke-width="1" stroke-dasharray="4 4" />
 
         <!-- Area Paths -->
         <path :d="grossAreaPath" fill="url(#grossGrad)" />
@@ -51,12 +51,8 @@
         <path :d="netLinePath" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" />
 
         <!-- Interactive hover regions (columns) -->
-        <rect v-for="(point, idx) in points" :key="'rect-' + idx"
-              :x="point.x - 20" y="0" width="40" height="200"
-              fill="transparent"
-              class="cursor-pointer"
-              @mouseenter="hoverIdx = idx"
-              @mouseleave="hoverIdx = null" />
+        <rect v-for="(point, idx) in points" :key="'rect-' + idx" :x="point.x - 20" y="0" width="40" height="200"
+          fill="transparent" class="cursor-pointer" @mouseenter="hoverIdx = idx" @mouseleave="hoverIdx = null" />
 
         <!-- Circles for Data Points -->
         <g v-for="(point, idx) in points" :key="'points-' + idx" class="pointer-events-none">
@@ -67,7 +63,8 @@
 
           <!-- Active point indicator -->
           <g v-if="hoverIdx === idx">
-            <line :x1="point.x" y1="0" :x2="point.x" y2="200" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2" />
+            <line :x1="point.x" y1="0" :x2="point.x" y2="200" stroke="#94a3b8" stroke-width="1"
+              stroke-dasharray="2 2" />
             <circle :cx="point.x" :cy="point.grossY" r="7" fill="#6366f1" fill-opacity="0.3" />
             <circle :cx="point.x" :cy="point.netY" r="7" fill="#10b981" fill-opacity="0.3" />
           </g>
@@ -75,10 +72,11 @@
       </svg>
 
       <!-- Tooltip Overlays -->
-      <div v-if="hoverIdx !== null && points[hoverIdx]" 
-           class="absolute z-10 p-3 bg-slate-900/95 dark:bg-slate-950 text-white rounded-xl shadow-xl text-[10px] pointer-events-none border border-slate-700/50 flex flex-col gap-1 min-w-[130px] transition-all duration-150"
-           :style="{ left: getTooltipX(points[hoverIdx].x), top: '10px' }">
-        <p class="font-black text-slate-350 border-b border-slate-800 pb-1 mb-1 text-xs">{{ monthlyData[hoverIdx].month }}</p>
+      <div v-if="hoverIdx !== null && points[hoverIdx]"
+        class="absolute z-10 p-3 bg-slate-900/95 dark:bg-slate-950 text-white rounded-xl shadow-xl text-[10px] pointer-events-none border border-slate-700/50 flex flex-col gap-1 min-w-[130px] transition-all duration-150"
+        :style="{ left: getTooltipX(points[hoverIdx].x), top: '10px' }">
+        <p class="font-black text-slate-350 border-b border-slate-800 pb-1 mb-1 text-xs">{{ monthlyData[hoverIdx].month
+          }}</p>
         <div class="flex items-center justify-between gap-4">
           <span class="font-bold text-slate-400">Gross Earnings:</span>
           <span class="font-black text-indigo-400">₱{{ fmt(monthlyData[hoverIdx].gross) }}</span>
@@ -95,9 +93,10 @@
     </div>
 
     <!-- Chart X-axis Labels -->
-    <div v-if="monthlyData && monthlyData.length > 0" class="flex justify-between items-center px-2 mt-2 select-none border-t border-slate-100 dark:border-slate-700/60 pt-3">
-      <span v-for="item in monthlyData" :key="item.month" 
-            class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider w-12 text-center truncate">
+    <div v-if="monthlyData && monthlyData.length > 0"
+      class="flex justify-between items-center px-2 mt-2 border-t border-slate-100 dark:border-slate-700/60 pt-3">
+      <span v-for="item in monthlyData" :key="item.month"
+        class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider w-12 text-center truncate">
         {{ item.month.substring(0, 3) }}
       </span>
     </div>
@@ -178,7 +177,7 @@ function getTooltipX(svgX) {
   const containerWidth = chartContainer.value.clientWidth;
   // Convert 0..600 coordinate to container pixel coordinate
   const relativeX = (svgX / 600) * containerWidth;
-  
+
   // Adjust tooltip offset so it doesn't clip boundaries
   if (relativeX > containerWidth - 140) {
     return `${relativeX - 145}px`;

@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- 1. Header & Breadcrumbs Banner -->
     <payroll-summary-header />
 
@@ -31,8 +31,8 @@
 
           <!-- Employee Type select filter -->
           <div class="w-full sm:w-44">
-            <c-select v-model="summaryStore.selectedEmployeeType.value"
-              :options="summaryStore.employeeTypes.value" placeholder="All Employment Types" clearable />
+            <c-select v-model="summaryStore.selectedEmployeeType.value" :options="summaryStore.employeeTypes.value"
+              placeholder="All Employment Types" clearable />
           </div>
 
           <!-- Reset Filter Button -->
@@ -156,7 +156,8 @@
 
       <!-- Main report table -->
       <div class="grow flex flex-col">
-        <simplebar v-if="summaryStore.employees.value.length > 0" style="max-height: 580px; overflow-y: auto;" class="grow">
+        <simplebar v-if="summaryStore.employees.value.length > 0" style="max-height: 580px; overflow-y: auto;"
+          class="grow">
           <payroll-summary-table :employees="summaryStore.employees.value" :totals="summaryStore.totals.value"
             @show-breakdown="openBreakdownModal" />
         </simplebar>
@@ -165,7 +166,8 @@
         <div v-else-if="!summaryStore.isLoading.value"
           class="flex-1 flex flex-col items-center justify-center py-20 px-6 text-center">
           <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mb-4">
-            <i :class="['mdi text-3xl text-slate-400 dark:text-slate-500', summaryStore.period.value.id ? 'mdi-file-search-outline' : 'mdi-calendar-clock']"></i>
+            <i
+              :class="['mdi text-3xl text-slate-400 dark:text-slate-500', summaryStore.period.value.id ? 'mdi-file-search-outline' : 'mdi-calendar-clock']"></i>
           </div>
           <p class="text-sm font-black text-slate-700 dark:text-slate-300">
             {{ summaryStore.period.value.id ? 'No payroll records found' : 'No period selected' }}

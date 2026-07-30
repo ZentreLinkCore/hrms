@@ -1,17 +1,13 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 select-none">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- Header -->
-    <HeaderBanner
-      portal="payroll"
-      :breadcrumbs="[
-        { label: 'Payroll' },
-        { label: 'Prooflist', link: '/payroll/payroll-processing' },
-        { label: 'Payroll Register' }
-      ]"
-      title="Payroll Register"
+    <HeaderBanner portal="payroll" :breadcrumbs="[
+      { label: 'Payroll' },
+      { label: 'Prooflist', link: '/payroll/payroll-processing' },
+      { label: 'Payroll Register' }
+    ]" title="Payroll Register"
       description="Detailed prooflist — full earnings &amp; deductions breakdown per employee"
-      icon-class="mdi-file-table-outline"
-    >
+      icon-class="mdi-file-table-outline">
       <template #actions>
         <StatusBadge v-if="register.period.value.id"
           :status="register.period.value.pay_process_status === 1 ? 'Closed' : 'Draft'"
@@ -72,16 +68,25 @@
     </div>
 
     <!-- Table card -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col min-h-[500px]">
+    <div
+      class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col min-h-[500px]">
       <div v-if="register.isLoading.value"
         class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/60 dark:bg-slate-900/60 backdrop-blur-[2px] rounded-2xl">
-        <div class="w-10 h-10 rounded-full border-4 border-cyan-500/20 border-t-cyan-500 border-r-cyan-500 animate-spin"></div>
-        <span class="mt-3 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest animate-pulse">Loading Register...</span>
+        <div
+          class="w-10 h-10 rounded-full border-4 border-cyan-500/20 border-t-cyan-500 border-r-cyan-500 animate-spin">
+        </div>
+        <span
+          class="mt-3 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest animate-pulse">Loading
+          Register...</span>
       </div>
 
-      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center gap-3">
-        <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Payroll Register Prooflist</h5>
-        <span class="bg-slate-200/65 dark:bg-slate-900 text-slate-650 dark:text-slate-450 px-2 py-0.5 rounded-lg text-[10px] font-black font-mono">
+      <div
+        class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center gap-3">
+        <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Payroll Register
+          Prooflist
+        </h5>
+        <span
+          class="bg-slate-200/65 dark:bg-slate-900 text-slate-650 dark:text-slate-450 px-2 py-0.5 rounded-lg text-[10px] font-black font-mono">
           {{ register.total.value }} rows
         </span>
       </div>
@@ -89,14 +94,16 @@
       <div class="grow flex flex-col">
         <!-- Data table -->
         <simplebar v-if="register.employees.value.length > 0" style="max-height: 620px;" class="grow">
-          <payroll-register-table :employees="register.employees.value" :leave-types="register.leaveTypes.value" :special-item-types="register.specialItemTypes.value" />
+          <payroll-register-table :employees="register.employees.value" :leave-types="register.leaveTypes.value"
+            :special-item-types="register.specialItemTypes.value" />
         </simplebar>
 
         <!-- Empty state -->
         <div v-else-if="!register.isLoading.value"
           class="flex-1 flex flex-col items-center justify-center py-20 px-6 text-center">
           <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mb-4">
-            <i :class="['mdi text-3xl text-slate-400 dark:text-slate-500', register.period.value.id ? 'mdi-file-search-outline' : 'mdi-calendar-clock']"></i>
+            <i
+              :class="['mdi text-3xl text-slate-400 dark:text-slate-500', register.period.value.id ? 'mdi-file-search-outline' : 'mdi-calendar-clock']"></i>
           </div>
           <p class="text-sm font-black text-slate-700 dark:text-slate-300">
             {{ register.period.value.id ? 'No payroll records found' : 'No period selected' }}
@@ -186,9 +193,9 @@ const exportToExcel = async () => {
   try {
     const list = await register.fetchAllForExport();
     const leaveTypes = register.leaveTypes.value || [];
-    const otCats = [["ot_reg","Reg OT"],["ot_rd","RD OT"],["ot_sh","SH OT"],["ot_shrd","SH+RD OT"],["ot_lh","LH OT"],["ot_lhrd","LH+RD OT"],["ot_lsh","2xHol OT"],["ot_lshrd","2xHol+RD OT"]];
-    const holCats = [["h_sh","SH"],["h_shrd","SH+RD"],["h_lh","LH"],["h_lhrd","LH+RD"],["h_lsh","2xHol"],["h_lshrd","2xHol+RD"]];
-    const nightCats = [["np_npreg","NP Reg"],["np_rd","NP RD"],["np_sh","NP SH"],["np_lh","NP LH"],["npot_npot","NPOT Reg"],["npot_rd","NPOT RD"],["npot_sh","NPOT SH"],["npot_lh","NPOT LH"]];
+    const otCats = [["ot_reg", "Reg OT"], ["ot_rd", "RD OT"], ["ot_sh", "SH OT"], ["ot_shrd", "SH+RD OT"], ["ot_lh", "LH OT"], ["ot_lhrd", "LH+RD OT"], ["ot_lsh", "2xHol OT"], ["ot_lshrd", "2xHol+RD OT"]];
+    const holCats = [["h_sh", "SH"], ["h_shrd", "SH+RD"], ["h_lh", "LH"], ["h_lhrd", "LH+RD"], ["h_lsh", "2xHol"], ["h_lshrd", "2xHol+RD"]];
+    const nightCats = [["np_npreg", "NP Reg"], ["np_rd", "NP RD"], ["np_sh", "NP SH"], ["np_lh", "NP LH"], ["npot_npot", "NPOT Reg"], ["npot_rd", "NPOT RD"], ["npot_sh", "NPOT SH"], ["npot_lh", "NPOT LH"]];
 
     const data = list.map(e => {
       const row = {

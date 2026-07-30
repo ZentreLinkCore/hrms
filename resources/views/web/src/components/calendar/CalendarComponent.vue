@@ -3,13 +3,18 @@
         class="relative w-full bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden">
 
         <!-- ── Loading Overlay ──────────────────────────── -->
-        <Transition enter-active-class="transition-opacity duration-200" leave-active-class="transition-opacity duration-200"
-            enter-from-class="opacity-0" leave-to-class="opacity-0">
+        <Transition enter-active-class="transition-opacity duration-200"
+            leave-active-class="transition-opacity duration-200" enter-from-class="opacity-0"
+            leave-to-class="opacity-0">
             <div v-if="loading"
                 class="absolute inset-0 bg-white/85 dark:bg-slate-800/85 backdrop-blur-sm z-50 flex items-center justify-center">
                 <div class="flex flex-col items-center gap-3">
-                    <div class="w-10 h-10 border-[3px] border-indigo-100 dark:border-indigo-900 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin"></div>
-                    <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase">Loading Calendar...</span>
+                    <div
+                        class="w-10 h-10 border-[3px] border-indigo-100 dark:border-indigo-900 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin">
+                    </div>
+                    <span
+                        class="text-[10px] font-bold text-slate-500 dark:text-slate-400 tracking-widest uppercase">Loading
+                        Calendar...</span>
                 </div>
             </div>
         </Transition>
@@ -49,8 +54,7 @@
                 <div v-if="showViewSelector"
                     class="flex items-center p-0.5 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700/60 shadow-inner gap-0.5 self-start md:self-auto">
                     <button v-for="view in availableViews" :key="view.value" @click="changeView(view.value)"
-                        class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all"
-                        :class="currentView === view.value
+                        class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all" :class="currentView === view.value
                             ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm ring-1 ring-slate-200/50 dark:ring-transparent'
                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'">
                         {{ view.text.replace(' View', '') }}
@@ -109,7 +113,7 @@
                         class="min-h-[100px] md:min-h-[120px] p-2 rounded-xl border transition-all duration-200 flex flex-col"
                         :class="[
                             !day.isCurrentMonth
-                                ? 'bg-transparent opacity-25 select-none pointer-events-none border-transparent'
+                                ? 'bg-transparent opacity-25 pointer-events-none border-transparent'
                                 : idx % 7 === 0 || idx % 7 === 6
                                     ? 'bg-slate-50/80 dark:bg-slate-900/40 border-slate-100 dark:border-slate-700/40'
                                     : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/50',
@@ -126,12 +130,11 @@
 
                         <!-- Day number -->
                         <div class="flex items-center justify-between mb-1.5">
-                            <span class="w-6 h-6 flex items-center justify-center text-xs font-black rounded-lg"
-                                :class="day.isToday
-                                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-300/50'
-                                    : idx % 7 === 0 || idx % 7 === 6
-                                        ? 'text-rose-500 dark:text-rose-400'
-                                        : 'text-slate-700 dark:text-slate-200'">
+                            <span class="w-6 h-6 flex items-center justify-center text-xs font-black rounded-lg" :class="day.isToday
+                                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-300/50'
+                                : idx % 7 === 0 || idx % 7 === 6
+                                    ? 'text-rose-500 dark:text-rose-400'
+                                    : 'text-slate-700 dark:text-slate-200'">
                                 {{ day.dayNum }}
                             </span>
                             <span v-if="day.events.applications.length > 0 && isFilterActive('applications')"
@@ -157,14 +160,13 @@
                                     ? 'bg-teal-50/80 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 border-teal-100/50 dark:border-teal-900/50'
                                     : 'bg-orange-50/80 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border-orange-100/50 dark:border-orange-900/50'"
                                 :title="day.events.schedule.title">
-                                <i class="mdi text-[11px] shrink-0" 
+                                <i class="mdi text-[11px] shrink-0"
                                     :class="day.events.schedule.title === 'Restday' ? 'mdi-sofa-single-outline text-teal-500' : 'mdi-briefcase-outline text-orange-500'"></i>
                                 <span class="truncate">{{ day.events.schedule.title }}</span>
                             </div>
 
                             <!-- Logs (Time In / Time Out) -->
-                            <div v-if="day.events.logs && day.events.logs.length > 0"
-                                class="flex flex-col gap-0.5">
+                            <div v-if="day.events.logs && day.events.logs.length > 0" class="flex flex-col gap-0.5">
                                 <div v-for="log in day.events.logs" :key="log.title"
                                     class="px-2 py-0.5 rounded-lg text-[9px] font-bold bg-emerald-50/85 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/50 flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02] truncate"
                                     :title="log.title">
@@ -178,13 +180,14 @@
                                 <div v-for="app in day.events.applications.slice(0, 2)" :key="app.id"
                                     @click.stop="handleAppClick(app)"
                                     class="px-2 py-0.5 rounded-lg text-[9px] font-bold border flex items-center justify-between cursor-pointer transition-all hover:scale-[1.02] active:scale-95"
-                                    :class="getApplicationCellClass(app.extendedProps?.status)"
-                                    :title="app.title">
+                                    :class="getApplicationCellClass(app.extendedProps?.status)" :title="app.title">
                                     <div class="flex items-center gap-1 min-w-0">
-                                        <i class="mdi text-[11px] shrink-0" :class="getAppTypeIcon(app.extendedProps?.type)"></i>
+                                        <i class="mdi text-[11px] shrink-0"
+                                            :class="getAppTypeIcon(app.extendedProps?.type)"></i>
                                         <span class="truncate">{{ app.title }}</span>
                                     </div>
-                                    <i class="mdi text-[10px] shrink-0" :class="getStatusIcon(app.extendedProps?.status)"></i>
+                                    <i class="mdi text-[10px] shrink-0"
+                                        :class="getStatusIcon(app.extendedProps?.status)"></i>
                                 </div>
                                 <div v-if="day.events.applications.length > 2"
                                     class="text-[8px] font-extrabold text-indigo-500 dark:text-indigo-400 px-1 flex items-center gap-1 mt-0.5">
@@ -201,8 +204,7 @@
             <div v-else-if="currentView === 'timeGridWeek'" class="w-full">
                 <div class="grid grid-cols-7 gap-2">
                     <div v-for="(day, idx) in weekDays" :key="idx" @click="handleDayClick(day)"
-                        class="min-h-[200px] p-3 rounded-xl border transition-all duration-200 flex flex-col"
-                        :class="[
+                        class="min-h-[200px] p-3 rounded-xl border transition-all duration-200 flex flex-col" :class="[
                             idx === 0 || idx === 6
                                 ? 'bg-slate-50/80 dark:bg-slate-900/40'
                                 : 'bg-white dark:bg-slate-800',
@@ -240,14 +242,13 @@
                                 :class="day.events.schedule.title === 'Restday'
                                     ? 'bg-teal-50/80 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 border-teal-100/50 dark:border-teal-900/50'
                                     : 'bg-orange-50/80 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border-orange-100/50 dark:border-orange-900/50'">
-                                <i class="mdi text-xs shrink-0" 
+                                <i class="mdi text-xs shrink-0"
                                     :class="day.events.schedule.title === 'Restday' ? 'mdi-sofa-single-outline text-teal-500' : 'mdi-briefcase-outline text-orange-500'"></i>
                                 <span class="truncate">{{ day.events.schedule.title }}</span>
                             </div>
 
                             <!-- Logs (Time In / Time Out) -->
-                            <div v-if="day.events.logs && day.events.logs.length > 0"
-                                class="flex flex-col gap-1 mt-1">
+                            <div v-if="day.events.logs && day.events.logs.length > 0" class="flex flex-col gap-1 mt-1">
                                 <div v-for="log in day.events.logs" :key="log.title"
                                     class="p-2 rounded-xl text-[10px] font-bold bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100/50 dark:border-emerald-900/50 flex items-center gap-1.5 leading-snug"
                                     :title="log.title">
@@ -261,10 +262,12 @@
                                     class="p-2 rounded-xl text-[10px] font-bold border flex items-center justify-between cursor-pointer hover:brightness-95 transition-all leading-snug"
                                     :class="getApplicationCellClass(app.extendedProps?.status)">
                                     <div class="flex items-center gap-1.5 min-w-0">
-                                        <i class="mdi text-xs shrink-0" :class="getAppTypeIcon(app.extendedProps?.type)"></i>
+                                        <i class="mdi text-xs shrink-0"
+                                            :class="getAppTypeIcon(app.extendedProps?.type)"></i>
                                         <span class="truncate">{{ app.title }}</span>
                                     </div>
-                                    <i class="mdi text-[10px] shrink-0" :class="getStatusIcon(app.extendedProps?.status)"></i>
+                                    <i class="mdi text-[10px] shrink-0"
+                                        :class="getStatusIcon(app.extendedProps?.status)"></i>
                                 </div>
                             </template>
                         </div>
@@ -283,14 +286,16 @@
                         <i class="mdi mdi-calendar-blank text-slate-400 dark:text-slate-500 text-2xl"></i>
                     </div>
                     <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No entries for this period</p>
-                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Try a different month or adjust filters.</p>
+                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Try a different month or adjust filters.
+                    </p>
                 </div>
 
                 <div v-else class="divide-y divide-slate-100 dark:divide-slate-700/60">
                     <div v-for="(group, idx) in filteredListEvents" :key="idx" class="flex gap-4 py-4">
                         <!-- Date sidebar -->
                         <div class="w-14 shrink-0 text-right pt-0.5">
-                            <div class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                            <div
+                                class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
                                 {{ group.monthName }}
                             </div>
                             <div class="text-3xl font-black text-indigo-600 dark:text-indigo-400 leading-none my-0.5">
@@ -316,7 +321,8 @@
                                         {{ group.holiday.description }}
                                     </p>
                                 </div>
-                                <span class="ml-auto text-[9px] font-black uppercase px-2 py-0.5 bg-rose-500 text-white rounded-full shrink-0">
+                                <span
+                                    class="ml-auto text-[9px] font-black uppercase px-2 py-0.5 bg-rose-500 text-white rounded-full shrink-0">
                                     Holiday
                                 </span>
                             </div>
@@ -327,15 +333,13 @@
                                 :class="group.schedule.title === 'Restday'
                                     ? 'bg-teal-50 dark:bg-teal-900/20 border-teal-100 dark:border-teal-800/50 border-l-teal-500'
                                     : 'bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800/50 border-l-orange-500'">
-                                <i class="mdi text-base shrink-0"
-                                    :class="group.schedule.title === 'Restday'
-                                        ? 'mdi-weather-sunny text-teal-500'
-                                        : 'mdi-clock-time-eight text-orange-500'"></i>
+                                <i class="mdi text-base shrink-0" :class="group.schedule.title === 'Restday'
+                                    ? 'mdi-weather-sunny text-teal-500'
+                                    : 'mdi-clock-time-eight text-orange-500'"></i>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-bold truncate"
-                                        :class="group.schedule.title === 'Restday'
-                                            ? 'text-teal-800 dark:text-teal-300'
-                                            : 'text-orange-800 dark:text-orange-300'">
+                                    <p class="text-xs font-bold truncate" :class="group.schedule.title === 'Restday'
+                                        ? 'text-teal-800 dark:text-teal-300'
+                                        : 'text-orange-800 dark:text-orange-300'">
                                         {{ group.schedule.title }}
                                     </p>
                                     <p class="text-[10px] mt-0.5 opacity-70">Shift Schedule</p>
@@ -343,8 +347,7 @@
                             </div>
 
                             <!-- Logs (Time In / Time Out) -->
-                            <div v-if="group.logs && group.logs.length > 0"
-                                class="space-y-2">
+                            <div v-if="group.logs && group.logs.length > 0" class="space-y-2">
                                 <div v-for="log in group.logs" :key="log.title"
                                     class="flex items-center gap-3 p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/50 rounded-xl border-l-4 border-l-emerald-500">
                                     <i class="mdi mdi-clock-outline text-base shrink-0 text-emerald-500"></i>
@@ -366,9 +369,11 @@
                                         :class="getStatusDotClass(app.extendedProps?.status)"></span>
                                     <div class="flex-1 min-w-0">
                                         <p class="text-xs font-bold truncate">{{ app.title }}</p>
-                                        <p class="text-[10px] opacity-70 mt-0.5">Doc: {{ app.extendedProps?.docnumber || 'N/A' }}</p>
+                                        <p class="text-[10px] opacity-70 mt-0.5">Doc: {{ app.extendedProps?.docnumber ||
+                                            'N/A' }}</p>
                                     </div>
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white shrink-0"
+                                    <span
+                                        class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white shrink-0"
                                         :class="getStatusBadgeClass(app.extendedProps?.status)">
                                         {{ getStatusLabel(app.extendedProps?.status) }}
                                     </span>
@@ -418,15 +423,13 @@
                     :class="selectedDay.events.schedule.title === 'Restday'
                         ? 'bg-teal-50 dark:bg-teal-900/20 border-teal-100 dark:border-teal-800/50 border-l-teal-500'
                         : 'bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800/50 border-l-orange-500'">
-                    <i class="mdi text-sm shrink-0"
-                        :class="selectedDay.events.schedule.title === 'Restday'
-                            ? 'mdi-weather-sunny text-teal-500'
-                            : 'mdi-clock-time-eight text-orange-500'"></i>
+                    <i class="mdi text-sm shrink-0" :class="selectedDay.events.schedule.title === 'Restday'
+                        ? 'mdi-weather-sunny text-teal-500'
+                        : 'mdi-clock-time-eight text-orange-500'"></i>
                     <div>
-                        <p class="text-xs font-bold"
-                            :class="selectedDay.events.schedule.title === 'Restday'
-                                ? 'text-teal-800 dark:text-teal-300'
-                                : 'text-orange-800 dark:text-orange-300'">
+                        <p class="text-xs font-bold" :class="selectedDay.events.schedule.title === 'Restday'
+                            ? 'text-teal-800 dark:text-teal-300'
+                            : 'text-orange-800 dark:text-orange-300'">
                             {{ selectedDay.events.schedule.title }}
                         </p>
                         <p class="text-[10px] mt-0.5 opacity-70">Shift Schedule</p>
@@ -455,7 +458,8 @@
                     <div v-for="app in selectedDay.events.applications" :key="app.id" @click="handleAppClick(app)"
                         class="flex items-center gap-2.5 p-3 border rounded-xl border-l-4 cursor-pointer hover:shadow-sm transition-all"
                         :class="getApplicationListClass(app.extendedProps?.status)">
-                        <span class="w-2 h-2 rounded-full shrink-0" :class="getStatusDotClass(app.extendedProps?.status)"></span>
+                        <span class="w-2 h-2 rounded-full shrink-0"
+                            :class="getStatusDotClass(app.extendedProps?.status)"></span>
                         <div class="flex-1 min-w-0">
                             <p class="text-xs font-bold truncate">{{ app.title }}</p>
                         </div>
@@ -557,9 +561,9 @@ const eventsByDate = computed(() => {
         while (curr <= end && safety < 100) {
             const key = format(curr, 'yyyy-MM-dd')
             if (!groups[key]) groups[key] = { schedule: null, applications: [], holiday: null, logs: [] }
-            
+
             const isLog = typeof event.title === 'string' && (event.title.startsWith('Time In:') || event.title.startsWith('Time Out:'));
-            
+
             if (event.extendedProps?.isApplication) {
                 groups[key].applications.push(event)
             } else if (isLog) {
@@ -797,7 +801,7 @@ watch(() => props.initialView, (val) => { currentView.value = val })
 
 // ── Exposed API (FullCalendar compatibility) ──────────
 defineExpose({
-    getApi: () => null, refetch: () => {}, addEvent: () => {}, removeEvent: () => {}, updateEvent: () => {},
+    getApi: () => null, refetch: () => { }, addEvent: () => { }, removeEvent: () => { }, updateEvent: () => { },
     gotoDate: (date) => {
         currentDate.value = new Date(date)
         selectedDayDateStr.value = format(new Date(date), 'yyyy-MM-dd')

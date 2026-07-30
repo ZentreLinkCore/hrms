@@ -1,5 +1,5 @@
 <template>
-    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 select-none h-full overflow-hidden">
+    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 h-full overflow-hidden">
 
         <header>
             <nav class="mb-3" aria-label="Breadcrumb">
@@ -138,15 +138,15 @@
             <div v-if="!isLoading && appobt.data?.length"
                 class="flex items-center justify-between px-4 py-3 border-t border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/20">
                 <span class="text-xs text-slate-500 dark:text-slate-400">Showing <strong>{{ appobt.from }}–{{ appobt.to
-                        }}</strong>
+                }}</strong>
                     of {{ appobt.total }} entries</span>
                 <div class="flex items-center gap-1">
                     <button @click="changePage(appobt.current_page - 1)" :disabled="appobt.current_page === 1"
                         class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs"><i
                             class="mdi mdi-chevron-left leading-none"></i></button>
                     <span class="px-3 text-xs font-semibold text-slate-600 dark:text-slate-400">{{ appobt.current_page
-                        }} / {{
-                        appobt.last_page || 1 }}</span>
+                    }} / {{
+                            appobt.last_page || 1 }}</span>
                     <button @click="changePage(appobt.current_page + 1)"
                         :disabled="appobt.current_page === appobt.last_page"
                         class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs"><i
