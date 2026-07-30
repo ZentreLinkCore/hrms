@@ -18,7 +18,7 @@ use App\Http\Controllers\payroll\PayrollEntriesController;
 use App\Http\Controllers\payroll\SssContributionController;
 use App\Http\Controllers\payroll\PhilhealthContributionController;
 use App\Http\Controllers\payroll\PagibigContributionController;
-use App\Http\Controllers\Payroll\BirPeriodicTaxController;
+use App\Http\Controllers\Payroll\BirTaxController;
 use App\Http\Controllers\hr\CompanyProfileController;
 
 /*
@@ -175,9 +175,11 @@ Route::apiResource('philhealth-contribution-table', PhilhealthContributionContro
 Route::get('/pagibig-contribution-table/lookup', [PagibigContributionController::class, 'lookup']);
 Route::apiResource('pagibig-contribution-table', PagibigContributionController::class);
 
-// ─── Government Routines: BIR Periodic Tax Table ─────────────────────────
-Route::get('/bir-periodic-tax-table/lookup', [BirPeriodicTaxController::class, 'lookup']);
-Route::apiResource('bir-periodic-tax-table', BirPeriodicTaxController::class);
+// ─── Government Routines: BIR Tax Table ──────────────────────────────────
+Route::get('/bir-tax-table/lookup', [BirTaxController::class, 'lookup']);
+Route::apiResource('bir-tax-table', BirTaxController::class);
+Route::get('/bir-periodic-tax-table/lookup', [BirTaxController::class, 'lookup']);
+Route::apiResource('bir-periodic-tax-table', BirTaxController::class);
 
 // ─── Employer Details (Master Registration Setup) ────────────────────────
 Route::get('/employer-details',  [CompanyProfileController::class, 'employerDetails']);

@@ -11,7 +11,7 @@ export function useBirPeriodicTaxTableApi() {
      * Fetches periodic tax table brackets from live backend API.
      */
     getBrackets: async (params: Record<string, any> = {}): Promise<any> => {
-      const response = await http.get('api/payroll/bir-periodic-tax-table', { params });
+      const response = await http.get('api/payroll/bir-tax-table', { params });
       return response.data;
     },
 
@@ -20,10 +20,10 @@ export function useBirPeriodicTaxTableApi() {
      */
     saveBracket: async (payload: BirPeriodicTaxFormData): Promise<any> => {
       if (payload.id) {
-        const response = await http.put(`api/payroll/bir-periodic-tax-table/${payload.id}`, payload);
+        const response = await http.put(`api/payroll/bir-tax-table/${payload.id}`, payload);
         return response.data;
       }
-      const response = await http.post('api/payroll/bir-periodic-tax-table', payload);
+      const response = await http.post('api/payroll/bir-tax-table', payload);
       return response.data;
     },
 
@@ -31,7 +31,7 @@ export function useBirPeriodicTaxTableApi() {
      * Soft-deletes / removes a tax bracket record.
      */
     deleteBracket: async (id: number): Promise<any> => {
-      const response = await http.delete(`api/payroll/bir-periodic-tax-table/${id}`);
+      const response = await http.delete(`api/payroll/bir-tax-table/${id}`);
       return response.data;
     },
 
@@ -39,7 +39,7 @@ export function useBirPeriodicTaxTableApi() {
      * Interactive tax lookup calculator sandbox query.
      */
     lookupTax: async (payroll_frequency: PayrollFrequency, taxable_compensation: number): Promise<TaxLookupResult> => {
-      const response = await http.get('api/payroll/bir-periodic-tax-table/lookup', {
+      const response = await http.get('api/payroll/bir-tax-table/lookup', {
         params: {
           payroll_frequency,
           taxable_compensation,

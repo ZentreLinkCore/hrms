@@ -3,13 +3,13 @@
 namespace App\Queries\Payroll;
 
 use App\Queries\Query;
-use App\Models\BirPeriodicTaxTable;
+use App\Models\BirTaxTable;
 
-class GetBirPeriodicTaxTableQuery extends Query
+class GetBirTaxTableQuery extends Query
 {
     public static function execute(array $params = [])
     {
-        $query = BirPeriodicTaxTable::query();
+        $query = BirTaxTable::query();
 
         // Frequency Filter
         if (!empty($params['payroll_frequency'])) {

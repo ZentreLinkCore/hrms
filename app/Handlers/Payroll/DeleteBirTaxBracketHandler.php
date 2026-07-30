@@ -3,15 +3,15 @@
 namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
-use App\Models\BirPeriodicTaxTable;
+use App\Models\BirTaxTable;
 use Illuminate\Support\Facades\DB;
 
-class DeleteBirPeriodicTaxBracketHandler extends Handler
+class DeleteBirTaxBracketHandler extends Handler
 {
     public static function execute($id): bool
     {
         return DB::transaction(function () use ($id) {
-            $record = BirPeriodicTaxTable::findOrFail($id);
+            $record = BirTaxTable::findOrFail($id);
             return (bool) $record->delete();
         });
     }

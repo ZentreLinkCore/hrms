@@ -3,23 +3,23 @@
 namespace App\Http\Controllers\Payroll;
 
 use App\Http\Controllers\Controller;
-use App\Queries\Payroll\GetBirPeriodicTaxTableQuery;
-use App\Handlers\Payroll\SaveBirPeriodicTaxBracketHandler;
-use App\Handlers\Payroll\DeleteBirPeriodicTaxBracketHandler;
+use App\Queries\Payroll\GetBirTaxTableQuery;
+use App\Handlers\Payroll\SaveBirTaxBracketHandler;
+use App\Handlers\Payroll\DeleteBirTaxBracketHandler;
 use App\Actions\Payroll\ComputeWithholdingTaxAction;
-use App\Models\BirPeriodicTaxTable;
+use App\Models\BirTaxTable;
 use Illuminate\Http\Request;
 use Exception;
 
-class BirPeriodicTaxController extends Controller
+class BirTaxController extends Controller
 {
     /**
-     * Display a listing of BIR periodic tax brackets filtered by frequency & status.
+     * Display a listing of BIR tax brackets filtered by frequency & status.
      */
     public function index(Request $request)
     {
         try {
-            $items = GetBirPeriodicTaxTableQuery::execute($request->all());
+            $items = GetBirTaxTableQuery::execute($request->all());
             return response()->json([
                 'data'   => $items,
                 'total'  => count($items),
@@ -31,12 +31,12 @@ class BirPeriodicTaxController extends Controller
     }
 
     /**
-     * Store a newly created BIR periodic tax bracket.
+     * Store a newly created BIR tax bracket.
      */
     public function store(Request $request)
     {
         try {
-            $bracket = SaveBirPeriodicTaxBracketHandler::execute($request->all());
+            $bracket = SaveBirTaxBracketHandler::execute($request->all());
             return response()->json([
                 'message' => 'BIR tax bracket created successfully.',
                 'data'    => $bracket,
@@ -47,12 +47,12 @@ class BirPeriodicTaxController extends Controller
     }
 
     /**
-     * Display the specified BIR periodic tax bracket.
+     * Display the specified BIR tax bracket.
      */
     public function show($id)
     {
         try {
-            $bracket = BirPeriodicTaxTable::findOrFail($id);
+            $bracket = BirTaxTable::findOrFail($id);
             return response()->json(['data' => $bracket]);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 404);
@@ -60,13 +60,13 @@ class BirPeriodicTaxController extends Controller
     }
 
     /**
-     * Update the specified BIR periodic tax bracket.
+     * Update the specified BIR tax bracket.
      */
     public function update(Request $request, $id)
     {
         try {
             $params = array_merge($request->all(), ['id' => (int) $id]);
-            $bracket = SaveBirPeriodicTaxBracketHandler::execute($params);
+            $bracket = SaveBirTaxBracketHandler::execute($params);
             return response()->json([
                 'message' => 'BIR tax bracket updated successfully.',
                 'data'    => $bracket,
@@ -77,12 +77,12 @@ class BirPeriodicTaxController extends Controller
     }
 
     /**
-     * Remove the specified BIR periodic tax bracket.
+     * Remove the specified BIR tax bracket.
      */
     public function destroy($id)
     {
         try {
-            DeleteBirPeriodicTaxBracketHandler::execute((int) $id);
+            DeleteBirTaxBracketHandler::execute((int) $id);
             return response()->json([
                 'message' => 'BIR tax bracket deleted successfully.',
             ]);

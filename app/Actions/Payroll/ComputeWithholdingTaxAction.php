@@ -3,7 +3,7 @@
 namespace App\Actions\Payroll;
 
 use App\Actions\Action;
-use App\Models\BirPeriodicTaxTable;
+use App\Models\BirTaxTable;
 
 /**
  * Computes BIR withholding tax on a per-period basis using the active
@@ -23,6 +23,7 @@ class ComputeWithholdingTaxAction extends Action
             'bi-weekly', 'biweekly',
             'bi_weekly'                  => 'BI_WEEKLY',
             'monthly'                    => 'MONTHLY',
+            'annual', 'yearly'            => 'ANNUAL',
             'semi-monthly', 'semi_monthly',
             'semimonthly'               => 'SEMI_MONTHLY',
             default                      => 'SEMI_MONTHLY',
@@ -76,7 +77,7 @@ class ComputeWithholdingTaxAction extends Action
 
         $asOf = $asOfDate ?? now()->toDateString();
 
-        $matched = BirPeriodicTaxTable::query()
+        $matched = BirTaxTable::query()
             ->where('payroll_frequency', $frequencyUpper)
             ->where('is_active', true)
             ->where('effective_date', '<=', $asOf)

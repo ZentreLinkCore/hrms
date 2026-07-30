@@ -157,6 +157,7 @@ function frequencyLabel(freq: PayrollFrequency): string {
     DAILY: 'Daily',
     WEEKLY: 'Weekly',
     BI_WEEKLY: 'Bi-Weekly',
+    ANNUAL: 'Annual (Year-End / 2316)',
   };
   return map[freq] || freq;
 }

@@ -125,6 +125,12 @@ export default [
     meta: { title: 'BIR - Annual Tax Table' },
   },
   {
+    path: 'payroll/government-routines/bir/annual-tax-table',
+    name: 'payroll_government_routines_bir_annual_tax_table',
+    component: () => import('@/src/module/payroll/government_routines/pages/bir/annual_tax_table/AnnualTaxTable.vue'),
+    meta: { title: 'BIR - Annual Tax Table' },
+  },
+  {
     path: 'payroll/bir/monthly-ITW',
     name: 'payroll_bir_monthly_ITW',
     component: () => import('@/src/module/payroll/government_routines/pages/bir/monthly_itw/MonthlyITW.vue'),

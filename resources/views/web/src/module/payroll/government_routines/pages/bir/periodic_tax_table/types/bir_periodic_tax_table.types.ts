@@ -1,4 +1,4 @@
-export type PayrollFrequency = 'DAILY' | 'WEEKLY' | 'BI_WEEKLY' | 'SEMI_MONTHLY' | 'MONTHLY';
+export type PayrollFrequency = 'DAILY' | 'WEEKLY' | 'BI_WEEKLY' | 'SEMI_MONTHLY' | 'MONTHLY' | 'ANNUAL';
 
 export interface BirPeriodicTaxBracket {
   id: number;

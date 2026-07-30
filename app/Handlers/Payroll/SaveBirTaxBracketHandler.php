@@ -3,18 +3,18 @@
 namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
-use App\Models\BirPeriodicTaxTable;
+use App\Models\BirTaxTable;
 use Illuminate\Support\Facades\DB;
 
-class SaveBirPeriodicTaxBracketHandler extends Handler
+class SaveBirTaxBracketHandler extends Handler
 {
-    public static function execute(array $params = []): BirPeriodicTaxTable
+    public static function execute(array $params = []): BirTaxTable
     {
         return DB::transaction(function () use ($params) {
             $id = $params['id'] ?? null;
             $isActive = isset($params['is_active']) ? (bool) $params['is_active'] : true;
 
-            $record = BirPeriodicTaxTable::updateOrCreate(
+            $record = BirTaxTable::updateOrCreate(
                 ['id' => $id],
                 [
                     'effective_date'            => $params['effective_date'] ?? '2023-01-01',

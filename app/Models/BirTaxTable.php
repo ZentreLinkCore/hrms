@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class BirPeriodicTaxTable extends Model
+class BirTaxTable extends Model
 {
-    protected $table = 'bir_periodic_tax_table';
+    protected $table = 'bir_tax_table';
 
     protected $fillable = [
         'effective_date',

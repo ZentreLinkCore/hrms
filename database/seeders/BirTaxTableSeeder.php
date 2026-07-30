@@ -5,10 +5,10 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class BirPeriodicTaxTableSeeder extends Seeder
+class BirTaxTableSeeder extends Seeder
 {
     /**
-     * Run the database seeds for BIR Periodic Tax Table (TRAIN Law RR 2-2023).
+     * Run the database seeds for BIR Tax Table (TRAIN Law RR 2-2023).
      */
     public function run(): void
     {
@@ -53,10 +53,18 @@ class BirPeriodicTaxTableSeeder extends Seeder
             ['effective_date' => '2023-01-01', 'payroll_frequency' => 'BI_WEEKLY', 'taxable_compensation_from' => 30769.01, 'taxable_compensation_to' => 76923.00, 'fixed_tax_amount' => 3942.30, 'tax_rate_percent' => 25.00, 'excess_over_amount' => 30769.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
             ['effective_date' => '2023-01-01', 'payroll_frequency' => 'BI_WEEKLY', 'taxable_compensation_from' => 76923.01, 'taxable_compensation_to' => 307692.00, 'fixed_tax_amount' => 15480.80, 'tax_rate_percent' => 30.00, 'excess_over_amount' => 76923.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
             ['effective_date' => '2023-01-01', 'payroll_frequency' => 'BI_WEEKLY', 'taxable_compensation_from' => 307692.01, 'taxable_compensation_to' => null, 'fixed_tax_amount' => 84711.50, 'tax_rate_percent' => 35.00, 'excess_over_amount' => 307692.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+
+            // --- ANNUAL SCHEDULE (Year-End & BIR 2316 / Alphalist) ---
+            ['effective_date' => '2023-01-01', 'payroll_frequency' => 'ANNUAL', 'taxable_compensation_from' => 0.00, 'taxable_compensation_to' => 250000.00, 'fixed_tax_amount' => 0.00, 'tax_rate_percent' => 0.00, 'excess_over_amount' => 0.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['effective_date' => '2023-01-01', 'payroll_frequency' => 'ANNUAL', 'taxable_compensation_from' => 250000.01, 'taxable_compensation_to' => 400000.00, 'fixed_tax_amount' => 0.00, 'tax_rate_percent' => 15.00, 'excess_over_amount' => 250000.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['effective_date' => '2023-01-01', 'payroll_frequency' => 'ANNUAL', 'taxable_compensation_from' => 400000.01, 'taxable_compensation_to' => 800000.00, 'fixed_tax_amount' => 22500.00, 'tax_rate_percent' => 20.00, 'excess_over_amount' => 400000.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['effective_date' => '2023-01-01', 'payroll_frequency' => 'ANNUAL', 'taxable_compensation_from' => 800000.01, 'taxable_compensation_to' => 2000000.00, 'fixed_tax_amount' => 102500.00, 'tax_rate_percent' => 25.00, 'excess_over_amount' => 800000.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['effective_date' => '2023-01-01', 'payroll_frequency' => 'ANNUAL', 'taxable_compensation_from' => 2000000.01, 'taxable_compensation_to' => 8000000.00, 'fixed_tax_amount' => 402500.00, 'tax_rate_percent' => 30.00, 'excess_over_amount' => 2000000.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
+            ['effective_date' => '2023-01-01', 'payroll_frequency' => 'ANNUAL', 'taxable_compensation_from' => 8000000.01, 'taxable_compensation_to' => null, 'fixed_tax_amount' => 2202500.00, 'tax_rate_percent' => 35.00, 'excess_over_amount' => 8000000.00, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now],
         ];
 
         foreach ($brackets as $b) {
-            DB::table('bir_periodic_tax_table')->updateOrInsert(
+            DB::table('bir_tax_table')->updateOrInsert(
                 [
                     'payroll_frequency' => $b['payroll_frequency'],
                     'taxable_compensation_from' => $b['taxable_compensation_from'],

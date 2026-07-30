@@ -36,6 +36,17 @@ export type {
   BirPeriodicTaxFormData,
 } from './pages/bir/periodic_tax_table/types/bir_periodic_tax_table.types';
 
+// BIR Annual Tax Table & Tax Annualization Reference
+export { useBirAnnualTaxTable } from './pages/bir/annual_tax_table/composables/useBirAnnualTaxTable';
+export { useBirAnnualTaxTableApi } from './pages/bir/annual_tax_table/api/bir_annual_tax_table.api';
+export type {
+  BirAnnualTaxBracket,
+  AnnualTaxLookupPayload,
+  AnnualTaxLookupResult,
+  BirAnnualTaxSummaryStats,
+  BirAnnualTaxFormData,
+} from './pages/bir/annual_tax_table/types/bir_annual_tax_table.types';
+
 // SSS Contribution Table & Schedule Reference
 export { useSssContributionTable } from './pages/sss/table/composables/useSssContributionTable';
 export { useSssContributionTableApi } from './pages/sss/table/api/sss_contribution_table.api';
