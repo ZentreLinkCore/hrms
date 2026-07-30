@@ -14,15 +14,15 @@
         </div>
       </div>
       <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-        <i class="mdi mdi-check-decagram text-cyan-500"></i> Active SSS Contributors
+        <i class="mdi mdi-check-decagram text-cyan-500"></i> Active Contributors
       </p>
     </div>
 
-    <!-- Card 2: Total Monthly Salary Credit (MSC) -->
+    <!-- Card 2: Total Salary Basis -->
     <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total MSC Basis</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Gross Basis</p>
           <h3 class="mt-1 text-base font-black text-slate-900 dark:text-white font-mono">
             {{ formatCurrency(summary?.total_contributable_gross || 0) }}
           </h3>
@@ -32,11 +32,11 @@
         </div>
       </div>
       <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-        <i class="mdi mdi-shield-half-full text-blue-500"></i> RA 11199 Salary Credit
+        <i class="mdi mdi-shield-half-full text-blue-500"></i> Contributable Gross
       </p>
     </div>
 
-    <!-- Card 3: Total SSS EE Share (+WISP EE) -->
+    <!-- Card 3: Total EE Share -->
     <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300">
       <div class="flex items-center justify-between">
         <div>
@@ -50,11 +50,11 @@
         </div>
       </div>
       <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-        <i class="mdi mdi-shield-account text-cyan-500"></i> Regular + WISP EE
+        <i class="mdi mdi-shield-account text-cyan-500"></i> Employee Deductions
       </p>
     </div>
 
-    <!-- Card 4: Total SSS ER Share (+EC + WISP ER) -->
+    <!-- Card 4: Total ER Share (+EC) -->
     <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300">
       <div class="flex items-center justify-between">
         <div>
@@ -68,15 +68,15 @@
         </div>
       </div>
       <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-        <i class="mdi mdi-plus-box-outline text-teal-500"></i> Regular + EC + WISP ER
+        <i class="mdi mdi-plus-box-outline text-teal-500"></i> Employer Liabilities
       </p>
     </div>
 
-    <!-- Card 5: Grand Total SSS Remittance -->
+    <!-- Card 5: Grand Total Remittance -->
     <div class="rounded-2xl border border-emerald-500/40 dark:border-emerald-500/30 bg-gradient-to-br from-cyan-700 via-cyan-600 to-teal-700 p-4 text-white shadow-md hover:shadow-lg transition-all duration-300">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-100">Grand Total SSS</p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-100">Grand Total Remittance</p>
           <h3 class="mt-1 text-lg font-black text-white font-mono">
             {{ formatCurrency(summary?.grand_total_remittance || 0) }}
           </h3>
@@ -86,7 +86,7 @@
         </div>
       </div>
       <p class="mt-2 text-xs text-cyan-100 flex items-center gap-1">
-        <i class="mdi mdi-check-all"></i> Total SSS Remittance
+        <i class="mdi mdi-check-all"></i> Statutory Remittance
       </p>
     </div>
   </div>
@@ -99,6 +99,10 @@ defineProps({
   summary: {
     type: Object,
     default: null
+  },
+  activeAgency: {
+    type: String,
+    default: 'all'
   }
 });
 </script>

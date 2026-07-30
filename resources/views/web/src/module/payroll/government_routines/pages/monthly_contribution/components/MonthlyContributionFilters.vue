@@ -1,16 +1,28 @@
 <template>
   <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 rounded-xl p-4 shadow-sm space-y-4">
-    <!-- Top Row: Mode Selector & Status -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-700/60">
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40 text-xs font-bold">
-          <i class="mdi mdi-shield-account text-base"></i>
-          SSS Statutory Schedule (RA 11199)
-        </span>
+    <!-- Top Row: Agency Selector Pills & Mode Toggle -->
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+      <!-- Agency Selection Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+        <button
+          v-for="agencyOption in agencyOptions"
+          :key="agencyOption.value"
+          type="button"
+          @click="$emit('update:activeAgency', agencyOption.value)"
+          :class="[
+            'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 cursor-pointer border',
+            activeAgency === agencyOption.value
+              ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs'
+              : 'bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
+          ]"
+        >
+          <i :class="['mdi text-sm', agencyOption.icon]"></i>
+          <span>{{ agencyOption.label }}</span>
+        </button>
       </div>
 
       <!-- Mode Selector (Monthly vs Period Cutoff) -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Mode:</span>
         <div class="inline-flex rounded-lg p-0.5 bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
           <button
@@ -43,14 +55,14 @@
 
     <!-- Filter Controls Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-      <!-- Search Input (Transaction Types Standard Layout) -->
+      <!-- Search Input -->
       <div class="relative sm:col-span-2">
         <i class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
         <input
           :value="searchQuery"
           @input="$emit('update:searchQuery', $event.target.value)"
           type="text"
-          placeholder="Search by employee ID, SSS #, or name..."
+          placeholder="Search by employee ID, statutory ID, or name..."
           class="w-full h-10 pl-10 pr-9 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition-all"
         />
         <button
@@ -93,7 +105,7 @@
         />
       </div>
 
-      <!-- Export SSS R-3 Media File Button -->
+      <!-- Export Remittance Files Button -->
       <div class="flex items-center justify-end gap-2">
         <button
           type="button"
@@ -101,7 +113,7 @@
           class="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 px-4 text-xs font-bold text-white hover:bg-cyan-500 transition-colors shadow-sm cursor-pointer"
         >
           <i class="mdi mdi-export text-base"></i>
-          <span>Export SSS R-3</span>
+          <span>Export Remittance</span>
         </button>
       </div>
     </div>
@@ -150,8 +162,10 @@
 
 <script setup>
 import { computed } from 'vue';
+import CSelect from '@/src/components/select/CSelect.vue';
 
 const props = defineProps({
+  activeAgency: { type: String, default: 'all' },
   periodMode: { type: String, default: 'monthly' },
   selectedYear: { type: Number, default: 2026 },
   selectedMonth: { type: Number, default: 7 },
@@ -163,6 +177,7 @@ const props = defineProps({
 });
 
 defineEmits([
+  'update:activeAgency',
   'update:periodMode',
   'update:selectedYear',
   'update:selectedMonth',
@@ -173,6 +188,13 @@ defineEmits([
   'openExport',
   'resetFilters'
 ]);
+
+const agencyOptions = [
+  { value: 'all', label: 'All Statutory Agencies', icon: 'mdi-apps' },
+  { value: 'sss', label: 'SSS', icon: 'mdi-shield-account' },
+  { value: 'philhealth', label: 'PhilHealth', icon: 'mdi-hospital-building' },
+  { value: 'pagibig', label: 'Pag-IBIG', icon: 'mdi-home-city' },
+];
 
 const yearOptions = [
   { label: 'Year 2026', value: 2026 },
@@ -202,3 +224,13 @@ const departmentOptions = computed(() => {
   ];
 });
 </script>
+
+<style scoped>
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>

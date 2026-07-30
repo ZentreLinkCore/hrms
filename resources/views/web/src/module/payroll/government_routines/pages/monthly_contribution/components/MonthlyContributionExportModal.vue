@@ -9,7 +9,7 @@
       <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <i class="mdi mdi-file-export-outline text-cyan-600 dark:text-cyan-400 text-lg"></i>
-          Export SSS Remittance & R-3 Media File
+          Export Statutory Remittance File
         </h3>
         <button
           type="button"
@@ -24,12 +24,12 @@
         <!-- Target Agency & Period Banner -->
         <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 p-3.5 flex items-center justify-between text-xs">
           <div>
-            <span class="block font-semibold text-slate-500 dark:text-slate-400">Statutory Agency</span>
-            <span class="font-bold text-slate-900 dark:text-white uppercase">SSS (RA 11199) Remittance</span>
+            <span class="block font-semibold text-slate-500 dark:text-slate-400">Target Agency</span>
+            <span class="font-bold text-slate-900 dark:text-white uppercase">{{ agencyLabel }}</span>
           </div>
           <div class="text-right">
             <span class="block font-semibold text-slate-500 dark:text-slate-400">Schedule Period</span>
-            <span class="font-bold text-cyan-600 dark:text-cyan-400">July {{ selectedYear }} (Monthly)</span>
+            <span class="font-bold text-cyan-600 dark:text-cyan-400">July {{ selectedYear }}</span>
           </div>
         </div>
 
@@ -40,7 +40,7 @@
           </label>
 
           <div class="space-y-2">
-            <!-- Format 1: Official SSS R-3 Text File -->
+            <!-- Format 1: Official Agency File -->
             <label
               :class="[
                 'flex items-center justify-between p-3.5 rounded-xl border transition-all cursor-pointer select-none',
@@ -60,10 +60,10 @@
                 <div>
                   <span class="block text-xs font-bold flex items-center gap-1.5 text-cyan-700 dark:text-cyan-300">
                     <i class="mdi mdi-certificate text-cyan-600 text-base"></i>
-                    Official SSS R-3 / WISP Media File (.txt/.csv)
+                    Official Agency Media / Portal File (.txt/.csv)
                   </span>
                   <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                    Formatted for SSS Electronic Collection System upload
+                    Formatted for SSS R-3, PhilHealth EPRiS, or Pag-IBIG MCRF electronic upload
                   </span>
                 </div>
               </div>
@@ -91,7 +91,7 @@
                     <i class="mdi mdi-file-excel text-emerald-600 text-base"></i>
                     Excel Workbook (.xlsx)
                   </span>
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Detailed internal audit & reconciliation workbook</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">Detailed multi-agency audit & reconciliation workbook</span>
                 </div>
               </div>
             </label>
@@ -116,19 +116,13 @@
                 <div>
                   <span class="block text-xs font-bold flex items-center gap-1.5">
                     <i class="mdi mdi-file-delimited text-cyan-600 text-base"></i>
-                    Standard SSS CSV File (.csv)
+                    Standard CSV Dataset (.csv)
                   </span>
                   <span class="text-[11px] text-slate-500 dark:text-slate-400">Comma-separated tabular dataset</span>
                 </div>
               </div>
             </label>
           </div>
-        </div>
-
-        <!-- Warning Callout -->
-        <div class="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/30 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
-          <i class="mdi mdi-alert-circle-outline text-amber-500 text-base flex-shrink-0 mt-0.5"></i>
-          <span>Ensure all employee SSS numbers are valid before generating the R-3 electronic upload file.</span>
         </div>
       </div>
 
@@ -155,17 +149,28 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import Modal from '@/src/components/Modal.vue';
 
-defineProps({
+const props = defineProps({
   isOpen: { type: Boolean, required: true },
+  activeAgency: { type: String, default: 'all' },
   selectedYear: { type: Number, default: 2026 }
 });
 
 const emit = defineEmits(['close', 'export']);
 
 const selectedFormat = ref('agency_text');
+
+const agencyLabel = computed(() => {
+  const map = {
+    all: 'All Statutory Agencies (SSS, PHIC, HDMF)',
+    sss: 'SSS (RA 11199) Remittance',
+    philhealth: 'PhilHealth (RA 11223) Remittance',
+    pagibig: 'Pag-IBIG (HDMF) Remittance',
+  };
+  return map[props.activeAgency] || map.all;
+});
 
 function submitExport() {
   emit('export', selectedFormat.value);

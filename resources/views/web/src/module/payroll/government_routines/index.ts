@@ -1,5 +1,15 @@
 export { default as government_routinesRoutes } from './route/government_routines.routes';
 
+// Government Routines Portal Landing Hub
+export { useGovernmentRoutines } from './composables/useGovernmentRoutines';
+export { useGovernmentRoutinesApi } from './api/government_routines.api';
+export type {
+  AgencyType,
+  RoutineCategory,
+  RoutineServiceCard,
+  AgencySummaryStats,
+} from './types/types.government_routines';
+
 // BIR Form 2316 — Certificate of Compensation Payment / Tax Withheld
 export { useBirForm2316 } from './pages/bir/bir_form_2316/composables/useBirForm2316';
 export { useBirForm2316Api } from './pages/bir/bir_form_2316/api/bir_form_2316.api';

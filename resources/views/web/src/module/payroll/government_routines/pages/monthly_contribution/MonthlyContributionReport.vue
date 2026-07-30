@@ -4,7 +4,7 @@
     <Teleport to="body">
       <LoadingState
         :isVisible="isLoading"
-        message="Generating SSS Monthly Contribution & WISP Remittance Report..."
+        message="Generating Consolidated Monthly Statutory Contribution & Remittance Report..."
       />
     </Teleport>
 
@@ -39,16 +39,16 @@
     <HeaderBanner
       portal="payroll"
       :breadcrumbs="breadcrumbs"
-      title="SSS Monthly Contribution & WISP Report"
-      description="Official SSS (RA 11199) Monthly Salary Credit (MSC), EE/ER Regular shares, EC Share, and Mandatory WISP Provident Fund remittance report. Non-recomputing historical audit records directly from finalized payroll runs."
-      icon-class="mdi-shield-account"
+      title="Monthly Statutory Contribution & Remittance Report"
+      description="Consolidated monthly statutory remittance compliance report covering SSS (RA 11199), PhilHealth (RA 11223), and Pag-IBIG (HDMF Circular 460). Non-recomputing historical audit records directly from finalized payroll runs."
+      icon-class="mdi-file-document-multiple-outline"
     >
       <template #actions>
         <div class="flex flex-col items-end gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300 backdrop-blur-sm border border-emerald-500/30">
               <i class="mdi mdi-shield-check-outline text-sm"></i>
-              RA 11199 Compliant
+              SSS, PHIC & HDMF Remittances
             </span>
             <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/20 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-cyan-200 backdrop-blur-sm border border-cyan-500/30">
               <i class="mdi mdi-calendar-range text-sm"></i>
@@ -62,10 +62,12 @@
     <!-- Summary Metrics Cards -->
     <MonthlyContributionSummaryCards
       :summary="reportData?.summary"
+      :activeAgency="activeAgency"
     />
 
     <!-- Filters & Toolbar Card -->
     <MonthlyContributionFilters
+      v-model:activeAgency="activeAgency"
       v-model:periodMode="periodMode"
       v-model:selectedYear="selectedYear"
       v-model:selectedMonth="selectedMonth"
@@ -78,9 +80,10 @@
       @resetFilters="resetFilters"
     />
 
-    <!-- SSS Dynamic Data Table -->
+    <!-- Multi-Agency Data Table -->
     <MonthlyContributionTable
       :isLoading="isLoading"
+      :activeAgency="activeAgency"
       :employees="reportData?.employees || []"
       :summaryTotals="reportData?.summary || {}"
       :agencyTotals="reportData?.agency_breakdowns || {}"
@@ -91,9 +94,10 @@
       @resetFilters="resetFilters"
     />
 
-    <!-- Export SSS R-3 Modal -->
+    <!-- Export Remittance Files Modal -->
     <MonthlyContributionExportModal
       :isOpen="isExportModalOpen"
+      :activeAgency="activeAgency"
       :selectedYear="selectedYear"
       @close="isExportModalOpen = false"
       @export="handleExport"
@@ -114,13 +118,13 @@ import { useMonthlyContribution } from '../../composables/useMonthlyContribution
 
 const breadcrumbs = [
   { label: 'PAYROLL ACCESS', link: '/payroll/dashboard' },
-  { label: 'Government Routines', link: '#' },
-  { label: 'SSS', link: '/payroll/sss' },
-  { label: 'Monthly Contribution', active: true }
+  { label: 'Government Routines', link: '/payroll/government-routines' },
+  { label: 'Monthly Contribution Report', active: true }
 ];
 
 const {
   isLoading,
+  activeAgency,
   periodMode,
   selectedYear,
   selectedMonth,
@@ -135,7 +139,7 @@ const {
   fetchReport,
   handleExport,
   resetFilters,
-} = useMonthlyContribution('sss');
+} = useMonthlyContribution('all');
 </script>
 
 <style scoped>

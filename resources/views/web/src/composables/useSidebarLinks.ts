@@ -340,10 +340,7 @@ export function useSidebarLinks() {
         {
           name: "Government Routines",
           items: [
-            { name: "SSS", icon: "fas fa-shield-alt", route: "/payroll/sss" },
-            { name: "Philhealth", icon: "fas fa-heartbeat", route: "/payroll/phil-health" },
-            { name: "Pagibig", icon: "fas fa-home", route: "/payroll/pag-ibig" },
-            { name: "BIR", icon: "fas fa-receipt", route: "/payroll/bir" },
+            { name: "Government Compliance", icon: "fas fa-landmark", route: "/payroll/government-routines" },
           ]
         },
         {
