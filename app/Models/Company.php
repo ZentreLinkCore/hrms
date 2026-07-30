@@ -15,11 +15,35 @@ class Company extends Model
 
     protected $table = 'company';
 
+    /**
+     * Single source of truth for the `unittype` column labels.
+     * Referenced by GetEmployerDetailsQuery and UpdateEmployerDetailsHandler
+     * so the audit trail and the API payload can never drift apart.
+     */
+    public const UNIT_TYPES = [
+        1 => 'Public',
+        2 => 'Private',
+        3 => 'Non-Profit',
+    ];
+
+    /** Single source of truth for the `idsize` column labels. */
+    public const COMPANY_SIZES = [
+        1 => '1-49',
+        2 => '50-99',
+        3 => '100-299',
+        4 => '300-399',
+        5 => '400-499',
+        6 => '500-599',
+    ];
+
     protected $fillable = [
         'unittype',
         'employername',
+        'signatory_position',
+        'signatory_pos_id',
         'rdo',
         'companyname',
+        'trade_name',
         'profile',
         'cnumber',
         'fnumber',

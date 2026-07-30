@@ -16,6 +16,7 @@ use App\Http\Controllers\payroll\PayrollClosingController;
 use App\Http\Controllers\payroll\PayrollReportsController;
 use App\Http\Controllers\payroll\PayrollEntriesController;
 use App\Http\Controllers\payroll\SssContributionController;
+use App\Http\Controllers\hr\CompanyProfileController;
 
 /*
 | Payroll portal routes — loaded from routes/api.php inside the
@@ -162,3 +163,7 @@ Route::get('/payroll-reports/loan-remittance/export', [PayrollReportsController:
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
 Route::apiResource('sss-contribution-table', SssContributionController::class);
+
+// ─── Employer Details (Master Registration Setup) ────────────────────────
+Route::get('/employer-details',  [CompanyProfileController::class, 'employerDetails']);
+Route::post('/employer-details', [CompanyProfileController::class, 'updateCompanyProfile']);
