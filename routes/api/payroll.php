@@ -17,6 +17,7 @@ use App\Http\Controllers\payroll\PayrollReportsController;
 use App\Http\Controllers\payroll\PayrollEntriesController;
 use App\Http\Controllers\payroll\SssContributionController;
 use App\Http\Controllers\payroll\PhilhealthContributionController;
+use App\Http\Controllers\payroll\PagibigContributionController;
 use App\Http\Controllers\hr\CompanyProfileController;
 
 /*
@@ -168,6 +169,10 @@ Route::apiResource('sss-contribution-table', SssContributionController::class);
 // ─── Government Routines: PhilHealth Contribution Table ──────────────────
 Route::get('/philhealth-contribution-table/lookup', [PhilhealthContributionController::class, 'lookup']);
 Route::apiResource('philhealth-contribution-table', PhilhealthContributionController::class);
+
+// ─── Government Routines: Pag-IBIG Contribution Table ────────────────────
+Route::get('/pagibig-contribution-table/lookup', [PagibigContributionController::class, 'lookup']);
+Route::apiResource('pagibig-contribution-table', PagibigContributionController::class);
 
 // ─── Employer Details (Master Registration Setup) ────────────────────────
 Route::get('/employer-details',  [CompanyProfileController::class, 'employerDetails']);

@@ -753,12 +753,46 @@ class ProcessPayrollHandler extends Handler
                 }
 
                 $pagibig = 0.00;
+                $pagibig_er = 0.00;
+                $pagibig_contributable_salary = 0.00;
+                $pagibig_salary_basis = 0.00;
+                $pagibig_ee_rate = 0.00;
+                $pagibig_er_rate = 0.00;
+                $hdmfMonthlyEe = 0.00;
+
                 if (($job->ibig_type ?? 1) != 0 && self::isStatutoryPeriodMatch($periodType, $job->ibig_period_type)) {
                     if ((float) $job->ibig_amount > 0) {
                         $pagibig = round((float) $job->ibig_amount, 2);
+                        $pagibig_er = $pagibig;
+                        $hdmfMonthlyEe = $pagibig;
                     } else {
-                        // Pag-IBIG mandatory ₱200/mo cap (₱100 per semi-monthly cutoff, or ₱200 monthly)
-                        $pagibig = ($periodType == 3) ? 200.00 : 100.00;
+                        $hdmfYear = !empty($periodStart) ? (int) date('Y', strtotime($periodStart)) : 2026;
+                        $voluntaryEe = (float) ($job->ibig_voluntary_amount ?? 0.00);
+                        $hdmfCalc = \App\Actions\Payroll\ComputePagibigContributionAction::execute($monthlySalaryBase, $voluntaryEe, $hdmfYear);
+
+                        $pagibig_contributable_salary = round($monthlySalaryBase, 2);
+                        $pagibig_salary_basis = round((float) $hdmfCalc['salary_basis'], 2);
+                        $pagibig_ee_rate = round((float) $hdmfCalc['ee_rate'], 4);
+                        $pagibig_er_rate = round((float) $hdmfCalc['er_rate'], 4);
+                        // Dynamic cap from the active table rule (default 200.00 per HDMF Circular 460)
+                        $hdmfMaxEeCap  = (float) ($hdmfCalc['max_ee_contribution'] ?? 200.00);
+
+                        $monthlyEe = (float) $hdmfCalc['total_ee'];
+                        $monthlyEr = (float) $hdmfCalc['mandatory_er'];
+
+                        $hdmfMonthlyEe = $monthlyEe;
+
+                        if ($periodType == 3) {
+                            $pagibig = $monthlyEe;
+                            $pagibig_er = $monthlyEr;
+                        } else if (self::isBothPeriodsMatch($job->ibig_period_type)) {
+                            // If configured for both cutoffs ([1, 2]), split 50/50
+                            $pagibig = round($monthlyEe / 2, 2);
+                            $pagibig_er = round($monthlyEr / 2, 2);
+                        } else {
+                            $pagibig = $monthlyEe;
+                            $pagibig_er = $monthlyEr;
+                        }
                     }
                 }
 
@@ -799,7 +833,9 @@ class ProcessPayrollHandler extends Handler
                 }
 
                 // Pag-IBIG Cumulative Monthly Cap Protection
-                $maxAllowablePagibig = max(0.00, round(200.00 - $priorPagibigPaid, 2));
+                // Cap is read from the active table rule; falls back to ₱200 (HDMF Circular 460 default)
+                $hdmfEeCap = $hdmfMaxEeCap ?? 200.00;
+                $maxAllowablePagibig = max(0.00, round($hdmfEeCap - $priorPagibigPaid, 2));
                 if ($pagibig > $maxAllowablePagibig) {
                     $pagibig = $maxAllowablePagibig;
                 }
@@ -865,6 +901,13 @@ class ProcessPayrollHandler extends Handler
                         'philhealth_er' => $philhealth_er,
                         'philhealth_total' => round($philhealth + $philhealth_er, 2),
                         'pagibig' => $pagibig,
+                        'pagibig_contributable_salary' => $pagibig_contributable_salary,
+                        'pagibig_salary_basis' => $pagibig_salary_basis,
+                        'pagibig_ee_rate' => $pagibig_ee_rate,
+                        'pagibig_er_rate' => $pagibig_er_rate,
+                        'pagibig_ee' => $pagibig,
+                        'pagibig_er' => $pagibig_er,
+                        'pagibig_total' => round($pagibig + $pagibig_er, 2),
                         'withholding_tax' => $withholding_tax,
                         'loans' => $loans,
                         'hdmf_loan' => $hdmf_loan,

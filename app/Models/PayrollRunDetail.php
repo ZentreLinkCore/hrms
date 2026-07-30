@@ -47,6 +47,13 @@ class PayrollRunDetail extends Model
         'sss_wisp',
         'philhealth',
         'pagibig',
+        'pagibig_contributable_salary',
+        'pagibig_salary_basis',
+        'pagibig_ee_rate',
+        'pagibig_er_rate',
+        'pagibig_ee',
+        'pagibig_er',
+        'pagibig_total',
         'withholding_tax',
 
         // Other
@@ -100,6 +107,13 @@ class PayrollRunDetail extends Model
         'sss_wisp' => 'decimal:2',
         'philhealth' => 'decimal:2',
         'pagibig' => 'decimal:2',
+        'pagibig_contributable_salary' => 'decimal:2',
+        'pagibig_salary_basis' => 'decimal:2',
+        'pagibig_ee_rate' => 'decimal:4',
+        'pagibig_er_rate' => 'decimal:4',
+        'pagibig_ee' => 'decimal:2',
+        'pagibig_er' => 'decimal:2',
+        'pagibig_total' => 'decimal:2',
         'withholding_tax' => 'decimal:2',
 
         'loans' => 'decimal:2',

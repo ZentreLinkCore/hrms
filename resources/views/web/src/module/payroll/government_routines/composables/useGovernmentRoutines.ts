@@ -80,7 +80,7 @@ export function useGovernmentRoutines() {
       complianceTag: 'HDMF Circular 460',
       highlights: [
         'Mandatory 2.0% Employee & Employer Contribution Rates',
-        'Statutory ₱5,000 Maximum Salary Cap (₱200/mo ER & EE)',
+        'Statutory ₱10,000 Maximum Salary Cap (₱200/mo ER & EE)',
         'Voluntary MP2 Top-Up Contribution Integration',
       ],
       route: '/payroll/pag-ibig/table',
