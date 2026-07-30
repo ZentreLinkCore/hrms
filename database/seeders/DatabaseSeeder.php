@@ -37,6 +37,7 @@ use Database\Seeders\Payroll\AnnualPeriod;
 use Database\Seeders\Payroll\BankSeeder;
 use Database\Seeders\Payroll\OvertimeRateSeeder;
 use Database\Seeders\Payroll\Period;
+use Database\Seeders\Payroll\SssContributionTableSeeder;
 use Database\Seeders\Position\Position;
 use Database\Seeders\Preferences\PreferencesSeeder;
 use Database\Seeders\PreferencesMeasure\PreferencesMeasure;
@@ -101,7 +102,9 @@ class DatabaseSeeder extends Seeder
             LeavesExtraColumnsSeeder::class,
             NsdTableSeeder::class,
             BankSeeder::class,
-            OvertimeRateSeeder::class
+            OvertimeRateSeeder::class,
+            SssContributionTableSeeder::class,
+            StatutoryPeriodTypeSeeder::class
         ]);
     }
 }

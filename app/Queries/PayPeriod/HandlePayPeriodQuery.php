@@ -19,6 +19,7 @@ class HandlePayPeriodQuery extends Query
             'tk_process_status' => $cutoff_period->tk_process_status,
             'period_start' => $cutoff_period->period_start,
             'period_end' => $cutoff_period->period_end,
+            'period_type' => $cutoff_period->period_type ?? null,
             'check_period_flag' => true,
         ];
         
@@ -39,6 +40,7 @@ class HandlePayPeriodQuery extends Query
             if ($checkPeriod) {
                 $period['id'] = $checkPeriod->id;
                 $period['tk_process_status'] = $checkPeriod->tk_process_status;
+                $period['period_type'] = $checkPeriod->period_type;
                 $period['check_period_flag'] = true;
             }
 

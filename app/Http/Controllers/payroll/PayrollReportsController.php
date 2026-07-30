@@ -15,6 +15,8 @@ use App\Handlers\Payroll\GenerateBir2316PdfHandler;
 use App\Queries\Payroll\GetYtdReportQuery;
 use App\Queries\Payroll\GetAlphalistSchedule1Query;
 use App\Queries\Payroll\GetAlphalistSchedule2Query;
+use App\Queries\Payroll\GetMonthlyContributionReportQuery;
+use App\Handlers\Payroll\ExportMonthlyContributionReportHandler;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -139,6 +141,37 @@ class PayrollReportsController extends Controller
         try {
             $data = GetAlphalistSchedule2Query::execute($request->all());
             return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Monthly Contribution Report (SSS, PhilHealth, Pag-IBIG)
+     *
+     * GET /api/payroll/payroll-reports/monthly-contribution
+     * Params: agency, year, month, period_id, department, search, page, per_page, include_draft
+     */
+    public function monthlyContributionReport(Request $request)
+    {
+        try {
+            $data = GetMonthlyContributionReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Export Monthly Contribution Report (SSS R-3, PhilHealth EPRS, Pag-IBIG MCRF, or All-agencies CSV)
+     *
+     * GET /api/payroll/payroll-reports/monthly-contribution/export
+     * Params: agency, format, year, month, period_id
+     */
+    public function exportMonthlyContributionReport(Request $request)
+    {
+        try {
+            return ExportMonthlyContributionReportHandler::execute($request->all());
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

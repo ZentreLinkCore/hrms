@@ -84,7 +84,12 @@ class ProcessPayrollHandler extends Handler
             throw new Exception("This pay period's payroll is already closed and locked.");
         }
 
-        $periodType = (int) ($cutoff_period['period_type'] ?? 1); // 1 = 1st half, 2 = 2nd half, 3 = monthly
+        $periodType = (int) ($payPeriod->period_type ?? $cutoff_period['period_type'] ?? 0);
+        if ($periodType <= 0) {
+            // Dynamic fallback based on period_end day: Days 1-20 = 1st Half (1); Days > 20 = 2nd Half (2)
+            $endDay = (int) date('j', strtotime($payPeriod->period_end ?? $cutoff_period['period_end'] ?? 'now'));
+            $periodType = ($endDay <= 20) ? 1 : 2;
+        }
 
         $tSetup = microtime(true);
 
@@ -198,6 +203,28 @@ class ProcessPayrollHandler extends Handler
             ->get(['prd.idacct', 'prd.basic_pay', 'prd.gross_pay'])
             ->keyBy('idacct');
 
+        // Pre-fetch prior statutory deductions in the SAME calendar month to guard against double deduction
+        $statutoryYear = (int) date('Y', strtotime($periodStart ?? 'now'));
+        $statutoryMonth = (int) date('m', strtotime($periodStart ?? 'now'));
+
+        $priorMonthStatutoryByAcct = DB::table('payroll_run_detail as prd')
+            ->join('payroll_run as pr', 'pr.id', '=', 'prd.idpayrun')
+            ->join('payroll_period as pp', 'pp.id', '=', 'prd.idpayperiod')
+            ->whereIn('prd.idacct', $employeeIds)
+            ->where('pr.cycle', 'regular')
+            ->where('prd.idpayperiod', '!=', $periodId)
+            ->whereYear('pp.period_end', $statutoryYear)
+            ->whereMonth('pp.period_end', $statutoryMonth)
+            ->select(
+                'prd.idacct',
+                'prd.sss',
+                'prd.sss_wisp',
+                'prd.philhealth',
+                'prd.pagibig'
+            )
+            ->get()
+            ->groupBy('idacct');
+
         if ($applyRetro && $periodStart) {
             $salaryHistoriesByAcct = SalaryHistory::whereIn('idacct', $employeeIds)
                 ->where('status', 1)                         // currently active (new rate)
@@ -260,7 +287,7 @@ class ProcessPayrollHandler extends Handler
         DB::transaction(function () use (
             $employees, $employeeIds, $summaries, $accountJobs, $run, $periodId, $periodType,
             $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
-            $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct,
+            $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct, $priorMonthStatutoryByAcct,
             $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes,
             $otRegMult, $otRdMult, $otShMult, $otShrdMult, $otLhMult, $otLhrdMult, $otLshMult, $otLshrdMult,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
@@ -614,7 +641,7 @@ class ProcessPayrollHandler extends Handler
                 $undertime_deduction = ($job->undertime == 1) ? round($ut_hrs * $hourlyRate, 2) : 0.00;
                 $absent_deduction = ($job->absences == 1) ? round($absents * $dailyRate, 2) : 0.00;
 
-                // 10. Statutory Deductions Gated by Cutoff Period (Dynamic SSS Contribution Schedule)
+                // 10. Statutory Deductions Gated by Cutoff Period (Dynamic SSS, PhilHealth, Pag-IBIG Schedule)
                 $sss = 0.00;
                 $sss_wisp = 0.00;
                 $sss_er = 0.00;
@@ -623,16 +650,28 @@ class ProcessPayrollHandler extends Handler
                 $sss_msc = 0.00;
                 $sss_contributable_salary = 0.00;
 
-                $sss_periods = json_decode($job->sss_period_type, true) ?? [];
-                if (in_array($periodType, $sss_periods) || in_array((string)$periodType, $sss_periods)) {
-                    $statutoryYear = (int) date('Y', strtotime($payPeriod->period_start ?? 'now'));
-                    $monthlySalaryBase = (float) ($job->salary_rate ?? $gross_pay);
-                    if ($monthlySalaryBase <= 0) {
-                        $monthlySalaryBase = (float) $gross_pay;
-                    }
+                $monthlySalaryBase = (float) ($job->salary ?? 0);
+                if ($monthlySalaryBase <= 0) {
+                    $monthlySalaryBase = (float) ($gross_pay * 2);
+                }
 
+                if (($job->sss_type ?? 1) != 0 && self::isStatutoryPeriodMatch($periodType, $job->sss_period_type)) {
+                    $statutoryYear = (int) date('Y', strtotime($payPeriod->period_start ?? 'now'));
+                    
                     // Query dynamic statutory schedule from sss_contribution_table
                     $sssBracket = SssContributionTable::forSalary($monthlySalaryBase, $statutoryYear)->first();
+
+                    // Fallback to latest active year bracket if target year has no entries
+                    if (!$sssBracket) {
+                        $sssBracket = SssContributionTable::where('is_active', true)
+                            ->where('salary_min', '<=', $monthlySalaryBase)
+                            ->where(function ($q) use ($monthlySalaryBase) {
+                                $q->where('salary_max', '>=', $monthlySalaryBase)
+                                  ->orWhereNull('salary_max');
+                            })
+                            ->orderBy('effective_year', 'desc')
+                            ->first();
+                    }
 
                     if ($sssBracket) {
                         $sss = round((float) $sssBracket->ee_regular, 2);
@@ -642,22 +681,100 @@ class ProcessPayrollHandler extends Handler
                         $sss_wisp_er = round((float) $sssBracket->wisp_er, 2);
                         $sss_msc = round((float) $sssBracket->msc, 2);
                         $sss_contributable_salary = round($monthlySalaryBase, 2);
-                    } else {
+                    } else if ((float) $job->sss_amount > 0) {
                         // Fallback to employee fixed sss_amount if no dynamic bracket is matched
                         $sss = round((float) $job->sss_amount, 2);
+                    } else {
+                        // Statutory Formula Fallback (SSS 4.5% EE regular + WISP 4.5% EE)
+                        $msc = min(30000.00, max(4000.00, $monthlySalaryBase));
+                        $regularMsc = min(20000.00, $msc);
+                        $wispMsc = max(0.00, $msc - 20000.00);
+
+                        $sss = round($regularMsc * 0.045, 2);
+                        $sss_wisp = round($wispMsc * 0.045, 2);
+                        $sss_er = round($regularMsc * 0.095, 2);
+                        $sss_ec = ($msc >= 15000) ? 30.00 : 10.00;
+                        $sss_wisp_er = round($wispMsc * 0.045, 2);
+                        $sss_msc = round($msc, 2);
+                        $sss_contributable_salary = round($monthlySalaryBase, 2);
+                    }
+
+                    // If both 1st & 2nd half cutoffs are selected ([1, 2]), split SSS 50/50 between cutoffs
+                    if (self::isBothPeriodsMatch($job->sss_period_type) && $periodType != 3) {
+                        $sss = round($sss / 2, 2);
+                        $sss_wisp = round($sss_wisp / 2, 2);
+                        $sss_er = round($sss_er / 2, 2);
+                        $sss_ec = round($sss_ec / 2, 2);
+                        $sss_wisp_er = round($sss_wisp_er / 2, 2);
                     }
                 }
 
+                $fullMonthlySss = round($sss + $sss_wisp, 2);
+                $phicMonthlyEe = 0.00;
+
                 $philhealth = 0.00;
-                $philhealth_periods = json_decode($job->philhealth_period_type, true) ?? [];
-                if (in_array($periodType, $philhealth_periods) || in_array((string)$periodType, $philhealth_periods)) {
-                    $philhealth = round((float) $job->philhealth_amount, 2);
+                if (($job->philhealth_type ?? 1) != 0 && self::isStatutoryPeriodMatch($periodType, $job->philhealth_period_type)) {
+                    if ((float) $job->philhealth_amount > 0) {
+                        $philhealth = round((float) $job->philhealth_amount, 2);
+                        $phicMonthlyEe = $philhealth;
+                    } else {
+                        // PhilHealth 5% rate (50% EE share = 2.5%) based on monthly salary (min ₱10k, max ₱100k)
+                        $phicSalaryBase = min(100000.00, max(10000.00, $monthlySalaryBase));
+                        $phicMonthlyEe = round($phicSalaryBase * 0.025, 2);
+                        $philhealth = ($periodType == 3) ? $phicMonthlyEe : round($phicMonthlyEe / 2, 2);
+                    }
                 }
 
                 $pagibig = 0.00;
-                $ibig_periods = json_decode($job->ibig_period_type, true) ?? [];
-                if (in_array($periodType, $ibig_periods) || in_array((string)$periodType, $ibig_periods)) {
-                    $pagibig = round((float) $job->ibig_amount, 2);
+                if (($job->ibig_type ?? 1) != 0 && self::isStatutoryPeriodMatch($periodType, $job->ibig_period_type)) {
+                    if ((float) $job->ibig_amount > 0) {
+                        $pagibig = round((float) $job->ibig_amount, 2);
+                    } else {
+                        // Pag-IBIG mandatory ₱200/mo cap (₱100 per semi-monthly cutoff, or ₱200 monthly)
+                        $pagibig = ($periodType == 3) ? 200.00 : 100.00;
+                    }
+                }
+
+                // Guard against double-deduction & enforce Cumulative Monthly Cap Protection
+                $priorEmpStatutory = $priorMonthStatutoryByAcct->get($employee->id, collect());
+                $priorSssPaid      = $priorEmpStatutory->sum(fn($r) => (float)$r->sss + (float)$r->sss_wisp);
+                $priorPhicPaid     = $priorEmpStatutory->sum(fn($r) => (float)$r->philhealth);
+                $priorPagibigPaid  = $priorEmpStatutory->sum(fn($r) => (float)$r->pagibig);
+
+                // SSS Cumulative Monthly Cap Protection
+                if ($fullMonthlySss > 0) {
+                    $maxAllowableSss = max(0.00, round($fullMonthlySss - $priorSssPaid, 2));
+                    $currentSssTotal = round($sss + $sss_wisp, 2);
+
+                    if ($currentSssTotal > $maxAllowableSss) {
+                        if ($maxAllowableSss <= 0) {
+                            $sss = 0.00;
+                            $sss_wisp = 0.00;
+                            $sss_er = 0.00;
+                            $sss_ec = 0.00;
+                            $sss_wisp_er = 0.00;
+                        } else {
+                            $ratio = $currentSssTotal > 0 ? ($maxAllowableSss / $currentSssTotal) : 0;
+                            $sss = round($sss * $ratio, 2);
+                            $sss_wisp = round($sss_wisp * $ratio, 2);
+                            $sss_er = round($sss_er * $ratio, 2);
+                            $sss_wisp_er = round($sss_wisp_er * $ratio, 2);
+                        }
+                    }
+                }
+
+                // PhilHealth Cumulative Monthly Cap Protection
+                if ($phicMonthlyEe > 0) {
+                    $maxAllowablePhic = max(0.00, round($phicMonthlyEe - $priorPhicPaid, 2));
+                    if ($philhealth > $maxAllowablePhic) {
+                        $philhealth = $maxAllowablePhic;
+                    }
+                }
+
+                // Pag-IBIG Cumulative Monthly Cap Protection
+                $maxAllowablePagibig = max(0.00, round(200.00 - $priorPagibigPaid, 2));
+                if ($pagibig > $maxAllowablePagibig) {
+                    $pagibig = $maxAllowablePagibig;
                 }
 
                 // 11. Withholding Tax (BIR Train Law semi-monthly table)
@@ -752,8 +869,14 @@ class ProcessPayrollHandler extends Handler
                                 'absent_deduction'    => $absent_deduction,
                                 'sss'                 => $sss,
                                 'sss_wisp'            => $sss_wisp,
+                                'sss_er'              => $sss_er,
+                                'sss_ec'              => $sss_ec,
+                                'sss_wisp_er'         => $sss_wisp_er,
+                                'sss_msc'             => $sss_msc,
                                 'philhealth'          => $philhealth,
+                                'philhealth_er'       => $philhealth,
                                 'pagibig'             => $pagibig,
+                                'pagibig_er'          => min($pagibig, 200.00),
                                 'withholding_tax'     => $withholding_tax,
                                 'loans'               => $loans,
                                 'hdmf_loan'           => $hdmf_loan,
@@ -887,5 +1010,73 @@ class ProcessPayrollHandler extends Handler
             'skipped_no_accountjob' => $skippedNoAccountJob,
             'skipped_locked' => 0,
         ];
+    }
+
+    /**
+     * Check if a statutory deduction should be applied for the current cutoff period.
+     * Matches integer periodType (1=1st half, 2=2nd half, 3=monthly), string numbers ("1", "2"),
+     * and string descriptors ("1st-half", "2nd-half").
+     * Defaults to TRUE when unconfigured (null/empty array in accountjob).
+     */
+    private static function isStatutoryPeriodMatch($periodType, $storedPeriods): bool
+    {
+        if (empty($storedPeriods)) {
+            // Default rule: deduct on 1st Half (1) or Monthly (3) cutoff when unconfigured
+            return $periodType == 1 || $periodType == 3;
+        }
+
+        if (is_string($storedPeriods)) {
+            $decoded = json_decode($storedPeriods, true);
+            $storedPeriods = is_array($decoded) ? $decoded : [$storedPeriods];
+        }
+
+        if (!is_array($storedPeriods) || empty($storedPeriods)) {
+            return $periodType == 1 || $periodType == 3;
+        }
+
+        // Direct match
+        if (in_array($periodType, $storedPeriods) || in_array((string)$periodType, $storedPeriods)) {
+            return true;
+        }
+
+        // Match string descriptor aliases
+        foreach ($storedPeriods as $val) {
+            $v = strtolower(trim((string)$val));
+            if ($periodType == 1 && (str_contains($v, '1st') || str_contains($v, 'first') || $v === '1')) {
+                return true;
+            }
+            if ($periodType == 2 && (str_contains($v, '2nd') || str_contains($v, 'second') || $v === '2')) {
+                return true;
+            }
+            if ($periodType == 3 || $v === 'monthly' || $v === 'all' || $v === 'both') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if storedPeriods is configured for BOTH 1st and 2nd half cutoffs.
+     */
+    private static function isBothPeriodsMatch($storedPeriods): bool
+    {
+        if (empty($storedPeriods)) {
+            return false;
+        }
+
+        if (is_string($storedPeriods)) {
+            $decoded = json_decode($storedPeriods, true);
+            $storedPeriods = is_array($decoded) ? $decoded : [$storedPeriods];
+        }
+
+        if (!is_array($storedPeriods)) {
+            return false;
+        }
+
+        $has1 = in_array(1, $storedPeriods) || in_array('1', $storedPeriods) || in_array('1st-half', $storedPeriods);
+        $has2 = in_array(2, $storedPeriods) || in_array('2', $storedPeriods) || in_array('2nd-half', $storedPeriods);
+
+        return $has1 && $has2;
     }
 }

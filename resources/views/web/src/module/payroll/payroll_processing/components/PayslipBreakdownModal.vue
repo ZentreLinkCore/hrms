@@ -180,8 +180,18 @@
             <!-- Statutory Deductions -->
             <div class="flex justify-between items-center py-0.5">
               <span class="text-slate-450 font-medium">SSS Contribution</span>
-              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.sss || 0) }}</span>
+              <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency((employee.sss || 0) + (employee.sss_wisp || 0)) }}</span>
             </div>
+            <template v-if="(employee.sss_wisp || 0) > 0">
+              <div class="flex justify-between items-center py-0.5 pl-3 text-[11px] text-cyan-600 dark:text-cyan-400">
+                <span class="font-medium">├ SSS Regular</span>
+                <span class="font-mono font-bold">{{ formatCurrency(employee.sss || 0) }}</span>
+              </div>
+              <div class="flex justify-between items-center py-0.5 pl-3 text-[11px] text-purple-600 dark:text-purple-400">
+                <span class="font-medium">└ SSS WISP (MPF)</span>
+                <span class="font-mono font-bold">{{ formatCurrency(employee.sss_wisp) }}</span>
+              </div>
+            </template>
             <div class="flex justify-between items-center py-0.5">
               <span class="text-slate-450 font-medium">PhilHealth Contribution</span>
               <span class="font-mono font-bold text-slate-750 dark:text-slate-200">{{ formatCurrency(employee.philhealth || 0) }}</span>

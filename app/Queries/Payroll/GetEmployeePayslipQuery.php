@@ -161,15 +161,11 @@ class GetEmployeePayslipQuery extends Query
         if (abs((float)$detail->absent_deduction) > 0) {
             $deductions[] = ['label' => 'Absent Deduction', 'sub' => 'Unexcused absences', 'amount' => abs((float)$detail->absent_deduction)];
         }
-        if ((float)$detail->sss > 0) {
-            $deductions[] = ['label' => 'SSS Contribution', 'sub' => 'Social Security System', 'amount' => (float)$detail->sss];
-        }
-        if ((float)$detail->philhealth > 0) {
-            $deductions[] = ['label' => 'PhilHealth', 'sub' => 'Philippine Health Insurance', 'amount' => (float)$detail->philhealth];
-        }
-        if ((float)$detail->pagibig > 0) {
-            $deductions[] = ['label' => 'Pag-IBIG Fund', 'sub' => 'HDMF Contribution', 'amount' => (float)$detail->pagibig];
-        }
+        // Statutory Deductions (Always listed for full compliance transparency)
+        $totalSss = (float)$detail->sss + (float)$detail->sss_wisp;
+        $deductions[] = ['label' => 'SSS Contribution', 'sub' => 'Social Security System', 'amount' => $totalSss];
+        $deductions[] = ['label' => 'PhilHealth', 'sub' => 'Philippine Health Insurance', 'amount' => (float)$detail->philhealth];
+        $deductions[] = ['label' => 'Pag-IBIG Fund', 'sub' => 'HDMF Contribution', 'amount' => (float)$detail->pagibig];
         if ((float)$detail->withholding_tax > 0) {
             $deductions[] = ['label' => 'Withholding Tax', 'sub' => 'BIR tax deduction', 'amount' => (float)$detail->withholding_tax];
         }

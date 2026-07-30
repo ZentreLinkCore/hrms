@@ -239,6 +239,7 @@ class GetPayrollProcessingRosterQuery extends Query
             $undertime_deduction = null;
             $absent_deduction = null;
             $sss = null;
+            $sss_wisp = null;
             $philhealth = null;
             $pagibig = null;
             $withholding_tax = null;
@@ -264,6 +265,7 @@ class GetPayrollProcessingRosterQuery extends Query
                 $absent_deduction = (float) $detail->absent_deduction;
 
                 $sss = (float) $detail->sss;
+                $sss_wisp = (float) ($detail->sss_wisp ?? 0);
                 $philhealth = (float) $detail->philhealth;
                 $pagibig = (float) $detail->pagibig;
                 $withholding_tax = (float) $detail->withholding_tax;
@@ -274,7 +276,7 @@ class GetPayrollProcessingRosterQuery extends Query
                 $retro_tax = $retro > 0 ? floor(($retro * 0.10) * 100) / 100 : 0.00;
                 $sumDeductions = round(
                     $late_deduction + $undertime_deduction + $absent_deduction +
-                    $sss + $philhealth + $pagibig + $withholding_tax + $retro_tax + $loans + $other_deductions,
+                    $sss + $sss_wisp + $philhealth + $pagibig + $withholding_tax + $retro_tax + $loans + $other_deductions,
                     2
                 );
 
@@ -362,6 +364,7 @@ class GetPayrollProcessingRosterQuery extends Query
                 'absent_deduction'  => $absent_deduction,
                 
                 'sss'               => $sss,
+                'sss_wisp'          => $sss_wisp,
                 'philhealth'        => $philhealth,
                 'pagibig'           => $pagibig,
                 'withholding_tax'   => $withholding_tax,

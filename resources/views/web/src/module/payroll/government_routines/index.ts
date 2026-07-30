@@ -35,3 +35,15 @@ export type {
   MonthlyContributionResponse,
   MonthlyContributionParams,
 } from './types/types.monthly_contribution';
+
+// Loan Remittance Consolidation Report (Statutory & Company Loans)
+export { useLoanRemittance } from './composables/useLoanRemittance';
+export { useLoanRemittanceApi } from './api/loan_remittance.api';
+export type {
+  LoanCategory,
+  PeriodMode,
+  LoanRemittanceItem,
+  LoanRemittanceSummary,
+  LoanRemittanceParams,
+  LoanRemittanceResponse,
+} from './types/types.loan_remittance';

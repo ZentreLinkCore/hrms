@@ -151,6 +151,10 @@ Route::get('/payroll-reports/bir-2316/roster', [PayrollReportsController::class,
 Route::get('/payroll-reports/bir-2316/detail', [PayrollReportsController::class, 'bir2316Certificate']);
 Route::get('/payroll-reports/bir-2316/pdf', [PayrollReportsController::class, 'bir2316Pdf']);
 
+// Monthly Contribution Report (SSS, PhilHealth, Pag-IBIG Government Remittances)
+Route::get('/payroll-reports/monthly-contribution',        [PayrollReportsController::class, 'monthlyContributionReport']);
+Route::get('/payroll-reports/monthly-contribution/export', [PayrollReportsController::class, 'exportMonthlyContributionReport']);
+
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
 Route::apiResource('sss-contribution-table', SssContributionController::class);

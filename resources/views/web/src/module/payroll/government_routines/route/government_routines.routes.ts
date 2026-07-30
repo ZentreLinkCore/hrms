@@ -1,5 +1,17 @@
 export default [
   {
+    path: 'payroll/government-routines/loan-remittance',
+    name: 'payroll_government_routines_loan_remittance',
+    component: () => import('@/src/module/payroll/government_routines/pages/loan_remittance/LoanRemittanceReport.vue'),
+    meta: { title: 'Loan Remittance Consolidation Report' }
+  },
+  {
+    path: 'payroll/loan-remittance',
+    name: 'payroll_loan_remittance',
+    component: () => import('@/src/module/payroll/government_routines/pages/loan_remittance/LoanRemittanceReport.vue'),
+    meta: { title: 'Loan Remittance Report' }
+  },
+  {
     path: 'payroll/government-routines/monthly-contribution',
     name: 'payroll_government_routines_monthly_contribution',
     component: () => import('@/src/module/payroll/government_routines/pages/monthly_contribution/MonthlyContributionReport.vue'),
