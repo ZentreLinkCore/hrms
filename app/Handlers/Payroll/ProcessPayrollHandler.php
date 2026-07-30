@@ -713,15 +713,42 @@ class ProcessPayrollHandler extends Handler
                 $phicMonthlyEe = 0.00;
 
                 $philhealth = 0.00;
+                $philhealth_er = 0.00;
+                $philhealth_contributable_salary = 0.00;
+                $philhealth_salary_basis = 0.00;
+                $philhealth_rate = 0.00;
+
                 if (($job->philhealth_type ?? 1) != 0 && self::isStatutoryPeriodMatch($periodType, $job->philhealth_period_type)) {
                     if ((float) $job->philhealth_amount > 0) {
                         $philhealth = round((float) $job->philhealth_amount, 2);
+                        $philhealth_er = $philhealth;
                         $phicMonthlyEe = $philhealth;
                     } else {
-                        // PhilHealth 5% rate (50% EE share = 2.5%) based on monthly salary (min ₱10k, max ₱100k)
-                        $phicSalaryBase = min(100000.00, max(10000.00, $monthlySalaryBase));
-                        $phicMonthlyEe = round($phicSalaryBase * 0.025, 2);
-                        $philhealth = ($periodType == 3) ? $phicMonthlyEe : round($phicMonthlyEe / 2, 2);
+                        // Use ComputePhilhealthContributionAction to evaluate PhilhealthContributionTable parameters
+                        $phicYear = !empty($periodStart) ? (int) date('Y', strtotime($periodStart)) : 2026;
+                        $phicCalc = \App\Actions\Payroll\ComputePhilhealthContributionAction::execute($monthlySalaryBase, $phicYear);
+
+                        $philhealth_contributable_salary = round($monthlySalaryBase, 2);
+                        $philhealth_salary_basis = round((float) $phicCalc['salary_basis'], 2);
+                        $philhealth_rate = round((float) $phicCalc['contribution_rate'], 2);
+
+                        $monthlyEe = (float) $phicCalc['ee_share'];
+                        $monthlyEr = (float) $phicCalc['er_share'];
+
+                        $phicMonthlyEe = $monthlyEe;
+
+                        if ($periodType == 3) {
+                            $philhealth = $monthlyEe;
+                            $philhealth_er = $monthlyEr;
+                        } else if (self::isBothPeriodsMatch($job->philhealth_period_type)) {
+                            // If configured for both cutoffs ([1, 2]), split 50/50
+                            $philhealth = round($monthlyEe / 2, 2);
+                            $philhealth_er = round($monthlyEr / 2, 2);
+                        } else {
+                            // Single cutoff deduction (e.g. 2nd half only) deducts full monthly share
+                            $philhealth = $monthlyEe;
+                            $philhealth_er = $monthlyEr;
+                        }
                     }
                 }
 
@@ -831,6 +858,12 @@ class ProcessPayrollHandler extends Handler
                         'sss' => $sss,
                         'sss_wisp' => $sss_wisp,
                         'philhealth' => $philhealth,
+                        'philhealth_contributable_salary' => $philhealth_contributable_salary,
+                        'philhealth_salary_basis' => $philhealth_salary_basis,
+                        'philhealth_rate' => $philhealth_rate,
+                        'philhealth_ee' => $philhealth,
+                        'philhealth_er' => $philhealth_er,
+                        'philhealth_total' => round($philhealth + $philhealth_er, 2),
                         'pagibig' => $pagibig,
                         'withholding_tax' => $withholding_tax,
                         'loans' => $loans,

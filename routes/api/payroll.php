@@ -16,6 +16,7 @@ use App\Http\Controllers\payroll\PayrollClosingController;
 use App\Http\Controllers\payroll\PayrollReportsController;
 use App\Http\Controllers\payroll\PayrollEntriesController;
 use App\Http\Controllers\payroll\SssContributionController;
+use App\Http\Controllers\payroll\PhilhealthContributionController;
 use App\Http\Controllers\hr\CompanyProfileController;
 
 /*
@@ -163,6 +164,10 @@ Route::get('/payroll-reports/loan-remittance/export', [PayrollReportsController:
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
 Route::apiResource('sss-contribution-table', SssContributionController::class);
+
+// ─── Government Routines: PhilHealth Contribution Table ──────────────────
+Route::get('/philhealth-contribution-table/lookup', [PhilhealthContributionController::class, 'lookup']);
+Route::apiResource('philhealth-contribution-table', PhilhealthContributionController::class);
 
 // ─── Employer Details (Master Registration Setup) ────────────────────────
 Route::get('/employer-details',  [CompanyProfileController::class, 'employerDetails']);

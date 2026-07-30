@@ -265,6 +265,7 @@ class EmployeeController extends Controller
             'banktypes' => $bankTypes,
             'banklist' => $bankTypes,
             'paytypes' => $paytypes,
+            'basic_pay_modes' => config('const.basic_pay_mode'),
             'govtypes' => $govtypes,
             'allowances'             => $allowances,
             'benefit_types'          => $benefit_types,

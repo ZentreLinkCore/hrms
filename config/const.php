@@ -44,4 +44,8 @@ return [
         ['id' => 4, 'text' => 'Bi-Weekly'],
         ['id' => 5, 'text' => 'Daily'],
     ],
+    'basic_pay_mode' => [
+        ['id' => 0, 'text' => 'Fixed Semi-Monthly Basic Pay (attendance shown as deductions)', 'code' => 'fixed'],
+        ['id' => 1, 'text' => 'Prorated Basic Pay (attendance reflected in earnings)', 'code' => 'prorated'],
+    ],
 ];

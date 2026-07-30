@@ -34,6 +34,17 @@ export type {
   SssBracketFormData,
 } from './pages/sss/table/types/types.sss_contribution_table';
 
+// PhilHealth Contribution Table & Statutory Reference
+export { usePhilhealthContributionTable } from './pages/philhealth/table/composables/usePhilhealthContributionTable';
+export { usePhilhealthContributionTableApi } from './pages/philhealth/table/api/philhealth_table.api';
+export type {
+  PhilhealthContributionSchedule,
+  PhilhealthTableFilter,
+  PhilhealthSummaryStats,
+  PhilhealthCalculationResult,
+  PhilhealthCalculationInput,
+} from './pages/philhealth/table/types/types.philhealth_contribution';
+
 // Monthly Contribution Compliance Report (SSS, PhilHealth, Pag-IBIG)
 export { useMonthlyContribution } from './composables/useMonthlyContribution';
 export { useMonthlyContributionApi } from './api/monthly_contribution.api';

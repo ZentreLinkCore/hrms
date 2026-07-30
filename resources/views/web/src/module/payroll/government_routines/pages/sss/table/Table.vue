@@ -175,22 +175,22 @@
         <div class="flex flex-wrap items-center gap-2">
           <!-- Quick Lookup Calculator Button -->
           <button @click="openLookupModal"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/60 px-3.5 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/80 transition-colors shadow-2xs cursor-pointer">
-            <i class="mdi mdi-calculator-variant text-sm"></i>
+            class="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/60 px-4 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/80 transition-colors shadow-sm cursor-pointer">
+            <i class="mdi mdi-calculator-variant text-base"></i>
             <span>Quick Calculator</span>
           </button>
 
           <!-- Import CSV Schedule Button -->
           <button @click="isImportModalOpen = true"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/60 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
-            <i class="mdi mdi-file-excel-outline text-sm text-emerald-600"></i>
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/60 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-sm cursor-pointer">
+            <i class="mdi mdi-file-excel-outline text-base text-emerald-600"></i>
             <span>Import Excel</span>
           </button>
 
           <!-- Export CSV Button -->
           <button @click="exportCsv"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/60 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
-            <i class="mdi mdi-export text-sm text-cyan-600"></i>
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/60 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-sm cursor-pointer">
+            <i class="mdi mdi-export text-base text-cyan-600"></i>
             <span>Export CSV</span>
           </button>
 

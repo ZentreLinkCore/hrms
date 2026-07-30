@@ -53,10 +53,10 @@
                 <span v-if="error.payrelease" class="text-danger">{{ error.payrelease }}</span>
             </div>
             <div class="col-md-6 mb-3">
-                <label class="form-label" for="basicPay">Basic Pay</label>
-                <select class="form-select inline-bottom" id="basicPay" v-model="editEmployeeDetails.idbasicpay">
-                    <option selected value="">Select Basic Pay</option>
-                    <option v-for="(paytype, index) in options.paytypes" :key="index" :value="paytype.id">{{ paytype.text }}</option>
+                <label class="form-label" for="basicPay">Basic Pay Policy</label>
+                <select class="form-select inline-bottom" id="basicPay" v-model="editEmployeeDetails.basicpay">
+                    <option :value="0">Fixed Semi-Monthly Basic Pay (attendance shown as deductions)</option>
+                    <option :value="1">Prorated Basic Pay (attendance reflected in earnings)</option>
                 </select>
             </div>
             <div class="col-md-4 mb-3">
