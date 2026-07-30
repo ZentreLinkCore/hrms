@@ -4,8 +4,8 @@
     <HeaderBanner
       portal="payroll"
       :breadcrumbs="breadcrumbs"
-      title="BIR Periodic Tax Table & Statutory Bracket Reference"
-      description="Official Bureau of Internal Revenue (BIR) withholding tax schedules prescribed for regular payroll frequencies (Daily, Weekly, Bi-Weekly, Semi-Monthly, Monthly) under Republic Act No. 10963 (TRAIN Law) and BIR RR 2-2023."
+      title="BIR Tax Table & Statutory Bracket Reference"
+      description="Official Bureau of Internal Revenue (BIR) withholding tax schedules prescribed for regular payroll frequencies (Daily, Weekly, Bi-Weekly, Semi-Monthly, Monthly, and Annual Year-End) under Republic Act No. 10963 (TRAIN Law) and BIR RR 2-2023."
       icon-class="mdi-cash-register"
     >
       <template #actions>

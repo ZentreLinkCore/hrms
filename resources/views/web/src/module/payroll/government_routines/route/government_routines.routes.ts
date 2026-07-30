@@ -105,30 +105,36 @@ export default [
     meta: { title: 'Pag-IBIG - Loan Remittance' },
   },
 
-  // BIR Modules
+  // BIR Tax Table (Unified Periodic & Annual)
+  {
+    path: 'payroll/bir/tax-table',
+    name: 'payroll_bir_tax_table',
+    component: () => import('@/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue'),
+    meta: { title: 'BIR - Tax Table' },
+  },
   {
     path: 'payroll/bir/periodic-tax-table',
     name: 'payroll_bir_periodic_tax_table',
     component: () => import('@/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue'),
-    meta: { title: 'BIR - Periodic Tax Table' },
+    meta: { title: 'BIR - Tax Table' },
   },
   {
     path: 'payroll/government-routines/bir/periodic-tax-table',
     name: 'payroll_government_routines_bir_periodic_tax_table',
     component: () => import('@/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue'),
-    meta: { title: 'BIR - Periodic Tax Table' },
+    meta: { title: 'BIR - Tax Table' },
   },
   {
     path: 'payroll/bir/annual-tax-table',
     name: 'payroll_bir_annual_tax_table',
-    component: () => import('@/src/module/payroll/government_routines/pages/bir/annual_tax_table/AnnualTaxTable.vue'),
-    meta: { title: 'BIR - Annual Tax Table' },
+    component: () => import('@/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue'),
+    meta: { title: 'BIR - Tax Table (Annual)' },
   },
   {
     path: 'payroll/government-routines/bir/annual-tax-table',
     name: 'payroll_government_routines_bir_annual_tax_table',
-    component: () => import('@/src/module/payroll/government_routines/pages/bir/annual_tax_table/AnnualTaxTable.vue'),
-    meta: { title: 'BIR - Annual Tax Table' },
+    component: () => import('@/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue'),
+    meta: { title: 'BIR - Tax Table (Annual)' },
   },
   {
     path: 'payroll/bir/monthly-ITW',
