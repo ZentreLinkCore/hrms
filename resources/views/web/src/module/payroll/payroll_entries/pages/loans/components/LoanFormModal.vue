@@ -9,8 +9,7 @@
         </div>
         <div>
           <h3 class="text-sm font-black text-white">{{ isEditMode ? 'Edit Loan' : 'Issue New Loan' }}</h3>
-          <p class="text-[10px] text-cyan-100">{{ isEditMode ? 'Update loan details or suspend.' : 'Record an employee
-            loan and set up amortization.' }}</p>
+          <p class="text-[10px] text-cyan-100">{{ isEditMode ? 'Update loan details or suspend.' : 'Record an employee loan and set up amortization.' }}</p>
         </div>
       </div>
       <button @click="$emit('update:show', false)"
