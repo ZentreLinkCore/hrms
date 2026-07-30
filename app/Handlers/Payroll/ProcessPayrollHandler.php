@@ -112,6 +112,14 @@ class ProcessPayrollHandler extends Handler
             ->get()
             ->keyBy('idacct');
 
+        // Pre-fetch paygroup periods keyed by idpaygrp → paygroup.period string.
+        // This is used later to resolve each employee's BIR withholding frequency.
+        $paygroupPeriods = DB::table('paygroup')
+            ->pluck('period', 'id');
+
+        // Pre-fetch each employee's paygroup FK from vw_accounts_details (already loaded above as $employees)
+        $employeePaygroupId = $employees->pluck('idpaygrp', 'id');
+
         // Fetch dynamic overtime rate multipliers from database table overtime_rates
         $dbOtRates = Schema::hasTable('overtime_rates')
             ? DB::table('overtime_rates')->where('status', 1)->pluck('rate', 'payregfields')->toArray()
@@ -290,6 +298,7 @@ class ProcessPayrollHandler extends Handler
             $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct, $priorMonthStatutoryByAcct,
             $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes,
             $otRegMult, $otRdMult, $otShMult, $otShrdMult, $otLhMult, $otLhrdMult, $otLshMult, $otLshrdMult,
+            $paygroupPeriods, $employeePaygroupId,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
             &$midPeriodCount, &$retroMergedCount, &$retroMergedTotal
         ) {
@@ -840,14 +849,22 @@ class ProcessPayrollHandler extends Handler
                     $pagibig = $maxAllowablePagibig;
                 }
 
-                // 11. Withholding Tax (BIR Train Law semi-monthly table)
+                // 11. Withholding Tax (BIR Periodic Tax Table — TRAIN Law RR 2-2023)
+                // Resolve employee's payroll frequency from paygroup.period → BIR frequency code.
+                $paygroupId     = $employeePaygroupId->get($employee->id);
+                $paygroupPeriod = $paygroupPeriods->get($paygroupId);
+                $birFrequency   = ComputeWithholdingTaxAction::resolveFrequency($paygroupPeriod);
+
                 // Compute tax on regular taxable earnings (excluding retro_pay and non-taxable adjustments)
+                // Statutory deductions: SSS regular + SSS WISP (mandatory under RA 11199) + PhilHealth + Pag-IBIG
                 $nonTaxableAdjustments = max(0, $adjustments - $taxable_adjustments);
                 $regularTaxableGross = round($gross_pay - $retro_pay - $nonTaxableAdjustments, 2);
-                $taxableIncome = max(0, $regularTaxableGross - ($sss + $philhealth + $pagibig));
+                $taxableIncome = max(0, $regularTaxableGross - ($sss + $sss_wisp + $philhealth + $pagibig));
                 $withholding_tax = ComputeWithholdingTaxAction::execute(
                     $taxableIncome,
-                    $job->internal_revenue === 'Table-Based'
+                    $job->internal_revenue === 'Table-Based',
+                    $birFrequency,
+                    $periodEnd
                 );
 
                 // 12. Loans & Other Deductions

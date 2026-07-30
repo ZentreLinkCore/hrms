@@ -104,7 +104,8 @@ class DatabaseSeeder extends Seeder
             BankSeeder::class,
             OvertimeRateSeeder::class,
             SssContributionTableSeeder::class,
-            StatutoryPeriodTypeSeeder::class
+            StatutoryPeriodTypeSeeder::class,
+            BirPeriodicTaxTableSeeder::class
         ]);
     }
 }

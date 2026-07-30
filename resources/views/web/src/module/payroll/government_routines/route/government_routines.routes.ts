@@ -113,6 +113,12 @@ export default [
     meta: { title: 'BIR - Periodic Tax Table' },
   },
   {
+    path: 'payroll/government-routines/bir/periodic-tax-table',
+    name: 'payroll_government_routines_bir_periodic_tax_table',
+    component: () => import('@/src/module/payroll/government_routines/pages/bir/periodic_tax_table/PeriodicTaxTable.vue'),
+    meta: { title: 'BIR - Periodic Tax Table' },
+  },
+  {
     path: 'payroll/bir/annual-tax-table',
     name: 'payroll_bir_annual_tax_table',
     component: () => import('@/src/module/payroll/government_routines/pages/bir/annual_tax_table/AnnualTaxTable.vue'),

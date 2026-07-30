@@ -23,6 +23,19 @@ export type {
   PreviousEmployerBlock,
 } from './pages/bir/bir_form_2316/types/types.bir_form_2316';
 
+// BIR Periodic Tax Table & Statutory Bracket Reference
+export { useBirPeriodicTaxTable } from './pages/bir/periodic_tax_table/composables/useBirPeriodicTaxTable';
+export { useBirPeriodicTaxTableApi } from './pages/bir/periodic_tax_table/api/bir_periodic_tax_table.api';
+export type {
+  PayrollFrequency,
+  BirPeriodicTaxBracket,
+  TaxLookupPayload,
+  TaxLookupResult,
+  BirPeriodicTaxFilter,
+  BirPeriodicTaxSummaryStats,
+  BirPeriodicTaxFormData,
+} from './pages/bir/periodic_tax_table/types/bir_periodic_tax_table.types';
+
 // SSS Contribution Table & Schedule Reference
 export { useSssContributionTable } from './pages/sss/table/composables/useSssContributionTable';
 export { useSssContributionTableApi } from './pages/sss/table/api/sss_contribution_table.api';

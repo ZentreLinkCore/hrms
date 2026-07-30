@@ -130,6 +130,10 @@ class ProcessFinalPayHandler extends Handler
             ->get()
             ->keyBy('idacct');
 
+        // Pre-fetch paygroup periods for BIR frequency resolution.
+        $paygroupPeriods    = DB::table('paygroup')->pluck('period', 'id');
+        $employeePaygroupId = $employees->pluck('idpaygrp', 'id');
+
         // Final cutoff timesheet summaries
         $summaries = DB::table('timesheet_summary')
             ->where('idpayperiod', $periodId)
@@ -154,6 +158,7 @@ class ProcessFinalPayHandler extends Handler
 
         DB::transaction(function () use (
             $employees, $summaries, $accountJobs, $run, $periodId, $cutoff_period,
+            $paygroupPeriods, $employeePaygroupId,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob,
             &$skippedNoSalary, &$skippedNotCleared, &$empTimings, $params
         ) {
@@ -246,11 +251,18 @@ class ProcessFinalPayHandler extends Handler
                 $philhealth = round((float) ($job->philhealth_amount ?? 0), 2);
                 $pagibig    = round((float) ($job->ibig_amount ?? 0), 2);
 
-                // ⑧ Withholding tax (BIR Train Law) on taxable net of gross minus statutory
+                // ⑧ Withholding tax (BIR Periodic Tax Table — TRAIN Law RR 2-2023)
+                // Resolve employee's payroll frequency from paygroup.period → BIR frequency code.
+                $paygroupId     = $employeePaygroupId->get($employee->id);
+                $paygroupPeriod = $paygroupPeriods->get($paygroupId);
+                $birFrequency   = ComputeWithholdingTaxAction::resolveFrequency($paygroupPeriod);
+
                 $taxableIncome = $gross_pay - ($sss + $philhealth + $pagibig);
                 $withholding_tax = ComputeWithholdingTaxAction::execute(
                     $taxableIncome,
-                    ($job->internal_revenue ?? '') === 'Table-Based'
+                    ($job->internal_revenue ?? '') === 'Table-Based',
+                    $birFrequency,
+                    $cutoff_period['to'] ?? null
                 );
 
                 // --- Total deductions & net ---
