@@ -143,6 +143,13 @@ export default [
     meta: { title: 'BIR - Monthly ITW' },
   },
   {
+    path: 'payroll/government-routines/bir/monthly-ITW',
+    name: 'payroll_government_routines_bir_monthly_ITW',
+    component: () => import('@/src/module/payroll/government_routines/pages/bir/monthly_itw/MonthlyITW.vue'),
+    meta: { title: 'BIR - Monthly ITW' },
+  },
+
+  {
     path: 'payroll/bir/bir-1601C',
     name: 'payroll_bir_bir_1601C',
     component: () => import('@/src/module/payroll/government_routines/pages/bir/bir_1601C/BIR1601C.vue'),

@@ -83,3 +83,16 @@ export type {
   LoanRemittanceParams,
   LoanRemittanceResponse,
 } from './types/types.loan_remittance';
+
+// BIR Monthly ITW Summary Report
+export { useBirMonthlyItw } from './composables/useBirMonthlyItw';
+export { useBirMonthlyItwApi } from './api/bir_monthly_itw.api';
+export type {
+  BirMonthlyItwParams,
+  BirMonthlyItwCutoffHeader,
+  BirMonthlyItwEmployeeCutoffDetail,
+  BirMonthlyItwEmployeeRow,
+  BirMonthlyItwSummaryStats,
+  BirMonthlyItwResponse,
+} from './types/bir_monthly_itw.types';
+

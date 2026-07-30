@@ -163,6 +163,10 @@ Route::get('/payroll-reports/monthly-contribution/export', [PayrollReportsContro
 Route::get('/payroll-reports/loan-remittance',        [PayrollReportsController::class, 'loanRemittance']);
 Route::get('/payroll-reports/loan-remittance/export', [PayrollReportsController::class, 'exportLoanRemittance']);
 
+// BIR Monthly ITW (Income Tax Withheld) Summary Report
+Route::get('/payroll-reports/bir-monthly-itw',        [PayrollReportsController::class, 'birMonthlyItw']);
+Route::get('/payroll-reports/bir-monthly-itw/export', [PayrollReportsController::class, 'exportBirMonthlyItw']);
+
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
 Route::apiResource('sss-contribution-table', SssContributionController::class);

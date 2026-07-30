@@ -19,6 +19,8 @@ use App\Queries\Payroll\GetMonthlyContributionReportQuery;
 use App\Handlers\Payroll\ExportMonthlyContributionReportHandler;
 use App\Queries\Payroll\GetLoanRemittanceQuery;
 use App\Handlers\Payroll\ExportLoanRemittanceHandler;
+use App\Queries\Payroll\GetBirMonthlyItwQuery;
+use App\Handlers\Payroll\ExportBirMonthlyItwHandler;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -205,6 +207,37 @@ class PayrollReportsController extends Controller
     {
         try {
             return ExportLoanRemittanceHandler::execute($request->all());
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * BIR Monthly ITW (Income Tax Withheld) Summary Report
+     *
+     * GET /api/payroll/payroll-reports/bir-monthly-itw
+     * Params: year, month, company_id, paygroup_id, department_id, search, per_page, page, include_draft
+     */
+    public function birMonthlyItw(Request $request)
+    {
+        try {
+            $data = GetBirMonthlyItwQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Export BIR Monthly ITW Summary Report (XLSX, CSV, PDF)
+     *
+     * GET /api/payroll/payroll-reports/bir-monthly-itw/export
+     * Params: format (excel|csv|pdf), year, month, company_id, paygroup_id, department_id
+     */
+    public function exportBirMonthlyItw(Request $request)
+    {
+        try {
+            return ExportBirMonthlyItwHandler::execute($request->all());
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
