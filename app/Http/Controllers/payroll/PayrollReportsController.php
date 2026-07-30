@@ -17,6 +17,8 @@ use App\Queries\Payroll\GetAlphalistSchedule1Query;
 use App\Queries\Payroll\GetAlphalistSchedule2Query;
 use App\Queries\Payroll\GetMonthlyContributionReportQuery;
 use App\Handlers\Payroll\ExportMonthlyContributionReportHandler;
+use App\Queries\Payroll\GetLoanRemittanceQuery;
+use App\Handlers\Payroll\ExportLoanRemittanceHandler;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -172,6 +174,37 @@ class PayrollReportsController extends Controller
     {
         try {
             return ExportMonthlyContributionReportHandler::execute($request->all());
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Loan Remittance Report (Government, Company, Cooperative loan deductions)
+     *
+     * GET /api/payroll/payroll-reports/loan-remittance
+     * Params: category, loantype_id, period_id, year, month, department, search, per_page, page, include_draft
+     */
+    public function loanRemittance(Request $request)
+    {
+        try {
+            $data = GetLoanRemittanceQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Export Loan Remittance Report (CSV / SSS ML2 / Pag-IBIG STLRF)
+     *
+     * GET /api/payroll/payroll-reports/loan-remittance/export
+     * Params: category, format (csv|sss_txt|pagibig_stlrf), year, month, period_id, loantype_id
+     */
+    public function exportLoanRemittance(Request $request)
+    {
+        try {
+            return ExportLoanRemittanceHandler::execute($request->all());
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }

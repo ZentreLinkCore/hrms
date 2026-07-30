@@ -155,6 +155,10 @@ Route::get('/payroll-reports/bir-2316/pdf', [PayrollReportsController::class, 'b
 Route::get('/payroll-reports/monthly-contribution',        [PayrollReportsController::class, 'monthlyContributionReport']);
 Route::get('/payroll-reports/monthly-contribution/export', [PayrollReportsController::class, 'exportMonthlyContributionReport']);
 
+// Loan Remittance Report (SSS, Pag-IBIG, Company & Cooperative Loan Deductions)
+Route::get('/payroll-reports/loan-remittance',        [PayrollReportsController::class, 'loanRemittance']);
+Route::get('/payroll-reports/loan-remittance/export', [PayrollReportsController::class, 'exportLoanRemittance']);
+
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
 Route::apiResource('sss-contribution-table', SssContributionController::class);
