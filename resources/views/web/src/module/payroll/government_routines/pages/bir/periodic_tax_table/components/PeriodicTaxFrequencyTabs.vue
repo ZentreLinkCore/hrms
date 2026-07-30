@@ -35,11 +35,11 @@ defineEmits<{
 }>();
 
 const frequencyTabs: { value: PayrollFrequency; label: string; icon: string }[] = [
+  { value: 'ANNUAL', label: 'Annual (Year-End / 2316)', icon: 'mdi-file-certificate-outline' },
   { value: 'SEMI_MONTHLY', label: 'Semi-Monthly', icon: 'mdi-calendar-range' },
   { value: 'MONTHLY', label: 'Monthly', icon: 'mdi-calendar-month' },
   { value: 'BI_WEEKLY', label: 'Bi-Weekly', icon: 'mdi-calendar-multiselect' },
   { value: 'WEEKLY', label: 'Weekly', icon: 'mdi-calendar-week' },
   { value: 'DAILY', label: 'Daily', icon: 'mdi-calendar-today' },
-  { value: 'ANNUAL', label: 'Annual (Year-End / 2316)', icon: 'mdi-file-certificate-outline' },
 ];
 </script>

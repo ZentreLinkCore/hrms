@@ -134,6 +134,49 @@ class ComputeWithholdingTaxAction extends Action
                 ];
             }
 
+            // Fallback for Annual (Year-End / BIR 2316 / TRAIN Law)
+            if ($frequencyUpper === 'ANNUAL') {
+                if ($comp > 8000000) {
+                    $fixed = 2202500.00;
+                    $rate = 35.0;
+                    $excessOver = 8000000.00;
+                } elseif ($comp > 2000000) {
+                    $fixed = 402500.00;
+                    $rate = 30.0;
+                    $excessOver = 2000000.00;
+                } elseif ($comp > 800000) {
+                    $fixed = 102500.00;
+                    $rate = 25.0;
+                    $excessOver = 800000.00;
+                } elseif ($comp > 400000) {
+                    $fixed = 22500.00;
+                    $rate = 20.0;
+                    $excessOver = 400000.00;
+                } elseif ($comp > 250000) {
+                    $fixed = 0.0;
+                    $rate = 15.0;
+                    $excessOver = 250000.00;
+                } else {
+                    $fixed = 0.0;
+                    $rate = 0.0;
+                    $excessOver = 0.0;
+                }
+
+                $excess = max(0.0, $comp - $excessOver);
+                $variable = round($excess * ($rate / 100), 2);
+                $total = round($fixed + $variable, 2);
+
+                return [
+                    'taxable_compensation' => $comp,
+                    'payroll_frequency' => $frequencyUpper,
+                    'matched_bracket' => null,
+                    'excess_amount' => $excess,
+                    'percentage_tax' => $variable,
+                    'fixed_tax' => $fixed,
+                    'total_withholding_tax' => $total,
+                ];
+            }
+
             return [
                 'taxable_compensation' => $comp,
                 'payroll_frequency' => $frequencyUpper,

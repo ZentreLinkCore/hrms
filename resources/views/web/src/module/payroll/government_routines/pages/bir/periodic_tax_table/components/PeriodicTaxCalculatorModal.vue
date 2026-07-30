@@ -188,11 +188,18 @@ defineEmits<{
 
 const api = useBirPeriodicTaxTableApi();
 
-const calcFrequency = ref<PayrollFrequency>(props.initialFrequency || 'SEMI_MONTHLY');
-const taxableCompensation = ref<number>(props.initialSalary || 25000);
+const calcFrequency = ref<PayrollFrequency>(props.initialFrequency || 'ANNUAL');
+const taxableCompensation = ref<number>(
+  props.initialSalary
+    ? props.initialSalary
+    : props.initialFrequency === 'ANNUAL'
+    ? 300000
+    : 25000
+);
 const lookupResult = ref<TaxLookupResult | null>(null);
 
 const frequencyOptions = [
+  { value: 'ANNUAL', label: 'Annual (Year-End / BIR 2316)' },
   { value: 'SEMI_MONTHLY', label: 'Semi-Monthly (15th / 30th)' },
   { value: 'MONTHLY', label: 'Monthly' },
   { value: 'BI_WEEKLY', label: 'Bi-Weekly (Every 2 Weeks)' },
@@ -208,11 +215,25 @@ watch(
   () => props.isOpen,
   (val) => {
     if (val) {
+      if (props.initialFrequency) {
+        calcFrequency.value = props.initialFrequency;
+        if (props.initialFrequency === 'ANNUAL' && taxableCompensation.value < 50000) {
+          taxableCompensation.value = 300000;
+        }
+      }
       calculateTax();
     }
   },
   { immediate: true }
 );
+
+watch(calcFrequency, (newFreq, oldFreq) => {
+  if (newFreq === 'ANNUAL' && oldFreq !== 'ANNUAL' && taxableCompensation.value < 50000) {
+    taxableCompensation.value = 300000;
+  } else if (newFreq !== 'ANNUAL' && oldFreq === 'ANNUAL' && taxableCompensation.value > 200000) {
+    taxableCompensation.value = 25000;
+  }
+});
 
 watch([calcFrequency, taxableCompensation], () => {
   calculateTax();
@@ -220,6 +241,7 @@ watch([calcFrequency, taxableCompensation], () => {
 
 function formatFrequency(freq: PayrollFrequency): string {
   const map: Record<PayrollFrequency, string> = {
+    ANNUAL: 'Annual (Year-End / BIR 2316)',
     SEMI_MONTHLY: 'Semi-Monthly',
     MONTHLY: 'Monthly',
     DAILY: 'Daily',

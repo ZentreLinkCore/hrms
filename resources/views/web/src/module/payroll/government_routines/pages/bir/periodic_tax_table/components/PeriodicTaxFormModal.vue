@@ -250,6 +250,7 @@ const frequencyOptions = [
   { value: 'BI_WEEKLY', label: 'Bi-Weekly' },
   { value: 'WEEKLY', label: 'Weekly' },
   { value: 'DAILY', label: 'Daily' },
+  { value: 'ANNUAL', label: 'Annual (Year-End / BIR 2316)' },
 ];
 
 const isTopBracket = ref(false);
