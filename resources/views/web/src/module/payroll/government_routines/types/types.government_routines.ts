@@ -16,6 +16,7 @@ export interface RoutineServiceCard {
   route: string;
   query?: Record<string, string>;
   isNew?: boolean;
+  applicableAgencies?: AgencyType[];
 }
 
 export interface AgencySummaryStats {

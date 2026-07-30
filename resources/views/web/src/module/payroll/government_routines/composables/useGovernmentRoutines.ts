@@ -89,8 +89,9 @@ export function useGovernmentRoutines() {
       id: 'loan_remittance',
       title: 'Statutory Loan Remittances',
       agency: 'all',
+      applicableAgencies: ['sss', 'pagibig'],
       category: 'loans',
-      agencyName: 'Multi-Agency',
+      agencyName: 'SSS & Pag-IBIG',
       agencyBadgeClass: 'bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
       icon: 'mdi-credit-card-refund-outline',
       accentColor: 'purple',
@@ -269,8 +270,14 @@ export function useGovernmentRoutines() {
       }
 
       // Agency filter
-      if (agency !== 'all' && item.agency !== agency && item.agency !== 'all') {
-        return false;
+      if (agency !== 'all') {
+        if (item.applicableAgencies) {
+          if (!item.applicableAgencies.includes(agency)) {
+            return false;
+          }
+        } else if (item.agency !== agency && item.agency !== 'all') {
+          return false;
+        }
       }
 
       // Search query filter
