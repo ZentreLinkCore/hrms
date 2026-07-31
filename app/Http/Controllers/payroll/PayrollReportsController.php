@@ -21,6 +21,7 @@ use App\Queries\Payroll\GetLoanRemittanceQuery;
 use App\Handlers\Payroll\ExportLoanRemittanceHandler;
 use App\Queries\Payroll\GetBirMonthlyItwQuery;
 use App\Handlers\Payroll\ExportBirMonthlyItwHandler;
+use App\Queries\Payroll\GetLeaveUsageReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -238,6 +239,22 @@ class PayrollReportsController extends Controller
     {
         try {
             return ExportBirMonthlyItwHandler::execute($request->all());
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Leave Usage Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/leave-usage
+     * Params: search, department, leave_type, status, pay_period, date_from, date_to, page, per_page
+     */
+    public function leaveUsageReport(Request $request)
+    {
+        try {
+            $data = GetLeaveUsageReportQuery::execute($request->all());
+            return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
