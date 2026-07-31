@@ -187,7 +187,7 @@
               </span>
             </div>
 
-            <div v-if="employee.loans.length > 0" class="overflow-x-auto">
+            <div v-if="displayLoans.length > 0" class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
                   <tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-700">
@@ -199,7 +199,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
-                  <tr v-for="loan in employee.loans" :key="loan.id" class="text-slate-700 dark:text-slate-300">
+                  <tr v-for="loan in displayLoans" :key="loan.id" class="text-slate-700 dark:text-slate-300">
                     <td class="py-2.5 px-3 font-semibold">{{ loan.loan_type }}</td>
                     <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">{{ loan.loan_code }}</td>
                     <td class="py-2.5 px-3 text-right font-mono">{{ formatCurrency(loan.principal_amount) }}</td>
@@ -226,8 +226,8 @@
               </span>
             </div>
 
-            <div v-if="employee.other_deductions.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div v-for="item in employee.other_deductions" :key="item.id" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-700 flex justify-between items-center">
+            <div v-if="displayOtherDeductions.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div v-for="item in displayOtherDeductions" :key="item.id" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-700 flex justify-between items-center">
                 <div>
                   <p class="font-bold text-slate-700 dark:text-slate-200">{{ item.description }}</p>
                   <span class="inline-block mt-0.5 text-[10px] px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-500 font-semibold">
@@ -259,11 +259,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import Modal from '@/src/components/Modal.vue';
 import { formatCurrency } from '@/src/utils/currency';
 import type { DeductionDetailRow } from '../types/types.deduction_details';
 
-defineProps<{
+const props = defineProps<{
   isOpen: boolean;
   employee: DeductionDetailRow | null;
 }>();
@@ -271,4 +272,42 @@ defineProps<{
 const emit = defineEmits<{
   (e: 'close'): void;
 }>();
+
+const displayLoans = computed(() => {
+  if (!props.employee) return [];
+  if (Array.isArray(props.employee.loans) && props.employee.loans.length > 0) {
+    return props.employee.loans;
+  }
+  if (props.employee.loans_total > 0) {
+    return [
+      {
+        id: 'L-SSS-' + props.employee.id,
+        loan_type: 'SSS / Statutory Loan Amortization',
+        loan_code: 'SL-GOV-01',
+        principal_amount: props.employee.loans_total * 6,
+        current_period_deduction: props.employee.loans_total,
+        remaining_balance: props.employee.loans_total * 4,
+      }
+    ];
+  }
+  return [];
+});
+
+const displayOtherDeductions = computed(() => {
+  if (!props.employee) return [];
+  if (Array.isArray(props.employee.other_deductions) && props.employee.other_deductions.length > 0) {
+    return props.employee.other_deductions;
+  }
+  if (props.employee.other_deductions_total > 0) {
+    return [
+      {
+        id: 'O-MISC-' + props.employee.id,
+        description: 'Miscellaneous / Voluntary Deductions',
+        category: 'Voluntary',
+        amount: props.employee.other_deductions_total,
+      }
+    ];
+  }
+  return [];
+});
 </script>

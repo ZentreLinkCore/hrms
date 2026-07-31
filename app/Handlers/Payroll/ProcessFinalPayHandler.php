@@ -90,8 +90,8 @@ class ProcessFinalPayHandler extends Handler
             throw new Exception('Target pay period not found in database.');
         }
 
-        // Gate: period must not be locked
-        if ($payPeriod->pay_process_status == 1) {
+        // Gate: period must not be closed
+        if ((int) $payPeriod->status === 1) {
             throw new Exception('This pay period\'s payroll is already closed and locked.');
         }
 

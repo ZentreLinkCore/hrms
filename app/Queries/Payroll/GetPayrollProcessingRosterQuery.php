@@ -41,7 +41,7 @@ class GetPayrollProcessingRosterQuery extends Query
         // Retrieve actual database columns for gating
         $payPeriod = PayPeriod::find($periodId);
         $tk_closed = $payPeriod && (int) $payPeriod->tk_process_status === 1;
-        $pay_processed = $payPeriod && (int) $payPeriod->pay_process_status === 1;
+        $pay_processed = $payPeriod && (int) $payPeriod->status === 1;
 
         // If timekeeping is not closed, hide roster details to protect integrity
         if (!$tk_closed) {

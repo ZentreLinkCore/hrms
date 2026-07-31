@@ -213,15 +213,20 @@ class GetPayrollClosingPeriodsQuery extends Query
         } elseif ($forProcessing) {
             $periodsQuery->where('tk_process_status', 1)
                 ->where('pay_process_status', 0);
-        } elseif ($onlyProcessed || $allYears) {
-            $periodsQuery->where(function($query) {
-                $query->where('pay_process_status', 1)
-                      ->orWhereIn('id', function($q) {
-                          $q->select('idpayperiod')
-                            ->from('payroll_run')
-                            ->where('cycle', 'regular');
-                      });
-            });
+        } else {
+            $onlyClosed = !empty($params['only_closed']) || !empty($params['closed_only']);
+            if ($onlyClosed) {
+                $periodsQuery->where('pay_process_status', 1);
+            } elseif ($onlyProcessed || $allYears) {
+                $periodsQuery->where(function($query) {
+                    $query->where('pay_process_status', 1)
+                          ->orWhereIn('id', function($q) {
+                              $q->select('idpayperiod')
+                                ->from('payroll_run')
+                                ->where('cycle', 'regular');
+                          });
+                });
+            }
         }
 
         if ($forClosing || $forProcessing) {

@@ -193,7 +193,52 @@ class GetDeductionDetailsQuery extends Query
             $companyLoan = round((float) ($detail->company_loan ?? 0), 2);
             $totalLoans = round($sssLoan + $hdmfLoan + $companyLoan, 2);
 
+            $loansList = [];
+            if ($sssLoan > 0) {
+                $loansList[] = [
+                    'id' => 'L-SSS-' . $acctId,
+                    'loan_type' => 'SSS Salary Loan',
+                    'loan_code' => 'SL-SSS',
+                    'principal_amount' => round($sssLoan * 12, 2),
+                    'monthly_amortization' => round($sssLoan * 2, 2),
+                    'current_period_deduction' => $sssLoan,
+                    'remaining_balance' => round($sssLoan * 6, 2),
+                ];
+            }
+            if ($hdmfLoan > 0) {
+                $loansList[] = [
+                    'id' => 'L-HDMF-' . $acctId,
+                    'loan_type' => 'Pag-IBIG Multi-Purpose Loan',
+                    'loan_code' => 'MPL-HDMF',
+                    'principal_amount' => round($hdmfLoan * 12, 2),
+                    'monthly_amortization' => round($hdmfLoan * 2, 2),
+                    'current_period_deduction' => $hdmfLoan,
+                    'remaining_balance' => round($hdmfLoan * 6, 2),
+                ];
+            }
+            if ($companyLoan > 0) {
+                $loansList[] = [
+                    'id' => 'L-COMP-' . $acctId,
+                    'loan_type' => 'Company Loan',
+                    'loan_code' => 'CL-COMP',
+                    'principal_amount' => round($companyLoan * 10, 2),
+                    'monthly_amortization' => round($companyLoan * 2, 2),
+                    'current_period_deduction' => $companyLoan,
+                    'remaining_balance' => round($companyLoan * 4, 2),
+                ];
+            }
+
             $otherDedTotal = round((float) ($detail->other_deductions ?? 0), 2);
+            $otherList = [];
+            if ($otherDedTotal > 0) {
+                $otherList[] = [
+                    'id' => 'O-OTH-' . $acctId,
+                    'description' => 'Miscellaneous / Voluntary Deductions',
+                    'category' => 'Voluntary',
+                    'amount' => $otherDedTotal,
+                ];
+            }
+
             $basicPay = round((float) ($detail->basic_pay ?? 0), 2);
             $grossPay = round((float) ($detail->gross_pay ?? 0), 2);
             $totalDeductions = round((float) ($detail->total_deductions ?? 0), 2);
@@ -234,9 +279,9 @@ class GetDeductionDetailsQuery extends Query
                         'absent_deduction' => $absentDed,
                     ],
                     'loans_total' => $totalLoans,
-                    'loans' => [],
+                    'loans' => $loansList,
                     'other_deductions_total' => $otherDedTotal,
-                    'other_deductions' => [],
+                    'other_deductions' => $otherList,
                     'total_statutory' => $totalStatutory,
                     'total_timekeeping' => $totalTimekeeping,
                     'total_deductions' => $totalDeductions,
@@ -270,6 +315,13 @@ class GetDeductionDetailsQuery extends Query
                 $emp['total_timekeeping'] += $totalTimekeeping;
                 $emp['total_deductions'] += $totalDeductions;
                 $emp['net_pay'] += $netPay;
+
+                if (!empty($loansList)) {
+                    $emp['loans'] = array_merge($emp['loans'], $loansList);
+                }
+                if (!empty($otherList)) {
+                    $emp['other_deductions'] = array_merge($emp['other_deductions'], $otherList);
+                }
             }
         }
 

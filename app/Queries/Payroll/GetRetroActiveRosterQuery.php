@@ -46,7 +46,7 @@ class GetRetroActiveRosterQuery extends Query
         }
 
         $periodStart = $activePeriod->period_start;
-        $pay_processed = (int) $activePeriod->pay_process_status === 1;
+        $pay_processed = (int) $activePeriod->status === 1;
         $tk_closed = (int) $activePeriod->tk_process_status === 1;
 
         // 2. Fetch active employees

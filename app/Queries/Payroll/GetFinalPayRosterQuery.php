@@ -52,7 +52,7 @@ class GetFinalPayRosterQuery extends Query
 
         if ($sharedPeriod) {
             $sharedPeriodId = $sharedPeriod->id;
-            $pay_processed  = (int) $sharedPeriod->pay_process_status === 1;
+            $pay_processed  = (int) $sharedPeriod->status === 1;
         }
 
         // --- 2. Fetch separated employees ----------------------------------------

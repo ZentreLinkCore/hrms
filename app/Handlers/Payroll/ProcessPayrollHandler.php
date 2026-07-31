@@ -79,8 +79,8 @@ class ProcessPayrollHandler extends Handler
             throw new Exception("Timekeeping for this period is not yet closed. Payroll cannot be processed.");
         }
 
-        // Gate: Reject if payroll is finalized/closed
-        if ($payPeriod->pay_process_status == 1) {
+        // Gate: Reject if payroll is finalized/closed (status = 1)
+        if ((int) $payPeriod->status === 1) {
             throw new Exception("This pay period's payroll is already closed and locked.");
         }
 
@@ -294,6 +294,7 @@ class ProcessPayrollHandler extends Handler
 
         DB::transaction(function () use (
             $employees, $employeeIds, $summaries, $accountJobs, $run, $periodId, $periodType,
+            $payPeriod, $createdBy, $params,
             $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
             $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct, $priorMonthStatutoryByAcct,
             $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes,
@@ -1025,6 +1026,18 @@ class ProcessPayrollHandler extends Handler
                 $run->processed_by = $params['idacct'] ?? null;
                 $run->processed_at = now();
                 $run->save();
+
+                $isLastChunk = !isset($params['is_last_chunk']) && !isset($periodParams['is_last_chunk'])
+                    ? true
+                    : (!empty($params['is_last_chunk']) || !empty($periodParams['is_last_chunk']));
+
+                if ($payPeriod && $isLastChunk) {
+                    $payPeriod->update([
+                        'pay_process_status' => 1,
+                        'pay_process_idacct' => $createdBy ?: ($params['idacct'] ?? null),
+                        'pay_process_date'   => \Carbon\Carbon::now(),
+                    ]);
+                }
             }
         });
 

@@ -55,12 +55,21 @@ export function useDeductionDetailsApi() {
      */
     getPeriodsList: async (): Promise<any> => {
       try {
+        const currentYear = new Date().getFullYear().toString();
         const response = await http.get('api/payroll/payroll-closing/periods', {
           params: {
-            all_years: 1,
+            year: currentYear,
+            only_closed: 1,
           },
         });
-        const list = Array.isArray(response.data) ? response.data : (response.data?.data || []);
+        const list = Array.isArray(response.data)
+          ? response.data
+          : (response.data?.periods || response.data?.data || []);
+        
+        const closed = list.filter((p: any) => Number(p.pay_process_status) === 1);
+        if (closed.length > 0) {
+          return closed;
+        }
         if (list.length > 0) {
           return list;
         }

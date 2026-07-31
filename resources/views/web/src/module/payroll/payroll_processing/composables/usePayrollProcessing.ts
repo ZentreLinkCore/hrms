@@ -276,7 +276,12 @@ export function usePayrollProcessing() {
       }
 
       // Send the batch to the real backend; all calculations are done server-side
-      const res = await apiRequest.processPayroll(chunk, period.value);
+      const isLastChunk = (offset + chunk.length) >= totalToProcess;
+      const periodPayload = {
+        ...period.value,
+        is_last_chunk: isLastChunk ? 1 : 0,
+      };
+      const res = await apiRequest.processPayroll(chunk, periodPayload);
 
       // Print success log lines (server handles calculation; figures load after roster refresh)
       for (let i = 0; i < chunk.length; i++) {
