@@ -576,8 +576,7 @@
                             class="font-extrabold text-[10px] text-slate-400 dark:text-slate-550 uppercase tracking-wider">
                             Filing Details</p>
                           <div class="space-y-1 mt-2 text-slate-600 dark:text-slate-400">
-                            <p><span class="font-bold">Date Processed:</span> {{ claim.status === 0 ? 'Pending
-                              Evaluation' : formatDate(claim.date_filed) }}</p>
+                            <p><span class="font-bold">Date Processed:</span> {{ claim.status === 0 ? 'Pending Evaluation' : formatDate(claim.date_filed) }}</p>
                             <p><span class="font-bold">Claim Limit Category:</span> HMO Benefit Policy</p>
                           </div>
                         </div>

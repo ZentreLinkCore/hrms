@@ -308,8 +308,7 @@
         <!-- Remarks -->
         <div class="space-y-1">
           <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider">Employee Remarks</span>
-          <p class="text-slate-700 dark:text-slate-300 italic">"{{ activeDetailsRequest.remarks || 'No remarks
-            provided.' }}"</p>
+          <p class="text-slate-700 dark:text-slate-300 italic">"{{ activeDetailsRequest.remarks || 'No remarks provided.' }}"</p>
         </div>
 
         <!-- HR Actions & Status -->

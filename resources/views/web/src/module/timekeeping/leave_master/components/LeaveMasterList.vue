@@ -74,8 +74,7 @@
                   </div>
                   <div class="min-w-0">
                     <p class="font-extrabold text-slate-950 dark:text-white leading-tight">{{ item.name }}</p>
-                    <p class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[240px]">{{ item.description || 'No
-                      description notes added.' }}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5 truncate max-w-[240px]">{{ item.description || 'No description notes added.' }}</p>
                   </div>
                 </div>
               </td>

@@ -309,9 +309,7 @@
                     <i class="mdi mdi-reply text-teal-500 text-sm shrink-0"></i>
                     <span class="font-semibold text-teal-700 dark:text-teal-400 shrink-0">Replying to
                         {{ replyingTo.sender }}</span>
-                    <span class="text-slate-500 dark:text-slate-400 truncate italic">"{{ replyingTo.text || 'File
-                        attachment'
-                        }}"</span>
+                    <span class="text-slate-500 dark:text-slate-400 truncate italic">"{{ replyingTo.text || 'File attachment' }}"</span>
                 </div>
                 <button @click="$emit('cancel-reply')"
                     class="inline-flex items-center justify-center w-6 h-6 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all shrink-0">
