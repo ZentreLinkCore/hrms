@@ -360,4 +360,20 @@ class PayrollReportsController extends Controller
             return response()->json(['message' => $e->getMessage()], 400);
         }
     }
+
+    /**
+     * Logsheet (Attendance Adjustment) Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/logsheet
+     * Params: search, department, status, payroll_status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function logsheetReport(Request $request)
+    {
+        try {
+            $data = \App\Queries\Payroll\GetLogsheetReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
 }

@@ -13,4 +13,6 @@ export { useUndertimeReport } from './composables/useUndertimeReport';
 export { useUndertimeApi } from './api/undertime.api';
 export { useChangeShiftReport } from './composables/useChangeShiftReport';
 export { useChangeShiftApi } from './api/change_shift.api';
+export { useLogsheetReport } from './composables/useLogsheetReport';
+export { useLogsheetApi } from './api/logsheet.api';
 

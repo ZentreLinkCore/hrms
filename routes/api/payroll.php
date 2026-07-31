@@ -175,6 +175,7 @@ Route::get('/payroll-reports/timekeeping/absences',           [PayrollReportsCon
 Route::get('/payroll-reports/timekeeping/tardiness',          [PayrollReportsController::class, 'tardinessReport']);
 Route::get('/payroll-reports/timekeeping/undertime',          [PayrollReportsController::class, 'undertimeReport']);
 Route::get('/payroll-reports/timekeeping/change-shift',       [PayrollReportsController::class, 'changeShiftReport']);
+Route::get('/payroll-reports/timekeeping/logsheet',           [PayrollReportsController::class, 'logsheetReport']);
 
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
