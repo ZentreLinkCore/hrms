@@ -9,4 +9,6 @@ export { useAbsencesReport } from './composables/useAbsencesReport';
 export { useAbsencesApi } from './api/absences.api';
 export { useTardinessReport } from './composables/useTardinessReport';
 export { useTardinessApi } from './api/tardiness.api';
+export { useUndertimeReport } from './composables/useUndertimeReport';
+export { useUndertimeApi } from './api/undertime.api';
 

@@ -26,6 +26,7 @@ use App\Queries\Payroll\GetOvertimeReportQuery;
 use App\Queries\Payroll\GetNightDifferentialReportQuery;
 use App\Queries\Payroll\GetAbsenceReportQuery;
 use App\Queries\Payroll\GetTardinessReportQuery;
+use App\Queries\Payroll\GetUndertimeReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -322,6 +323,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetTardinessReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Undertime Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/undertime
+     * Params: search, department, status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function undertimeReport(Request $request)
+    {
+        try {
+            $data = GetUndertimeReportQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

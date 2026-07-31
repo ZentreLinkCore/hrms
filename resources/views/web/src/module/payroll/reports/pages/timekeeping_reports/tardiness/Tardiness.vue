@@ -251,7 +251,7 @@
                 <th class="py-3.5 px-4">Employee ID</th>
                 <th class="py-3.5 px-4">Employee Name</th>
                 <th class="py-3.5 px-4">Department & Position</th>
-                <th class="py-3.5 px-4">Date</th>
+                <th class="py-3.5 px-4">Date & Shift</th>
                 <th class="py-3.5 px-4">Clock In / Shift Start</th>
                 <th class="py-3.5 px-4 text-center">Late Minutes</th>
                 <th class="py-3.5 px-4 text-center">Deduction (Hrs)</th>
@@ -278,8 +278,9 @@
                   <div class="font-medium text-slate-800 dark:text-slate-200">{{ row.department }}</div>
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ row.position }}</div>
                 </td>
-                <td class="py-3.5 px-4 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
-                  {{ row.date }}
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="font-bold text-slate-800 dark:text-slate-200">{{ row.date }}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ row.shift }}</div>
                 </td>
                 <td class="py-3.5 px-4 whitespace-nowrap">
                   <div class="inline-flex items-center gap-1.5 font-bold text-rose-600 dark:text-rose-400">
@@ -298,7 +299,17 @@
                   {{ row.late_deduction_hrs }} hrs
                 </td>
                 <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                  <StatusBadge :status="row.payroll_status" />
+                  <span
+                    :class="[
+                      'inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-full border',
+                      row.payroll_status === 'Processed'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+                    ]"
+                  >
+                    <i :class="row.payroll_status === 'Processed' ? 'mdi mdi-check-circle' : 'mdi mdi-clock-outline'"></i>
+                    <span>{{ row.payroll_status }}</span>
+                  </span>
                 </td>
                 <td class="py-3.5 px-4 text-right whitespace-nowrap">
                   <button
@@ -442,46 +453,41 @@
         </div>
       </div>
 
-      <!-- Tab 3: Department Breakdown Table -->
-      <div v-else-if="activeTab === 'department_summary'" class="relative">
-        <div v-if="departmentStats.length > 0" class="overflow-x-auto">
-          <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-            <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/60 dark:border-slate-700">
-              <tr>
-                <th class="py-3.5 px-4">Department</th>
-                <th class="py-3.5 px-4 text-center">Affected Employees</th>
-                <th class="py-3.5 px-4 text-center">Total Incidents</th>
-                <th class="py-3.5 px-4 text-center">Total Late Minutes</th>
-                <th class="py-3.5 px-4 text-center">Deduction Hours</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-700/60">
-              <tr
-                v-for="dept in departmentStats"
-                :key="dept.department"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors"
-              >
-                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
-                  <div class="flex items-center gap-2">
-                    <i class="mdi mdi-office-building text-cyan-600 dark:text-cyan-400 text-sm"></i>
-                    <span>{{ dept.department }}</span>
-                  </div>
-                </td>
-                <td class="py-3.5 px-4 text-center whitespace-nowrap font-medium text-slate-800 dark:text-slate-200">
-                  {{ dept.total_employees }} staff
-                </td>
-                <td class="py-3.5 px-4 text-center whitespace-nowrap font-bold text-amber-600 dark:text-amber-400">
-                  {{ dept.total_tardiness_count }}
-                </td>
-                <td class="py-3.5 px-4 text-center whitespace-nowrap font-bold text-rose-600 dark:text-rose-400">
-                  {{ dept.total_late_minutes }} mins
-                </td>
-                <td class="py-3.5 px-4 text-center whitespace-nowrap font-black text-cyan-600 dark:text-cyan-400">
-                  {{ dept.total_deduction_hrs }} hrs
-                </td>
-              </tr>
-            </tbody>
-          </table>
+      <!-- Tab 3: Department Breakdown Cards Grid -->
+      <div v-else-if="activeTab === 'department_summary'" class="p-6">
+        <div v-if="departmentStats.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div
+            v-for="dept in departmentStats"
+            :key="dept.department"
+            class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm space-y-4 hover:border-cyan-500/50 transition-all duration-300"
+          >
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                <i class="mdi mdi-office-building text-cyan-600 dark:text-cyan-400 text-base"></i>
+                <span>{{ dept.department }}</span>
+              </h4>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40">
+                {{ dept.total_employees }} Personnel
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400 block font-medium">Total Incidents</span>
+                <p class="text-base font-black text-amber-600 dark:text-amber-400 mt-0.5">{{ dept.total_tardiness_count }} Incidents</p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-rose-50/50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40">
+                <span class="text-rose-600 dark:text-rose-400 block font-medium">Late Mins</span>
+                <p class="text-base font-black text-rose-700 dark:text-rose-400 mt-0.5">{{ dept.total_late_minutes }} mins</p>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-cyan-50/50 dark:bg-cyan-950/30 border border-cyan-100 dark:border-cyan-900/40 text-xs flex justify-between items-center">
+              <span class="text-cyan-700 dark:text-cyan-300 font-medium">Total Salary Deduction</span>
+              <span class="text-sm font-black text-cyan-700 dark:text-cyan-300">{{ dept.total_deduction_hrs }} hrs</span>
+            </div>
+          </div>
         </div>
 
         <EmptyState
@@ -575,7 +581,17 @@
 
           <div class="p-3.5 flex justify-between items-center">
             <span class="text-slate-500 dark:text-slate-400 font-medium">Payroll Processing Status</span>
-            <StatusBadge :status="selectedRecord.payroll_status" />
+            <span
+              :class="[
+                'inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-full border',
+                selectedRecord.payroll_status === 'Processed'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                  : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+              ]"
+            >
+              <i :class="selectedRecord.payroll_status === 'Processed' ? 'mdi mdi-check-circle' : 'mdi mdi-clock-outline'"></i>
+              <span>{{ selectedRecord.payroll_status }}</span>
+            </span>
           </div>
 
           <div class="p-3.5">
