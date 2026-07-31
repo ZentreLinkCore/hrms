@@ -18,21 +18,12 @@
       icon-class="mdi-calculator-variant-outline"
     >
       <template #actions>
-        <div class="flex flex-col items-end gap-2">
-          <div class="flex items-center gap-2">
-            <StatusBadge
-              v-if="periodInfo.id"
-              :status="periodInfo.pay_process_status === 1 ? 'Closed' : 'Draft'"
-              :custom-label="periodInfo.pay_process_status === 1 ? 'Finalized Period' : 'Draft Period'"
-            />
-            <span class="inline-flex items-center gap-1 rounded-full bg-cyan-500/20 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cyan-200 backdrop-blur-md border border-cyan-500/30">
-              <i class="mdi mdi-shield-check-outline text-sm"></i>
-              Audit Ready
-            </span>
-          </div>
-          <div class="text-xs text-slate-200 font-medium bg-white/10 px-3 py-1 rounded-lg backdrop-blur-sm border border-white/10">
-            Period: <span class="font-bold text-white">{{ periodInfo.description || 'All Pay Periods' }}</span>
-          </div>
+        <div class="flex items-center gap-2">
+          <StatusBadge
+            v-if="periodInfo.id"
+            :status="periodInfo.pay_process_status === 1 ? 'Closed' : 'Draft'"
+            :custom-label="periodInfo.pay_process_status === 1 ? 'Finalized' : 'Draft'"
+          />
         </div>
       </template>
     </HeaderBanner>

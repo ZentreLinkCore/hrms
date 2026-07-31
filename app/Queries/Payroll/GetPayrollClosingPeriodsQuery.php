@@ -174,7 +174,7 @@ class GetPayrollClosingPeriodsQuery extends Query
 
         // Find the earliest pay-open regular period across all years if we are in closing mode
         if ($forClosing && !$explicitYear) {
-            $firstOpen = PayPeriod::where('pay_process_status', 0)
+            $firstOpen = PayPeriod::where('status', 0)
                 ->orderBy('id', 'asc')
                 ->first();
             if ($firstOpen) {
@@ -205,14 +205,14 @@ class GetPayrollClosingPeriodsQuery extends Query
                           });
                 });
         } elseif ($forClosing) {
-            // Only surface periods where payroll is still open.
-            $hasOpen = (clone $periodsQuery)->where('pay_process_status', 0)->exists();
+            // Only surface periods where payroll period is still open (status = 0).
+            $hasOpen = (clone $periodsQuery)->where('status', 0)->exists();
             if ($hasOpen) {
-                $periodsQuery->where('pay_process_status', 0);
+                $periodsQuery->where('status', 0);
             }
         } elseif ($forProcessing) {
             $periodsQuery->where('tk_process_status', 1)
-                ->where('pay_process_status', 0);
+                ->where('status', 0);
         } else {
             $onlyClosed = !empty($params['only_closed']) || !empty($params['closed_only']);
             if ($onlyClosed) {

@@ -122,13 +122,13 @@ export function useDeductionDetails() {
   async function fetchPeriods() {
     try {
       const res = await api.getPeriodsList();
-      const rawList = Array.isArray(res) ? res : res.data || [];
+      const rawList = Array.isArray(res) ? res : (res.periods || res.data || []);
       const mapped = rawList.map((p: any) => {
-        const start = p.start_date || p.period_start || '';
-        const end = p.end_date || p.period_end || '';
-        const dateRange = (start && end) ? `${start} to ${end}` : (p.description || 'Pay Period');
+        const start = p.period_start || p.start_date || '';
+        const end = p.period_end || p.end_date || '';
+        const label = (start && end) ? `${start} to ${end}` : (p.description || 'Pay Period');
         return {
-          label: dateRange,
+          label,
           value: p.id,
         };
       });

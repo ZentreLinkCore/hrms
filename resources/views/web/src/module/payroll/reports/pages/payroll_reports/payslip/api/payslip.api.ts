@@ -18,11 +18,12 @@ export function usePayslipApi() {
     },
 
     getPeriodsList: async (year?: string, cycle: string = 'regular'): Promise<any> => {
+      const currentYear = new Date().getFullYear().toString();
       const response = await http.get('api/payroll/payroll-closing/periods', {
         params: {
-          only_finalized: 1,
+          only_closed: 1,
           cycle,
-          ...(year ? { year } : {})
+          year: year || currentYear
         }
       });
       return response.data;
