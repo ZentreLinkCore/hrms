@@ -11,4 +11,6 @@ export { useTardinessReport } from './composables/useTardinessReport';
 export { useTardinessApi } from './api/tardiness.api';
 export { useUndertimeReport } from './composables/useUndertimeReport';
 export { useUndertimeApi } from './api/undertime.api';
+export { useChangeShiftReport } from './composables/useChangeShiftReport';
+export { useChangeShiftApi } from './api/change_shift.api';
 

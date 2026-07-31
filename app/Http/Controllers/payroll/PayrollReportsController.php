@@ -344,4 +344,20 @@ class PayrollReportsController extends Controller
             return response()->json(['message' => $e->getMessage()], 400);
         }
     }
+
+    /**
+     * Change Shift Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/change-shift
+     * Params: search, department, status, payroll_status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function changeShiftReport(Request $request)
+    {
+        try {
+            $data = \App\Queries\Payroll\GetChangeShiftReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
 }
