@@ -25,6 +25,7 @@ use App\Queries\Payroll\GetLeaveUsageReportQuery;
 use App\Queries\Payroll\GetOvertimeReportQuery;
 use App\Queries\Payroll\GetNightDifferentialReportQuery;
 use App\Queries\Payroll\GetAbsenceReportQuery;
+use App\Queries\Payroll\GetTardinessReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -305,6 +306,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetAbsenceReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Tardiness Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/tardiness
+     * Params: search, department, status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function tardinessReport(Request $request)
+    {
+        try {
+            $data = GetTardinessReportQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

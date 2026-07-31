@@ -7,3 +7,6 @@ export { useNightDifferential } from './composables/useNightDifferential';
 export { useNightDifferentialApi } from './api/night_differential.api';
 export { useAbsencesReport } from './composables/useAbsencesReport';
 export { useAbsencesApi } from './api/absences.api';
+export { useTardinessReport } from './composables/useTardinessReport';
+export { useTardinessApi } from './api/tardiness.api';
+
