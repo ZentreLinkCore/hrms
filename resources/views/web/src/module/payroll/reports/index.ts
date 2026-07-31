@@ -15,4 +15,6 @@ export { useChangeShiftReport } from './composables/useChangeShiftReport';
 export { useChangeShiftApi } from './api/change_shift.api';
 export { useLogsheetReport } from './composables/useLogsheetReport';
 export { useLogsheetApi } from './api/logsheet.api';
+export { useOvertimeAdjustmentReport } from './composables/useOvertimeAdjustmentReport';
+export { useOvertimeAdjustmentApi } from './api/overtime_adjustment.api';
 
