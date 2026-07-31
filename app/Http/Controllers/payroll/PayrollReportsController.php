@@ -27,11 +27,22 @@ use App\Queries\Payroll\GetNightDifferentialReportQuery;
 use App\Queries\Payroll\GetAbsenceReportQuery;
 use App\Queries\Payroll\GetTardinessReportQuery;
 use App\Queries\Payroll\GetUndertimeReportQuery;
+use App\Queries\Payroll\GetDeductionDetailsQuery;
 use Illuminate\Http\Request;
 use Exception;
 
 class PayrollReportsController extends Controller
 {
+    public function deductionDetails(Request $request)
+    {
+        try {
+            $data = GetDeductionDetailsQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
     public function payrollSummary(Request $request)
     {
         try {

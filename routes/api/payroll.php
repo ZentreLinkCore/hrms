@@ -142,6 +142,7 @@ Route::post('/payroll-closing/unlock', [PayrollClosingController::class, 'unlock
 // payroll reports
 Route::get('/payroll-reports/payroll-summary', [PayrollReportsController::class, 'payrollSummary']);
 Route::get('/payroll-reports/payroll-register', [PayrollReportsController::class, 'payrollRegister']);
+Route::get('/payroll-reports/deduction-details', [PayrollReportsController::class, 'deductionDetails']);
 Route::get('/payroll-reports/payslip/roster', [PayrollReportsController::class, 'payslipRoster']);
 Route::get('/payroll-reports/payslip/detail', [PayrollReportsController::class, 'payslip']);
 Route::post('/payroll-reports/payslip/release', [PayrollReportsController::class, 'releasePayslips']);
