@@ -2,13 +2,14 @@
 
 namespace App\Queries\Payroll;
 
-use App\Queries\Query;
 use App\Models\AccountDetailVW;
+use App\Models\PayPeriod;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
-use App\Models\PayPeriod;
-use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Models\ThirteenthMonthPeriod;
+use App\Models\YearEndPeriod;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Queries\Query;
 use Carbon\Carbon;
 
 class GetPayrollClosingStatusQuery extends Query
@@ -86,7 +87,7 @@ class GetPayrollClosingStatusQuery extends Query
                 $year = (int)$params['year'];
             }
 
-            $payPeriod = \App\Models\YearEndPeriod::where('year', $year)->first();
+            $payPeriod = YearEndPeriod::where('year', $year)->first();
             if (!$payPeriod) {
                 return [
                     'status' => 'Open',
@@ -162,6 +163,7 @@ class GetPayrollClosingStatusQuery extends Query
         $payPeriod = PayPeriod::find($periodId);
         $payProcessStatus = $payPeriod ? (int) $payPeriod->pay_process_status : 0;
         $tkProcessStatus = $payPeriod ? (int) $payPeriod->tk_process_status : 0;
+        $payStatus = $payPeriod ? (int) $payPeriod->status : 0;
 
         // Add support for UI review simulation
         if (isset($params['tk_open']) && ($params['tk_open'] === 'true' || $params['tk_open'] === true)) {
@@ -201,7 +203,7 @@ class GetPayrollClosingStatusQuery extends Query
         }
 
         return [
-            'status' => $payProcessStatus == 1 ? 'Closed' : 'Open',
+            'status' => $payStatus == 1 ? 'Closed' : 'Open',
             'tk_status' => $tkProcessStatus == 1 ? 'Closed' : 'Open',
             'totalEmployees' => $activeCount,
             'processedCount' => $processedCount,
@@ -215,7 +217,8 @@ class GetPayrollClosingStatusQuery extends Query
                 'period_start' => $cutoff['period_start'],
                 'period_end' => $cutoff['period_end'],
                 'tk_process_status' => $tkProcessStatus,
-                'pay_process_status' => $payProcessStatus
+                'pay_process_status' => $payProcessStatus,
+                'status' => $payStatus
             ]
         ];
     }

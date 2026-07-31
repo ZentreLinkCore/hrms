@@ -3,15 +3,16 @@
 namespace App\Handlers\Payroll;
 
 use App\Handlers\Handler;
-use App\Queries\Payroll\GetYearEndRosterQuery;
 use App\Models\AccountDetailVW;
+use App\Models\PayPeriod;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
-use App\Models\PayPeriod;
+use App\Models\YearEndPeriod;
 use App\Models\YtdDetail;
+use App\Queries\Payroll\GetYearEndRosterQuery;
+use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Exception;
 
 class ProcessYearEndHandler extends Handler
 {
@@ -54,14 +55,14 @@ class ProcessYearEndHandler extends Handler
         Log::info('[YEAR-END-PROCESS] Start', ['requested' => count($empIds), 'year' => $year]);
 
         // 1. Resolve or create a dedicated Year-End pay period for the year
-        $payPeriod = \App\Models\YearEndPeriod::firstOrCreate(
+        $payPeriod = YearEndPeriod::firstOrCreate(
             ['year' => $year],
             [
                 'period_start' => "{$year}-01-01",
                 'period_end' => "{$year}-12-31",
                 'paydate' => "{$year}-12-31",
                 'pay_process_status' => 0,
-                'status' => 1
+                'status' => 0
             ]
         );
 

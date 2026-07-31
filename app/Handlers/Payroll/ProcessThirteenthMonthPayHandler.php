@@ -62,7 +62,7 @@ class ProcessThirteenthMonthPayHandler extends Handler
                 'period_end' => "{$year}-12-31",
                 'paydate' => "{$year}-12-15",
                 'pay_process_status' => 0,
-                'status' => 1
+                'status' => 0
             ]
         );
 
