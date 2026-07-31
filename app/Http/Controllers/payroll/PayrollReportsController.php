@@ -28,11 +28,22 @@ use App\Queries\Payroll\GetAbsenceReportQuery;
 use App\Queries\Payroll\GetTardinessReportQuery;
 use App\Queries\Payroll\GetUndertimeReportQuery;
 use App\Queries\Payroll\GetDeductionDetailsQuery;
+use App\Queries\Payroll\GetLoanDetailsQuery;
 use Illuminate\Http\Request;
 use Exception;
 
 class PayrollReportsController extends Controller
 {
+    public function loanDetails(Request $request)
+    {
+        try {
+            $data = GetLoanDetailsQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
     public function deductionDetails(Request $request)
     {
         try {
