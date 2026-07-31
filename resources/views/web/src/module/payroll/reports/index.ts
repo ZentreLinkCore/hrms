@@ -5,3 +5,5 @@ export { useOvertimeReport } from './composables/useOvertimeReport';
 export { useOvertimeReportApi } from './api/overtime_report.api';
 export { useNightDifferential } from './composables/useNightDifferential';
 export { useNightDifferentialApi } from './api/night_differential.api';
+export { useAbsencesReport } from './composables/useAbsencesReport';
+export { useAbsencesApi } from './api/absences.api';

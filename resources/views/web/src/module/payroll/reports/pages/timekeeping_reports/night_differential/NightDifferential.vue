@@ -578,65 +578,96 @@
 
         <!-- Modal Body Content -->
         <div class="px-6 py-5 space-y-5 text-xs text-slate-700 dark:text-slate-200 max-h-[75vh] overflow-y-auto">
-          <!-- Modal Employee Banner Header -->
-          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="h-10 w-10 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 font-bold flex items-center justify-center text-sm">
-                {{ selectedRecord.fullname.charAt(0) }}
-              </div>
-              <div>
-                <h4 class="font-bold text-slate-900 dark:text-white text-sm">{{ selectedRecord.fullname }}</h4>
-                <p class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ selectedRecord.empid }} • {{ selectedRecord.department }}</p>
-              </div>
+          <!-- Document Reference Header Banner -->
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-slate-400">Document Reference Number</p>
+              <p class="font-mono text-sm font-black text-indigo-600 dark:text-indigo-400">
+                ND-{{ selectedRecord.date.replace(/-/g, '') }}-{{ selectedRecord.empid }}
+              </p>
             </div>
-
             <StatusBadge :status="selectedRecord.payroll_status" />
           </div>
 
-          <!-- Details Grid -->
-          <div class="grid grid-cols-2 gap-4 text-xs">
-            <div>
-              <span class="text-slate-500 dark:text-slate-400 font-medium">Pay Period:</span>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.pay_period }}</p>
+          <!-- Employee Information -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Employee</p>
+              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.fullname }}</p>
+              <p class="font-mono text-[11px] text-slate-500">{{ selectedRecord.empid }}</p>
             </div>
-            <div>
-              <span class="text-slate-500 dark:text-slate-400 font-medium">Shift Schedule:</span>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.shift }}</p>
-            </div>
-            <div>
-              <span class="text-slate-500 dark:text-slate-400 font-medium">Attendance Date:</span>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.date }}</p>
-            </div>
-            <div>
-              <span class="text-slate-500 dark:text-slate-400 font-medium">Clock In / Clock Out:</span>
-              <p class="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.clock_in }} - {{ selectedRecord.clock_out }}</p>
-            </div>
-            <div>
-              <span class="text-slate-500 dark:text-slate-400 font-medium">Computed ND Hours:</span>
-              <p class="font-black text-indigo-600 dark:text-indigo-400 text-sm mt-0.5">{{ selectedRecord.nd_hours }} hrs</p>
-            </div>
-            <div>
-              <span class="text-slate-500 dark:text-slate-400 font-medium">ND Rate Premium:</span>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">
-                {{ selectedRecord.nd_type }} ({{ (selectedRecord.nd_rate_factor * 100).toFixed(0) }}%)
-              </p>
+
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Department / Position</p>
+              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.department }}</p>
+              <p class="text-[11px] text-slate-500">{{ selectedRecord.position }}</p>
             </div>
           </div>
 
-          <!-- Calculation Information Box -->
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 space-y-1">
-            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Calculation Standard:</span>
-            <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              Night Differential is computed automatically from actual clock-in/out logs rendered between 10:00 PM and 6:00 AM pursuant to Philippine Labor Code standards (minimum 10% premium on basic hourly rate).
+          <!-- Schedule & Log Details Grid -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Attendance Date</p>
+              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.date }}</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Clock In / Clock Out</p>
+              <p class="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.clock_in }} — {{ selectedRecord.clock_out }}</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Computed ND Hours</p>
+              <p class="font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">{{ selectedRecord.nd_hours }} Hrs</p>
+            </div>
+          </div>
+
+          <!-- Shift & Pay Period Details -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Assigned Shift Schedule</p>
+              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.shift }}</p>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <p class="text-[10px] font-bold uppercase text-slate-400">Cutoff / Pay Period</p>
+              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.pay_period }}</p>
+            </div>
+          </div>
+
+          <!-- ND Premium Rate & Calculation Standard -->
+          <div class="p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-1">
+            <p class="text-[10px] font-bold uppercase text-slate-400">ND Premium Rate Standard</p>
+            <p class="italic text-slate-800 dark:text-slate-200 font-medium">
+              "{{ selectedRecord.nd_type }} with {{ (selectedRecord.nd_rate_factor * 100).toFixed(0) }}% rate factor multiplier pursuant to Philippine Labor Code standards (10:00 PM – 06:00 AM)."
             </p>
+          </div>
+
+          <!-- Verification & Audit Trail -->
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Payroll Verification & Audit Trail
+            </p>
+            <div class="divide-y divide-slate-100 dark:divide-slate-700/60 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden">
+              <div class="p-3 flex items-center justify-between">
+                <div>
+                  <p class="font-bold text-slate-900 dark:text-white">Timekeeping Log Auditor</p>
+                  <p class="text-[11px] text-slate-500">Automated Night Shift Log Audit</p>
+                </div>
+                <div class="text-right space-y-0.5">
+                  <StatusBadge :status="selectedRecord.payroll_status" />
+                  <p class="text-[10px] text-slate-400 font-mono">{{ selectedRecord.created_at || selectedRecord.date }}</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Modal Footer -->
-        <div class="px-6 py-4 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-end bg-slate-50/50 dark:bg-slate-900/30">
+        <!-- Footer Actions -->
+        <div class="px-6 py-3.5 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-end bg-slate-50/50 dark:bg-slate-800/50">
           <button
             @click="closeDetailModal"
-            class="px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+            class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
           >
             Close
           </button>

@@ -28,8 +28,8 @@ class HandlePayPeriodQuery extends Query
 
             // Override from/to if period array is provided
             if (!empty($req['period']) && is_array($req['period']) && count($req['period']) == 2) {
-                $req['from'] = date('Y-m-d', strtotime($req['period'][0] . ' +1 day'));
-                $req['to'] = date('Y-m-d', strtotime($req['period'][1] . ' +1 day'));
+                $req['from'] = date('Y-m-d', strtotime($req['period'][0]));
+                $req['to'] = date('Y-m-d', strtotime($req['period'][1]));
             }
 
             $checkPeriod = PayPeriod::where('period_start', $req['from'])

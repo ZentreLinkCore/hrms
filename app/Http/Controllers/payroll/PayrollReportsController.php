@@ -24,6 +24,7 @@ use App\Handlers\Payroll\ExportBirMonthlyItwHandler;
 use App\Queries\Payroll\GetLeaveUsageReportQuery;
 use App\Queries\Payroll\GetOvertimeReportQuery;
 use App\Queries\Payroll\GetNightDifferentialReportQuery;
+use App\Queries\Payroll\GetAbsenceReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -288,6 +289,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetNightDifferentialReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Absence Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/absences
+     * Params: search, department, absence_type, status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function absenceReport(Request $request)
+    {
+        try {
+            $data = GetAbsenceReportQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

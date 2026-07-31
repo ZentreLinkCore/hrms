@@ -122,7 +122,7 @@ class Timesheet extends Seeder
                 if ($fileLeaveWithoutLog) {
                     // File leave without timein/timeout
                     $leaveChoice = rand(1, 4); // 1=SL, 2=VL, 3=AA, 4=OBT
-                    
+
                     if ($leaveChoice === 1 || $leaveChoice === 2) {
                         // Sick Leave (1) or Vacation Leave (2) - fall back to
                         // Leave Without Pay (LWOP) once the credit is used up
@@ -198,6 +198,41 @@ class Timesheet extends Seeder
                             'updated_at' => now(),
                         ];
                     }
+
+                    // ── Insert a timesheet row with absent=8.00 so the
+                    //    Absences Report query (WHERE absent > 0) has data. ──
+                    $rows[] = [
+                        'temp'         => null,
+                        'idacct'       => $acct->id,
+                        'day'          => $d->format('l'),
+                        'date'         => $d->toDateString(),
+                        'idshift'      => $shiftId,
+                        'date_in'      => null,
+                        'timein'       => null,
+                        'date_out'     => null,
+                        'timeout'      => null,
+                        'date_in2'     => null,
+                        'timein2'      => null,
+                        'date_out2'    => null,
+                        'timeout2'     => null,
+                        'late'         => '0.00',
+                        'ut'           => '0.00',
+                        'absent'       => '8.00',  // ← deducted full day
+                        'reghrs'       => '0.00',
+                        'acthrs'       => '0.00',
+                        'excess'       => '0.00',
+                        'np'           => '0.00',
+                        'np_start'     => null,
+                        'np_end'       => null,
+                        'holidayid'    => null,
+                        'idpayperiod'  => $payPeriodId,
+                        'locationin'   => null,
+                        'locationout'  => null,
+                        'locationin1'  => null,
+                        'locationout2' => null,
+                        'created_at'   => now(),
+                        'updated_at'   => now(),
+                    ];
                 } else {
                     // Normal working day with timein/timeout
                     $timein = $shiftStart;

@@ -121,8 +121,8 @@ class GetNightDifferentialReportQuery extends Query
                 $shiftLabel .= ' (' . substr($row->shift_stime, 0, 5) . ' - ' . substr($row->shift_ftime, 0, 5) . ')';
             }
 
-            $clockInStr  = $row->timein  ? ($row->date_in  ? $row->date_in . ' ' . $row->timein  : $row->date . ' ' . $row->timein)  : '—';
-            $clockOutStr = $row->timeout ? ($row->date_out ? $row->date_out . ' ' . $row->timeout : $row->date . ' ' . $row->timeout) : '—';
+            $clockInStr  = $row->timein  ? date('h:i A', strtotime($row->timein))  : '—';
+            $clockOutStr = $row->timeout ? date('h:i A', strtotime($row->timeout)) : '—';
 
             $payPeriodLabel = '';
             if (!empty($row->period_start) && !empty($row->period_end)) {
