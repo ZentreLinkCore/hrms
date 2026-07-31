@@ -22,6 +22,7 @@ use App\Handlers\Payroll\ExportLoanRemittanceHandler;
 use App\Queries\Payroll\GetBirMonthlyItwQuery;
 use App\Handlers\Payroll\ExportBirMonthlyItwHandler;
 use App\Queries\Payroll\GetLeaveUsageReportQuery;
+use App\Queries\Payroll\GetOvertimeReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -254,6 +255,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetLeaveUsageReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Overtime Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/overtime
+     * Params: search, department, status, pay_period, page, emp_page, per_page
+     */
+    public function overtimeReport(Request $request)
+    {
+        try {
+            $data = GetOvertimeReportQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

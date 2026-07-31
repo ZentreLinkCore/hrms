@@ -15,10 +15,10 @@
           <li>
             <a v-if="getCrumbLink(crumb, index)" href="#" @click.prevent="handleNavigate(crumb, index)"
               class="text-slate-400 dark:text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 font-bold uppercase tracking-wider text-[10px] transition-colors cursor-pointer">
-              {{ typeof crumb === 'string' ? crumb : crumb.label }}
+              {{ getCrumbLabel(crumb) }}
             </a>
             <span v-else class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">
-              {{ typeof crumb === 'string' ? crumb : crumb.label }}
+              {{ getCrumbLabel(crumb) }}
             </span>
           </li>
         </template>
@@ -98,54 +98,50 @@
   </header>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 
+export interface BreadcrumbItem {
+  label: string;
+  link?: string;
+  to?: string;
+  active?: boolean;
+}
+
+export interface HeaderBannerProps {
+  portal?: "employee" | "manager" | "hr" | "timekeeping" | "payroll" | "admin" | string;
+  breadcrumbs?: Array<string | BreadcrumbItem>;
+  title: string;
+  description?: string;
+  iconClass?: string;
+}
+
+const props = withDefaults(defineProps<HeaderBannerProps>(), {
+  portal: "timekeeping",
+  breadcrumbs: () => [],
+  description: "",
+  iconClass: "",
+});
+
+defineSlots<{
+  icon?: (props: Record<string, never>) => any;
+  actions?: (props: Record<string, never>) => any;
+  bottom?: (props: Record<string, never>) => any;
+}>();
+
 const router = useRouter();
 
-const handleNavigate = (crumb) => {
-  const link = getCrumbLink(crumb);
+const handleNavigate = (crumb: string | BreadcrumbItem, index?: number) => {
+  const link = getCrumbLink(crumb, index);
   if (link && router) {
     router.push(link);
   }
 };
 
-const props = defineProps({
-  portal: {
-    type: String,
-    default: "timekeeping",
-    validator: (v) =>
-      [
-        "employee",
-        "manager",
-        "hr",
-        "timekeeping",
-        "payroll",
-        "admin",
-      ].includes(v),
-  },
-  breadcrumbs: {
-    type: Array,
-    default: () => [],
-  },
-  title: {
-    type: String,
-    required: true,
-  },
-  description: {
-    type: String,
-    default: "",
-  },
-  iconClass: {
-    type: String,
-    default: "",
-  },
-});
-
 // Compute portal home route so Home icon navigates to the portal dashboard instead of / (login)
 const portalHomeLink = computed(() => {
-  const map = {
+  const map: Record<string, string> = {
     payroll: '/payroll/dashboard',
     timekeeping: '/timekeeping/dashboard',
     employee: '/employee/dashboard',
@@ -153,11 +149,11 @@ const portalHomeLink = computed(() => {
     manager: '/manager/dashboard',
     admin: '/admin/dashboard',
   };
-  return map[props.portal] || '/payroll/dashboard';
+  return map[props.portal || 'timekeeping'] || '/payroll/dashboard';
 });
 
 // Route link resolver for breadcrumb items — only clickable if link/to is explicitly provided AND not the active current page
-const getCrumbLink = (crumb, index) => {
+const getCrumbLink = (crumb: string | BreadcrumbItem, index?: number) => {
   // Never make the active (last) page item clickable
   if (typeof index === 'number' && index === (props.breadcrumbs?.length || 0) - 1) {
     return null;
@@ -168,9 +164,13 @@ const getCrumbLink = (crumb, index) => {
   return null;
 };
 
+const getCrumbLabel = (crumb: string | BreadcrumbItem) => {
+  return typeof crumb === 'string' ? crumb : crumb?.label || '';
+};
+
 // Gradient configurations matching professional modules
 const colorClasses = computed(() => {
-  const map = {
+  const map: Record<string, { bg: string; border: string; glow: string; textTint: string }> = {
     employee: {
       bg: "bg-gradient-to-br from-amber-700 via-amber-600 to-orange-600",
       border: "border-amber-500/20",
@@ -208,6 +208,6 @@ const colorClasses = computed(() => {
       textTint: "text-slate-200/90",
     },
   };
-  return map[props.portal] || map.timekeeping;
+  return map[props.portal || 'timekeeping'] || map.timekeeping;
 });
 </script>

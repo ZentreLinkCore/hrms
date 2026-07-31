@@ -193,11 +193,14 @@ class GetLeaveUsageReportQuery extends Query
             $usedDays = $prevUsed + $sumUsed;
             $remBal   = max(0, $entitle - $usedDays);
 
+            $rawId = !empty($row->empid) ? $row->empid : $row->idacct;
+            $empIdStr = str_pad((string)$rawId, 5, '0', STR_PAD_LEFT);
+
             return [
                 'id'                => $row->id,
                 'docnumber'         => $row->docnumber ?? ('LV-' . date('Y') . '-' . str_pad($row->id, 4, '0', STR_PAD_LEFT)),
                 'idacct'            => $row->idacct,
-                'empid'             => $row->empid ?? ('EMP-' . str_pad($row->idacct, 4, '0', STR_PAD_LEFT)),
+                'empid'             => $empIdStr,
                 'fullname'          => $row->fullname ?? 'Employee Name',
                 'department'        => $row->department ?? 'General',
                 'position'          => $row->position ?? 'Staff',
@@ -263,9 +266,12 @@ class GetLeaveUsageReportQuery extends Query
             $prevUsed = (float)$accLeaves->sum('prev_used');
             $bal      = max(0, $ent - $prevUsed - $totalDays);
 
+            $rawId = !empty($emp->empid) ? $emp->empid : $emp->id;
+            $empIdStr = str_pad((string)$rawId, 5, '0', STR_PAD_LEFT);
+
             return [
                 'idacct'             => $emp->id,
-                'empid'              => $emp->empid ?? ('EMP-' . str_pad($emp->id, 4, '0', STR_PAD_LEFT)),
+                'empid'              => $empIdStr,
                 'fullname'           => $emp->fullname ?? 'Employee Name',
                 'department'         => $emp->department ?? 'General',
                 'position'           => $emp->position ?? 'Staff',
@@ -344,7 +350,20 @@ class GetLeaveUsageReportQuery extends Query
             ->prepend('All Leave Types')
             ->toArray();
 
-        $payPeriods = PayPeriod::orderBy('id', 'desc')->get()->map(function($p) {
+        $targetYear = date('Y');
+        $hasCurrentYear = PayPeriod::whereYear('period_start', $targetYear)
+            ->orWhereYear('period_end', $targetYear)
+            ->exists();
+
+        $queryPeriods = PayPeriod::query();
+        if ($hasCurrentYear) {
+            $queryPeriods->where(function($q) use ($targetYear) {
+                $q->whereYear('period_start', $targetYear)
+                  ->orWhereYear('period_end', $targetYear);
+            });
+        }
+
+        $payPeriods = $queryPeriods->orderBy('id', 'asc')->get()->map(function($p) {
             $label = '';
             if (!empty($p->period_start) && !empty($p->period_end)) {
                 $label = date('M d', strtotime($p->period_start)) . ' - ' . date('M d, Y', strtotime($p->period_end));
