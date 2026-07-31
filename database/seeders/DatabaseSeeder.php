@@ -89,7 +89,7 @@ class DatabaseSeeder extends Seeder
             EmployeeAllowances::class,
             Leaves::class,
             AccountLeaves::class,
-            Timesheet::class,
+            // Timesheet::class,
             Holidays::class,
             ChartofAccount::class,
             SAPCode::class,
