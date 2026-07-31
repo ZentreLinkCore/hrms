@@ -392,4 +392,20 @@ class PayrollReportsController extends Controller
             return response()->json(['message' => $e->getMessage()], 400);
         }
     }
+
+    /**
+     * Official Business Trip Adjustment Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/official-business-trip
+     * Params: search, department, status, payroll_status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function officialBusinessTripReport(Request $request)
+    {
+        try {
+            $data = \App\Queries\Payroll\GetOfficialBusinessTripReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
 }

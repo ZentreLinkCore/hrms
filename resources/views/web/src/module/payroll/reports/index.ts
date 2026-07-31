@@ -17,4 +17,6 @@ export { useLogsheetReport } from './composables/useLogsheetReport';
 export { useLogsheetApi } from './api/logsheet.api';
 export { useOvertimeAdjustmentReport } from './composables/useOvertimeAdjustmentReport';
 export { useOvertimeAdjustmentApi } from './api/overtime_adjustment.api';
+export { useOfficialBusinessTripReport } from './composables/useOfficialBusinessTripReport';
+export { useOfficialBusinessTripApi } from './api/official_business_trip.api';
 
