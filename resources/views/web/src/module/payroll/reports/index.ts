@@ -19,4 +19,6 @@ export { useOvertimeAdjustmentReport } from './composables/useOvertimeAdjustment
 export { useOvertimeAdjustmentApi } from './api/overtime_adjustment.api';
 export { useOfficialBusinessTripReport } from './composables/useOfficialBusinessTripReport';
 export { useOfficialBusinessTripApi } from './api/official_business_trip.api';
+export { useLeaveAdjustmentReport } from './composables/useLeaveAdjustmentReport';
+export { useLeaveAdjustmentApi } from './api/leave_adjustment.api';
 

@@ -408,4 +408,20 @@ class PayrollReportsController extends Controller
             return response()->json(['message' => $e->getMessage()], 400);
         }
     }
+
+    /**
+     * Leave Application Adjustment Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/leave-adjustment
+     * Params: search, department, leave_type, status, payroll_status, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function leaveAdjustmentReport(Request $request)
+    {
+        try {
+            $data = \App\Queries\Payroll\GetLeaveAdjustmentReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
 }
