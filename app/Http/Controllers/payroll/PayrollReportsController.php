@@ -31,6 +31,7 @@ use App\Queries\Payroll\GetDeductionDetailsQuery;
 use App\Queries\Payroll\GetLoanDetailsQuery;
 use App\Queries\Payroll\GetTransactionDetailsQuery;
 use App\Queries\Payroll\GetOvertimeDetailsQuery;
+use App\Queries\Payroll\GetThirteenthMonthDetailsQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -144,6 +145,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetThirteenthMonthProRateQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * 13th Month Details Prooflist
+     *
+     * GET /api/payroll/payroll-reports/13th-month-details
+     * Params: year, search, department, status, page, per_page
+     */
+    public function thirteenthMonthDetails(Request $request)
+    {
+        try {
+            $data = GetThirteenthMonthDetailsQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
