@@ -57,7 +57,7 @@
           </span>
         </div>
         <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-xl shrink-0">
-          <i class="mdi mdi-[cash-minus]"></i>
+          <i class="mdi mdi-cash-minus"></i>
         </div>
       </div>
 
