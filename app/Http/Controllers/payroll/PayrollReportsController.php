@@ -30,6 +30,7 @@ use App\Queries\Payroll\GetUndertimeReportQuery;
 use App\Queries\Payroll\GetDeductionDetailsQuery;
 use App\Queries\Payroll\GetLoanDetailsQuery;
 use App\Queries\Payroll\GetTransactionDetailsQuery;
+use App\Queries\Payroll\GetOvertimeDetailsQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -45,6 +46,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetTransactionDetailsQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Overtime Details Prooflist (Itemized per-employee overtime breakdown)
+     *
+     * GET /api/payroll/payroll-reports/overtime-details
+     * Params: idperiod, year, search, ot_type, department, per_page, page
+     */
+    public function overtimeDetails(Request $request)
+    {
+        try {
+            $data = GetOvertimeDetailsQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

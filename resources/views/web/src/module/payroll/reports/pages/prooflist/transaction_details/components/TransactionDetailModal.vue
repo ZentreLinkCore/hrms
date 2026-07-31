@@ -129,14 +129,22 @@
           </div>
         </div>
 
-        <!-- Breakdown Items Table -->
-        <div v-if="breakdownItems.length > 0" class="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-slate-700">
-          <table class="w-full text-left text-xs border-collapse">
+        <!-- Breakdown Items Table w/ Mouse Drag-to-Scroll Support -->
+        <div
+          v-if="breakdownItems.length > 0"
+          ref="breakdownContainer"
+          class="overflow-x-auto rounded-xl border border-slate-200/70 dark:border-slate-700 cursor-grab active:cursor-grabbing select-none"
+          @mousedown="startDrag"
+          @mouseleave="stopDrag"
+          @mouseup="stopDrag"
+          @mousemove="onDrag"
+        >
+          <table class="w-full text-left text-xs border-collapse min-w-[700px]">
             <thead>
               <tr class="bg-slate-50 dark:bg-slate-900/60 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-200 dark:border-slate-700">
                 <th class="py-3 px-3.5">Posting Date</th>
                 <th class="py-3 px-3.5">Reference No.</th>
-                <th class="py-3 px-3.5">Description</th>
+                <th class="py-3 px-3.5 min-w-[180px]">Description</th>
                 <th class="py-3 px-3.5 text-right">Amount</th>
                 <th class="py-3 px-3.5">Entry Officer</th>
                 <th class="py-3 px-3.5 text-center">Status</th>
@@ -242,7 +250,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import Modal from '@/src/components/Modal.vue';
 import EmptyState from '@/src/components/EmptyState.vue';
 import StatusBadge from '@/src/components/StatusBadge.vue';
@@ -270,4 +278,29 @@ const isBalanced = computed(() => {
   if (!props.transaction) return false;
   return Math.abs(totalBreakdownAmount.value - Number(props.transaction.amount)) < 0.01;
 });
+
+// Mouse Drag-to-Scroll State
+const breakdownContainer = ref<HTMLElement | null>(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function startDrag(e: MouseEvent) {
+  if (!breakdownContainer.value) return;
+  isDragging = true;
+  startX = e.pageX - breakdownContainer.value.offsetLeft;
+  scrollLeft = breakdownContainer.value.scrollLeft;
+}
+
+function stopDrag() {
+  isDragging = false;
+}
+
+function onDrag(e: MouseEvent) {
+  if (!isDragging || !breakdownContainer.value) return;
+  e.preventDefault();
+  const x = e.pageX - breakdownContainer.value.offsetLeft;
+  const walk = (x - startX) * 1.5;
+  breakdownContainer.value.scrollLeft = scrollLeft - walk;
+}
 </script>
