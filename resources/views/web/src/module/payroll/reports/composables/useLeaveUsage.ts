@@ -128,36 +128,7 @@ export function useLeaveUsage() {
 
   // ── Client-side Filtered Records ───────────────────────────────────────
   const filteredRecords = computed(() => {
-    return records.value.filter(rec => {
-      const q = searchQuery.value.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        rec.empid.toLowerCase().includes(q) ||
-        rec.fullname.toLowerCase().includes(q) ||
-        rec.docnumber.toLowerCase().includes(q) ||
-        rec.department.toLowerCase().includes(q) ||
-        rec.leave_type.toLowerCase().includes(q) ||
-        rec.remarks.toLowerCase().includes(q);
-
-      const matchesDept =
-        !selectedDepartment.value ||
-        selectedDepartment.value === 'All Departments' ||
-        rec.department === selectedDepartment.value;
-
-      const matchesType =
-        !selectedLeaveType.value ||
-        selectedLeaveType.value === 'All Leave Types' ||
-        rec.leave_type.includes(selectedLeaveType.value.split(' ')[0]);
-
-      const matchesStatus =
-        !selectedStatus.value ||
-        selectedStatus.value === 'All Statuses' ||
-        rec.approval_status === selectedStatus.value ||
-        (selectedStatus.value === 'Paid' && rec.paid) ||
-        (selectedStatus.value === 'Unpaid' && !rec.paid);
-
-      return matchesSearch && matchesDept && matchesType && matchesStatus;
-    });
+    return records.value;
   });
 
   const filteredEmployeeSummaries = computed(() => {

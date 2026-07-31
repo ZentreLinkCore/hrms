@@ -23,6 +23,7 @@ use App\Queries\Payroll\GetBirMonthlyItwQuery;
 use App\Handlers\Payroll\ExportBirMonthlyItwHandler;
 use App\Queries\Payroll\GetLeaveUsageReportQuery;
 use App\Queries\Payroll\GetOvertimeReportQuery;
+use App\Queries\Payroll\GetNightDifferentialReportQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -271,6 +272,22 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = GetOvertimeReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Night Differential Report
+     *
+     * GET /api/payroll/payroll-reports/timekeeping/night-differential
+     * Params: search, department, status, nd_type, pay_period, date_from, date_to, page, emp_page, per_page
+     */
+    public function nightDifferentialReport(Request $request)
+    {
+        try {
+            $data = GetNightDifferentialReportQuery::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

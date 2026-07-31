@@ -126,28 +126,7 @@ export function useOvertimeReport() {
 
   // ── Client-side Filtered Records ───────────────────────────────────────
   const filteredRecords = computed(() => {
-    return records.value.filter(rec => {
-      const q = searchQuery.value.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        rec.empid.toLowerCase().includes(q) ||
-        rec.fullname.toLowerCase().includes(q) ||
-        rec.docnumber.toLowerCase().includes(q) ||
-        rec.department.toLowerCase().includes(q) ||
-        rec.remarks.toLowerCase().includes(q);
-
-      const matchesDept =
-        !selectedDepartment.value ||
-        selectedDepartment.value === 'All Departments' ||
-        rec.department === selectedDepartment.value;
-
-      const matchesStatus =
-        !selectedStatus.value ||
-        selectedStatus.value === 'All Statuses' ||
-        rec.approval_status === selectedStatus.value;
-
-      return matchesSearch && matchesDept && matchesStatus;
-    });
+    return records.value;
   });
 
   const filteredEmployeeSummaries = computed(() => {

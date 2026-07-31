@@ -365,14 +365,32 @@
         </div>
 
         <!-- Pagination Bar -->
-        <div v-if="pagination.total > 0" class="p-3 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30">
-          <Pagination
-            :data="pagination"
-            :currentPage="pagination.current_page"
-            :totalPages="pagination.last_page"
-            :isLoading="isLoading"
-            @page-changed="changePage"
-          />
+        <div v-if="pagination.total > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <!-- Left Side: Rows per page selector -->
+          <div class="flex items-center gap-2 shrink-0 order-2 sm:order-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+            <select
+              v-model="perPage"
+              class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer font-semibold"
+            >
+              <option :value="10">10</option>
+              <option :value="15">15</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+          </div>
+
+          <!-- Right Side: Pagination component -->
+          <div class="flex-1 w-full order-1 sm:order-2">
+            <Pagination
+              :data="pagination"
+              :currentPage="pagination.current_page"
+              :totalPages="pagination.last_page"
+              :isLoading="isLoading"
+              @page-changed="changePage"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -441,14 +459,32 @@
         </div>
 
         <!-- Pagination for Employee Summaries -->
-        <div v-if="empPagination.total > 0" class="p-3 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30">
-          <Pagination
-            :data="empPagination"
-            :currentPage="empPagination.current_page"
-            :totalPages="empPagination.last_page"
-            :isLoading="isLoading"
-            @page-changed="changeEmpPage"
-          />
+        <div v-if="empPagination.total > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <!-- Left Side: Rows per page selector -->
+          <div class="flex items-center gap-2 shrink-0 order-2 sm:order-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+            <select
+              v-model="perPage"
+              class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer font-semibold"
+            >
+              <option :value="10">10</option>
+              <option :value="15">15</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+          </div>
+
+          <!-- Right Side: Pagination component -->
+          <div class="flex-1 w-full order-1 sm:order-2">
+            <Pagination
+              :data="empPagination"
+              :currentPage="empPagination.current_page"
+              :totalPages="empPagination.last_page"
+              :isLoading="isLoading"
+              @page-changed="changeEmpPage"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -628,6 +664,7 @@ const {
   selectedDepartment,
   selectedStatus,
   selectedPayPeriod,
+  perPage,
   hasActiveFilters,
   isDetailModalOpen,
   selectedRecord,
@@ -659,7 +696,7 @@ const statusOptions = [
 const payPeriodOptions = computed(() => {
   const options = [{ value: "", label: "All Pay Periods" }];
   payPeriodsList.value.forEach(p => {
-    options.push({ value: p.id, label: p.period_label });
+    options.push({ value: String(p.id), label: p.period_label });
   });
   return options;
 });

@@ -441,15 +441,33 @@
         <!-- Global Pagination Footer -->
         <div
           v-if="filteredRecords.length > 0"
-          class="border-t border-slate-100 dark:border-slate-700/60 p-4 bg-slate-50/50 dark:bg-slate-900/30"
+          class="border-t border-slate-100 dark:border-slate-700/60 p-4 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4"
         >
-          <Pagination
-            :data="pagination"
-            :currentPage="pagination.current_page"
-            :totalPages="pagination.last_page"
-            :isLoading="isLoading"
-            @page-changed="changePage"
-          />
+          <!-- Left Side: Rows per page selector -->
+          <div class="flex items-center gap-2 shrink-0 order-2 sm:order-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+            <select
+              v-model="perPage"
+              class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer font-semibold"
+            >
+              <option :value="10">10</option>
+              <option :value="15">15</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+          </div>
+
+          <!-- Right Side: Pagination component -->
+          <div class="flex-1 w-full order-1 sm:order-2">
+            <Pagination
+              :data="pagination"
+              :currentPage="pagination.current_page"
+              :totalPages="pagination.last_page"
+              :isLoading="isLoading"
+              @page-changed="changePage"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -468,33 +486,30 @@
             <thead>
               <tr class="border-b border-slate-200/60 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-900/50 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th class="py-3.5 px-4">Employee</th>
-                <th class="py-3.5 px-4">Department</th>
-                <th class="py-3.5 px-4 text-center">VL Used</th>
-                <th class="py-3.5 px-4 text-center">SL Used</th>
-                <th class="py-3.5 px-4 text-center">EL Used</th>
-                <th class="py-3.5 px-4 text-center">Total Days</th>
-                <th class="py-3.5 px-4 text-center">Paid / Unpaid</th>
-                <th class="py-3.5 px-4 text-right">Entitlement</th>
-                <th class="py-3.5 px-4 text-right">Remaining Balance</th>
+                <th class="py-3.5 px-4">Department & Position</th>
+                <th class="py-3.5 px-4 text-center">VL Bal</th>
+                <th class="py-3.5 px-4 text-center">SL Bal</th>
+                <th class="py-3.5 px-4 text-center">EL Bal</th>
+                <th class="py-3.5 px-4 text-center">PL Bal</th>
+                <th class="py-3.5 px-4 text-center">ML Bal</th>
+                <th class="py-3.5 px-4 text-center">SPL Bal</th>
+                <th class="py-3.5 px-4 text-right">Total Used</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
+            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-700/60 text-xs">
               <tr
-                v-for="emp in employeeSummaries"
+                v-for="emp in filteredEmployeeSummaries"
                 :key="emp.idacct"
                 class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors"
               >
                 <td class="py-3.5 px-4">
-                  <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-bold text-xs">
+                  <div class="flex items-center gap-3">
+                    <div class="h-8 w-8 rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 flex items-center justify-center font-bold text-xs shrink-0">
                       {{ emp.fullname.charAt(0) }}
                     </div>
                     <div>
                       <p class="font-bold text-slate-900 dark:text-white">{{ emp.fullname }}</p>
-                      <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <i class="mdi mdi-account-badge-outline text-xs"></i>
-                        {{ emp.empid }}
-                      </span>
+                      <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ emp.empid }}</p>
                     </div>
                   </div>
                 </td>
@@ -537,14 +552,32 @@
         </div>
 
         <!-- Pagination for Employee Balances -->
-        <div v-if="empPagination.total > 0" class="p-3 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30">
-          <Pagination
-            :data="empPagination"
-            :currentPage="empPagination.current_page"
-            :totalPages="empPagination.last_page"
-            :isLoading="isLoading"
-            @page-changed="changeEmpPage"
-          />
+        <div v-if="empPagination.total > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <!-- Left Side: Rows per page selector -->
+          <div class="flex items-center gap-2 shrink-0 order-2 sm:order-1">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+            <select
+              v-model="perPage"
+              class="px-2.5 py-1 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer font-semibold"
+            >
+              <option :value="10">10</option>
+              <option :value="15">15</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+              <option :value="100">100</option>
+            </select>
+          </div>
+
+          <!-- Right Side: Pagination component -->
+          <div class="flex-1 w-full order-1 sm:order-2">
+            <Pagination
+              :data="empPagination"
+              :currentPage="empPagination.current_page"
+              :totalPages="empPagination.last_page"
+              :isLoading="isLoading"
+              @page-changed="changeEmpPage"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -754,6 +787,7 @@ const {
   selectedLeaveType,
   selectedStatus,
   selectedPayPeriod,
+  perPage,
   hasActiveFilters,
   isDetailModalOpen,
   selectedRecord,

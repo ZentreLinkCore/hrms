@@ -3,4 +3,5 @@ export { useLeaveUsage } from './composables/useLeaveUsage';
 export { useLeaveUsageApi } from './api/leave_usage.api';
 export { useOvertimeReport } from './composables/useOvertimeReport';
 export { useOvertimeReportApi } from './api/overtime_report.api';
-
+export { useNightDifferential } from './composables/useNightDifferential';
+export { useNightDifferentialApi } from './api/night_differential.api';

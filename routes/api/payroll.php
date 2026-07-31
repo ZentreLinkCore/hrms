@@ -167,9 +167,10 @@ Route::get('/payroll-reports/loan-remittance/export', [PayrollReportsController:
 Route::get('/payroll-reports/bir-monthly-itw',        [PayrollReportsController::class, 'birMonthlyItw']);
 Route::get('/payroll-reports/bir-monthly-itw/export', [PayrollReportsController::class, 'exportBirMonthlyItw']);
 
-// Timekeeping Leave Usage & Overtime Reports
-Route::get('/payroll-reports/timekeeping/leave-usage', [PayrollReportsController::class, 'leaveUsageReport']);
-Route::get('/payroll-reports/timekeeping/overtime',    [PayrollReportsController::class, 'overtimeReport']);
+// Timekeeping Leave Usage, Overtime & Night Differential Reports
+Route::get('/payroll-reports/timekeeping/leave-usage',       [PayrollReportsController::class, 'leaveUsageReport']);
+Route::get('/payroll-reports/timekeeping/overtime',          [PayrollReportsController::class, 'overtimeReport']);
+Route::get('/payroll-reports/timekeeping/night-differential', [PayrollReportsController::class, 'nightDifferentialReport']);
 
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
