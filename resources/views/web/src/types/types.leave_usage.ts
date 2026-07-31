@@ -16,22 +16,28 @@ export interface LeaveUsageRecord {
   avatar_url?: string;
   idleave: number;
   leave_type: string;
+  leavetype_name: string;
   leave_alias: string;
+  leavetype_alias: string;
   color_class: string;
   date: string;
+  date_from: string;
   date_to?: string;
   days: number;
   hrs: number;
   paid: boolean;
+  is_paid: boolean;
   paid_status: 'Paid' | 'Unpaid';
+  payroll_status: string;
   approval_status: 'Approved' | 'Pending' | 'Rejected';
   remarks: string;
+  reason: string;
   idpayperiod: number;
   pay_period: string;
   entitlement: number;
   used_days: number;
   remaining_balance: number;
-  approvers: LeaveApprover[];
+  approvers?: LeaveApprover[];
   created_at: string;
 }
 
@@ -56,13 +62,18 @@ export interface LeaveUsageSummaryByEmployee {
 export interface LeaveTypeUsageStat {
   idleave: number;
   leave_type: string;
+  leavetype_name: string;
   leave_alias: string;
+  leavetype_alias: string;
   color: string;
   total_applications: number;
   total_days_used: number;
   total_hours_used: number;
   paid_count: number;
   unpaid_count: number;
+  paid_days: number;
+  unpaid_days: number;
+  is_paid: boolean;
   total_entitlement?: number;
 }
 

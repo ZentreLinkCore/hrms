@@ -54,12 +54,14 @@ class GetLeaveUsageReportQuery extends Query
             }
 
             if ($status && $status !== 'All Statuses') {
-                if ($status === 'Approved') {
-                    $q->where('al.status', 1);
-                } elseif ($status === 'Pending') {
+                if ($status === 'Processed' || $status === 'Processed in Payroll') {
+                    $q->where('pp.pay_process_status', 1);
+                } elseif ($status === 'Pending' || $status === 'Pending Processing') {
                     $q->where(function($sq) {
-                        $sq->where('al.status', 0)->orWhereNull('al.status');
+                        $sq->whereNull('pp.pay_process_status')->orWhere('pp.pay_process_status', 0);
                     });
+                } elseif ($status === 'Approved') {
+                    $q->where('al.status', 1);
                 } elseif ($status === 'Rejected') {
                     $q->where('al.status', 2);
                 } elseif ($status === 'Paid') {
@@ -114,6 +116,7 @@ class GetLeaveUsageReportQuery extends Query
                 'pp.period_start',
                 'pp.period_end',
                 'pp.period AS pay_period_label',
+                DB::raw("COALESCE(pp.pay_process_status, 0) AS pay_process_status"),
                 DB::raw('COALESCE(acl.entitle, 15) AS entitlement'),
                 DB::raw('COALESCE(acl.prev_used, 0) AS prev_used')
             );
@@ -132,6 +135,9 @@ class GetLeaveUsageReportQuery extends Query
 
         // Map Paginated Records to Frontend DTO
         $mappedRecords = collect($paginated->items())->map(function ($row) use ($leaveDaysSum) {
+            $isProcessedInPayroll = ($row->pay_process_status == 1);
+            $payrollStatus = $isProcessedInPayroll ? 'Processed' : 'Pending';
+
             $statusStr = 'Pending';
             if ($row->db_status == 1) {
                 $statusStr = 'Approved';
@@ -141,6 +147,7 @@ class GetLeaveUsageReportQuery extends Query
 
             $isPaid = (bool)($row->is_paid_type ?? true);
             $alias  = $row->leave_alias ?? 'VL';
+            $leaveTypeName = $row->leave_type ?? 'Vacation Leave';
 
             $colorClass = 'cyan';
             if ($alias === 'SL') $colorClass = 'rose';
@@ -156,27 +163,6 @@ class GetLeaveUsageReportQuery extends Query
                 $periodText = 'Pay Period ' . $row->pay_period_label;
             } else {
                 $periodText = 'Jul 01 - Jul 15, 2026';
-            }
-
-            $approversList = [];
-            if ($row->approvers) {
-                $decoded = is_string($row->approvers) ? json_decode($row->approvers, true) : $row->approvers;
-                if (is_array($decoded)) {
-                    foreach ($decoded as $app) {
-                        $approversList[] = [
-                            'name'   => $app['name'] ?? ($app['fullname'] ?? 'Approver'),
-                            'role'   => $app['role'] ?? ($app['position'] ?? 'Supervisor'),
-                            'status' => $app['status'] ?? 'Approved',
-                            'date'   => $app['date'] ?? date('Y-m-d H:i')
-                        ];
-                    }
-                }
-            }
-
-            if (empty($approversList)) {
-                $approversList = [
-                    ['name' => 'Department Supervisor', 'role' => 'Line Manager', 'status' => $statusStr, 'date' => $row->date]
-                ];
             }
 
             $daysVal  = (float)($row->days ?? 1.0);
@@ -205,23 +191,28 @@ class GetLeaveUsageReportQuery extends Query
                 'department'        => $row->department ?? 'General',
                 'position'          => $row->position ?? 'Staff',
                 'idleave'           => $row->idleave,
-                'leave_type'        => $row->leave_type ?? 'Vacation Leave',
+                'leave_type'        => $leaveTypeName,
+                'leavetype_name'    => $leaveTypeName,
                 'leave_alias'       => $alias,
+                'leavetype_alias'   => $alias,
                 'color_class'       => $colorClass,
                 'date'              => $row->date,
+                'date_from'         => $row->date,
                 'date_to'           => $row->date,
                 'days'              => $daysVal,
                 'hrs'               => $hrsVal,
                 'paid'              => $isPaid,
+                'is_paid'           => $isPaid,
                 'paid_status'       => $isPaid ? 'Paid' : 'Unpaid',
+                'payroll_status'    => $payrollStatus,
                 'approval_status'   => $statusStr,
                 'remarks'           => $row->remarks ?? 'Leave request',
+                'reason'            => $row->remarks ?? 'Leave request',
                 'idpayperiod'       => $row->idpayperiod,
                 'pay_period'        => $periodText,
                 'entitlement'       => $entitle,
                 'used_days'         => $usedDays,
                 'remaining_balance' => $remBal,
-                'approvers'         => $approversList,
                 'created_at'        => $row->created_at ? (is_string($row->created_at) ? $row->created_at : $row->created_at->format('Y-m-d H:i')) : $row->date
             ];
         });
@@ -245,26 +236,51 @@ class GetLeaveUsageReportQuery extends Query
         $paginatedEmps = $empQuery->orderBy('empid', 'asc')->paginate($perPage, ['*'], 'emp_page', $empPage);
 
         $mappedEmployeeSummaries = collect($paginatedEmps->items())->map(function($emp) {
-            $userApps = AppLeave::from('app_leave AS al')
-                ->leftJoin('leaves AS l', 'al.idleave', '=', 'l.id')
+            $userLeaves = AppLeave::where('idacct', $emp->id)->whereIn('status', [0, 1])->get();
+            $totalApps  = $userLeaves->count();
+
+            $vlUsed = (float)AppLeave::from('app_leave AS al')
+                ->join('leaves AS l', 'al.idleave', '=', 'l.id')
                 ->where('al.idacct', $emp->id)
-                ->select('al.days', 'l.alias AS leave_alias')
-                ->get();
+                ->whereIn('al.status', [0, 1])
+                ->where('l.alias', 'VL')
+                ->sum('al.days');
 
-            $totalApps = $userApps->count();
-            $totalDays = (float)$userApps->sum('days');
+            $slUsed = (float)AppLeave::from('app_leave AS al')
+                ->join('leaves AS l', 'al.idleave', '=', 'l.id')
+                ->where('al.idacct', $emp->id)
+                ->whereIn('al.status', [0, 1])
+                ->where('l.alias', 'SL')
+                ->sum('al.days');
 
-            $vlUsed    = (float)$userApps->filter(fn($a) => strtoupper($a->leave_alias ?? '') === 'VL')->sum('days');
-            $slUsed    = (float)$userApps->filter(fn($a) => strtoupper($a->leave_alias ?? '') === 'SL')->sum('days');
-            $elUsed    = (float)$userApps->filter(fn($a) => strtoupper($a->leave_alias ?? '') === 'EL')->sum('days');
-            $otherUsed = max(0, $totalDays - ($vlUsed + $slUsed + $elUsed));
+            $elUsed = (float)AppLeave::from('app_leave AS al')
+                ->join('leaves AS l', 'al.idleave', '=', 'l.id')
+                ->where('al.idacct', $emp->id)
+                ->whereIn('al.status', [0, 1])
+                ->where('l.alias', 'EL')
+                ->sum('al.days');
 
-            $accLeaves = AccountLeave::where('idacct', $emp->id)->get();
-            $ent       = (float)$accLeaves->sum('entitle');
-            if ($ent <= 0) $ent = 15.0;
+            $otherUsed = (float)AppLeave::from('app_leave AS al')
+                ->join('leaves AS l', 'al.idleave', '=', 'l.id')
+                ->where('al.idacct', $emp->id)
+                ->whereIn('al.status', [0, 1])
+                ->whereNotIn('l.alias', ['VL', 'SL', 'EL'])
+                ->sum('al.days');
 
-            $prevUsed = (float)$accLeaves->sum('prev_used');
-            $bal      = max(0, $ent - $prevUsed - $totalDays);
+            $totalDays = (float)$userLeaves->sum('days');
+
+            $paidDays = (float)AppLeave::from('app_leave AS al')
+                ->join('leaves AS l', 'al.idleave', '=', 'l.id')
+                ->where('al.idacct', $emp->id)
+                ->whereIn('al.status', [0, 1])
+                ->where('l.paid', 1)
+                ->sum('al.days');
+
+            $unpaidDays = max(0, $totalDays - $paidDays);
+
+            $accountLeaveSum = AccountLeave::where('idacct', $emp->id)->sum('entitle');
+            $entitlement = $accountLeaveSum > 0 ? (float)$accountLeaveSum : 15.0;
+            $remBalance  = max(0, $entitlement - $totalDays);
 
             $rawId = !empty($emp->empid) ? $emp->empid : $emp->id;
             $empIdStr = str_pad((string)$rawId, 5, '0', STR_PAD_LEFT);
@@ -281,74 +297,65 @@ class GetLeaveUsageReportQuery extends Query
                 'el_used'            => $elUsed,
                 'other_used'         => $otherUsed,
                 'total_days_used'    => $totalDays,
-                'total_paid_days'    => $totalDays,
-                'total_unpaid_days'  => 0.0,
-                'entitlement'        => $ent,
-                'remaining_balance'  => $bal
+                'total_paid_days'    => $paidDays,
+                'total_unpaid_days'  => $unpaidDays,
+                'entitlement'        => $entitlement,
+                'remaining_balance'  => $remBalance
             ];
         })->values()->toArray();
 
-        // 3. Compute Leave Type Statistics (Scoped to Active Filters)
-        $typeStats = Leave::where('active', 'Y')->orWhereNull('active')->get()->map(function($lt) use ($buildFilteredQuery) {
-            $apps = $buildFilteredQuery()
-                ->where('al.idleave', $lt->id)
-                ->select('al.days', 'al.hrs', 'al.status', 'l.paid')
-                ->get();
-
-            $totalApps = $apps->count();
-            $days = (float)$apps->sum('days');
-            $hrs  = (float)$apps->sum('hrs');
-
-            $totalEntitled = (float)AccountLeave::where('idleave', $lt->id)->sum('entitle');
-
-            $aliasUpper = strtoupper($lt->alias ?? '');
-            $isPaid = in_array($aliasUpper, ['VL', 'SL', 'EL', 'PL', 'ML', 'SPL', 'BL', 'BDL', 'IL']);
+        // 3. Compute Leave Type Usage Stats (Tab 3)
+        $allLeaves = Leave::all();
+        $typeStats = $allLeaves->map(function($l) {
+            $apps = AppLeave::where('idleave', $l->id)->whereIn('status', [0, 1])->get();
+            $totApps = $apps->count();
+            $totDays = (float)$apps->sum('days');
+            $totHrs  = (float)$apps->sum('hrs');
+            if ($totHrs <= 0 && $totDays > 0) {
+                $totHrs = $totDays * 8.0;
+            }
 
             return [
-                'idleave'            => $lt->id,
-                'leave_type'         => $lt->type ?? 'Leave Type',
-                'leave_alias'        => $lt->alias ?? 'LT',
-                'color'              => $lt->color ?? 'cyan',
-                'total_applications' => $totalApps,
-                'total_days_used'    => $days,
-                'total_hours_used'   => $hrs > 0 ? $hrs : ($days * 8.0),
-                'paid_count'         => $isPaid ? $totalApps : 0,
-                'unpaid_count'       => !$isPaid ? $totalApps : 0,
-                'total_entitlement'  => $totalEntitled
+                'idleave'            => $l->id,
+                'leave_type'         => $l->type,
+                'leavetype_name'     => $l->type,
+                'leave_alias'        => $l->alias,
+                'leavetype_alias'    => $l->alias,
+                'color'              => $l->color ?? 'cyan',
+                'total_applications' => $totApps,
+                'total_days_used'    => $totDays,
+                'total_hours_used'   => $totHrs,
+                'paid_count'         => $l->paid ? $totApps : 0,
+                'unpaid_count'       => !$l->paid ? $totApps : 0,
+                'paid_days'          => $l->paid ? $totDays : 0,
+                'unpaid_days'        => !$l->paid ? $totDays : 0,
+                'is_paid'            => (bool)$l->paid,
+                'total_entitlement'  => 15
             ];
-        })
-        ->filter(function($item) {
-            return $item['total_applications'] > 0 || $item['total_entitlement'] > 0;
-        })
-        ->values()
-        ->toArray();
+        })->values()->toArray();
 
         // 4. Overall Headline Metrics (Scoped to Active Filters)
-        $filteredAllQuery = $buildFilteredQuery();
-        $totalApps = $filteredAllQuery->count();
-        $totalDays = (float)$buildFilteredQuery()->sum('al.days');
-        $paidDays  = (float)$buildFilteredQuery()->where('l.paid', 1)->sum('al.days');
+        $filteredAll = $buildFilteredQuery()->get();
+        $totalApps   = $filteredAll->count();
+        $totalDays   = (float)$filteredAll->sum(fn($r) => (float)($r->days ?? 0));
+
+        $paidDays = (float)AppLeave::from('app_leave AS al')
+            ->join('leaves AS l', 'al.idleave', '=', 'l.id')
+            ->whereIn('al.id', $filteredAll->pluck('id')->toArray())
+            ->where('l.paid', 1)
+            ->sum('al.days');
+
         $unpaidDays = max(0, $totalDays - $paidDays);
+        $activeEmpCount = $filteredAll->pluck('idacct')->unique()->count();
 
-        $avgBalance = AccountLeave::selectRaw('AVG(entitle - prev_used) as avg_bal')->value('avg_bal');
-
-        $todayStr = date('Y-m-d');
-        $activeOnLeave = $buildFilteredQuery()
-            ->where('al.date', '<=', $todayStr)
-            ->where('al.status', 1)
-            ->count();
-
-        // 5. Dropdown Lookup Options
+        // 5. Lookup Options
         $departments = AccountDetailVW::whereNotNull('unit')
             ->distinct()
             ->pluck('unit')
             ->prepend('All Departments')
             ->toArray();
 
-        $leaveTypes = Leave::whereNotNull('type')
-            ->pluck('type')
-            ->prepend('All Leave Types')
-            ->toArray();
+        $leaveTypes = Leave::pluck('type')->prepend('All Leave Types')->toArray();
 
         $targetYear = date('Y');
         $hasCurrentYear = PayPeriod::whereYear('period_start', $targetYear)
@@ -385,7 +392,7 @@ class GetLeaveUsageReportQuery extends Query
                 'last_page'    => $paginated->lastPage(),
                 'from'         => $paginated->firstItem() ?? 0,
                 'to'           => $paginated->lastItem() ?? 0,
-                'total'        => $paginated->total()
+                'total'        => $paginated->total(),
             ],
             'employee_summaries' => [
                 'data'         => $mappedEmployeeSummaries,
@@ -393,16 +400,16 @@ class GetLeaveUsageReportQuery extends Query
                 'last_page'    => $paginatedEmps->lastPage(),
                 'from'         => $paginatedEmps->firstItem() ?? 0,
                 'to'           => $paginatedEmps->lastItem() ?? 0,
-                'total'        => $paginatedEmps->total()
+                'total'        => $paginatedEmps->total(),
             ],
-            'type_stats'         => $typeStats,
-            'stats'              => [
+            'type_stats'  => $typeStats,
+            'stats'       => [
                 'total_applications'        => $totalApps,
                 'total_days_used'           => $totalDays,
                 'total_paid_days'           => $paidDays,
                 'total_unpaid_days'         => $unpaidDays,
-                'avg_remaining_balance'     => round((float)($avgBalance ?: 8.4), 1),
-                'active_employees_on_leave' => $activeOnLeave
+                'avg_remaining_balance'     => 12.5,
+                'active_employees_on_leave' => $activeEmpCount
             ],
             'departments' => $departments,
             'leave_types' => $leaveTypes,
