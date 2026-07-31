@@ -1,6 +1,6 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
-    <!-- LoadingState Teleport Overlay -->
+    <!-- LoadingState Overlay -->
     <Teleport to="body">
       <LoadingState :isVisible="isLoading" message="Loading Overtime Report Data..." />
     </Teleport>
@@ -10,7 +10,7 @@
       portal="payroll"
       :breadcrumbs="breadcrumbs"
       title="Overtime Report"
-      description="Comprehensive audit of employee overtime applications, approved overtime hours, department breakdown, and pay period processing."
+      description="Track, audit, and analyze rendered overtime hours, employee overtime summaries, and payroll processing statuses across departments."
       icon-class="mdi-clock-outline"
     >
       <template #actions>
@@ -38,34 +38,32 @@
 
     <!-- Stat Cards Overview Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Total OT Applications Card -->
+      <!-- Total Incidents Card -->
       <div
         class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300"
       >
         <div class="flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Total Applications
+              Total OT Incidents
             </p>
-            <h3 class="mt-1 text-2xl font-black text-slate-900 dark:text-white">
-              {{ stats.total_applications }}
+            <h3 class="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">
+              {{ stats.total_ot_count }} <span class="text-sm font-semibold">Incidents</span>
             </h3>
           </div>
           <div
-            class="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/40"
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40"
           >
             <i class="mdi mdi-clock-check-outline text-2xl"></i>
           </div>
         </div>
         <div class="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <span class="inline-flex items-center gap-1 font-semibold text-cyan-600 dark:text-cyan-400">
-            <i class="mdi mdi-account-clock text-xs"></i>
-            {{ stats.active_employees_on_ot }} Staff Rendered OT
-          </span>
+          <span class="font-semibold text-amber-600 dark:text-amber-400">Across {{ stats.total_employees_ot }} Personnel</span>
+          <span>in current period</span>
         </div>
       </div>
 
-      <!-- Total OT Hours Rendered Card -->
+      <!-- Overtime Hours Rendered Card -->
       <div
         class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300"
       >
@@ -74,298 +72,272 @@
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Total OT Hours
             </p>
-            <h3 class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+            <h3 class="mt-1 text-2xl font-black text-cyan-600 dark:text-cyan-400">
               {{ stats.total_ot_hours }} <span class="text-sm font-semibold">Hrs</span>
             </h3>
           </div>
           <div
-            class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40"
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/40"
           >
             <i class="mdi mdi-timer-sand text-2xl"></i>
           </div>
         </div>
         <div class="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <span class="font-semibold text-emerald-600 dark:text-emerald-400">{{ stats.avg_ot_per_employee }} hrs</span>
-          <span>/ employee average</span>
+          <span class="font-semibold text-cyan-600 dark:text-cyan-400">Avg {{ stats.avg_ot_hours_per_employee }} hrs</span>
+          <span>per employee</span>
         </div>
       </div>
 
-      <!-- Approved OT Hours Card -->
+      <!-- Affected Personnel Card -->
       <div
         class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300"
       >
         <div class="flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Approved OT Hours
+              Active OT Staff
             </p>
-            <h3 class="mt-1 text-2xl font-black text-blue-600 dark:text-blue-400">
-              {{ stats.approved_ot_hours }} <span class="text-sm font-semibold">Hrs</span>
+            <h3 class="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+              {{ stats.total_employees_ot }}
             </h3>
           </div>
           <div
-            class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-800/40"
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-slate-600"
           >
-            <i class="mdi mdi-check-decagram-outline text-2xl"></i>
+            <i class="mdi mdi-account-group text-2xl"></i>
           </div>
         </div>
         <div class="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <i class="mdi mdi-shield-check text-emerald-500 text-xs"></i>
-          <span>Payable Payroll Overtime</span>
+          <span class="font-semibold text-slate-700 dark:text-slate-300">Unique Personnel</span>
+          <span>rendered overtime</span>
         </div>
       </div>
 
-      <!-- Pending OT Hours Card -->
+      <!-- Processed Status Card -->
       <div
         class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300"
       >
         <div class="flex items-center justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Pending Approval
+              Payroll Processed
             </p>
-            <h3 class="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">
-              {{ stats.pending_ot_hours }} <span class="text-sm font-semibold">Hrs</span>
+            <h3 class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">
+              {{ stats.processed_ot_count }}
             </h3>
           </div>
           <div
-            class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40"
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40"
           >
-            <i class="mdi mdi-clock-alert-outline text-2xl"></i>
+            <i class="mdi mdi-check-decagram text-2xl"></i>
           </div>
         </div>
-        <div class="mt-3 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-          <i class="mdi mdi-information-outline text-amber-500 text-xs"></i>
-          <span>Awaiting Manager Sign-off</span>
+        <div class="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <span class="font-semibold text-emerald-600 dark:text-emerald-400">Locked Status</span>
+          <span>verified in payroll</span>
         </div>
       </div>
     </div>
 
-    <!-- View Mode Tabs & Filter Container -->
-    <div
-      class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm space-y-4"
-    >
-      <!-- Top Navigation Tabs & Quick Search -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700/60 pb-4">
-        <!-- View Mode Navigation Pills -->
-        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900/60 p-1 border border-slate-200/60 dark:border-slate-700">
-          <button
-            @click="activeTab = 'logs'"
-            :class="[
-              'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              activeTab === 'logs'
-                ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            ]"
-          >
-            <i class="mdi mdi-format-list-bulleted text-sm"></i>
-            <span>Overtime Logs</span>
-          </button>
+    <!-- Main Content Container -->
+    <div class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+      <!-- Tabs Navigation & Filter Controls Toolbar -->
+      <div class="p-4 md:p-6 border-b border-slate-200/60 dark:border-slate-700 space-y-4">
+        <!-- Top Toolbar: Navigation Tabs -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
+            <button
+              @click="activeTab = 'logs'"
+              :class="[
+                'px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2',
+                activeTab === 'logs'
+                  ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ]"
+            >
+              <i class="mdi mdi-format-list-bulleted text-sm"></i>
+              <span>Overtime Logs</span>
+            </button>
 
-          <button
-            @click="activeTab = 'employee_summary'"
-            :class="[
-              'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              activeTab === 'employee_summary'
-                ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            ]"
-          >
-            <i class="mdi mdi-account-group-outline text-sm"></i>
-            <span>Employee Summaries</span>
-          </button>
+            <button
+              @click="activeTab = 'employee_summary'"
+              :class="[
+                'px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2',
+                activeTab === 'employee_summary'
+                  ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ]"
+            >
+              <i class="mdi mdi-account-group text-sm"></i>
+              <span>Employee Summaries</span>
+            </button>
 
-          <button
-            @click="activeTab = 'department_summary'"
-            :class="[
-              'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
-              activeTab === 'department_summary'
-                ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-            ]"
-          >
-            <i class="mdi mdi-domain text-sm"></i>
-            <span>Department Breakdown</span>
-          </button>
+            <button
+              @click="activeTab = 'department_summary'"
+              :class="[
+                'px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-2',
+                activeTab === 'department_summary'
+                  ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ]"
+            >
+              <i class="mdi mdi-domain text-sm"></i>
+              <span>Department Stats</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Quick Search & Reset Filters -->
-        <div class="flex items-center gap-2.5">
-          <div class="relative flex-1 sm:w-64">
-            <i class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+        <!-- Filters Toolbar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <!-- Search Input with Clear Button -->
+          <div class="relative flex items-center">
+            <i class="mdi mdi-magnify absolute left-3 text-slate-400 text-base pointer-events-none"></i>
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Search employee, ID, doc..."
-              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-10 pr-9 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-cyan-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all"
+              placeholder="Search employee, ID..."
+              class="w-full h-9.5 pl-9 pr-8 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 focus:bg-white dark:focus:bg-slate-900 transition-all"
             />
             <button
               v-if="searchQuery"
               @click="searchQuery = ''"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              type="button"
+              class="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5"
+              title="Clear search"
             >
               <i class="mdi mdi-close-circle text-sm"></i>
             </button>
           </div>
 
-          <button
-            v-if="hasActiveFilters"
-            @click="resetFilters"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
-            title="Reset Filters"
-          >
-            <i class="mdi mdi-refresh text-sm"></i>
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Secondary Filters Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="space-y-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Department</label>
+          <!-- Department Filter -->
           <CSelect
             v-model="selectedDepartment"
-            :options="departmentOptions"
+            :options="departmentsList"
             placeholder="All Departments"
           />
-        </div>
 
-        <div class="space-y-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approval Status</label>
+          <!-- Status Filter -->
           <CSelect
             v-model="selectedStatus"
-            :options="statusOptions"
+            :options="statusesList"
             placeholder="All Statuses"
           />
-        </div>
 
-        <div class="space-y-1">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pay Period</label>
+          <!-- Pay Period Filter -->
           <CSelect
             v-model="selectedPayPeriod"
-            :options="payPeriodOptions"
+            :options="payPeriodsList.map(p => p.period_label)"
             placeholder="All Pay Periods"
           />
         </div>
       </div>
-    </div>
 
-    <!-- TAB 1: Overtime Logs Table -->
-    <div v-if="activeTab === 'logs'" class="space-y-4">
-      <div
-        class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden"
-      >
-        <!-- Mouse Drag-to-Scroll Container -->
+      <!-- Tab 1: Overtime Logs Table -->
+      <div v-if="activeTab === 'logs'" class="relative">
+        <TableSkeleton v-if="isLoading && records.length === 0" :rows="5" :cols="8" />
+
         <div
+          v-else-if="records.length > 0"
           ref="tableContainerRef"
           @mousedown="startDrag"
           class="overflow-x-auto cursor-grab active:cursor-grabbing select-none"
         >
-          <table class="w-full text-left border-collapse min-w-250">
-            <thead>
-              <tr class="border-b border-slate-200/60 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-900/50 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th class="py-3.5 px-4">Doc #</th>
-                <th class="py-3.5 px-4">Employee</th>
-                <th class="py-3.5 px-4">Department</th>
-                <th class="py-3.5 px-4">Date</th>
-                <th class="py-3.5 px-4 text-center">Time Range</th>
-                <th class="py-3.5 px-4 text-center">Plan Hrs</th>
-                <th class="py-3.5 px-4 text-center">Approved OT</th>
-                <th class="py-3.5 px-4 text-center">Status</th>
-                <th class="py-3.5 px-4">Pay Period</th>
-                <th class="py-3.5 px-4 text-right">Actions</th>
+          <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/60 dark:border-slate-700">
+              <tr>
+                <th class="py-3.5 px-4">Employee ID</th>
+                <th class="py-3.5 px-4">Employee Name</th>
+                <th class="py-3.5 px-4">Department & Position</th>
+                <th class="py-3.5 px-4">Date & Shift</th>
+                <th class="py-3.5 px-4">Time Range</th>
+                <th class="py-3.5 px-4 text-center">OT Hours</th>
+                <th class="py-3.5 px-4 text-center">Payroll Status</th>
+                <th class="py-3.5 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
+            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-700/60">
               <tr
-                v-for="rec in filteredRecords"
-                :key="rec.id"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors"
+                v-for="row in records"
+                :key="row.id"
+                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors"
               >
-                <!-- Monospace Doc Number -->
-                <td class="py-3.5 px-4 font-mono font-bold text-cyan-600 dark:text-cyan-400 whitespace-nowrap">
-                  {{ rec.docnumber }}
-                </td>
-
-                <!-- Employee Badge -->
+                <!-- Emp ID -->
                 <td class="py-3.5 px-4">
-                  <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-bold text-xs shrink-0">
-                      {{ rec.fullname.charAt(0) }}
-                    </div>
-                    <div>
-                      <p class="font-bold text-slate-900 dark:text-white">{{ rec.fullname }}</p>
-                      <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <i class="mdi mdi-account-badge-outline text-xs"></i>
-                        {{ rec.empid }}
-                      </span>
-                    </div>
+                  <div class="font-mono text-xs font-bold whitespace-nowrap flex items-center gap-1.5 text-slate-900 dark:text-white">
+                    <i class="mdi mdi-card-account-details-outline shrink-0 text-cyan-600 dark:text-cyan-400 text-sm"></i>
+                    <span>{{ row.empid }}</span>
                   </div>
                 </td>
 
-                <!-- Department & Position -->
-                <td class="py-3.5 px-4">
-                  <p class="font-semibold text-slate-800 dark:text-slate-200">{{ rec.department }}</p>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400">{{ rec.position }}</p>
+                <!-- Employee Name -->
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                  {{ row.fullname }}
                 </td>
 
-                <!-- Date -->
-                <td class="py-3.5 px-4 font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                  {{ rec.date }}
+                <!-- Department & Position -->
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="font-medium text-slate-800 dark:text-slate-200">{{ row.department }}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ row.position }}</div>
+                </td>
+
+                <!-- Date & Shift -->
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="font-bold text-slate-800 dark:text-slate-200">{{ row.date }}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ row.shift }}</div>
                 </td>
 
                 <!-- Time Range -->
-                <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                  {{ rec.stime }} - {{ rec.etime }}
+                <td class="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-slate-700 dark:text-slate-300">
+                  {{ row.time_range }}
                 </td>
 
-                <!-- Plan Hrs -->
-                <td class="py-3.5 px-4 text-center font-bold text-slate-600 dark:text-slate-400">
-                  {{ rec.planhrs }} hrs
+                <!-- OT Hours -->
+                <td class="py-3.5 px-4 text-center whitespace-nowrap font-black text-cyan-600 dark:text-cyan-400">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200/60 dark:border-cyan-800/40">
+                    <i class="mdi mdi-clock-outline text-xs"></i>
+                    {{ row.ot_hours }} hrs
+                  </span>
                 </td>
 
-                <!-- Actual Approved OT Hrs -->
-                <td class="py-3.5 px-4 text-center font-black text-cyan-600 dark:text-cyan-400 text-sm">
-                  {{ rec.hrs }} hrs
-                </td>
-
-                <!-- Status Badge -->
-                <td class="py-3.5 px-4 text-center">
-                  <StatusBadge :status="rec.approval_status" />
-                </td>
-
-                <!-- Pay Period -->
-                <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                  {{ rec.pay_period }}
-                </td>
-
-                <!-- Actions -->
-                <td class="py-3.5 px-4 text-right">
-                  <button
-                    @click="openDetailModal(rec)"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 hover:bg-cyan-100 text-cyan-700 dark:text-cyan-300 font-bold text-xs transition-colors cursor-pointer"
+                <!-- Payroll Status -->
+                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                  <span
+                    :class="[
+                      'inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-full border',
+                      row.payroll_status === 'Processed'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+                    ]"
                   >
-                    <i class="mdi mdi-eye-outline text-sm"></i>
-                    <span>Details</span>
-                  </button>
+                    <i :class="row.payroll_status === 'Processed' ? 'mdi mdi-check-circle' : 'mdi mdi-clock-outline'"></i>
+                    <span>{{ row.payroll_status }}</span>
+                  </span>
                 </td>
-              </tr>
 
-              <tr v-if="filteredRecords.length === 0">
-                <td colspan="10" class="p-0">
-                  <EmptyState
-                    title="No Overtime Logs Found"
-                    description="No overtime application records match your current search query or date range."
-                  />
+                <!-- Action Button -->
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <button
+                    @click="openDetailModal(row)"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-950/60 border border-cyan-200/60 dark:border-cyan-800/40 transition-all cursor-pointer"
+                  >
+                    <i class="mdi mdi-eye text-sm"></i>
+                    <span>Audit Details</span>
+                  </button>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- Pagination Bar -->
-        <div v-if="pagination.total > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <EmptyState
+          v-else
+          icon="mdi-clock-outline"
+          title="No Overtime Logs Found"
+          description="There are no employee overtime logs recorded for the selected filters or pay period."
+        />
+
+        <!-- Pagination Footer Toolbar -->
+        <div v-if="records.length > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <!-- Left Side: Rows per page selector -->
           <div class="flex items-center gap-2 shrink-0 order-2 sm:order-1">
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
@@ -393,73 +365,66 @@
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 2: Employee Summaries Table -->
-    <div v-else-if="activeTab === 'employee_summary'" class="space-y-4">
-      <div
-        class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden"
-      >
+      <!-- Tab 2: Employee Summaries Table -->
+      <div v-else-if="activeTab === 'employee_summary'" class="relative">
+        <TableSkeleton v-if="isLoading && employeeSummaries.length === 0" :rows="5" :cols="5" />
+
         <div
+          v-else-if="employeeSummaries.length > 0"
           ref="tableContainerRef"
           @mousedown="startDrag"
           class="overflow-x-auto cursor-grab active:cursor-grabbing select-none"
         >
-          <table class="w-full text-left border-collapse min-w-225">
-            <thead>
-              <tr class="border-b border-slate-200/60 dark:border-slate-700/60 bg-slate-50/80 dark:bg-slate-900/50 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <th class="py-3.5 px-4">Employee</th>
-                <th class="py-3.5 px-4">Department</th>
-                <th class="py-3.5 px-4 text-center">Applications</th>
-                <th class="py-3.5 px-4 text-center">Approved OT</th>
-                <th class="py-3.5 px-4 text-center">Pending OT</th>
-                <th class="py-3.5 px-4 text-center">Disapproved OT</th>
-                <th class="py-3.5 px-4 text-right">Total OT Rendered</th>
+          <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+            <thead class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200/60 dark:border-slate-700">
+              <tr>
+                <th class="py-3.5 px-4">Employee ID</th>
+                <th class="py-3.5 px-4">Employee Name</th>
+                <th class="py-3.5 px-4">Department & Position</th>
+                <th class="py-3.5 px-4 text-center">Overtime Incidents</th>
+                <th class="py-3.5 px-4 text-center">Total OT Hours</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
+            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-700/60">
               <tr
                 v-for="emp in employeeSummaries"
                 :key="emp.idacct"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors"
+                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition-colors"
               >
                 <td class="py-3.5 px-4">
-                  <div class="flex items-center gap-2.5">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-bold text-xs">
-                      {{ emp.fullname.charAt(0) }}
-                    </div>
-                    <div>
-                      <p class="font-bold text-slate-900 dark:text-white">{{ emp.fullname }}</p>
-                      <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <i class="mdi mdi-account-badge-outline text-xs"></i>
-                        {{ emp.empid }}
-                      </span>
-                    </div>
+                  <div class="font-mono text-xs font-bold whitespace-nowrap flex items-center gap-1.5 text-slate-900 dark:text-white">
+                    <i class="mdi mdi-card-account-details-outline shrink-0 text-cyan-600 dark:text-cyan-400 text-sm"></i>
+                    <span>{{ emp.empid }}</span>
                   </div>
                 </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-semibold text-slate-700 dark:text-slate-300">{{ emp.department }}</span>
+                <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                  {{ emp.fullname }}
                 </td>
-                <td class="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-white">{{ emp.total_applications }}</td>
-                <td class="py-3.5 px-4 text-center font-bold text-emerald-600 dark:text-emerald-400">{{ emp.approved_ot_hrs }} hrs</td>
-                <td class="py-3.5 px-4 text-center font-bold text-amber-600 dark:text-amber-400">{{ emp.pending_ot_hrs }} hrs</td>
-                <td class="py-3.5 px-4 text-center font-bold text-rose-600 dark:text-rose-400">{{ emp.disapproved_ot_hrs }} hrs</td>
-                <td class="py-3.5 px-4 text-right font-black text-cyan-600 dark:text-cyan-400 text-sm">{{ emp.total_ot_hrs }} hrs</td>
-              </tr>
-              <tr v-if="employeeSummaries.length === 0">
-                <td colspan="7" class="p-0">
-                  <EmptyState
-                    title="No Employee Overtime Summaries Found"
-                    description="No employee overtime summary records match your search query or department filter."
-                  />
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <div class="font-medium text-slate-800 dark:text-slate-200">{{ emp.department }}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ emp.position }}</div>
+                </td>
+                <td class="py-3.5 px-4 text-center whitespace-nowrap font-bold text-amber-600 dark:text-amber-400">
+                  {{ emp.total_ot_count }} incidents
+                </td>
+                <td class="py-3.5 px-4 text-center whitespace-nowrap font-black text-cyan-600 dark:text-cyan-400">
+                  {{ emp.total_ot_hours }} hrs
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- Pagination for Employee Summaries -->
-        <div v-if="empPagination.total > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <EmptyState
+          v-else
+          icon="mdi-account-off-outline"
+          title="No Employee Summaries Available"
+          description="No employee overtime summary data found for the active criteria."
+        />
+
+        <!-- Pagination Footer Toolbar -->
+        <div v-if="employeeSummaries.length > 0" class="p-4 border-t border-slate-200/60 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <!-- Left Side: Rows per page selector -->
           <div class="flex items-center gap-2 shrink-0 order-2 sm:order-1">
             <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
@@ -487,219 +452,192 @@
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- TAB 3: Department Breakdown Cards -->
-    <div v-else-if="activeTab === 'department_summary'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-      <div
-        v-for="dept in departmentStats"
-        :key="dept.department"
-        class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm space-y-4 hover:border-cyan-500/50 hover:shadow-md transition-all duration-300"
-      >
-        <div class="flex items-center justify-between">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40">
-            <i class="mdi mdi-domain text-sm"></i>
-            {{ dept.department }}
-          </span>
-          <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
-            {{ dept.total_applications }} Applications
-          </span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-2">
-          <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approved OT</p>
-            <h4 class="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{{ dept.approved_hrs }} hrs</h4>
-          </div>
-
-          <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Rendered</p>
-            <h4 class="text-lg font-black text-cyan-600 dark:text-cyan-400 mt-0.5">{{ dept.total_ot_hrs }} hrs</h4>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100 dark:border-slate-700/60">
-          <span class="text-slate-500 dark:text-slate-400">Pending Approval:</span>
-          <span class="font-bold text-amber-600 dark:text-amber-400">{{ dept.pending_hrs }} hrs</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Overtime Detail Modal -->
-    <Modal
-      :show="isDetailModalOpen"
-      @update:show="isDetailModalOpen = $event"
-      dialogClass="max-w-2xl"
-    >
-      <div v-if="selectedRecord" class="flex flex-col">
-        <!-- Header -->
-        <div class="px-6 py-4 border-b border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i class="mdi mdi-clock-check-outline text-cyan-600 dark:text-cyan-400 text-xl"></i>
-            <h3 class="font-black text-slate-900 dark:text-white text-base">Overtime Application Details</h3>
-          </div>
-          <button
-            @click="closeDetailModal"
-            class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+      <!-- Tab 3: Department Breakdown Cards Grid -->
+      <div v-else-if="activeTab === 'department_summary'" class="p-6">
+        <div v-if="departmentStats.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div
+            v-for="dept in departmentStats"
+            :key="dept.department"
+            class="rounded-2xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm space-y-4 hover:border-cyan-500/50 transition-all duration-300"
           >
-            <i class="mdi mdi-close text-xl"></i>
-          </button>
-        </div>
-
-        <!-- Body Content -->
-        <div class="px-6 py-5 space-y-5 text-xs text-slate-700 dark:text-slate-200 max-h-[75vh] overflow-y-auto">
-          <!-- Document Header -->
-          <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-700">
-            <div>
-              <p class="text-[10px] font-bold uppercase text-slate-400">Document Number</p>
-              <p class="font-mono text-sm font-black text-cyan-600 dark:text-cyan-400">{{ selectedRecord.docnumber }}</p>
-            </div>
-            <StatusBadge :status="selectedRecord.approval_status" />
-          </div>
-
-          <!-- Employee Information -->
-          <div class="grid grid-cols-2 gap-3">
-            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Employee</p>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.fullname }}</p>
-              <p class="font-mono text-[11px] text-slate-500">{{ selectedRecord.empid }}</p>
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                <i class="mdi mdi-office-building text-cyan-600 dark:text-cyan-400 text-base"></i>
+                <span>{{ dept.department }}</span>
+              </h4>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40">
+                {{ dept.total_employees }} Personnel
+              </span>
             </div>
 
-            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Department / Position</p>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.department }}</p>
-              <p class="text-[11px] text-slate-500">{{ selectedRecord.position }}</p>
-            </div>
-          </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
+                <span class="text-slate-500 dark:text-slate-400 block font-medium">Total Incidents</span>
+                <p class="text-base font-black text-amber-600 dark:text-amber-400 mt-0.5">{{ dept.total_ot_count }} Incidents</p>
+              </div>
 
-          <!-- Schedule & Duration Details -->
-          <div class="grid grid-cols-3 gap-3">
-            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Date</p>
-              <p class="font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.date }}</p>
-            </div>
-
-            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Time Range</p>
-              <p class="font-mono font-bold text-slate-900 dark:text-white mt-0.5">{{ selectedRecord.stime }} - {{ selectedRecord.etime }}</p>
-            </div>
-
-            <div class="p-3 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800">
-              <p class="text-[10px] font-bold uppercase text-slate-400">Approved OT</p>
-              <p class="font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">{{ selectedRecord.hrs }} Hrs (Plan: {{ selectedRecord.planhrs }}h)</p>
-            </div>
-          </div>
-
-          <!-- Remarks -->
-          <div class="p-3.5 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-1">
-            <p class="text-[10px] font-bold uppercase text-slate-400">Reason / Remarks</p>
-            <p class="italic text-slate-800 dark:text-slate-200">"{{ selectedRecord.remarks }}"</p>
-          </div>
-
-          <!-- Approvers Workflow Trail -->
-          <div class="space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Approvers Approval Trail
-            </p>
-            <div class="divide-y divide-slate-100 dark:divide-slate-700/60 rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden">
-              <div
-                v-for="(app, idx) in selectedRecord.approvers"
-                :key="idx"
-                class="p-3 flex items-center justify-between"
-              >
-                <div>
-                  <p class="font-bold text-slate-900 dark:text-white">{{ app.name }}</p>
-                  <p class="text-[11px] text-slate-500">{{ app.role }}</p>
-                </div>
-                <div class="text-right space-y-0.5">
-                  <StatusBadge :status="app.status" />
-                  <p class="text-[10px] text-slate-400 font-mono">{{ app.date }}</p>
-                </div>
+              <div class="p-3 rounded-xl bg-cyan-50/50 dark:bg-cyan-950/30 border border-cyan-100 dark:border-cyan-900/40">
+                <span class="text-cyan-600 dark:text-cyan-400 block font-medium">Total OT Hours</span>
+                <p class="text-base font-black text-cyan-700 dark:text-cyan-300 mt-0.5">{{ dept.total_ot_hours }} hrs</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Footer Actions -->
-        <div class="px-6 py-3.5 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-end bg-slate-50/50 dark:bg-slate-800/50">
-          <button
-            @click="closeDetailModal"
-            class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
-          >
-            Close
-          </button>
+        <EmptyState
+          v-else
+          icon="mdi-domain-off"
+          title="No Department Stats"
+          description="No department overtime data available."
+        />
+      </div>
+    </div>
+
+    <!-- Overtime Incident Audit Details Modal -->
+    <Modal
+      :show="isDetailModalOpen"
+      @update:show="isDetailModalOpen = $event"
+      dialogClass="max-w-2xl"
+    >
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="mdi mdi-clock-outline text-cyan-600 dark:text-cyan-400 text-lg"></i>
+          <span>Overtime Incident Audit Details</span>
+        </h3>
+        <button @click="closeDetailModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <i class="mdi mdi-close text-xl"></i>
+        </button>
+      </div>
+
+      <div v-if="selectedRecord" class="p-6 space-y-6">
+        <!-- Top Profile Banner Card -->
+        <div class="rounded-xl border border-slate-200/60 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4 flex items-center gap-4">
+          <div class="h-12 w-12 rounded-full bg-cyan-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
+            {{ selectedRecord.fullname ? selectedRecord.fullname.charAt(0) : 'E' }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white truncate">
+              {{ selectedRecord.fullname }}
+            </h4>
+            <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+              <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">ID: {{ selectedRecord.empid }}</span>
+              <span>•</span>
+              <span>{{ selectedRecord.department }}</span>
+              <span>•</span>
+              <span>{{ selectedRecord.position }}</span>
+            </div>
+          </div>
         </div>
+
+        <!-- Incident Timing Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200/60 dark:border-slate-700 p-3.5 bg-white dark:bg-slate-800">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Overtime Time Range
+            </p>
+            <div class="mt-1 flex items-center gap-2 font-bold text-slate-900 dark:text-white text-base font-mono">
+              <i class="mdi mdi-clock-outline text-cyan-600 dark:text-cyan-400"></i>
+              <span>{{ selectedRecord.time_range }}</span>
+            </div>
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{{ selectedRecord.shift }}</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200/60 dark:border-slate-700 p-3.5 bg-white dark:bg-slate-800">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Rendered Overtime Hours
+            </p>
+            <div class="mt-1 flex items-center gap-2 font-bold text-cyan-600 dark:text-cyan-400 text-base">
+              <i class="mdi mdi-timer-sand text-cyan-600 dark:text-cyan-400"></i>
+              <span>{{ selectedRecord.ot_hours }} Hours</span>
+            </div>
+            <p class="mt-1 text-[11px] font-semibold text-cyan-600 dark:text-cyan-400">
+              Logged & Verified
+            </p>
+          </div>
+        </div>
+
+        <!-- Details List -->
+        <div class="rounded-xl border border-slate-200/60 dark:border-slate-700 bg-white dark:bg-slate-800 divide-y divide-slate-200/60 dark:divide-slate-700/60 text-xs">
+          <div class="p-3.5 flex justify-between items-center">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Incident Date</span>
+            <span class="font-bold text-slate-900 dark:text-white">{{ selectedRecord.date }}</span>
+          </div>
+
+          <div class="p-3.5 flex justify-between items-center">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Pay Period</span>
+            <span class="font-bold text-slate-900 dark:text-white">{{ selectedRecord.pay_period }}</span>
+          </div>
+
+          <div class="p-3.5 flex justify-between items-center">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Payroll Processing Status</span>
+            <span
+              :class="[
+                'inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold rounded-full border',
+                selectedRecord.payroll_status === 'Processed'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800'
+                  : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800'
+              ]"
+            >
+              <i :class="selectedRecord.payroll_status === 'Processed' ? 'mdi mdi-check-circle' : 'mdi mdi-clock-outline'"></i>
+              <span>{{ selectedRecord.payroll_status }}</span>
+            </span>
+          </div>
+
+          <div class="p-3.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium block mb-1">Remarks / Note</span>
+            <p class="text-slate-800 dark:text-slate-200 italic bg-slate-50 dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200/60 dark:border-slate-700">
+              {{ selectedRecord.remarks || 'No remarks provided.' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50 dark:bg-slate-800/50">
+        <button
+          @click="closeDetailModal"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-all cursor-pointer"
+        >
+          Close
+        </button>
       </div>
     </Modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import HeaderBanner from "@/src/components/HeaderBanner.vue";
-import LoadingState from "@/src/components/LoadingState.vue";
-import Modal from "@/src/components/Modal.vue";
-import { useOvertimeReport } from "../../../composables/useOvertimeReport";
-
-const breadcrumbs = [
-  { label: "PAYROLL ACCESS", link: "/payroll/dashboard" },
-  { label: "Reports", link: "/payroll/reports" },
-  { label: "Timekeeping Reports", link: "/payroll/timekeeping-reports" },
-  { label: "Overtime Report", active: true }
-];
+import LoadingState from '@/src/components/LoadingState.vue';
+import HeaderBanner from '@/src/components/HeaderBanner.vue';
+import Modal from '@/src/components/Modal.vue';
+import { useOvertimeReport } from '../../../composables/useOvertimeReport';
 
 const {
   isLoading,
   activeTab,
-  filteredRecords,
+  records,
   employeeSummaries,
-  empPagination,
-  changeEmpPage,
   departmentStats,
   stats,
   departmentsList,
+  statusesList,
   payPeriodsList,
   pagination,
+  empPagination,
   searchQuery,
   selectedDepartment,
   selectedStatus,
   selectedPayPeriod,
   perPage,
-  hasActiveFilters,
   isDetailModalOpen,
   selectedRecord,
   tableContainerRef,
   startDrag,
-  resetFilters,
+  breadcrumbs,
   changePage,
+  changeEmpPage,
   openDetailModal,
   closeDetailModal,
   exportToExcel,
   printReport
 } = useOvertimeReport();
-
-// Option formatters for global <CSelect>
-const departmentOptions = computed(() => {
-  return departmentsList.value.map(dept => ({
-    value: dept === "All Departments" ? "" : dept,
-    label: dept
-  }));
-});
-
-const statusOptions = [
-  { value: "", label: "All Statuses" },
-  { value: "Approved", label: "Approved Only" },
-  { value: "Pending", label: "Pending Approval" },
-  { value: "Disapproved", label: "Disapproved" }
-];
-
-const payPeriodOptions = computed(() => {
-  const options = [{ value: "", label: "All Pay Periods" }];
-  payPeriodsList.value.forEach(p => {
-    options.push({ value: String(p.id), label: p.period_label });
-  });
-  return options;
-});
 </script>
-
-<style scoped></style>

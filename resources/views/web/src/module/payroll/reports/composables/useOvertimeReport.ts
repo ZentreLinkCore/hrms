@@ -40,12 +40,11 @@ export function useOvertimeReport() {
   const employeeSummaries = ref<OvertimeEmployeeSummary[]>([]);
   const departmentStats = ref<OvertimeDepartmentStat[]>([]);
   const stats = ref<OvertimeReportStats>({
-    total_applications: 0,
+    total_ot_count: 0,
+    total_employees_ot: 0,
     total_ot_hours: 0,
-    approved_ot_hours: 0,
-    pending_ot_hours: 0,
-    avg_ot_per_employee: 0,
-    active_employees_on_ot: 0
+    avg_ot_hours_per_employee: 0,
+    processed_ot_count: 0
   });
 
   const departmentsList = ref<string[]>([]);
@@ -61,7 +60,7 @@ export function useOvertimeReport() {
     total: 0
   });
 
-  // Employee Balances Pagination (Tab 2)
+  // Employee Summaries Pagination (Tab 2)
   const empCurrentPage = ref(1);
   const empPagination = ref<PaginationState>({
     current_page: 1,
@@ -113,173 +112,161 @@ export function useOvertimeReport() {
     window.removeEventListener('mouseup', stopDrag);
   };
 
-  const hasActiveFilters = computed(() => {
-    return (
-      searchQuery.value !== '' ||
-      selectedDepartment.value !== '' ||
-      selectedStatus.value !== '' ||
-      selectedPayPeriod.value !== '' ||
-      dateFrom.value !== '' ||
-      dateTo.value !== ''
-    );
-  });
-
-  // ── Client-side Filtered Records ───────────────────────────────────────
-  const filteredRecords = computed(() => {
-    return records.value;
-  });
-
-  const filteredEmployeeSummaries = computed(() => {
-    return employeeSummaries.value;
-  });
+  // ── Breadcrumbs ────────────────────────────────────────────────────────
+  const breadcrumbs = computed(() => [
+    { label: 'Payroll', name: 'Payroll', link: '/payroll/dashboard' },
+    { label: 'Timekeeping Reports', name: 'Timekeeping Reports', link: '/payroll/timekeeping-reports' },
+    { label: 'Overtime Report', name: 'Overtime Report', link: '/payroll/timekeeping-reports/overtime' }
+  ]);
 
   // ── Data Fetching ──────────────────────────────────────────────────────
-  async function fetchReport(page = 1) {
+  const fetchReportData = async () => {
     isLoading.value = true;
     try {
-      const res: OvertimeReportResponse = await api.getOvertimeReport({
+      const selectedPeriodObj = payPeriodsList.value.find(p => p.period_label === selectedPayPeriod.value);
+      const params: Record<string, any> = {
         search: searchQuery.value || undefined,
         department: selectedDepartment.value || undefined,
         status: selectedStatus.value || undefined,
-        pay_period: selectedPayPeriod.value || undefined,
+        pay_period: selectedPeriodObj ? selectedPeriodObj.id : (typeof selectedPayPeriod.value === 'number' ? selectedPayPeriod.value : undefined),
         date_from: dateFrom.value || undefined,
         date_to: dateTo.value || undefined,
-        page,
+        page: pagination.value.current_page,
         emp_page: empCurrentPage.value,
         per_page: perPage.value
-      });
-
-      records.value = res.records.data;
-      employeeSummaries.value = res.employee_summaries.data;
-      departmentStats.value = res.department_stats;
-      stats.value = res.stats;
-      departmentsList.value = res.departments;
-      statusesList.value = res.statuses;
-      payPeriodsList.value = res.pay_periods;
-
-      pagination.value = {
-        current_page: res.records.current_page,
-        last_page: res.records.last_page,
-        from: res.records.from,
-        to: res.records.to,
-        total: res.records.total
       };
 
-      empPagination.value = {
-        current_page: res.employee_summaries.current_page,
-        last_page: res.employee_summaries.last_page,
-        from: res.employee_summaries.from,
-        to: res.employee_summaries.to,
-        total: res.employee_summaries.total
-      };
+      const res: OvertimeReportResponse = await api.getOvertimeReport(params);
+      if (res) {
+        records.value = res.records?.data || [];
+        pagination.value = {
+          current_page: res.records?.current_page || 1,
+          last_page: res.records?.last_page || 1,
+          from: res.records?.from || 0,
+          to: res.records?.to || 0,
+          total: res.records?.total || 0
+        };
+
+        employeeSummaries.value = res.employee_summaries?.data || [];
+        empPagination.value = {
+          current_page: res.employee_summaries?.current_page || 1,
+          last_page: res.employee_summaries?.last_page || 1,
+          from: res.employee_summaries?.from || 0,
+          to: res.employee_summaries?.to || 0,
+          total: res.employee_summaries?.total || 0
+        };
+
+        departmentStats.value = res.department_stats || [];
+        stats.value = res.stats || {
+          total_ot_count: 0,
+          total_employees_ot: 0,
+          total_ot_hours: 0,
+          avg_ot_hours_per_employee: 0,
+          processed_ot_count: 0
+        };
+
+        if (res.departments && res.departments.length > 0) {
+          departmentsList.value = res.departments;
+        }
+        if (res.statuses && res.statuses.length > 0) {
+          statusesList.value = res.statuses;
+        }
+        if (res.pay_periods && res.pay_periods.length > 0) {
+          payPeriodsList.value = res.pay_periods;
+        }
+      }
     } catch (err) {
-      console.error('[useOvertimeReport] fetchReport error:', err);
+      console.error('Failed to load Overtime Report Data:', err);
     } finally {
       isLoading.value = false;
     }
-  }
+  };
 
-  // ── Debounced Search ───────────────────────────────────────────────────
-  const debouncedSearch = debounce(() => {
+  const debouncedFetch = debounce(() => {
+    pagination.value.current_page = 1;
     empCurrentPage.value = 1;
-    fetchReport(1);
+    fetchReportData();
   }, 300);
 
-  watch(searchQuery, () => debouncedSearch());
-  watch([selectedDepartment, selectedStatus, selectedPayPeriod, dateFrom, dateTo, perPage], () => {
-    empCurrentPage.value = 1;
-    fetchReport(1);
+  watch([searchQuery, selectedDepartment, selectedStatus, selectedPayPeriod, dateFrom, dateTo, perPage], () => {
+    debouncedFetch();
   });
 
-  // ── Methods ────────────────────────────────────────────────────────────
-  function resetFilters() {
-    searchQuery.value = '';
-    selectedDepartment.value = '';
-    selectedStatus.value = '';
-    selectedPayPeriod.value = '';
-    dateFrom.value = '';
-    dateTo.value = '';
-    empCurrentPage.value = 1;
-    fetchReport(1);
-  }
-
-  function changePage(page: number) {
-    if (page >= 1 && page <= pagination.value.last_page) {
-      fetchReport(page);
+  const changePage = (newPage: number) => {
+    if (newPage >= 1 && newPage <= pagination.value.last_page) {
+      pagination.value.current_page = newPage;
+      fetchReportData();
     }
-  }
+  };
 
-  function changeEmpPage(page: number) {
-    if (page >= 1 && page <= empPagination.value.last_page) {
-      empCurrentPage.value = page;
-      fetchReport(pagination.value.current_page);
+  const changeEmpPage = (newPage: number) => {
+    if (newPage >= 1 && newPage <= empPagination.value.last_page) {
+      empCurrentPage.value = newPage;
+      fetchReportData();
     }
-  }
+  };
 
-  function openDetailModal(record: OvertimeRecord) {
+  // ── Modal Actions ──────────────────────────────────────────────────────
+  const openDetailModal = (record: OvertimeRecord) => {
     selectedRecord.value = record;
     isDetailModalOpen.value = true;
-  }
+  };
 
-  function closeDetailModal() {
+  const closeDetailModal = () => {
     isDetailModalOpen.value = false;
     selectedRecord.value = null;
-  }
+  };
 
-  // ── Export & Print ─────────────────────────────────────────────────────
-  function exportToExcel() {
-    const exportRows = filteredRecords.value.map(rec => ({
-      'Doc Number': rec.docnumber,
-      'Employee ID': rec.empid,
-      'Employee Name': rec.fullname,
-      Department: rec.department,
-      Position: rec.position,
-      Date: rec.date,
-      Shift: rec.shift,
-      'Start Time': rec.stime,
-      'End Time': rec.etime,
-      'Planned Hrs': rec.planhrs,
-      'Approved OT Hrs': rec.hrs,
-      Status: rec.approval_status,
-      'Pay Period': rec.pay_period,
-      Remarks: rec.remarks
+  // ── Export to Excel ────────────────────────────────────────────────────
+  const exportToExcel = () => {
+    if (records.value.length === 0) return;
+
+    const dataToExport = records.value.map(row => ({
+      'Employee ID': row.empid,
+      'Employee Name': row.fullname,
+      'Department': row.department,
+      'Position': row.position,
+      'Date': row.date,
+      'Time Range': row.time_range,
+      'OT Hours': row.ot_hours,
+      'Shift': row.shift,
+      'Payroll Status': row.payroll_status,
+      'Pay Period': row.pay_period,
+      'Remarks': row.remarks
     }));
 
-    const ws = XLSX.utils.json_to_sheet(exportRows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Overtime Report');
-    XLSX.writeFile(wb, `Overtime_Report_${new Date().toISOString().slice(0, 10)}.xlsx`);
-  }
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Overtime Report');
+    XLSX.writeFile(workbook, `Overtime_Report_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
 
-  function printReport() {
+  // ── Print Report ───────────────────────────────────────────────────────
+  const printReport = () => {
     window.print();
-  }
+  };
 
-  // ── Lifecycle ─────────────────────────────────────────────────────────
   onMounted(() => {
-    fetchReport(1);
+    fetchReportData();
   });
 
   onUnmounted(() => {
-    debouncedSearch.cancel();
     stopDrag();
+    debouncedFetch.cancel();
   });
 
   return {
     isLoading,
     activeTab,
     records,
-    filteredRecords,
     employeeSummaries,
-    filteredEmployeeSummaries,
-    empPagination,
-    changeEmpPage,
     departmentStats,
     stats,
     departmentsList,
     statusesList,
     payPeriodsList,
     pagination,
+    empPagination,
     searchQuery,
     selectedDepartment,
     selectedStatus,
@@ -287,14 +274,14 @@ export function useOvertimeReport() {
     dateFrom,
     dateTo,
     perPage,
-    hasActiveFilters,
     isDetailModalOpen,
     selectedRecord,
     tableContainerRef,
     startDrag,
-    fetchReport,
-    resetFilters,
+    breadcrumbs,
+    fetchReportData,
     changePage,
+    changeEmpPage,
     openDetailModal,
     closeDetailModal,
     exportToExcel,

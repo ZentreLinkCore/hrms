@@ -1,13 +1,5 @@
-export interface OvertimeApprover {
-  name: string;
-  role: string;
-  status: 'Approved' | 'Pending' | 'Disapproved';
-  date: string;
-}
-
 export interface OvertimeRecord {
-  id: number;
-  docnumber: string;
+  id: string;
   idacct: number;
   empid: string;
   fullname: string;
@@ -15,18 +7,13 @@ export interface OvertimeRecord {
   position: string;
   avatar_url?: string;
   date: string;
-  date_from: string;
-  date_to: string;
-  stime: string;
-  etime: string;
-  planhrs: number;
-  hrs: number;
+  time_range: string;
+  ot_hours: number;
   shift: string;
-  remarks: string;
-  approval_status: 'Approved' | 'Pending' | 'Disapproved';
+  payroll_status: 'Processed' | 'Pending';
   idpayperiod: number;
   pay_period: string;
-  approvers: OvertimeApprover[];
+  remarks: string;
   created_at: string;
 }
 
@@ -36,28 +23,23 @@ export interface OvertimeEmployeeSummary {
   fullname: string;
   department: string;
   position: string;
-  total_applications: number;
-  approved_ot_hrs: number;
-  pending_ot_hrs: number;
-  disapproved_ot_hrs: number;
-  total_ot_hrs: number;
+  total_ot_count: number;
+  total_ot_hours: number;
 }
 
 export interface OvertimeDepartmentStat {
   department: string;
-  total_applications: number;
-  total_ot_hrs: number;
-  approved_hrs: number;
-  pending_hrs: number;
+  total_employees: number;
+  total_ot_count: number;
+  total_ot_hours: number;
 }
 
 export interface OvertimeReportStats {
-  total_applications: number;
+  total_ot_count: number;
+  total_employees_ot: number;
   total_ot_hours: number;
-  approved_ot_hours: number;
-  pending_ot_hours: number;
-  avg_ot_per_employee: number;
-  active_employees_on_ot: number;
+  avg_ot_hours_per_employee: number;
+  processed_ot_count: number;
 }
 
 export interface OvertimeReportResponse {
