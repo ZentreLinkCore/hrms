@@ -72,6 +72,7 @@ class GetPayrollExceptionsQuery extends Query
                 'description' => 'Timekeeping cutoff period is still open. Timesheets must be locked before payroll can close.',
                 'resolve_link' => '/timekeeping/timesheet-closing'
             ];
+            return $exceptions;
         }
 
         // Fetch unprocessed employees (status = 1 and no payroll run detail exists for this run)

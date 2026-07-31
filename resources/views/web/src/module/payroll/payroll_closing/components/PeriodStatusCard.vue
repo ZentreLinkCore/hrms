@@ -121,7 +121,7 @@
     <transition enter-active-class="transition duration-200 ease-out"
       enter-from-class="transform -translate-y-2 opacity-0 max-h-0"
       enter-to-class="transform translate-y-0 opacity-100 max-h-[120px]">
-      <div v-if="statusData.status === 'Open' && statusData.pendingCount > 0"
+      <div v-if="period.tk_process_status === 1 && statusData.status === 'Open' && statusData.pendingCount > 0"
         class="flex items-start gap-3.5 p-4 bg-blue-500/5 border border-blue-500/20 rounded-2xl text-blue-700 dark:text-blue-400">
         <i class="mdi mdi-timer-sand text-lg leading-none mt-0.5"></i>
         <div class="text-xs">
@@ -138,7 +138,7 @@
     <transition enter-active-class="transition duration-200 ease-out"
       enter-from-class="transform -translate-y-2 opacity-0 max-h-0"
       enter-to-class="transform translate-y-0 opacity-100 max-h-[120px]">
-      <div v-if="statusData.status === 'Open' && statusData.exceptionsCount > 0"
+      <div v-if="period.tk_process_status === 1 && statusData.status === 'Open' && statusData.exceptionsCount > 0"
         class="flex items-start gap-3.5 p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl text-amber-700 dark:text-amber-400">
         <i class="mdi mdi-alert-circle text-lg leading-none mt-0.5"></i>
         <div class="text-xs">
