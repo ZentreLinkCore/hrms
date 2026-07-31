@@ -249,9 +249,9 @@ const tkreports = [
     icon: "mdi mdi-account-arrow-right",
     path: "/payroll/timekeeping-reports/leave-usage",
     featured: true,
-    description: "Track approved leave applications, leave type distributions, and remaining leave balances per employee.",
+    description: "Audit employee leave applications, leave type breakdown, paid vs unpaid leave days, and payroll processing statuses.",
     colorClasses: "bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 border-teal-200/60 dark:border-teal-800/50",
-    tags: ["Leave Balances", "Leave Types", "Approved Leaves"]
+    tags: ["Leave Balances", "Leave Types", "Paid vs Unpaid", "Payroll Status"]
   },
   {
     name: "Overtime",
@@ -260,9 +260,9 @@ const tkreports = [
     icon: "mdi mdi-sort-clock-descending",
     path: "/payroll/timekeeping-reports/overtime",
     featured: true,
-    description: "Audit pre-approved overtime hours, regular OT, holiday OT, and rest day OT computations per pay period.",
+    description: "Audit employee overtime logs, rendered overtime hours, department summaries, and payroll processing statuses.",
     colorClasses: "bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border-purple-200/60 dark:border-purple-800/50",
-    tags: ["Regular OT", "Holiday OT", "Rest Day OT", "Rendered Hours"]
+    tags: ["OT Incidents", "Rendered Hours", "Department Stats", "Payroll Status"]
   },
   {
     name: "Night Differential",
