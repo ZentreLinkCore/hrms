@@ -12,6 +12,10 @@ export function usePayrollProcessing() {
   const isLoading = ref<boolean>(false);
   const selectedCutoffPeriod = ref<Date[]>([]);
   const periodsList = ref<any[]>([]);
+  // All active pay groups from the paygroup master table (flags=1) — sourced from
+  // the backend, not derived from the roster, so every configured group is
+  // selectable even with zero employees assigned in the current cutoff.
+  const payGroups = ref<{ id: number | string; text: string }[]>([]);
   
   const period = ref<PayrollPeriod>({
     period_start: "",
@@ -36,14 +40,23 @@ export function usePayrollProcessing() {
   const selectedDepartment = ref("");
   const selectedStatus = ref("");
   const selectedEmployeeType = ref("");
+  // Pay group is the processing scope — a run can only be dispatched for one group at a time
+  const selectedPayGroup = ref<number | string>("");
 
   // Pagination refs
   const currentPage = ref(1);
   const perPage = ref(10);
 
   // Watch filters and page limits to reset page to 1
-  watch([searchQuery, selectedDepartment, selectedStatus, selectedEmployeeType, perPage], () => {
+  watch([searchQuery, selectedDepartment, selectedStatus, selectedEmployeeType, selectedPayGroup, perPage], () => {
     currentPage.value = 1;
+  });
+
+  // Switching pay group invalidates any checked rows from the previous group, and
+  // triggers a fresh scoped fetch (server returns an empty roster with no group set).
+  watch(selectedPayGroup, () => {
+    selectedEmpIds.value = [];
+    fetchRoster();
   });
 
   // Processing modal refs
@@ -60,7 +73,7 @@ export function usePayrollProcessing() {
     employees: []
   });
 
-  async function fetchRoster(params = {}) {
+  async function fetchRoster(params: Record<string, any> = {}) {
     isLoading.value = true;
     currentPage.value = 1;
     try {
@@ -69,11 +82,17 @@ export function usePayrollProcessing() {
           ? { from: period.value.period_start, to: period.value.period_end }
           : {}),
         ...(period.value.id ? { idperiod: period.value.id } : {}),
+        // Pay group scope carries over automatically on every refetch (period
+        // change, simulation toggle, post-process reload) unless explicitly
+        // overridden — callers no longer need to thread it through manually.
+        ...(selectedPayGroup.value !== "" && selectedPayGroup.value !== null
+          ? { idpaygrp: selectedPayGroup.value }
+          : {}),
         ...params
       };
-      
+
       const res = await apiRequest.getRoster(queryParams);
-      
+
       // Seed initial mock list
       employees.value = res.employees;
 
@@ -95,6 +114,9 @@ export function usePayrollProcessing() {
         isSeparateMode.value = Boolean(res.is_separate_mode);
       }
 
+      if (res.pay_groups) {
+        payGroups.value = res.pay_groups;
+      }
 
     } catch (err) {
       console.error("Failed to load payroll processing roster", err);
@@ -144,9 +166,49 @@ export function usePayrollProcessing() {
     return Array.from(set).sort();
   });
 
-  // Filter Logic
+  // Pay group options — sourced from the paygroup master table (via payGroups),
+  // NOT derived from the roster, so every active group is listed regardless of
+  // how many employees currently sit in it. Value = paygroup.id, label = paygroup.group.
+  const uniquePayGroups = computed(() =>
+    payGroups.value
+      .map(g => ({ value: g.id, label: g.text }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+  );
+
+  const isPayGroupSelected = computed(() => selectedPayGroup.value !== "" && selectedPayGroup.value !== null);
+
+  /**
+   * Employees inside the selected pay group — the scope every run is dispatched
+   * against. The backend already scopes `employees` server-side by idpaygrp (it
+   * returns an empty roster until a group is chosen), so this just guards against
+   * a stale array flashing between a group switch and the refetch resolving.
+   */
+  const payGroupEmployees = computed(() => {
+    if (!isPayGroupSelected.value) return [];
+    return employees.value.filter(
+      emp => String(emp.idpaygrp ?? emp.paygroup) === String(selectedPayGroup.value)
+    );
+  });
+
+  /** Employee ids in the selected pay group that a run may still touch. */
+  const payGroupEligibleIds = computed(() =>
+    payGroupEmployees.value
+      .filter(e => e.payroll_status === 'Pending' || e.payroll_status === 'Processed' || e.payroll_status === 'Pending Retro')
+      .map(e => e.empid)
+  );
+
+  /** Label of the active pay group, for confirmation prompts and banners. */
+  const selectedPayGroupLabel = computed(() => {
+    const match = uniquePayGroups.value.find(g => String(g.value) === String(selectedPayGroup.value));
+    return match ? match.label : '';
+  });
+
+  // Filter Logic — the roster stays empty until a pay group is chosen; every other
+  // filter narrows the display only, never the run scope.
   const filteredEmployees = computed(() => {
-    let result = employees.value;
+    if (!isPayGroupSelected.value) return [];
+
+    let result = payGroupEmployees.value;
 
     if (debouncedQuery.value) {
       const s = debouncedQuery.value.toLowerCase();
@@ -191,20 +253,22 @@ export function usePayrollProcessing() {
     return { from, to, total };
   });
 
-  // Stats calculations
+  // Stats calculations — always scoped to the selected pay group, so the headline
+  // counts match exactly what a run would dispatch (and read zero before selection).
   const stats = computed(() => {
-    const total = employees.value.length;
-    
+    const scope = payGroupEmployees.value;
+    const total = scope.length;
+
     // Eligible for processing are those with timesheet summary and daily rate
-    const withTimesheet = employees.value.filter(e => e.payroll_status !== 'No Timesheet').length;
-    const processed = employees.value.filter(e => e.payroll_status === 'Processed').length;
-    const pending = employees.value.filter(e => e.payroll_status === 'Pending').length;
-    const closed = employees.value.filter(e => e.payroll_status === 'Closed').length;
+    const withTimesheet = scope.filter(e => e.payroll_status !== 'No Timesheet').length;
+    const processed = scope.filter(e => e.payroll_status === 'Processed').length;
+    const pending = scope.filter(e => e.payroll_status === 'Pending').length;
+    const closed = scope.filter(e => e.payroll_status === 'Closed').length;
 
     // Financial summaries
-    const totalGross = employees.value.reduce((sum, e) => sum + (e.gross_pay || 0), 0);
-    const totalDeductions = employees.value.reduce((sum, e) => sum + (e.total_deductions || 0), 0);
-    const totalNet = employees.value.reduce((sum, e) => sum + (e.net_pay || 0), 0);
+    const totalGross = scope.reduce((sum, e) => sum + (e.gross_pay || 0), 0);
+    const totalDeductions = scope.reduce((sum, e) => sum + (e.total_deductions || 0), 0);
+    const totalNet = scope.reduce((sum, e) => sum + (e.net_pay || 0), 0);
 
     return { 
       total, 
@@ -236,7 +300,8 @@ export function usePayrollProcessing() {
     }
   });
 
-  // Reset filters
+  // Reset filters. The pay group is a run scope, not a filter — clearing it here
+  // would blank the roster, so it is left intact (use the select's own clear button).
   function resetFilters() {
     searchQuery.value = "";
     selectedDepartment.value = "";
@@ -352,6 +417,12 @@ export function usePayrollProcessing() {
     selectedDepartment,
     selectedStatus,
     selectedEmployeeType,
+    selectedPayGroup,
+    uniquePayGroups,
+    payGroupEmployees,
+    payGroupEligibleIds,
+    selectedPayGroupLabel,
+    isPayGroupSelected,
     isProcessingActive,
     processingProgress,
     processingLogs,

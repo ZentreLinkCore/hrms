@@ -13,6 +13,7 @@ use App\Models\PayrollRunDetail;
 use App\Models\SalaryHistory;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
 use App\Support\PayrollPolicy;
+use App\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -31,6 +32,7 @@ class GetPayrollProcessingRosterQuery extends Query
                     'pay_process_status' => 0
                 ],
                 'gates' => ['tk_closed' => false, 'pay_processed' => false],
+                'pay_groups' => HandleGlobal::getFilterPayGroup(),
                 'employees' => [],
                 'count' => 0
             ];
@@ -43,18 +45,43 @@ class GetPayrollProcessingRosterQuery extends Query
         $tk_closed = $payPeriod && (int) $payPeriod->tk_process_status === 1;
         $pay_processed = $payPeriod && (int) $payPeriod->status === 1;
 
+        // Pay group dropdown is sourced from the paygroup master table (all active
+        // groups, flags=1) — independent of who's currently rostered — so every
+        // configured group is selectable even if it has zero employees this cutoff.
+        $payGroups = HandleGlobal::getFilterPayGroup();
+
         // If timekeeping is not closed, hide roster details to protect integrity
         if (!$tk_closed) {
             return [
                 'period' => $cutoff_period,
                 'gates' => ['tk_closed' => false, 'pay_processed' => $pay_processed],
+                'pay_groups' => $payGroups,
                 'employees' => [],
                 'count' => 0
             ];
         }
 
-        // 2. Fetch active employees
+        // Payroll runs are dispatched one pay group at a time. Building the full
+        // roster (timesheets, accountjobs, payroll_run joins, per-employee breakdown)
+        // is expensive across the whole company, so it only runs once a group is
+        // chosen — until then, return metadata + the pay group list only.
+        $idpaygrp = $params['idpaygrp'] ?? null;
+        if ($idpaygrp === null || $idpaygrp === '') {
+            $isSeparateModeOnly = PayrollPolicy::get('retro_pay_mode', 'separate') !== 'merged';
+            return [
+                'period' => $cutoff_period,
+                'gates' => ['tk_closed' => $tk_closed, 'pay_processed' => $pay_processed],
+                'is_separate_mode' => $isSeparateModeOnly,
+                'retro_pay_mode' => $isSeparateModeOnly ? 'separate' : 'merged',
+                'pay_groups' => $payGroups,
+                'employees' => [],
+                'count' => 0
+            ];
+        }
+
+        // 2. Fetch active employees scoped to the requested pay group
         $activeEmployees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+            ->leftJoin('paygroup', 'vw_accounts_details.idpaygrp', '=', 'paygroup.id')
             ->select(
                 'vw_accounts_details.id',
                 'vw_accounts_details.empid',
@@ -62,9 +89,12 @@ class GetPayrollProcessingRosterQuery extends Query
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
                 'vw_accounts_details.status',
-                'employee_status.type as employee_type'
+                'vw_accounts_details.idpaygrp',
+                'employee_status.type as employee_type',
+                'paygroup.group as paygroup'
             )
             ->where('vw_accounts_details.status', 1)
+            ->where('vw_accounts_details.idpaygrp', $idpaygrp)
             ->get();
 
         $employeeIds = $activeEmployees->pluck('id')->toArray();
@@ -332,6 +362,10 @@ class GetPayrollProcessingRosterQuery extends Query
                 'unit'              => $employee->unit ?? 'General',
                 'employee_type'     => $employee->employee_type ?? 'Regular',
                 'status'            => (int) $employee->status,
+
+                // Pay group scope — payroll runs are dispatched per pay group
+                'idpaygrp'          => $employee->idpaygrp ? (int) $employee->idpaygrp : null,
+                'paygroup'          => $employee->paygroup ?: 'Unassigned',
                 
                 // Attendance values
                 'reg_hrs'           => round($reg_hrs, 2),
@@ -400,6 +434,7 @@ class GetPayrollProcessingRosterQuery extends Query
             'gates' => ['tk_closed' => $tk_closed, 'pay_processed' => $pay_processed],
             'is_separate_mode' => $isSeparateMode,
             'retro_pay_mode' => $isSeparateMode ? 'separate' : 'merged',
+            'pay_groups' => $payGroups,
             'employees' => $list,
             'count' => count($list)
         ];

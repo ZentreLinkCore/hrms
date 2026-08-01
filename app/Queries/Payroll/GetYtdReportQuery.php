@@ -54,6 +54,7 @@ class GetYtdReportQuery extends Query
                 'vw_accounts_details.fullname',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
+                'vw_accounts_details.profile',
                 'vw_accounts_details.status',
                 'employee_status.type as employee_type',
                 'paygroup.group as payroll_group',
@@ -82,14 +83,26 @@ class GetYtdReportQuery extends Query
         if (isset($params['department']) && !empty($params['department'])) {
             $employeesQuery->where('vw_accounts_details.unit', $params['department']);
         }
+        if (isset($params['paygroup']) && !empty($params['paygroup'])) {
+            $employeesQuery->where('paygroup.group', $params['paygroup']);
+        }
+        if (isset($params['employee_type']) && !empty($params['employee_type'])) {
+            $employeesQuery->where('employee_status.type', $params['employee_type']);
+        }
 
         $allEmployees = $employeesQuery->get();
         $employeeDbIds = $allEmployees->pluck('id')->toArray();
+
+        $dbPaygroups = DB::table('paygroup')->pluck('group')->filter()->toArray();
+        $runPaygroups = $allEmployees->pluck('payroll_group')->filter()->toArray();
+        $paygroups = array_values(array_unique(array_filter(array_merge($dbPaygroups, $runPaygroups))));
+        sort($paygroups);
 
         if (empty($employeeDbIds)) {
             return [
                 'year' => $year,
                 'years' => $years->toArray(),
+                'paygroups' => $paygroups,
                 'employees' => [],
                 'totals' => self::zeroTotals(),
                 'count' => 0
@@ -283,6 +296,7 @@ class GetYtdReportQuery extends Query
                 'fullname' => $employee->fullname,
                 'position' => $employee->position ?: 'N/A',
                 'unit' => $employee->unit ?: 'General',
+                'profile' => $employee->profile ?? null,
                 'tax_status' => $employee->civil_status ?: 'S/ME',
                 'employee_type' => $employee->employee_type ?: 'Regular',
 
@@ -335,6 +349,7 @@ class GetYtdReportQuery extends Query
         return [
             'year' => (int) $year,
             'years' => $years->toArray(),
+            'paygroups' => $paygroups,
             'employees' => $list,
             'totals' => $totals,
             'count' => count($list)

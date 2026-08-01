@@ -18,6 +18,7 @@ export interface PayrollRegisterRow {
   fullname: string;
   position: string;
   unit: string;
+  paygroup?: string;
   employee_type: string;
 
   salary: number;

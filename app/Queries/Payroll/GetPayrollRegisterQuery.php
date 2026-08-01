@@ -38,6 +38,7 @@ class GetPayrollRegisterQuery extends Query
         $details = PayrollRunDetail::where('payroll_run_detail.idpayrun', $run->id)
             ->join('vw_accounts_details', 'payroll_run_detail.idacct', '=', 'vw_accounts_details.id')
             ->leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+            ->leftJoin('paygroup', 'vw_accounts_details.idpaygrp', '=', 'paygroup.id')
             ->select(
                 'payroll_run_detail.*',
                 'vw_accounts_details.empid',
@@ -46,8 +47,10 @@ class GetPayrollRegisterQuery extends Query
                 'vw_accounts_details.fullname',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
+                'vw_accounts_details.profile',
                 'vw_accounts_details.status as employee_status',
-                'employee_status.type as employee_type'
+                'employee_status.type as employee_type',
+                'paygroup.group as paygroup'
             )
             ->orderBy('vw_accounts_details.fname', 'asc')
             ->orderBy('vw_accounts_details.lname', 'asc')
@@ -180,6 +183,8 @@ class GetPayrollRegisterQuery extends Query
                 'fullname'      => $detail->fullname,
                 'position'      => $detail->position ?? 'N/A',
                 'unit'          => $detail->unit ?? 'General',
+                'paygroup'      => $detail->paygroup ?? 'General',
+                'profile'       => $detail->profile ?? null,
                 'employee_type' => $detail->employee_type ?? 'Regular',
 
                 // Base / rate
@@ -239,22 +244,30 @@ class GetPayrollRegisterQuery extends Query
             array_values(array_filter($allSpecialItemTypes, fn($t) => $t['kind'] === 'deduction'))
         );
 
-        // Filter options (built from the full period set, before pagination)
+        // Filter options (all DB paygroups merged with current run paygroups)
         $departments = array_values(array_unique(array_filter(array_map(fn($r) => $r['unit'], $rows))));
         $employeeTypes = array_values(array_unique(array_filter(array_map(fn($r) => $r['employee_type'], $rows))));
+
+        $dbPaygroups = DB::table('paygroup')->pluck('group')->filter()->toArray();
+        $runPaygroups = array_filter(array_map(fn($r) => $r['paygroup'], $rows));
+        $paygroups = array_values(array_unique(array_filter(array_merge($dbPaygroups, $runPaygroups))));
+
         sort($departments);
         sort($employeeTypes);
+        sort($paygroups);
 
         // Server-side filtering
         $search = strtolower(trim((string) ($params['search'] ?? '')));
         $dept = (string) ($params['department'] ?? '');
         $empType = (string) ($params['employee_type'] ?? '');
+        $payGroupParam = (string) ($params['paygroup'] ?? '');
 
-        $filtered = array_values(array_filter($rows, function ($r) use ($search, $dept, $empType) {
+        $filtered = array_values(array_filter($rows, function ($r) use ($search, $dept, $empType, $payGroupParam) {
             if ($search !== '') {
                 $hit = str_contains(strtolower((string) $r['fullname']), $search)
                     || str_contains(strtolower((string) $r['empid']), $search)
-                    || str_contains(strtolower((string) $r['position']), $search);
+                    || str_contains(strtolower((string) $r['position']), $search)
+                    || str_contains(strtolower((string) $r['paygroup']), $search);
                 if (!$hit) {
                     return false;
                 }
@@ -263,6 +276,9 @@ class GetPayrollRegisterQuery extends Query
                 return false;
             }
             if ($empType !== '' && $r['employee_type'] !== $empType) {
+                return false;
+            }
+            if ($payGroupParam !== '' && $r['paygroup'] !== $payGroupParam) {
                 return false;
             }
             return true;
@@ -309,6 +325,7 @@ class GetPayrollRegisterQuery extends Query
             'special_item_types' => $specialItemTypesList,
             'departments'        => $departments,
             'employee_types'     => $employeeTypes,
+            'paygroups'          => $paygroups,
             'totals'             => $totals,
             'total'              => $total,
             'per_page'           => $perPage,
@@ -357,12 +374,15 @@ class GetPayrollRegisterQuery extends Query
 
     private static function emptyPayload()
     {
+        $allDbPaygroups = DB::table('paygroup')->pluck('group')->filter()->unique()->values()->all();
+        sort($allDbPaygroups);
         return [
             'run' => null,
             'employees' => [],
             'leave_types' => [],
             'departments' => [],
             'employee_types' => [],
+            'paygroups' => $allDbPaygroups,
             'totals' => ['headcount' => 0, 'gross' => 0.00, 'deductions' => 0.00, 'net' => 0.00],
             'total' => 0,
             'per_page' => (int) 20,

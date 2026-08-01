@@ -8,7 +8,9 @@ export interface ThirteenthMonthMonthlyDetail {
 export interface ThirteenthMonthRow {
   empid: string;
   fullname: string;
+  position?: string;
   unit: string;
+  paygroup?: string;
   hire_date: string | null;
   status: string; // Active | Resigned | Terminated
   months: {

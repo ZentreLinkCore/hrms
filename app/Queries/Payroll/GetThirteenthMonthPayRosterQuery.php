@@ -41,6 +41,7 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'vw_accounts_details.fullname',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
+                'vw_accounts_details.profile',
                 'vw_accounts_details.status',
                 'employee_status.type as employee_type'
             )
@@ -179,11 +180,11 @@ class GetThirteenthMonthPayRosterQuery extends Query
             $list[] = [
                 'empid' => $employee->empid,
                 'fullname' => $employee->fullname,
-                'position' => $employee->position ?? 'N/A',
+                'position' => $employee->position ?? 'Staff',
                 'unit' => $employee->unit ?? 'General',
+                'profile' => $employee->profile ?? null,
                 'employee_type' => $employee->employee_type ?? 'Regular',
                 'status' => (int) $employee->status,
-                'profile' => null,
 
                 // 13th month details
                 'hire_date' => $hire_date,

@@ -13,6 +13,7 @@ export interface PayrollSummaryRow {
   fullname: string;
   position: string;
   unit: string;
+  paygroup?: string;
   tax_status: string | null;
   remarks: string | null;
   employee_type: string;

@@ -105,6 +105,7 @@ class GetThirteenthMonthDetailsQuery extends Query
                 'fullname'            => (string) ($emp['fullname'] ?? 'Employee'),
                 'department'          => (string) ($emp['unit'] ?? 'General Operations'),
                 'position'            => (string) ($emp['position'] ?? 'Staff'),
+                'profile'             => $emp['profile'] ?? null,
                 'hire_date'           => $emp['hire_date'] ?? '—',
                 'basic_rate'          => round($basicRate, 2),
                 'pro_rate'            => round($proRate, 2),

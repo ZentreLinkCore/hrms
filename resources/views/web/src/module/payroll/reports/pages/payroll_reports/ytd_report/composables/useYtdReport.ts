@@ -16,21 +16,28 @@ export function useYtdReport() {
   const searchQuery = ref('');
   const debouncedQuery = useDebounce(searchQuery, 300);
   const selectedDepartment = ref('');
+  const selectedPaygroup = ref('');
+  const paygroupsFromApi = ref<string[]>([]);
 
   // Pagination
   const currentPage = ref(1);
   const perPage = ref(10);
 
-  // Fetch from mock api
+  // Fetch report
   async function loadReport() {
     isLoading.value = true;
     try {
       const res = await api.getYtdReport({
         year: selectedYear.value,
-        include_drafts: includeDrafts.value
+        include_drafts: includeDrafts.value,
+        department: selectedDepartment.value,
+        paygroup: selectedPaygroup.value,
       });
       employees.value = res.employees || [];
       years.value = res.years || [2026, 2025, 2024];
+      if ((res as any).paygroups) {
+        paygroupsFromApi.value = (res as any).paygroups || [];
+      }
       if (res.year) {
         selectedYear.value = res.year;
       }
@@ -48,7 +55,7 @@ export function useYtdReport() {
   });
 
   // Watch filters to reset page to 1
-  watch([debouncedQuery, selectedDepartment, perPage], () => {
+  watch([debouncedQuery, selectedDepartment, selectedPaygroup, perPage], () => {
     currentPage.value = 1;
   });
 
@@ -56,9 +63,17 @@ export function useYtdReport() {
     loadReport();
   });
 
-  // Extract unique departments from list of employees
+  // Extract unique departments & paygroups from list of employees + API metadata
   const uniqueDepartments = computed(() => {
     const set = new Set(employees.value.map(emp => emp.unit).filter(Boolean));
+    return Array.from(set).sort();
+  });
+
+  const uniquePaygroups = computed(() => {
+    const set = new Set([
+      ...paygroupsFromApi.value,
+      ...employees.value.map(emp => emp.payroll_group).filter(Boolean)
+    ]);
     return Array.from(set).sort();
   });
 
@@ -79,6 +94,10 @@ export function useYtdReport() {
 
     if (selectedDepartment.value) {
       result = result.filter((emp) => emp.unit === selectedDepartment.value);
+    }
+
+    if (selectedPaygroup.value) {
+      result = result.filter((emp) => emp.payroll_group === selectedPaygroup.value);
     }
 
     return result;
@@ -156,7 +175,7 @@ export function useYtdReport() {
   });
 
   const isFiltered = computed(() => {
-    return !!(searchQuery.value || selectedDepartment.value);
+    return !!(searchQuery.value || selectedDepartment.value || selectedPaygroup.value);
   });
 
   // Client-side pagination
@@ -184,6 +203,7 @@ export function useYtdReport() {
   function resetFilters() {
     searchQuery.value = '';
     selectedDepartment.value = '';
+    selectedPaygroup.value = '';
   }
 
   return {
@@ -194,7 +214,9 @@ export function useYtdReport() {
     isLoading,
     searchQuery,
     selectedDepartment,
+    selectedPaygroup,
     uniqueDepartments,
+    uniquePaygroups,
     filteredEmployees,
     filteredTotals,
     isFiltered,

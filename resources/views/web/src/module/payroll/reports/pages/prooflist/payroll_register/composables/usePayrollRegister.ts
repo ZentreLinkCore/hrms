@@ -13,6 +13,7 @@ export function usePayrollRegister() {
   const specialItemTypes = ref<Array<{ key: string; label: string; kind: string }>>([]);
   const departments = ref<string[]>([]);
   const employeeTypes = ref<string[]>([]);
+  const paygroups = ref<string[]>([]);
   const totals = ref<RegisterTotals>({ headcount: 0, gross: 0, deductions: 0, net: 0 });
   const total = ref<number>(0);                          // filtered row count (server)
   const isLoading = ref<boolean>(false);
@@ -25,6 +26,7 @@ export function usePayrollRegister() {
   const debouncedQuery = useDebounce(searchQuery, 300);
   const selectedDepartment = ref('');
   const selectedEmployeeType = ref('');
+  const selectedPaygroup = ref('');
 
   // Pagination
   const currentPage = ref(1);
@@ -40,6 +42,7 @@ export function usePayrollRegister() {
       search: debouncedQuery.value || '',
       department: selectedDepartment.value || '',
       employee_type: selectedEmployeeType.value || '',
+      paygroup: selectedPaygroup.value || '',
       page: currentPage.value,
       per_page: perPage.value,
       ...extra
@@ -56,6 +59,7 @@ export function usePayrollRegister() {
       specialItemTypes.value = (res as any).special_item_types || [];
       departments.value = (res as any).departments || [];
       employeeTypes.value = (res as any).employee_types || [];
+      paygroups.value = (res as any).paygroups || [];
       totals.value = (res as any).totals || { headcount: 0, gross: 0, deductions: 0, net: 0 };
       total.value = (res as any).total || 0;
       run.value = res.run || { id: 0, cycle: 'regular', status: 'draft' };
@@ -101,7 +105,7 @@ export function usePayrollRegister() {
   onMounted(fetchPeriods);
 
   // Filters / page-size changes reset to page 1 and refetch (server-side).
-  watch([debouncedQuery, selectedDepartment, selectedEmployeeType, perPage], () => {
+  watch([debouncedQuery, selectedDepartment, selectedEmployeeType, selectedPaygroup, perPage], () => {
     if (!hasPeriod()) return;
     currentPage.value = 1;
     fetchRegister();
@@ -125,6 +129,7 @@ export function usePayrollRegister() {
     searchQuery.value = '';
     selectedDepartment.value = '';
     selectedEmployeeType.value = '';
+    selectedPaygroup.value = '';
   }
 
   return {
@@ -133,6 +138,7 @@ export function usePayrollRegister() {
     specialItemTypes,
     departments,
     employeeTypes,
+    paygroups,
     totals,
     total,
     isLoading,
@@ -142,6 +148,7 @@ export function usePayrollRegister() {
     searchQuery,
     selectedDepartment,
     selectedEmployeeType,
+    selectedPaygroup,
     currentPage,
     perPage,
     totalPages,

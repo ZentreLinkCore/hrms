@@ -14,6 +14,10 @@ export interface PayrollProcessingItem {
   employee_type: string;
   status: number;
   profile?: string;
+
+  // Pay group scope (paygroup.id / paygroup.group)
+  idpaygrp: number | null;
+  paygroup: string;
   
   // Hours from timesheet_summary
   reg_hrs: number;
@@ -55,7 +59,7 @@ export interface PayrollProcessingItem {
   
   net_pay: number | null;
   
-  payroll_status: 'No Timesheet' | 'No Rate' | 'Pending' | 'Processed' | 'Closed';
+  payroll_status: 'No Timesheet' | 'No Rate' | 'Pending' | 'Processed' | 'Pending Retro' | 'Closed';
   last_processed: string | null;
   leave_breakdown: LeaveBreakdownRow[];
   breakdown_json?: any | null;

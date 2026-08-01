@@ -20,6 +20,7 @@ export function useThirteenthMonth() {
   const searchQuery = ref('');
   const debouncedQuery = useDebounce(searchQuery, 300);
   const selectedDepartment = ref('');
+  const selectedPaygroup = ref('');
 
   // Client-side pagination
   const currentPage = ref(1);
@@ -29,14 +30,20 @@ export function useThirteenthMonth() {
     [...new Set(allEmployees.value.map((e) => e.unit).filter(Boolean))].sort(),
   );
 
+  const paygroups = computed<string[]>(() =>
+    [...new Set(allEmployees.value.map((e) => e.paygroup).filter(Boolean))].sort() as string[],
+  );
+
   const filteredEmployees = computed<ThirteenthMonthRow[]>(() => {
     const q = debouncedQuery.value.trim().toLowerCase();
     const dept = selectedDepartment.value;
+    const pg = selectedPaygroup.value;
     return allEmployees.value.filter((e) => {
       const matchesSearch =
         !q || e.fullname.toLowerCase().includes(q) || e.empid.toLowerCase().includes(q);
       const matchesDept = !dept || e.unit === dept;
-      return matchesSearch && matchesDept;
+      const matchesPg = !pg || e.paygroup === pg;
+      return matchesSearch && matchesDept && matchesPg;
     });
   });
 
@@ -95,7 +102,7 @@ export function useThirteenthMonth() {
   });
 
   // Client-side filters only reset the page — no re-fetch.
-  watch([debouncedQuery, selectedDepartment, perPage], () => {
+  watch([debouncedQuery, selectedDepartment, selectedPaygroup, perPage], () => {
     currentPage.value = 1;
   });
 
@@ -106,6 +113,7 @@ export function useThirteenthMonth() {
   function resetFilters() {
     searchQuery.value = '';
     selectedDepartment.value = '';
+    selectedPaygroup.value = '';
   }
 
   onMounted(fetchReport);
@@ -116,6 +124,7 @@ export function useThirteenthMonth() {
     allEmployees,
     filteredEmployees,
     departments,
+    paygroups,
     totals,
     total,
     isLoading,
@@ -125,6 +134,7 @@ export function useThirteenthMonth() {
     // filters
     searchQuery,
     selectedDepartment,
+    selectedPaygroup,
     // pagination
     currentPage,
     perPage,

@@ -8,8 +8,9 @@
           <!-- Bulk Checkbox Column -->
           <th class="p-3.5 text-center bg-slate-100 dark:bg-slate-900 w-12">
             <input type="checkbox" v-model="isAllSelected"
-              class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer"
-              :disabled="eligibleEmployees.length === 0" title="Select All Pending Employees" />
+              class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              :disabled="!canProcess || eligibleEmployees.length === 0"
+              :title="canProcess ? 'Select All Pending Employees' : 'Select a pay group first'" />
           </th>
           <th
             class="p-3.5 text-left text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900 min-w-[200px]">
@@ -101,8 +102,9 @@
             <!-- Checkbox Column -->
             <td class="p-3 text-center">
               <input type="checkbox" :value="emp.empid" v-model="localSelectedEmpIds"
-                class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer"
-                :disabled="emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Pending Retro'" />
+                class="rounded border-slate-300 dark:border-slate-750 text-cyan-600 focus:ring-cyan-500/20 w-4 h-4 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                :disabled="!canProcess || (emp.payroll_status !== 'Pending' && emp.payroll_status !== 'Processed' && emp.payroll_status !== 'Pending Retro')"
+                :title="canProcess ? '' : 'Select a pay group first'" />
             </td>
 
             <!-- Employee Profile Details -->
@@ -146,9 +148,18 @@
               </div>
             </td>
 
-            <!-- Department -->
-            <td class="p-3 text-xs font-semibold text-slate-650 dark:text-slate-300">
-              {{ emp.unit }}
+            <!-- Department + Pay Group scope -->
+            <td class="p-3">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-slate-650 dark:text-slate-300 truncate">
+                  {{ emp.unit }}
+                </p>
+                <span v-if="emp.paygroup"
+                  class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md bg-slate-500/10 text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <i class="mdi mdi-account-multiple-outline text-[10px]"></i>
+                  <span class="truncate max-w-[110px]">{{ emp.paygroup }}</span>
+                </span>
+              </div>
             </td>
 
             <!-- Worked Hrs -->
@@ -226,11 +237,14 @@
                 <button
                   v-if="emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro'"
                   type="button" @click="$emit('singleProcess', emp.empid)"
-                  :title="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'Reprocess Payroll' : 'Compute Payroll'"
+                  :title="!canProcess
+                    ? 'Select a pay group first — runs are dispatched one group at a time'
+                    : (emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'Reprocess Payroll' : 'Compute Payroll')"
                   class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  :disabled="emp.payroll_status === 'Closed'">
-                  <i class="mdi text-base"
-                    :class="emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'mdi-refresh' : 'mdi-calculator-variant-outline'"></i>
+                  :disabled="!canProcess || emp.payroll_status === 'Closed'">
+                  <i class="mdi text-base" :class="!canProcess
+                    ? 'mdi-lock-outline'
+                    : (emp.payroll_status === 'Processed' || emp.payroll_status === 'Pending Retro' ? 'mdi-refresh' : 'mdi-calculator-variant-outline')"></i>
                 </button>
                 <button v-else type="button" disabled
                   :title="emp.payroll_status === 'Closed' ? 'Payroll finalized and locked' : 'Cannot process: Check rate or timesheet configuration'"
@@ -446,8 +460,9 @@
                 class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500/20 via-sky-500/10 to-teal-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-inner">
                 <i class="mdi text-2xl" :class="{
                   'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
-                  'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && hasActiveFilters,
-                  'mdi-account-search-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
+                  'mdi-account-multiple-plus-outline text-cyan-600 dark:text-cyan-400': gates?.tk_closed && !payGroupSelected,
+                  'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && payGroupSelected && hasActiveFilters,
+                  'mdi-account-search-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && payGroupSelected && !hasActiveFilters)
                 }"></i>
               </div>
 
@@ -456,6 +471,7 @@
                   class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
                   <i class="mdi mdi-information-outline text-cyan-500 text-sm"></i>
                   <template v-if="gates && !gates.tk_closed">Timekeeping Period Open</template>
+                  <template v-else-if="!payGroupSelected">Select a Pay Group to Begin</template>
                   <template v-else-if="hasActiveFilters">No Matching Payroll Roster Rows</template>
                   <template v-else>No Regular Payroll Records Found</template>
                 </h4>
@@ -463,6 +479,10 @@
                   <template v-if="gates && !gates.tk_closed">
                     Timekeeping for this cutoff period must be locked first before regular payroll calculations can be
                     performed.
+                  </template>
+                  <template v-else-if="!payGroupSelected">
+                    The roster loads once a pay group is chosen. Payroll runs are dispatched one group at a time and
+                    cover every record in the selected group.
                   </template>
                   <template v-else-if="hasActiveFilters">
                     No employees match your active search filters. Try resetting your search filters.
@@ -474,7 +494,8 @@
               </div>
 
               <div class="pt-1 flex justify-center">
-                <button v-if="hasActiveFilters && gates?.tk_closed" type="button" @click="$emit('resetFilters')"
+                <button v-if="payGroupSelected && hasActiveFilters && gates?.tk_closed" type="button"
+                  @click="$emit('resetFilters')"
                   class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
                   <i class="mdi mdi-restore text-sm"></i>
                   <span>Reset Active Filters</span>
@@ -483,6 +504,11 @@
                   class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 text-[11px] font-bold">
                   <i class="mdi mdi-shield-lock-outline"></i>
                   <span>Lock Timekeeping to Enable</span>
+                </div>
+                <div v-else-if="!payGroupSelected"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/60 text-[11px] font-bold">
+                  <i class="mdi mdi-arrow-up-bold-outline"></i>
+                  <span>Choose a Pay Group Above</span>
                 </div>
               </div>
             </div>
@@ -515,6 +541,16 @@ const props = defineProps({
   hasActiveFilters: {
     type: Boolean,
     default: false
+  },
+  // False until a pay group scope is selected — locks every row-level run control
+  canProcess: {
+    type: Boolean,
+    default: true
+  },
+  // The roster only renders once a pay group scope is picked
+  payGroupSelected: {
+    type: Boolean,
+    default: true
   }
 });
 

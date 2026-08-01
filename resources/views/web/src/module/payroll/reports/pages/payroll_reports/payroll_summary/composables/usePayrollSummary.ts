@@ -15,6 +15,7 @@ export function usePayrollSummary() {
   const employees = ref<PayrollSummaryRow[]>([]);   // current page only
   const departments = ref<string[]>([]);
   const employeeTypes = ref<string[]>([]);
+  const paygroups = ref<string[]>([]);
   const totals = ref<PayrollSummaryTotals>({ ...ZERO_TOTALS });
   const total = ref<number>(0);                     // filtered row count (server)
   const isLoading = ref<boolean>(false);
@@ -27,6 +28,7 @@ export function usePayrollSummary() {
   const debouncedQuery = useDebounce(searchQuery, 300);
   const selectedDepartment = ref('');
   const selectedEmployeeType = ref('');
+  const selectedPaygroup = ref('');
 
   // Pagination
   const currentPage = ref(1);
@@ -42,6 +44,7 @@ export function usePayrollSummary() {
       search: debouncedQuery.value || '',
       department: selectedDepartment.value || '',
       employee_type: selectedEmployeeType.value || '',
+      paygroup: selectedPaygroup.value || '',
       page: currentPage.value,
       per_page: perPage.value,
       ...extra
@@ -56,6 +59,7 @@ export function usePayrollSummary() {
       employees.value = res.employees || [];
       departments.value = (res as any).departments || [];
       employeeTypes.value = (res as any).employee_types || [];
+      paygroups.value = (res as any).paygroups || [];
       totals.value = res.totals || { ...ZERO_TOTALS };
       total.value = (res as any).total || 0;
       run.value = res.run || { id: 0, cycle: 'regular', status: 'draft' };
@@ -100,7 +104,7 @@ export function usePayrollSummary() {
 
   onMounted(fetchPeriods);
 
-  watch([debouncedQuery, selectedDepartment, selectedEmployeeType, perPage], () => {
+  watch([debouncedQuery, selectedDepartment, selectedEmployeeType, selectedPaygroup, perPage], () => {
     if (!hasPeriod()) return;
     currentPage.value = 1;
     fetchSummary();
@@ -124,12 +128,14 @@ export function usePayrollSummary() {
     searchQuery.value = '';
     selectedDepartment.value = '';
     selectedEmployeeType.value = '';
+    selectedPaygroup.value = '';
   }
 
   return {
     employees,
     departments,
     employeeTypes,
+    paygroups,
     totals,
     total,
     isLoading,
@@ -139,6 +145,7 @@ export function usePayrollSummary() {
     searchQuery,
     selectedDepartment,
     selectedEmployeeType,
+    selectedPaygroup,
     currentPage,
     perPage,
     totalPages,
