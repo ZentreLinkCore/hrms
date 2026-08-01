@@ -1,63 +1,51 @@
 <template>
-  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 bg-slate-50/70 dark:bg-slate-950/40">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-4 bg-slate-50/70 dark:bg-slate-950/40">
     <!-- Shared header — dynamically updates title and badges based on active tab -->
     <payroll-processing-header :active-tab="activeTab" />
 
-    <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (if separate) -->
-    <div v-if="isSeparateMode"
-      class="grid grid-cols-2 gap-1.5 w-full max-w-md p-1.5 bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 rounded-2xl shadow-sm">
-      <button type="button" @click="activeTab = 'regular'"
-        class="h-10 px-4 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer"
-        :class="activeTab === 'regular'
-          ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
-          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'">
-        <i class="mdi mdi-sync text-base shrink-0"></i>
-        <span class="truncate">Regular Cycle</span>
-      </button>
+    <!-- Cycle & Period Selector Header Bar (only renders if tabs or period options are present) -->
+    <div v-if="isSeparateMode || periodsOptions.length"
+      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- Cycle Selector Tabs: Regular Cycle | Retro Active (if separate) -->
+      <div v-if="isSeparateMode"
+        class="grid grid-cols-2 gap-1.5 w-full max-w-md p-1.5 bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 rounded-2xl shadow-sm">
+        <button type="button" @click="activeTab = 'regular'"
+          class="h-10 px-4 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer"
+          :class="activeTab === 'regular'
+            ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
+            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'">
+          <i class="mdi mdi-sync text-base shrink-0"></i>
+          <span class="truncate">Regular Cycle</span>
+        </button>
 
-      <button type="button" @click="activeTab = 'retro'"
-        class="h-10 px-4 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer"
-        :class="activeTab === 'retro'
-          ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
-          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'">
-        <i class="mdi mdi-history text-base shrink-0"></i>
-        <span class="truncate">Retro Active</span>
-        <span v-if="pendingRetro.employees.length"
-          class="inline-flex items-center justify-center shrink-0 min-w-[18px] h-4 px-1.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
-          {{ pendingRetro.employees.length }}
-        </span>
-      </button>
+        <button type="button" @click="activeTab = 'retro'"
+          class="h-10 px-4 rounded-xl text-xs font-black tracking-wider uppercase flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer"
+          :class="activeTab === 'retro'
+            ? 'bg-linear-to-r from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20'
+            : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'">
+          <i class="mdi mdi-history text-base shrink-0"></i>
+          <span class="truncate">Retro Active</span>
+          <span v-if="pendingRetro.employees.length"
+            class="inline-flex items-center justify-center shrink-0 min-w-[18px] h-4 px-1.5 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
+            {{ pendingRetro.employees.length }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Cutoff Period Selector Dropdown -->
+      <div v-if="periodsOptions.length"
+        class="flex items-center gap-2.5 bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 rounded-2xl p-2 px-3 shadow-sm min-w-[280px]">
+        <i class="mdi mdi-calendar-range text-cyan-600 dark:text-cyan-400 text-lg shrink-0"></i>
+        <div class="grow min-w-0">
+          <label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-0.5">Cutoff Period</label>
+          <c-select v-model="selectedPeriodId" :options="periodsOptions" placeholder="Select Cutoff Period"
+            @update:model-value="onPeriodSelect" />
+        </div>
+      </div>
     </div>
 
     <!-- Regular Cycle tab -->
-    <div v-show="activeTab === 'regular'" class="flex flex-col space-y-6">
-
-      <!-- Mock Simulation Toggle Panel (for Design-First Review) -->
-      <div
-        class="bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200/50 dark:border-cyan-800/50 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="min-w-0">
-          <h5 class="text-xs font-black text-cyan-800 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
-            <i class="mdi mdi-flask-outline"></i>
-            <span>Mock Simulation Console</span>
-          </h5>
-          <p class="text-[10px] text-cyan-600 dark:text-cyan-500 mt-1 leading-relaxed">
-            Toggle gates to preview the warning banners, disabled states, and status changes defined in the spec.
-          </p>
-        </div>
-        <div
-          class="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0 text-xs font-semibold text-slate-700 dark:text-slate-300">
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" v-model="simulateTkOpen"
-              class="w-4 h-4 shrink-0 rounded border-slate-300 dark:border-slate-700 text-cyan-600 focus:ring-cyan-500/20 cursor-pointer" />
-            <span>Simulate Timekeeping Open (Open banner)</span>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" v-model="simulatePayClosed"
-              class="w-4 h-4 shrink-0 rounded border-slate-300 dark:border-slate-700 text-cyan-600 focus:ring-cyan-500/20 cursor-pointer" />
-            <span>Simulate Payroll Closed (Finalized read-only)</span>
-          </label>
-        </div>
-      </div>
+    <div v-show="activeTab === 'regular'" class="flex flex-col space-y-4">
 
       <!-- Statistics Panel Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -450,17 +438,6 @@ watch([isSeparateMode, isSpecialSeparateMode], () => {
   }
 });
 
-// Simulation settings toggles for design review
-const simulateTkOpen = ref(false);
-const simulatePayClosed = ref(false);
-
-watch([simulateTkOpen, simulatePayClosed], () => {
-  fetchRoster({
-    tk_open: simulateTkOpen.value,
-    pay_closed: simulatePayClosed.value
-  });
-});
-
 // Rows-per-page options for the footer c-select
 const perPageOptions = [10, 20, 50, 100];
 
@@ -486,6 +463,12 @@ const periodsOptions = computed(() =>
   }))
 );
 
+watch(() => period.value.id, (newId) => {
+  if (newId && selectedPeriodId.value !== newId) {
+    selectedPeriodId.value = newId;
+  }
+}, { immediate: true });
+
 // Load roster when a period is picked from the dropdown
 const onPeriodSelect = async (val) => {
   const periodId = val && typeof val === 'object' ? val.value : val;
@@ -497,9 +480,7 @@ const onPeriodSelect = async (val) => {
   await fetchRoster({
     idperiod: selected.id,
     from: selected.period_start,
-    to: selected.period_end,
-    tk_open: simulateTkOpen.value,
-    pay_closed: simulatePayClosed.value
+    to: selected.period_end
   });
 };
 

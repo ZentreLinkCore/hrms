@@ -454,38 +454,39 @@
 
         <!-- Empty State Row (Table Header remains visible) -->
         <tr v-if="employees.length === 0">
-          <td colspan="12" class="p-12 text-center">
-            <div class="max-w-md mx-auto space-y-3.5">
-              <div
-                class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-cyan-500/20 via-sky-500/10 to-teal-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-inner">
-                <i class="mdi text-2xl" :class="{
-                  'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
-                  'mdi-account-multiple-plus-outline text-cyan-600 dark:text-cyan-400': gates?.tk_closed && !payGroupSelected,
-                  'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && payGroupSelected && hasActiveFilters,
-                  'mdi-account-search-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && payGroupSelected && !hasActiveFilters)
-                }"></i>
+          <td colspan="12" class="p-16 text-center">
+            <div class="max-w-md mx-auto space-y-4">
+              <!-- Animated Glowing Icon Container -->
+              <div class="relative mx-auto w-16 h-16 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-2xl bg-cyan-500/15 dark:bg-cyan-400/20 blur-lg animate-pulse"></div>
+                <div
+                  class="relative w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 shadow-md flex items-center justify-center">
+                  <i class="mdi text-3xl transition-transform duration-300 transform hover:scale-110" :class="{
+                    'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
+                    'mdi-account-group-outline text-cyan-600 dark:text-cyan-400': gates?.tk_closed && !payGroupSelected,
+                    'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && payGroupSelected && hasActiveFilters,
+                    'mdi-account-search-outline text-slate-400 dark:text-slate-500': !gates || (gates.tk_closed && payGroupSelected && !hasActiveFilters)
+                  }"></i>
+                </div>
               </div>
 
+              <!-- Message Copy -->
               <div class="space-y-1.5">
-                <h4
-                  class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
-                  <i class="mdi mdi-information-outline text-cyan-500 text-sm"></i>
+                <h4 class="text-sm font-black tracking-wide text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
                   <template v-if="gates && !gates.tk_closed">Timekeeping Period Open</template>
                   <template v-else-if="!payGroupSelected">Select a Pay Group to Begin</template>
-                  <template v-else-if="hasActiveFilters">No Matching Payroll Roster Rows</template>
+                  <template v-else-if="hasActiveFilters">No Matching Employees Found</template>
                   <template v-else>No Regular Payroll Records Found</template>
                 </h4>
                 <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
                   <template v-if="gates && !gates.tk_closed">
-                    Timekeeping for this cutoff period must be locked first before regular payroll calculations can be
-                    performed.
+                    Timekeeping for this cutoff period must be locked first before regular payroll calculations can be performed.
                   </template>
                   <template v-else-if="!payGroupSelected">
-                    The roster loads once a pay group is chosen. Payroll runs are dispatched one group at a time and
-                    cover every record in the selected group.
+                    The roster loads once a pay group is chosen. Payroll runs are dispatched one group at a time and cover every record in the selected group.
                   </template>
                   <template v-else-if="hasActiveFilters">
-                    No employees match your active search filters. Try resetting your search filters.
+                    No employees match your active search or filter options. Try resetting your search filters.
                   </template>
                   <template v-else>
                     No active employees found for the selected pay period cutoff.
@@ -493,22 +494,25 @@
                 </p>
               </div>
 
+              <!-- Actions & Hints -->
               <div class="pt-1 flex justify-center">
                 <button v-if="payGroupSelected && hasActiveFilters && gates?.tk_closed" type="button"
                   @click="$emit('resetFilters')"
-                  class="px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
-                  <i class="mdi mdi-restore text-sm"></i>
+                  class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 active:bg-cyan-800 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-cyan-600/20 flex items-center gap-2 cursor-pointer">
+                  <i class="mdi mdi-restore text-base"></i>
                   <span>Reset Active Filters</span>
                 </button>
+
                 <div v-else-if="gates && !gates.tk_closed"
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 text-[11px] font-bold">
-                  <i class="mdi mdi-shield-lock-outline"></i>
+                  class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60 text-xs font-bold">
+                  <i class="mdi mdi-shield-lock-outline text-base"></i>
                   <span>Lock Timekeeping to Enable</span>
                 </div>
+
                 <div v-else-if="!payGroupSelected"
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-400 border border-cyan-200/60 dark:border-cyan-800/60 text-[11px] font-bold">
-                  <i class="mdi mdi-arrow-up-bold-outline"></i>
-                  <span>Choose a Pay Group Above</span>
+                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 text-xs font-bold animate-pulse">
+                  <i class="mdi mdi-arrow-up-bold text-cyan-600 dark:text-cyan-400 text-base animate-bounce"></i>
+                  <span>Select a Pay Group from the filter bar above</span>
                 </div>
               </div>
             </div>
