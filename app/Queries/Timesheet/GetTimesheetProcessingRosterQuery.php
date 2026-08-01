@@ -27,14 +27,17 @@ class GetTimesheetProcessingRosterQuery extends Query
 
         // Fetch active employees
         $activeEmployees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+            ->leftJoin('paygroup', 'vw_accounts_details.idpaygrp', '=', 'paygroup.id')
             ->select(
                 'vw_accounts_details.id',
                 'vw_accounts_details.empid',
                 'vw_accounts_details.fullname',
+                'vw_accounts_details.profile',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
                 'vw_accounts_details.status',
-                'employee_status.type as employee_type'
+                'employee_status.type as employee_type',
+                'paygroup.group as paygroup'
             )
             ->where('vw_accounts_details.status', 1)
             ->get();
@@ -133,6 +136,7 @@ class GetTimesheetProcessingRosterQuery extends Query
                 'position'          => $employee->position ?? 'N/A',
                 'unit'              => $employee->unit ?? 'General',
                 'employee_type'     => $employee->employee_type ?? 'Regular',
+                'paygroup'          => $employee->paygroup ?? 'General',
                 'status'            => (int) $employee->status,
                 'reg_hrs'           => round($reg_hrs, 2),
                 'worked_hrs'        => round($worked_hrs, 2),
@@ -146,7 +150,7 @@ class GetTimesheetProcessingRosterQuery extends Query
                 'has_carryover_leaves' => collect($leaveBreakdown)->contains('is_carryover', 1),
                 'processing_status' => $processing_status,
                 'last_processed'    => $last_processed,
-                'profile'           => ''
+                'profile'           => $employee->profile ?? ''
             ];
 
             foreach ([
