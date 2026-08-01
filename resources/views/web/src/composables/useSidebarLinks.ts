@@ -335,6 +335,7 @@ export function useSidebarLinks() {
             { name: "Payroll Reports", icon: "fas fa-file-alt", route: "/payroll/payroll-reports" },
             { name: "Prooflist", icon: "fas fa-list-alt", route: "/payroll/prooflist" },
             { name: "Transaction Logs", icon: "fas fa-exchange-alt", route: "/payroll/transaction-logs" },
+            { name: "Journal Voucher", icon: "fas fa-book", route: "/payroll/journal-voucher" },
           ]
         },
         {

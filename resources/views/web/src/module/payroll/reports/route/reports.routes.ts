@@ -161,4 +161,10 @@ export default [
     component: () => import('@/src/module/payroll/reports/pages/transaction_logs/TransactionLogs.vue'),
     meta: { title: 'Transaction Logs' }
   },
+  {
+    path: 'payroll/journal-voucher',
+    name: 'payroll_journal_voucher',
+    component: () => import('@/src/module/payroll/reports/pages/journal_voucher/JournalVoucher.vue'),
+    meta: { title: 'Journal Voucher & SAP Exporter' }
+  },
 ];

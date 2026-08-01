@@ -23,3 +23,5 @@ export { useLeaveAdjustmentReport } from './composables/useLeaveAdjustmentReport
 export { useLeaveAdjustmentApi } from './api/leave_adjustment.api';
 export { useControlTotalSchedule } from './pages/prooflist/control_total_schedule/composables/useControlTotalSchedule';
 export { useControlTotalScheduleApi } from './pages/prooflist/control_total_schedule/api/control_total_schedule.api';
+export { useJournalVoucher } from './pages/journal_voucher/composables/useJournalVoucher';
+export { useJournalVoucherApi } from './pages/journal_voucher/api/journal_voucher.api';

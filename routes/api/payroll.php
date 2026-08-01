@@ -19,6 +19,7 @@ use App\Http\Controllers\payroll\SssContributionController;
 use App\Http\Controllers\payroll\PhilhealthContributionController;
 use App\Http\Controllers\payroll\PagibigContributionController;
 use App\Http\Controllers\Payroll\BirTaxController;
+use App\Http\Controllers\payroll\JournalVoucherController;
 use App\Http\Controllers\hr\CompanyProfileController;
 
 /*
@@ -211,3 +212,13 @@ Route::apiResource('bir-periodic-tax-table', BirTaxController::class);
 // ─── Employer Details (Master Registration Setup) ────────────────────────
 Route::get('/employer-details',  [CompanyProfileController::class, 'employerDetails']);
 Route::post('/employer-details', [CompanyProfileController::class, 'updateCompanyProfile']);
+
+// ─── Journal Voucher (JV) & SAP Exporter ─────────────────────────────────
+Route::get('/journalVoucher',                   [JournalVoucherController::class, 'index']);
+Route::get('/journalVoucher/pay-periods',       [JournalVoucherController::class, 'getPayPeriods']);
+Route::get('/journalVoucher/eligible-runs',     [JournalVoucherController::class, 'getEligiblePayRuns']);
+Route::post('/journalVoucher/generate',         [JournalVoucherController::class, 'generate']);
+Route::get('/journalVoucher/{id}',              [JournalVoucherController::class, 'show'])->whereNumber('id');
+Route::get('/journalVoucher/{id}/export-excel', [JournalVoucherController::class, 'exportExcel'])->whereNumber('id');
+Route::get('/journalVoucher/{id}/export-sap',   [JournalVoucherController::class, 'exportSap'])->whereNumber('id');
+
