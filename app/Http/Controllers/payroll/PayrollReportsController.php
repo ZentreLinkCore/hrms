@@ -32,6 +32,9 @@ use App\Queries\Payroll\GetLoanDetailsQuery;
 use App\Queries\Payroll\GetTransactionDetailsQuery;
 use App\Queries\Payroll\GetOvertimeDetailsQuery;
 use App\Queries\Payroll\GetThirteenthMonthDetailsQuery;
+use App\Queries\Payroll\GetControlTotalSchedulePeriodsQuery;
+use App\Queries\Payroll\GetControlTotalScheduleQuery;
+use App\Queries\Payroll\GetControlTotalScheduleEmployeesQuery;
 use Illuminate\Http\Request;
 use Exception;
 
@@ -492,6 +495,56 @@ class PayrollReportsController extends Controller
     {
         try {
             $data = \App\Queries\Payroll\GetLeaveAdjustmentReportQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    // ─── Prooflist: Control Total Schedule ───────────────────────────────────
+
+    /**
+     * Available payroll periods for the Control Total Schedule filter dropdown.
+     *
+     * GET /api/payroll/payroll-reports/prooflist/control-total-schedule/periods
+     * Params: limit (default 24)
+     */
+    public function controlTotalSchedulePeriods(Request $request)
+    {
+        try {
+            $data = GetControlTotalSchedulePeriodsQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Control Total Schedule — per-department payroll aggregates.
+     *
+     * GET /api/payroll/payroll-reports/prooflist/control-total-schedule
+     * Params: idperiod, from, to, cycle, department, search
+     */
+    public function controlTotalSchedule(Request $request)
+    {
+        try {
+            $data = GetControlTotalScheduleQuery::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Per-employee payroll line items for a department in the Control Total Schedule.
+     *
+     * GET /api/payroll/payroll-reports/prooflist/control-total-schedule/{departmentId}/employees
+     * Params: idperiod, from, to, cycle, search
+     */
+    public function controlTotalScheduleEmployees(Request $request, $departmentId)
+    {
+        try {
+            $data = GetControlTotalScheduleEmployeesQuery::execute((int) $departmentId, $request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

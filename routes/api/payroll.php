@@ -185,6 +185,11 @@ Route::get('/payroll-reports/timekeeping/overtime-adjustment', [PayrollReportsCo
 Route::get('/payroll-reports/timekeeping/official-business-trip', [PayrollReportsController::class, 'officialBusinessTripReport']);
 Route::get('/payroll-reports/timekeeping/leave-adjustment',       [PayrollReportsController::class, 'leaveAdjustmentReport']);
 
+// ─── Prooflist: Control Total Schedule ───────────────────────────────────────
+Route::get('/payroll-reports/prooflist/control-total-schedule/periods',                          [PayrollReportsController::class, 'controlTotalSchedulePeriods']);
+Route::get('/payroll-reports/prooflist/control-total-schedule',                                  [PayrollReportsController::class, 'controlTotalSchedule']);
+Route::get('/payroll-reports/prooflist/control-total-schedule/{departmentId}/employees',         [PayrollReportsController::class, 'controlTotalScheduleEmployees'])->whereNumber('departmentId');
+
 // ─── Government Routines: SSS Contribution Table ─────────────────────────
 Route::get('/sss-contribution-table/lookup', [SssContributionController::class, 'lookup']);
 Route::apiResource('sss-contribution-table', SssContributionController::class);

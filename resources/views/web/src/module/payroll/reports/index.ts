@@ -21,4 +21,5 @@ export { useOfficialBusinessTripReport } from './composables/useOfficialBusiness
 export { useOfficialBusinessTripApi } from './api/official_business_trip.api';
 export { useLeaveAdjustmentReport } from './composables/useLeaveAdjustmentReport';
 export { useLeaveAdjustmentApi } from './api/leave_adjustment.api';
-
+export { useControlTotalSchedule } from './pages/prooflist/control_total_schedule/composables/useControlTotalSchedule';
+export { useControlTotalScheduleApi } from './pages/prooflist/control_total_schedule/api/control_total_schedule.api';
