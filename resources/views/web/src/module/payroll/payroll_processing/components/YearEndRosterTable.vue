@@ -188,7 +188,7 @@
                 <i class="mdi text-2xl" :class="{
                   'mdi-lock-alert-outline text-rose-500 dark:text-rose-400': gates && !gates.tk_closed,
                   'mdi-filter-off-outline text-amber-500 dark:text-amber-400': gates && gates.tk_closed && hasActiveFilters,
-                  'mdi-calculator-off-outline text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
+                  'mdi-calculator-off text-cyan-600 dark:text-cyan-400': !gates || (gates.tk_closed && !hasActiveFilters)
                 }"></i>
               </div>
 

@@ -213,8 +213,8 @@
           v-else
           title="No 13th Month Records Found"
           :description="`No calculated 13th-month pay records matched your search parameters for ${selectedYear}. Try clearing your filters or select a different processing year.`"
-          icon="mdi mdi-calculator-off-outline"
-          sub-icon="mdi mdi-text-box-search-outline"
+          icon="mdi mdi-calculator-variant-outline"
+          sub-icon="mdi mdi-magnify"
           :show-action="hasActiveFilters"
           action-text="Clear Active Filters"
           action-icon="mdi mdi-restore"

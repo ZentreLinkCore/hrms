@@ -84,7 +84,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 bg-white dark:bg-slate-800">
-                <tr v-for="sch in loan.schedule" :key="sch.installment_no" class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30">
+                <tr v-for="sch in formattedSchedule" :key="sch.installment_no" class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30">
                   <td class="p-3 text-center font-mono font-bold text-slate-500">{{ sch.installment_no }}</td>
                   <td class="p-3 font-mono text-slate-700 dark:text-slate-300">{{ sch.due_date }}</td>
                   <td class="p-3 font-medium text-slate-600 dark:text-slate-300">{{ sch.period_label }}</td>
@@ -121,12 +121,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import Modal from '@/src/components/Modal.vue';
 import StatusBadge from '@/src/components/StatusBadge.vue';
 import type { LoanItem } from '../types/types.loan_details';
 import { formatCurrency } from '@/src/utils/currency';
 
-defineProps<{
+const props = defineProps<{
   show: boolean;
   loan: LoanItem | null;
 }>();
@@ -134,4 +135,26 @@ defineProps<{
 defineEmits<{
   (e: 'close'): void;
 }>();
+
+const formattedSchedule = computed(() => {
+  if (!props.loan || !props.loan.schedule) return [];
+  let runningBal = props.loan.principal_amount || 0;
+  return props.loan.schedule.map((sch) => {
+    let balAfter = sch.balance_after;
+    if (
+      balAfter === undefined ||
+      balAfter === null ||
+      (balAfter === 0 && runningBal > 0 && sch.amount_due > 0 && sch.amount_due < runningBal)
+    ) {
+      runningBal -= sch.amount_due || 0;
+      balAfter = Math.max(0, Math.round(runningBal * 100) / 100);
+    } else {
+      runningBal = balAfter;
+    }
+    return {
+      ...sch,
+      balance_after: balAfter
+    };
+  });
+});
 </script>

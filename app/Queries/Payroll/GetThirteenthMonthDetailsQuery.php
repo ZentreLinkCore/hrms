@@ -47,7 +47,13 @@ class GetThirteenthMonthDetailsQuery extends Query
 
         $rawEmployees = collect($rosterData['employees'] ?? []);
 
-        // 2. Filter records
+        // 2. Filter records to only show processed 13th Month Pay data
+        $rawEmployees = $rawEmployees->filter(function ($emp) {
+            return !empty($emp['last_processed'])
+                || strtolower((string) ($emp['payroll_status'] ?? '')) === 'processed'
+                || $emp['gross_amount'] !== null;
+        });
+
         if (!empty($search)) {
             $rawEmployees = $rawEmployees->filter(function ($emp) use ($search) {
                 return str_contains(strtolower((string) ($emp['fullname'] ?? '')), $search)

@@ -108,7 +108,8 @@ class GetLoanDetailsQuery extends Query
         $schedulesByLoan = collect();
 
         try {
-            $schedulesByLoan = PayrollLoanSchedule::whereIn('idloan', $loanIds)
+            $schedulesByLoan = PayrollLoanSchedule::with('payPeriod')
+                ->whereIn('idloan', $loanIds)
                 ->get()
                 ->groupBy('idloan');
         } catch (\Throwable $e) {
@@ -120,15 +121,20 @@ class GetLoanDetailsQuery extends Query
             $totalPaid = $loanSchedules->where('paid', 1)->sum('due_amount');
             $currentDeduction = (float) ($row->amort_amount ?? 0);
 
-            $scheduleList = $loanSchedules->map(function ($sch, $idx) {
+            $runningBal = (float) ($row->principal ?? 0);
+            $sortedSchedules = $loanSchedules->sortBy('seq')->values();
+            $scheduleList = $sortedSchedules->map(function ($sch, $idx) use (&$runningBal) {
+                $dueAmt = (float) ($sch->due_amount ?? 0);
+                $runningBal -= $dueAmt;
+
                 return [
                     'installment_no' => (int) ($sch->seq ?? ($idx + 1)),
                     'due_date'       => $sch->due_date ?? '2026-01-30',
-                    'period_label'   => $sch->payPeriod ? "{$sch->payPeriod->period_start} to {$sch->payPeriod->period_end}" : "Inst #{$sch->seq}",
-                    'amount_due'     => (float) ($sch->due_amount ?? 0),
-                    'amount_paid'    => $sch->paid === 1 ? (float) ($sch->due_amount ?? 0) : 0.00,
-                    'balance_after'  => (float) ($sch->balance_after ?? 0),
-                    'status'         => $sch->paid === 1 ? 'Paid' : 'Pending',
+                    'period_label'   => $sch->payPeriod ? "{$sch->payPeriod->period_start} to {$sch->payPeriod->period_end}" : "Inst #" . ($sch->seq ?? ($idx + 1)),
+                    'amount_due'     => $dueAmt,
+                    'amount_paid'    => (int) $sch->paid === 1 ? $dueAmt : 0.00,
+                    'balance_after'  => max(0, round($runningBal, 2)),
+                    'status'         => (int) $sch->paid === 1 ? 'Paid' : 'Pending',
                 ];
             })->values()->toArray();
 
