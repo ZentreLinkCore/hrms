@@ -9,8 +9,22 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
     server: {
         port: 3000,
+        // Bind to all interfaces so the port is reachable from outside the
+        // container. This alone is not enough: laravel-vite-plugin writes the
+        // bind address into public/hot, so the browser was being handed
+        // "http://0.0.0.0:3000" -- a bind-any address, not something it can
+        // fetch from. hmr.host below overrides what gets advertised.
         host: process.env.VITE_HOST || 'localhost',
+        hmr: {
+            host: process.env.VITE_HMR_HOST || 'localhost',
+        },
         watch: {
+            // Windows bind mounts deliver no inotify events into the container,
+            // so HMR never fires without polling. docker-compose.yml sets
+            // CHOKIDAR_USEPOLLING on the node service; outside Docker this
+            // stays off so we don't burn CPU for nothing.
+            usePolling: process.env.CHOKIDAR_USEPOLLING === 'true',
+            interval: 300,
             ignored: ['**/storage/framework/views/**'],
         },
     },
