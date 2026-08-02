@@ -1,123 +1,115 @@
 <template>
   <div class="flex flex-col bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden h-full min-h-[500px]">
     
-    <!-- ── Header and Totals ── -->
-    <div class="p-5 border-b border-slate-200/70 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/20 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-          <i class="mdi mdi-account-group text-lg"></i>
-        </div>
-        <div>
-          <h5 class="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-            Processed Roster
-          </h5>
-          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            {{ totalCount }} employee{{ totalCount === 1 ? '' : 's' }} in this period
-          </p>
-        </div>
+    <!-- ── Sub-Header Banner ── -->
+    <div class="p-4 border-b border-slate-200/70 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <h5 class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+          Processed Roster
+        </h5>
+        <span class="bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60 px-2.5 py-0.5 rounded-full text-[11px] font-black font-mono">
+          {{ totalCount }} record(s)
+        </span>
       </div>
 
       <!-- Period Status Indicator -->
       <span
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wide border"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border"
         :class="periodStatus === 1
           ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
           : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
       >
         <span class="w-1.5 h-1.5 rounded-full" :class="periodStatus === 1 ? 'bg-emerald-500' : 'bg-amber-500'"></span>
-        {{ periodStatus === 1 ? 'Final' : 'Draft' }}
+        {{ periodStatus === 1 ? 'Finalized' : 'Draft Period' }}
       </span>
-    </div>
-
-    <!-- ── Filter Controls ── -->
-    <div class="px-5 py-3 border-b border-slate-200/70 dark:border-slate-700/60 flex flex-col sm:flex-row items-center gap-3">
-      <!-- Search Input -->
-      <div class="relative w-full sm:w-72">
-        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-        <input
-          :value="searchQuery"
-          @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
-          type="text"
-          placeholder="Search name, ID, position..."
-          class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all shadow-sm"
-        />
-      </div>
-
-      <!-- Department Filter -->
-      <div class="w-full sm:w-56 shrink-0">
-        <c-select
-          :value="selectedDepartment"
-          @input="$emit('update:selectedDepartment', $event)"
-          :options="departmentOptions"
-          placeholder="All Departments"
-          clearable
-        />
-      </div>
     </div>
 
     <!-- ── Roster List Table ── -->
     <div class="grow relative flex flex-col min-h-0 overflow-y-auto">
       <!-- Loading skeleton -->
       <div v-if="isLoading" class="absolute inset-0 bg-white/60 dark:bg-slate-900/60 z-10 flex flex-col items-center justify-center p-6">
-        <TableSkeleton :rows="5" :cols="3" />
+        <TableSkeleton :rows="5" :cols="4" />
       </div>
 
       <!-- Empty State -->
       <div v-if="!isLoading && employees.length === 0" class="grow flex items-center justify-center py-16">
         <EmptyState
-          title="No Processed Payroll"
-          description="We couldn't find any processed employees matching your filters for this period."
-          icon-class="mdi-file-document-outline"
+          title="No Processed Payslips Found"
+          description="We couldn't find any processed employee payslips matching your search or filter parameters."
+          icon="mdi mdi-file-document-outline"
         />
       </div>
 
-      <!-- Main table -->
+      <!-- Main Table -->
       <table v-if="employees.length > 0" class="min-w-full text-xs text-left">
         <thead class="sticky top-0 z-[1]">
-          <tr class="bg-slate-100 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 font-black uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
-            <th class="px-4 py-3 text-[10px]">Employee</th>
-            <th class="px-4 py-3 text-[10px]">Department</th>
-            <th class="px-4 py-3 text-[10px] text-right">Net Pay</th>
-            <th class="px-4 py-3 text-[10px] text-center">Status</th>
-            <th class="px-2 py-3 w-8"></th>
+          <tr class="bg-slate-100 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 font-black uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+            <th class="px-4 py-3">Employee</th>
+            <th class="px-4 py-3">Pay Group</th>
+            <th class="px-4 py-3">Position & Department</th>
+            <th class="px-4 py-3 text-right">Gross Earnings</th>
+            <th class="px-4 py-3 text-right">Total Deductions</th>
+            <th class="px-4 py-3 text-right">Net Pay</th>
+            <th class="px-4 py-3 text-center">Release Status</th>
+            <th class="px-4 py-3 text-center">Action</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-200/70 dark:divide-slate-700/40">
+        <tbody class="divide-y divide-slate-200/70 dark:divide-slate-700/40 bg-white dark:bg-slate-800">
           <tr
             v-for="emp in employees"
             :key="emp.empid"
-            @click="$emit('select', emp)"
-            class="group hover:bg-cyan-50/50 dark:hover:bg-cyan-500/5 cursor-pointer transition-colors"
+            class="group hover:bg-cyan-50/50 dark:hover:bg-cyan-500/5 transition-colors"
           >
-            <!-- Employee Identity -->
-            <td class="px-4 py-3.5">
-              <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 flex items-center justify-center font-black text-[11px] shrink-0">
-                  {{ emp.fullname ? emp.fullname.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : 'EE' }}
+            <!-- Employee Identity with useInitialProfile avatar -->
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-teal-600 dark:from-cyan-600 dark:to-teal-700 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
+                  <img v-if="hasCustomProfile(emp.profile)" class="w-full h-full object-cover" :src="getProfileImage(emp.profile)" alt="" />
+                  <span v-else class="tracking-tight">
+                    {{ getInitials(emp.fullname) }}
+                  </span>
                 </div>
                 <div class="min-w-0">
-                  <p class="font-bold text-slate-900 dark:text-white truncate">{{ emp.fullname }}</p>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{{ emp.empid }}</p>
+                  <p class="font-black text-slate-900 dark:text-white truncate leading-tight">{{ emp.fullname }}</p>
+                  <p class="text-[10px] text-cyan-600 dark:text-cyan-400 font-mono font-bold mt-0.5">{{ emp.empid }}</p>
                 </div>
               </div>
             </td>
 
-            <!-- Unit / Dept -->
-            <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 font-medium">
-              {{ emp.unit }}
+            <!-- Pay Group -->
+            <td class="px-4 py-3">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
+                {{ emp.pay_group || 'General' }}
+              </span>
+            </td>
+
+            <!-- Position & Department -->
+            <td class="px-4 py-3">
+              <p class="font-bold text-slate-800 dark:text-slate-200 truncate">{{ emp.position || 'Staff' }}</p>
+              <p class="text-[10px] text-slate-400 font-medium truncate">{{ emp.unit || 'General' }}</p>
+            </td>
+
+            <!-- Gross Earnings -->
+            <td class="px-4 py-3 text-right font-mono font-bold text-slate-750 dark:text-slate-200">
+              {{ formatCurrency(emp.gross_pay || 0) }}
+            </td>
+
+            <!-- Total Deductions -->
+            <td class="px-4 py-3 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
+              - {{ formatCurrency(emp.total_deductions || 0) }}
             </td>
 
             <!-- Net Pay amount -->
-            <td class="px-4 py-3.5 text-right">
-              <span class="text-sm font-black text-slate-900 dark:text-white tabular-nums">
+            <td class="px-4 py-3 text-right">
+              <span class="text-xs font-mono font-black text-cyan-700 dark:text-cyan-300">
                 {{ formatCurrency(emp.net_pay) }}
               </span>
             </td>
 
             <!-- Released Status -->
-            <td class="px-4 py-3.5 text-center">
+            <td class="px-4 py-3 text-center">
               <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border"
                 :class="emp.released
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
                   : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'"
@@ -127,9 +119,17 @@
               </span>
             </td>
 
-            <!-- View affordance -->
-            <td class="px-2 py-3.5 text-right">
-              <i class="mdi mdi-chevron-right text-base text-slate-300 dark:text-slate-600 group-hover:text-cyan-500 transition-colors"></i>
+            <!-- Action Column -->
+            <td class="px-4 py-3 text-center">
+              <button
+                type="button"
+                @click="$emit('select', emp)"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 text-xs font-bold transition-colors cursor-pointer"
+                title="View Payslip Statement"
+              >
+                <i class="mdi mdi-eye-outline text-sm"></i>
+                <span>View Statement</span>
+              </button>
             </td>
           </tr>
         </tbody>
@@ -139,22 +139,25 @@
     <!-- ── Pagination Footer ── -->
     <div v-if="employees.length > 0" class="p-4 border-t border-slate-200/70 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/20 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
       <!-- Rows select drop -->
-      <div class="flex items-center gap-2 text-[10px] shrink-0 sm:order-1 order-2">
-        <span class="font-semibold text-slate-500 dark:text-slate-400">Rows:</span>
+      <div class="flex items-center gap-2 text-xs shrink-0 sm:order-1 order-2">
+        <span class="font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
         <select
           :value="perPage"
           @change="$emit('update:perPage', Number(($event.target as HTMLSelectElement).value))"
-          class="px-2 py-0.5 border border-slate-200 dark:border-slate-700 rounded bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer"
+          class="px-2.5 py-1 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-cyan-500 transition-colors shadow-sm cursor-pointer font-bold"
         >
           <option :value="5">5</option>
           <option :value="10">10</option>
           <option :value="20">20</option>
           <option :value="50">50</option>
         </select>
+        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider ml-2">
+          Showing {{ paginationData.from }} to {{ paginationData.to }} of {{ paginationData.total }} entries
+        </span>
       </div>
 
       <!-- Dynamic standard Pagination component -->
-      <div class="flex-1 w-full sm:order-2 order-1">
+      <div class="sm:order-2 order-1">
         <Pagination
           :data="paginationData"
           :current-page="currentPage"
@@ -174,6 +177,10 @@ import { formatCurrency } from '@/src/utils/currency';
 import type { RosterEmployee } from '../types/types.payslip';
 import TableSkeleton from '@/src/components/TableSkeleton.vue';
 import EmptyState from '@/src/components/EmptyState.vue';
+import Pagination from '@/src/components/Pagination.vue';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 defineProps({
   employees: {
@@ -182,18 +189,6 @@ defineProps({
   },
   totalCount: {
     type: Number,
-    required: true
-  },
-  searchQuery: {
-    type: String,
-    required: true
-  },
-  selectedDepartment: {
-    type: String,
-    required: true
-  },
-  departmentOptions: {
-    type: Array as PropType<Array<{ value: string; label: string }>>,
     required: true
   },
   isLoading: {
@@ -223,8 +218,6 @@ defineProps({
 });
 
 defineEmits([
-  'update:searchQuery',
-  'update:selectedDepartment',
   'update:perPage',
   'page-changed',
   'select'

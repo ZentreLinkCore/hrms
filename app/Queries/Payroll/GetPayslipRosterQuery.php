@@ -7,6 +7,7 @@ use App\Models\PayrollRunDetail;
 use App\Models\PayrollRun;
 use App\Models\PayPeriod;
 use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Handlers\HandleGlobal;
 
 class GetPayslipRosterQuery extends Query
 {
@@ -14,6 +15,8 @@ class GetPayslipRosterQuery extends Query
     {
         // 1. Resolve payroll period
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($params);
+        $payGroups = HandleGlobal::getFilterPayGroup();
+
         if ($cutoff_period instanceof \Illuminate\Http\JsonResponse || !$cutoff_period || empty($cutoff_period['id'])) {
             return [
                 'period' => [
@@ -22,6 +25,7 @@ class GetPayslipRosterQuery extends Query
                     'period_end' => $params['to'] ?? '',
                     'pay_process_status' => 0
                 ],
+                'pay_groups' => $payGroups,
                 'employees' => [],
                 'count' => 0
             ];
@@ -44,6 +48,7 @@ class GetPayslipRosterQuery extends Query
         $query = PayrollRunDetail::query()
             ->join('vw_accounts_details', 'payroll_run_detail.idacct', '=', 'vw_accounts_details.id')
             ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+            ->leftJoin('paygroup', 'vw_accounts_details.idpaygrp', '=', 'paygroup.id')
             ->where('payroll_run.cycle', $cycle)
             ->where('payroll_run_detail.idpayperiod', $periodId);
 
@@ -62,7 +67,13 @@ class GetPayslipRosterQuery extends Query
             $query->where('vw_accounts_details.unit', $params['department']);
         }
 
-        // 5. Select fields matching the RosterEmployee contract
+        // 5. Apply pay group filter
+        $idpaygrp = $params['idpaygrp'] ?? $params['pay_group'] ?? null;
+        if (!empty($idpaygrp)) {
+            $query->where('vw_accounts_details.idpaygrp', $idpaygrp);
+        }
+
+        // 6. Select fields matching the RosterEmployee contract
         $details = $query->select(
             'payroll_run_detail.id as payslip_id',
             'payroll_run_detail.idacct',
@@ -70,11 +81,23 @@ class GetPayslipRosterQuery extends Query
             'vw_accounts_details.fullname',
             'vw_accounts_details.position',
             'vw_accounts_details.unit as unit',
+            'vw_accounts_details.profile',
+            'paygroup.group as pay_group_name',
+            'payroll_run_detail.basic_pay',
+            'payroll_run_detail.gross_pay',
+            'payroll_run_detail.total_deductions',
             'payroll_run_detail.net_pay',
             'payroll_run_detail.released_at'
         )->get();
 
         $employees = $details->map(function ($row) {
+            $gross = (float)($row->gross_pay ?? $row->basic_pay ?? 0);
+            $deductions = (float)($row->total_deductions ?? 0);
+            $net = (float)$row->net_pay;
+            if ($deductions <= 0 && $gross > $net) {
+                $deductions = round($gross - $net, 2);
+            }
+
             return [
                 'payslip_id' => (string)$row->payslip_id,
                 'idacct' => (int)$row->idacct,
@@ -82,14 +105,19 @@ class GetPayslipRosterQuery extends Query
                 'fullname' => $row->fullname,
                 'position' => $row->position ?? 'N/A',
                 'unit' => $row->unit ?? 'General',
+                'pay_group' => $row->pay_group_name ?? 'General',
+                'profile' => $row->profile ?? null,
                 'employee_type' => 'Regular',
-                'net_pay' => (float)$row->net_pay,
+                'gross_pay' => $gross,
+                'total_deductions' => $deductions,
+                'net_pay' => $net,
                 'released' => !empty($row->released_at),
             ];
         })->toArray();
 
         return [
             'period' => $cutoff_period,
+            'pay_groups' => $payGroups,
             'employees' => $employees,
             'count' => count($employees)
         ];

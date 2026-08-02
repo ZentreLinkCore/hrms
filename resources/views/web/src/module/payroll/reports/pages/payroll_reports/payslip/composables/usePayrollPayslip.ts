@@ -106,6 +106,9 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
   const roster = ref<RosterEmployee[]>([]);
   const searchQuery = ref('');
   const selectedDepartment = ref('');
+  const selectedReleaseStatus = ref('');
+  const selectedPayGroup = ref('');
+  const payGroups = ref<any[]>([]);
   const currentPage = ref(1);
   const perPage = ref(10);
   
@@ -114,7 +117,15 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
   const payslipData = ref<any>(null);
   const showPreview = ref(false);
 
-  // Departments list for CSelect filter
+  // Filter Options
+  const payGroupOptions = computed(() => [
+    { value: '', label: 'All Pay Groups' },
+    ...payGroups.value.map(g => ({
+      value: String(g.id),
+      label: g.text || g.group || g.label || `Pay Group ${g.id}`
+    }))
+  ]);
+
   const departmentOptions = [
     { value: '', label: 'All Departments' },
     { value: 'Human Resources', label: 'Human Resources' },
@@ -125,6 +136,68 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
     { value: 'Finance', label: 'Finance' }
   ];
 
+  const releaseStatusOptions = [
+    { value: '', label: 'All Statuses' },
+    { value: 'released', label: 'Released' },
+    { value: 'pending', label: 'Pending' }
+  ];
+
+  const hasActiveFilters = computed(() => {
+    return Boolean(searchQuery.value || selectedDepartment.value || selectedReleaseStatus.value || selectedPayGroup.value);
+  });
+
+  function resetFilters() {
+    searchQuery.value = '';
+    selectedDepartment.value = '';
+    selectedReleaseStatus.value = '';
+    selectedPayGroup.value = '';
+    currentPage.value = 1;
+  }
+
+  // Aggregate Stats Computeds
+  const stats = computed(() => {
+    const total = roster.value.length;
+    const totalNet = roster.value.reduce((sum, emp) => sum + (Number(emp.net_pay) || 0), 0);
+    const released = roster.value.filter(emp => emp.released).length;
+    const pending = total - released;
+    const releasedPct = total > 0 ? Math.round((released / total) * 100) : 0;
+    return {
+      total,
+      totalNet,
+      released,
+      pending,
+      releasedPct
+    };
+  });
+
+  // Client-side Filtered Roster
+  const filteredRoster = computed(() => {
+    let result = roster.value;
+
+    if (searchQuery.value.trim()) {
+      const q = searchQuery.value.toLowerCase().trim();
+      result = result.filter(emp =>
+        (emp.fullname && emp.fullname.toLowerCase().includes(q)) ||
+        (emp.empid && emp.empid.toLowerCase().includes(q)) ||
+        (emp.unit && emp.unit.toLowerCase().includes(q))
+      );
+    }
+
+    if (selectedDepartment.value) {
+      result = result.filter(emp => emp.unit === selectedDepartment.value);
+    }
+
+    if (selectedReleaseStatus.value) {
+      if (selectedReleaseStatus.value === 'released') {
+        result = result.filter(emp => emp.released);
+      } else if (selectedReleaseStatus.value === 'pending') {
+        result = result.filter(emp => !emp.released);
+      }
+    }
+
+    return result;
+  });
+
   // Roster fetch logic
   async function fetchRoster() {
     isLoading.value = true;
@@ -132,6 +205,7 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
       const res = await api.getRoster({
         search: searchQuery.value,
         department: selectedDepartment.value,
+        idpaygrp: selectedPayGroup.value,
         from: periodStart.value,
         to: periodEnd.value,
         cycle: cycle.value
@@ -142,6 +216,10 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
       period.period_start = res.period.period_start;
       period.period_end = res.period.period_end;
       period.pay_process_status = res.period.pay_process_status;
+
+      if (res.pay_groups && Array.isArray(res.pay_groups)) {
+        payGroups.value = res.pay_groups;
+      }
       
       roster.value = res.employees;
       
@@ -168,7 +246,7 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
   });
 
   // Watch other filters and reload roster immediately
-  watch([selectedDepartment, periodStart, periodEnd, perPage], () => {
+  watch([selectedDepartment, selectedPayGroup, periodStart, periodEnd, perPage], () => {
     currentPage.value = 1;
     fetchRoster();
   });
@@ -196,6 +274,8 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
   }
 
   const showReleaseConfirm = ref(false);
+  const showReleaseSuccess = ref(false);
+  const releaseSuccessMessage = ref('');
   const unreleasedCount = computed(() => roster.value.filter(emp => !emp.released).length);
 
   function promptReleasePayslips(toast: any) {
@@ -266,11 +346,14 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
         emp.released = true;
       });
 
+      releaseSuccessMessage.value = `Successfully released ${unreleasedIds.length} employee payslips for this period. Employees can now view their pay statements online.`;
+      showReleaseSuccess.value = true;
+
       toast.add({
         severity: 'success',
         summary: 'Payslips Released',
-        detail: `Successfully released ${unreleasedIds.length} employee payslips for this period. Employees can now view their pay statements.`,
-        life: 4500
+        detail: releaseSuccessMessage.value,
+        life: 5000
       });
     } catch (err) {
       console.error('Failed to release payslips:', err);
@@ -305,22 +388,23 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
 
   // Pagination computations
   const totalPages = computed(() => {
-    return Math.max(1, Math.ceil(roster.value.length / perPage.value));
+    return Math.max(1, Math.ceil(filteredRoster.value.length / perPage.value));
   });
 
   const paginatedRoster = computed(() => {
     const start = (currentPage.value - 1) * perPage.value;
     const end = start + perPage.value;
-    return roster.value.slice(start, end);
+    return filteredRoster.value.slice(start, end);
   });
 
   const paginationData = computed(() => {
-    const from = roster.value.length === 0 ? 0 : (currentPage.value - 1) * perPage.value + 1;
-    const to = Math.min(currentPage.value * perPage.value, roster.value.length);
+    const count = filteredRoster.value.length;
+    const from = count === 0 ? 0 : (currentPage.value - 1) * perPage.value + 1;
+    const to = Math.min(currentPage.value * perPage.value, count);
     return {
       from,
       to,
-      total: roster.value.length
+      total: count
     };
   });
 
@@ -343,14 +427,22 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
     periodEnd,
     period,
     roster,
+    filteredRoster,
+    stats,
     searchQuery,
+    selectedPayGroup,
+    payGroupOptions,
     selectedDepartment,
+    selectedReleaseStatus,
+    releaseStatusOptions,
+    departmentOptions,
+    hasActiveFilters,
+    resetFilters,
     currentPage,
     perPage,
     selectedEmployee,
     payslipData,
     showPreview,
-    departmentOptions,
     totalPages,
     paginatedRoster,
     paginationData,
@@ -358,6 +450,8 @@ export function usePayrollPayslip(initialCycle: string = 'regular') {
     viewEmployeePayslip,
     releasePeriodPayslips,
     showReleaseConfirm,
+    showReleaseSuccess,
+    releaseSuccessMessage,
     unreleasedCount,
     promptReleasePayslips,
     confirmRelease,
