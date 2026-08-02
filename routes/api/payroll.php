@@ -12,6 +12,7 @@ use App\Http\Controllers\payroll\PayPeriodController;
 use App\Http\Controllers\payroll\PayAnnualPeriodController;
 use App\Http\Controllers\payroll\OvertimeRateController;
 use App\Http\Controllers\payroll\PayrollProcessingController;
+use App\Http\Controllers\payroll\PayrollCheckpointController;
 use App\Http\Controllers\payroll\PayrollClosingController;
 use App\Http\Controllers\payroll\PayrollReportsController;
 use App\Http\Controllers\payroll\PayrollEntriesController;
@@ -221,4 +222,12 @@ Route::post('/journalVoucher/generate',         [JournalVoucherController::class
 Route::get('/journalVoucher/{id}',              [JournalVoucherController::class, 'show'])->whereNumber('id');
 Route::get('/journalVoucher/{id}/export-excel', [JournalVoucherController::class, 'exportExcel'])->whereNumber('id');
 Route::get('/journalVoucher/{id}/export-sap',   [JournalVoucherController::class, 'exportSap'])->whereNumber('id');
+
+// ─── Processing Checkpoint & Resume Management ───────────────────────────
+Route::prefix('checkpoint')->group(function () {
+    Route::get('/active', [PayrollCheckpointController::class, 'getActiveCheckpoint']);
+    Route::post('/save', [PayrollCheckpointController::class, 'saveCheckpoint']);
+    Route::post('/cancel', [PayrollCheckpointController::class, 'cancelCheckpoint']);
+});
+
 

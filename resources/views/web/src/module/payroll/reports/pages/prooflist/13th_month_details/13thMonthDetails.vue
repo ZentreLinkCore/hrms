@@ -128,6 +128,16 @@
             />
           </div>
 
+          <!-- Pay Group Selector (Global CSelect) -->
+          <div class="w-full sm:w-48">
+            <CSelect
+              v-model="selectedPayGroup"
+              :options="payGroupOptions"
+              placeholder="All Pay Groups"
+              clearable
+            />
+          </div>
+
           <!-- Department Selector (Global CSelect) -->
           <div class="w-full sm:w-48">
             <CSelect
@@ -291,6 +301,8 @@ const {
   periodInfo,
   yearsList,
   selectedYear,
+  selectedPayGroup,
+  payGroupOptions,
   searchQuery,
   selectedDepartment,
   selectedStatus,

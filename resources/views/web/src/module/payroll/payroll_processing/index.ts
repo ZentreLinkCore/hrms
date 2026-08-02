@@ -1,7 +1,10 @@
 export { default as payroll_processingRoutes } from './route/payroll_processing.routes';
 export { usePayrollProcessing } from './composables/usePayrollProcessing';
 export { usePayrollProcessingApi } from './api/payroll_processing.api';
+export { useProcessingCheckpoint } from './composables/useProcessingCheckpoint';
+export { useCheckpointApi } from './api/checkpoint.api';
 export * from './types/types.payroll_processing';
+export * from './types/types.checkpoint';
 
 // Final Pay cycle
 export { useFinalPay } from './composables/useFinalPay';

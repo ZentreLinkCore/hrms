@@ -7,6 +7,7 @@ use App\Models\AccountDetailVW;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunDetail;
 use App\Models\ThirteenthMonthPeriod;
+use App\Handlers\HandleGlobal;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -15,6 +16,10 @@ class GetThirteenthMonthPayRosterQuery extends Query
     public static function execute($params = [])
     {
         $year = isset($params['year']) ? (int) $params['year'] : (int) date('Y');
+
+        $payGroups = HandleGlobal::getFilterPayGroup();
+        $departments = collect(HandleGlobal::getFilterUnits())->pluck('text')->filter()->values()->all();
+        $employeeTypes = collect(HandleGlobal::getFilterEmployeeStatus())->pluck('text')->filter()->values()->all();
 
         // 1. Resolve or create a dedicated 13th Month pay period for the year
         $payPeriod = ThirteenthMonthPeriod::firstOrCreate(
@@ -33,8 +38,10 @@ class GetThirteenthMonthPayRosterQuery extends Query
         $tk_closed = true;
         $pay_processed = (int) $payPeriod->pay_process_status === 1;
 
-        // 2. Fetch active employees
-        $activeEmployees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+        $idpaygrp = $params['idpaygrp'] ?? null;
+
+        // 2. Fetch active employees under selected pay group
+        $activeEmployeesQuery = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
             ->select(
                 'vw_accounts_details.id',
                 'vw_accounts_details.empid',
@@ -45,8 +52,13 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'vw_accounts_details.status',
                 'employee_status.type as employee_type'
             )
-            ->where('vw_accounts_details.status', 1)
-            ->get();
+            ->where('vw_accounts_details.status', 1);
+
+        if (!empty($idpaygrp)) {
+            $activeEmployeesQuery->where('vw_accounts_details.idpaygrp', $idpaygrp);
+        }
+
+        $activeEmployees = $activeEmployeesQuery->get();
 
         $employeeDbIds = $activeEmployees->pluck('id')->toArray();
 
@@ -187,6 +199,8 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'status' => (int) $employee->status,
 
                 // 13th month details
+                'salary' => round($salary, 2),
+                'daily_rate' => $daily_rate ? round($daily_rate, 2) : null,
                 'hire_date' => $hire_date,
                 'months_worked' => max(0, $months_worked),
                 'total_basic_ytd' => round($total_basic, 2),
@@ -230,6 +244,9 @@ class GetThirteenthMonthPayRosterQuery extends Query
                 'tk_closed' => $tk_closed,
                 'pay_processed' => $pay_processed
             ],
+            'pay_groups' => $payGroups,
+            'departments' => $departments,
+            'employee_types' => $employeeTypes,
             'employees' => $list,
             'count' => count($list)
         ];

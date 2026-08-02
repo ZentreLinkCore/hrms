@@ -1,15 +1,22 @@
 import type { ThirteenthMonthPayItem, ThirteenthMonthGates, ThirteenthMonthPeriod } from '../types/types.13th_month_pay';
 import { onMounted, ref, watch, computed } from 'vue';
 import { use13thMonthPayApi } from '../api/13th_month_pay.api';
+import { useProcessingCheckpoint } from './useProcessingCheckpoint';
 import { useDebounce } from '@vueuse/core';
 
 export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
   const apiRequest = use13thMonthPayApi();
+  const checkpointStore = useProcessingCheckpoint();
 
   const employees = ref<ThirteenthMonthPayItem[]>([]);
   const isLoading = ref<boolean>(false);
   const selectedYear = ref<number | null>(null);
   const yearsList = ref<number[]>([]);
+
+  // Master lists sourced from backend
+  const payGroups = ref<{ id: number | string; text: string }[]>([]);
+  const departmentOptions = ref<string[]>([]);
+  const employeeTypeOptions = ref<string[]>([]);
 
   const period = ref<ThirteenthMonthPeriod | null>(null);
 
@@ -27,17 +34,13 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
   function setRetro(empid: string, amount: number) {
     retroInputs.value[empid] = amount || 0;
 
-    // Live preview: recompute this row's breakdown with the new retro value,
-    // mirroring the backend formula exactly (Total Annual Salary = Pro Rate + Retro - Absent Amount).
-    // Allowed for Pending (first-time) and Processed (reprocess) rows — not Closed (locked).
     const emp = employees.value.find((e) => e.empid === empid);
     if (emp && (emp.payroll_status === 'Pending' || emp.payroll_status === 'Processed')) {
       applyBreakdown(emp, amount || 0);
     }
   }
 
-  // Shared formula — kept identical to ProcessThirteenthMonthPayHandler::execute so
-  // previews never drift from what actually gets persisted.
+  // Shared formula — kept identical to ProcessThirteenthMonthPayHandler::execute
   function applyBreakdown(emp: ThirteenthMonthPayItem, retro: number) {
     const proRate = emp.pro_rate ?? emp.total_basic_ytd;
     const absentAmount = emp.absent_amount ?? 0;
@@ -67,20 +70,29 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
   const debouncedQuery = useDebounce(searchQuery, 300);
   const selectedDepartment = ref('');
   const selectedStatus = ref('');
+  const selectedEmployeeType = ref('');
+  const selectedPayGroup = ref<number | string>('');
 
   // Pagination
   const currentPage = ref(1);
   const perPage = ref(10);
 
-  // Processing modal refs
+  // Processing state
   const isProcessingActive = ref<boolean>(false);
+  const isProgressModalOpen = ref<boolean>(false);
   const processingProgress = ref(0);
   const processingLogs = ref<string[]>([]);
   const processingSuccess = ref<boolean>(false);
 
   // Reset pagination on filter change
-  watch([debouncedQuery, selectedDepartment, selectedStatus, perPage], () => {
+  watch([debouncedQuery, selectedDepartment, selectedStatus, selectedEmployeeType, selectedPayGroup, perPage], () => {
     currentPage.value = 1;
+  });
+
+  // Switch pay group invalidates selected rows and refetches roster
+  watch(selectedPayGroup, () => {
+    selectedEmpIds.value = [];
+    fetchRoster();
   });
 
   // Fetch roster when year changes
@@ -105,13 +117,30 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     selectedEmpIds.value = [];
     retroInputs.value = {};
     try {
-      const res = await apiRequest.getRoster({ year: yearToFetch, ...params });
+      const queryParams = {
+        year: yearToFetch,
+        ...(selectedPayGroup.value !== '' && selectedPayGroup.value !== null
+          ? { idpaygrp: selectedPayGroup.value }
+          : {}),
+        ...params
+      };
+
+      const res = await apiRequest.getRoster(queryParams);
       employees.value = res.employees ?? [];
       if (res.period) {
         period.value = res.period;
       }
       if (res.gates) {
         gates.value = res.gates;
+      }
+      if (res.pay_groups) {
+        payGroups.value = res.pay_groups;
+      }
+      if (res.departments) {
+        departmentOptions.value = res.departments;
+      }
+      if (res.employee_types) {
+        employeeTypeOptions.value = res.employee_types;
       }
     } catch (err) {
       console.error('Failed to load 13th month pay roster', err);
@@ -124,7 +153,6 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     try {
       const res = await apiRequest.getYearsList();
       yearsList.value = res.years ?? [2026, 2025, 2024];
-      // Automatically select the first available year if years exist
       if (yearsList.value.length > 0) {
         selectedYear.value = yearsList.value[0];
       }
@@ -137,15 +165,38 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     await fetchYears();
   });
 
-  // Unique filter source helpers
+  // ── Pay group scope computeds ──
+  const isPayGroupSelected = computed(() => selectedPayGroup.value !== '' && selectedPayGroup.value !== null);
+
+  const payGroupEmployees = computed(() => {
+    if (!isPayGroupSelected.value) return [];
+    return employees.value;
+  });
+
+  const uniquePayGroups = computed(() =>
+    payGroups.value
+      .map((g) => ({ value: g.id, label: g.text }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+  );
+
+  const selectedPayGroupLabel = computed(() => {
+    const match = uniquePayGroups.value.find((g) => String(g.value) === String(selectedPayGroup.value));
+    return match ? match.label : '';
+  });
+
+  const canProcess = computed(
+    () => isPayGroupSelected.value && gates.value.tk_closed && !gates.value.pay_processed
+  );
+
   const uniqueDepartments = computed(() => {
+    if (departmentOptions.value.length > 0) return departmentOptions.value;
     const set = new Set(employees.value.map((e) => e.unit).filter(Boolean));
     return Array.from(set).sort();
   });
 
   // Filtered employees
   const filteredEmployees = computed(() => {
-    let result = employees.value;
+    let result = payGroupEmployees.value;
 
     if (options.onlyProcessed) {
       result = result.filter(
@@ -192,8 +243,8 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
   // Stats
   const stats = computed(() => {
     const baseList = options.onlyProcessed
-      ? employees.value.filter((e) => e.payroll_status === 'Processed' || e.payroll_status === 'Closed')
-      : employees.value;
+      ? payGroupEmployees.value.filter((e) => e.payroll_status === 'Processed' || e.payroll_status === 'Closed')
+      : payGroupEmployees.value;
 
     const total = baseList.length;
     const pending = baseList.filter((e) => e.payroll_status === 'Pending').length;
@@ -222,29 +273,66 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     searchQuery.value = '';
     selectedDepartment.value = '';
     selectedStatus.value = '';
+    selectedEmployeeType.value = '';
     selectedEmpIds.value = [];
   }
 
-  // Batch process 13th month pay in chunks of 10
-  async function process13thMonthPayroll(empIds: (string | number)[]) {
+  const currentScopeKey = computed(() => {
+    if (!selectedYear.value || !isPayGroupSelected.value) return '';
+    return `year:${selectedYear.value}_paygroup:${selectedPayGroup.value}_cycle:13th_month`;
+  });
+
+  watch(currentScopeKey, async (scopeKey) => {
+    if (scopeKey) {
+      await checkpointStore.checkActiveCheckpoint('payroll_13th_month', scopeKey);
+    }
+  });
+
+  // Batch process 13th month pay in chunks of 10 with Checkpoint Resume support
+  async function process13thMonthPayroll(empIds: (string | number)[], isResume: boolean = false) {
     if (!empIds || empIds.length === 0 || !selectedYear.value) return;
 
+    let targetIds = [...empIds];
+    const scopeKey = currentScopeKey.value;
+
+    if (isResume && checkpointStore.activeCheckpoint.value) {
+      const chk = checkpointStore.activeCheckpoint.value;
+      if (chk.pending_ids && chk.pending_ids.length > 0) {
+        targetIds = [...chk.pending_ids];
+      }
+      processingProgress.value = chk.progress_pct || 0;
+    } else {
+      if (scopeKey) {
+        await checkpointStore.startCheckpoint('payroll_13th_month', scopeKey, targetIds, {
+          year: selectedYear.value,
+          idpaygrp: selectedPayGroup.value
+        });
+      }
+      processingProgress.value = 0;
+    }
+
     isProcessingActive.value = true;
-    processingProgress.value = 0;
+    isProgressModalOpen.value = true;
     processingLogs.value = [];
     processingSuccess.value = false;
 
     const totalToProcess = empIds.length;
     const chunkSize = 10;
 
-    processingLogs.value.push(`[SYSTEM] Starting 13th-month calculations for ${totalToProcess} employee(s).`);
+    if (isResume) {
+      processingLogs.value.push(`[CHECKPOINT] Resuming 13th-month calculations from last saved checkpoint.`);
+      processingLogs.value.push(`[CHECKPOINT] Skipped ${checkpointStore.completedCount.value} previously computed records.`);
+    }
+
+    processingLogs.value.push(`[SYSTEM] Starting 13th-month calculations for ${targetIds.length} remaining employee(s).`);
+    processingLogs.value.push(`[SYSTEM] Pay Group: ${selectedPayGroupLabel.value}`);
     processingLogs.value.push(`[SYSTEM] Exemption threshold: PHP 90,000.00 (BIR Statutory Exempt limit)`);
     processingLogs.value.push(`[SYSTEM] Chunk size: ${chunkSize} records per batch.`);
 
-    for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
-      const chunk = empIds.slice(offset, offset + chunkSize);
+    for (let offset = 0; offset < targetIds.length; offset += chunkSize) {
+      const chunk = targetIds.slice(offset, offset + chunkSize);
       const batchNum = Math.floor(offset / chunkSize) + 1;
-      const totalBatches = Math.ceil(totalToProcess / chunkSize);
+      const totalBatches = Math.ceil(targetIds.length / chunkSize);
 
       processingLogs.value.push(`[SYSTEM] Dispatching Batch ${batchNum} of ${totalBatches} (${chunk.length} employee(s))...`);
 
@@ -254,8 +342,6 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
         processingLogs.value.push(`[RUNNING] Batch ${batchNum} → Computing YTD basics & pro-rating for ${name}...`);
       }
 
-      // Preserve each employee's already-persisted retro on reprocess unless the
-      // user explicitly typed a new value into the Retro input this session.
       const chunkRetro: Record<string, number> = {};
       chunk.forEach((id) => {
         const emp = employees.value.find((e) => e.empid === id);
@@ -265,7 +351,6 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
 
       await apiRequest.process13thMonthPay(chunk, selectedYear.value, chunkRetro);
 
-      // Mutate local state to match what was just persisted (same formula as the backend handler)
       chunk.forEach((id) => {
         const emp = employees.value.find((e) => e.empid === id);
         if (!emp || emp.payroll_status === 'Closed') return;
@@ -283,16 +368,35 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
         );
       }
 
-      processingProgress.value = Math.round(((offset + chunk.length) / totalToProcess) * 100);
+      // Record chunk success to checkpoint
+      const lastProcessedId = chunk[chunk.length - 1];
+      await checkpointStore.recordChunkSuccess(chunk, lastProcessedId);
 
-      if (offset + chunk.length < totalToProcess) {
-        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete.`);
+      const processedSoFar = checkpointStore.completedCount.value || (offset + chunk.length);
+      processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
+
+      if (offset + chunk.length < targetIds.length) {
+        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete. Checkpoint saved.`);
       }
     }
 
     processingLogs.value.push(`[SYSTEM] All batches complete. Writing to payroll_run (cycle='13th').`);
     processingSuccess.value = true;
     selectedEmpIds.value = [];
+
+    await fetchRoster();
+    isProcessingActive.value = false;
+  }
+
+  async function handleResumeCheckpoint() {
+    if (!checkpointStore.activeCheckpoint.value) return;
+    const eligible = payGroupEmployees.value.filter((e) => e.payroll_status === 'Pending' || e.payroll_status === 'Processed').map((e) => e.empid);
+    if (eligible.length === 0) return;
+    await process13thMonthPayroll(eligible, true);
+  }
+
+  async function handleDiscardCheckpoint() {
+    await checkpointStore.discardCheckpoint();
   }
 
   return {
@@ -300,6 +404,16 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     isLoading,
     selectedYear,
     yearsList,
+    payGroups,
+    departmentOptions,
+    employeeTypeOptions,
+    selectedPayGroup,
+    selectedEmployeeType,
+    isPayGroupSelected,
+    payGroupEmployees,
+    uniquePayGroups,
+    selectedPayGroupLabel,
+    canProcess,
     period,
     gates,
     selectedEmpIds,
@@ -309,6 +423,7 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     selectedDepartment,
     selectedStatus,
     isProcessingActive,
+    isProgressModalOpen,
     processingProgress,
     processingLogs,
     processingSuccess,
@@ -323,5 +438,9 @@ export function use13thMonthPay(options: { onlyProcessed?: boolean } = {}) {
     paginatedEmployees,
     totalPages,
     paginationData,
+    activeCheckpoint: checkpointStore.activeCheckpoint,
+    hasActiveCheckpoint: checkpointStore.hasActiveCheckpoint,
+    handleResumeCheckpoint,
+    handleDiscardCheckpoint
   };
 }

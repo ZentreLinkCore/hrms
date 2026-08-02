@@ -2,6 +2,24 @@
   <div :class="embedded
     ? 'flex flex-col space-y-6'
     : 'relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 bg-slate-50/70 dark:bg-slate-950/40'">
+    <!-- In-page processing status banner — shown when a run is still going but the
+         modal was minimized/closed early, so progress stays visible on the page
+         itself (avoids the fixed chatbot bubble covering a floating indicator) -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <processing-status-banner v-if="isProcessingActive && !isProgressModalOpen" label="Retro-Active Processing"
+        :progress="processingProgress" @view="isProgressModalOpen = true" />
+    </Transition>
+
+    <!-- Interrupted Task Resume Checkpoint Banner — shown when an unfinished process is detected -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <resume-processing-banner v-if="hasActiveCheckpoint && !isProcessingActive" :checkpoint="activeCheckpoint"
+        @resume="handleResumeCheckpoint" @discard="handleDiscardCheckpoint" />
+    </Transition>
+
     <HeaderBanner v-if="!embedded" portal="payroll" :breadcrumbs="[
       { label: 'Payroll' },
       { label: 'Processing' },
@@ -296,9 +314,11 @@
       :count="confirmModal.count" :confirm-label="confirmModal.confirmLabel" @confirm="onProcessConfirmed"
       @cancel="confirmModal.show = false" />
 
-    <!-- 3. Terminal Run Progress Modal -->
-    <processing-progress-modal :is-active="isProcessingActive" :progress="processingProgress" :logs="processingLogs"
+    <!-- 3. Terminal Run Progress Modal — visibility is independent of the run itself,
+         so dismissing it (backdrop/Escape) never interrupts the batch in progress -->
+    <processing-progress-modal :is-active="isProgressModalOpen" :progress="processingProgress" :logs="processingLogs"
       :success="processingSuccess" @close="onProcessingModalClose" />
+
   </div>
 </template>
 
@@ -322,6 +342,8 @@ import RetroActiveRosterTable from "../../components/RetroActiveRosterTable.vue"
 import RetroActiveBreakdownModal from "../../components/RetroActiveBreakdownModal.vue";
 import ProcessConfirmModal from "../../components/ProcessConfirmModal.vue";
 import ProcessingProgressModal from "../../components/ProcessingProgressModal.vue";
+import ProcessingStatusBanner from "../../components/ProcessingStatusBanner.vue";
+import ResumeProcessingBanner from "../../components/ResumeProcessingBanner.vue";
 import simplebar from "simplebar-vue";
 
 // Init Composable and Toast
@@ -340,6 +362,7 @@ const {
   selectedStatus,
   selectedAdjustmentType,
   isProcessingActive,
+  isProgressModalOpen,
   processingProgress,
   processingLogs,
   processingSuccess,
@@ -354,7 +377,11 @@ const {
   perPage,
   paginatedEmployees,
   totalPages,
-  paginationData
+  paginationData,
+  activeCheckpoint,
+  hasActiveCheckpoint,
+  handleResumeCheckpoint,
+  handleDiscardCheckpoint
 } = store;
 
 // Simulation settings toggles for design review
@@ -518,11 +545,15 @@ const handleBulkProcess = () => {
 };
 
 /**
- * Called when the user closes the processing progress modal.
- * Re-fetches the roster first so the table reflects the computed items.
+ * Called when the user closes/minimizes the processing progress modal. This ONLY
+ * toggles modal visibility — the batch run and its roster refetch live in
+ * processRetroPayroll and keep running independently (surfaced via the background
+ * progress pill instead). We still re-fetch here to reassert the mock simulation
+ * toggles (tk_open/pay_closed), which the composable's own internal refetch doesn't
+ * know about.
  */
 const onProcessingModalClose = async () => {
-  isProcessingActive.value = false;
+  isProgressModalOpen.value = false;
   await fetchRoster({
     tk_open: simulateTkOpen.value,
     pay_closed: simulatePayClosed.value

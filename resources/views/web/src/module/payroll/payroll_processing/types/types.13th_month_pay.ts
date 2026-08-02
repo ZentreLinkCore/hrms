@@ -8,6 +8,8 @@ export interface ThirteenthMonthPayItem {
   profile?: string | null;
 
   // 13th Month details
+  salary?: number;
+  daily_rate?: number | null;
   hire_date: string;
   months_worked: number;
   total_basic_ytd: number;             // Sum of basic_pay this year

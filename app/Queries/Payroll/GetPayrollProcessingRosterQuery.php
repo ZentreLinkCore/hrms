@@ -21,6 +21,13 @@ class GetPayrollProcessingRosterQuery extends Query
 {
     public static function execute($params = [])
     {
+        // Filter dropdown sources — always the full master lists (Units / employee
+        // statuses), independent of the pay group scope or which employees end up
+        // rostered. Otherwise Department/Type would silently shrink to whatever is
+        // present in the currently selected pay group instead of listing everything.
+        $departments = collect(HandleGlobal::getFilterUnits())->pluck('text')->filter()->values()->all();
+        $employeeTypes = collect(HandleGlobal::getFilterEmployeeStatus())->pluck('text')->filter()->values()->all();
+
         // 1. Resolve payroll period
         $cutoff_period = HandlePayPeriodQuery::handlePeriod($params);
         if ($cutoff_period instanceof \Illuminate\Http\JsonResponse || !$cutoff_period || empty($cutoff_period['id'])) {
@@ -33,6 +40,8 @@ class GetPayrollProcessingRosterQuery extends Query
                 ],
                 'gates' => ['tk_closed' => false, 'pay_processed' => false],
                 'pay_groups' => HandleGlobal::getFilterPayGroup(),
+                'departments' => $departments,
+                'employee_types' => $employeeTypes,
                 'employees' => [],
                 'count' => 0
             ];
@@ -56,6 +65,8 @@ class GetPayrollProcessingRosterQuery extends Query
                 'period' => $cutoff_period,
                 'gates' => ['tk_closed' => false, 'pay_processed' => $pay_processed],
                 'pay_groups' => $payGroups,
+                'departments' => $departments,
+                'employee_types' => $employeeTypes,
                 'employees' => [],
                 'count' => 0
             ];
@@ -74,6 +85,8 @@ class GetPayrollProcessingRosterQuery extends Query
                 'is_separate_mode' => $isSeparateModeOnly,
                 'retro_pay_mode' => $isSeparateModeOnly ? 'separate' : 'merged',
                 'pay_groups' => $payGroups,
+                'departments' => $departments,
+                'employee_types' => $employeeTypes,
                 'employees' => [],
                 'count' => 0
             ];
@@ -435,6 +448,8 @@ class GetPayrollProcessingRosterQuery extends Query
             'is_separate_mode' => $isSeparateMode,
             'retro_pay_mode' => $isSeparateMode ? 'separate' : 'merged',
             'pay_groups' => $payGroups,
+            'departments' => $departments,
+            'employee_types' => $employeeTypes,
             'employees' => $list,
             'count' => count($list)
         ];

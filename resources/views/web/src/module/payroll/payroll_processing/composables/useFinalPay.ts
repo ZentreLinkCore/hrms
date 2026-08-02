@@ -1,10 +1,12 @@
 import type { FinalPayItem, FinalPayGates } from '../types/types.final_pay';
 import { onMounted, ref, watch, computed } from 'vue';
 import { useFinalPayApi } from '../api/final_pay.api';
+import { useProcessingCheckpoint } from './useProcessingCheckpoint';
 import { useDebounce } from '@vueuse/core';
 
 export function useFinalPay() {
   const apiRequest = useFinalPayApi();
+  const checkpointStore = useProcessingCheckpoint();
 
   const employees = ref<FinalPayItem[]>([]);
   const isLoading = ref<boolean>(false);
@@ -30,8 +32,12 @@ export function useFinalPay() {
   const currentPage = ref(1);
   const perPage = ref(10);
 
-  // Processing modal refs
+  // Processing state. `isProcessingActive` tracks the actual batch run in flight —
+  // it drives the background progress pill and is NOT tied to whether the modal is
+  // on screen. `isProgressModalOpen` is the modal's own visibility, toggled
+  // independently so closing it early never interrupts the run underneath.
   const isProcessingActive = ref<boolean>(false);
+  const isProgressModalOpen = ref<boolean>(false);
   const processingProgress = ref(0);
   const processingLogs = ref<string[]>([]);
   const processingSuccess = ref<boolean>(false);
@@ -174,25 +180,54 @@ export function useFinalPay() {
     selectedEmpIds.value = [];
   }
 
-  // Batch process final pay in chunks of 10
-  async function processFinalPayroll(empIds: (string | number)[]) {
+  const currentScopeKey = computed(() => "cycle:final_pay");
+
+  watch(currentScopeKey, async (scopeKey) => {
+    if (scopeKey) {
+      await checkpointStore.checkActiveCheckpoint('payroll_final_pay', scopeKey);
+    }
+  }, { immediate: true });
+
+  // Batch process final pay in chunks of 10 with Checkpoint Resume support
+  async function processFinalPayroll(empIds: (string | number)[], isResume: boolean = false) {
     if (!empIds || empIds.length === 0) return;
 
+    let targetIds = [...empIds];
+    const scopeKey = currentScopeKey.value;
+
+    if (isResume && checkpointStore.activeCheckpoint.value) {
+      const chk = checkpointStore.activeCheckpoint.value;
+      if (chk.pending_ids && chk.pending_ids.length > 0) {
+        targetIds = [...chk.pending_ids];
+      }
+      processingProgress.value = chk.progress_pct || 0;
+    } else {
+      if (scopeKey) {
+        await checkpointStore.startCheckpoint('payroll_final_pay', scopeKey, targetIds);
+      }
+      processingProgress.value = 0;
+    }
+
     isProcessingActive.value = true;
-    processingProgress.value = 0;
+    isProgressModalOpen.value = true;
     processingLogs.value = [];
     processingSuccess.value = false;
 
     const totalToProcess = empIds.length;
     const chunkSize = 10;
 
-    processingLogs.value.push(`[SYSTEM] Starting final pay computations for ${totalToProcess} employee(s).`);
+    if (isResume) {
+      processingLogs.value.push(`[CHECKPOINT] Resuming final pay calculations from last saved checkpoint.`);
+      processingLogs.value.push(`[CHECKPOINT] Skipped ${checkpointStore.completedCount.value} previously computed records.`);
+    }
+
+    processingLogs.value.push(`[SYSTEM] Starting final pay computations for ${targetIds.length} remaining employee(s).`);
     processingLogs.value.push(`[SYSTEM] Chunk size: ${chunkSize} records per batch.`);
 
-    for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
-      const chunk = empIds.slice(offset, offset + chunkSize);
+    for (let offset = 0; offset < targetIds.length; offset += chunkSize) {
+      const chunk = targetIds.slice(offset, offset + chunkSize);
       const batchNum = Math.floor(offset / chunkSize) + 1;
-      const totalBatches = Math.ceil(totalToProcess / chunkSize);
+      const totalBatches = Math.ceil(targetIds.length / chunkSize);
 
       processingLogs.value.push(`[SYSTEM] Dispatching Batch ${batchNum} of ${totalBatches} (${chunk.length} employee(s))...`);
 
@@ -217,11 +252,10 @@ export function useFinalPay() {
         const hourlyRate = dailyRate / 8;
         const monthlySalary = emp.salary ?? 20000;
 
-        // Compute final pay components
         emp.last_salary = parseFloat((emp.worked_hrs * hourlyRate).toFixed(2));
-        emp.thirteenth_month_prorated = parseFloat((monthlySalary * 6 / 12).toFixed(2)); // ~6-month avg
+        emp.thirteenth_month_prorated = parseFloat((monthlySalary * 6 / 12).toFixed(2));
         emp.leave_conversion = parseFloat(((emp.leaves > 0 ? emp.leaves : 3) * dailyRate).toFixed(2));
-        emp.separation_pay = 0; // Backend determines; left 0 in mock
+        emp.separation_pay = 0;
 
         emp.sss = parseFloat(Math.min(monthlySalary * 0.045, 1350).toFixed(2));
         emp.philhealth = parseFloat((monthlySalary * 0.04 / 2).toFixed(2));
@@ -250,16 +284,37 @@ export function useFinalPay() {
         );
       }
 
-      processingProgress.value = Math.round(((offset + chunk.length) / totalToProcess) * 100);
+      // Record chunk success to checkpoint
+      const lastProcessedId = chunk[chunk.length - 1];
+      await checkpointStore.recordChunkSuccess(chunk, lastProcessedId);
 
-      if (offset + chunk.length < totalToProcess) {
-        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete.`);
+      const processedSoFar = checkpointStore.completedCount.value || (offset + chunk.length);
+      processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
+
+      if (offset + chunk.length < targetIds.length) {
+        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete. Checkpoint saved.`);
       }
     }
 
     processingLogs.value.push(`[SYSTEM] All batches complete. Writing to payroll_run (cycle='final').`);
     processingSuccess.value = true;
     selectedEmpIds.value = [];
+
+    await fetchRoster();
+    isProcessingActive.value = false;
+  }
+
+  async function handleResumeCheckpoint() {
+    if (!checkpointStore.activeCheckpoint.value) return;
+    const eligible = employees.value.filter(
+      (e) => e.payroll_status === 'Pending' && e.clearance_status === 'Cleared'
+    ).map(e => e.empid);
+    if (eligible.length === 0) return;
+    await processFinalPayroll(eligible, true);
+  }
+
+  async function handleDiscardCheckpoint() {
+    await checkpointStore.discardCheckpoint();
   }
 
   return {
@@ -273,6 +328,7 @@ export function useFinalPay() {
     selectedSeparationReason,
     selectedClearanceStatus,
     isProcessingActive,
+    isProgressModalOpen,
     processingProgress,
     processingLogs,
     processingSuccess,
@@ -289,5 +345,9 @@ export function useFinalPay() {
     paginatedEmployees,
     totalPages,
     paginationData,
+    activeCheckpoint: checkpointStore.activeCheckpoint,
+    hasActiveCheckpoint: checkpointStore.hasActiveCheckpoint,
+    handleResumeCheckpoint,
+    handleDiscardCheckpoint
   };
 }

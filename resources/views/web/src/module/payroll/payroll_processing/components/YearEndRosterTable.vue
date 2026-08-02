@@ -89,9 +89,9 @@
               <div class="flex items-center gap-2.5">
                 <div
                   class="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-teal-650 dark:from-cyan-600 dark:to-teal-750 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
-                  <img v-if="emp.profile" class="w-full h-full object-cover" :src="emp.profile" alt="" />
+                  <img v-if="hasCustomProfile(emp.profile)" class="w-full h-full object-cover" :src="getProfileImage(emp.profile)" alt="" />
                   <span v-else class="tracking-tight">
-                    {{ emp.fullname.charAt(0) }}{{ emp.fullname.split(' ')[1]?.charAt(0) || '' }}
+                    {{ getInitials(emp.fullname) }}
                   </span>
                 </div>
                 <div class="min-w-0">
@@ -239,6 +239,9 @@
 import { ref, computed } from 'vue';
 import type { YearEndEmployee, YearEndGates } from '../types/types.year_end';
 import { formatCurrency } from '@/src/utils/currency';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps<{
   employees: YearEndEmployee[];

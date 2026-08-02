@@ -1,10 +1,12 @@
 import type { RetroActiveEmployee, RetroActiveGates, RetroActivePeriod } from '../types/types.retro_active';
 import { onMounted, ref, watch, computed } from 'vue';
 import { useRetroActiveApi } from '../api/retro_active.api';
+import { useProcessingCheckpoint } from './useProcessingCheckpoint';
 import { useDebounce } from '@vueuse/core';
 
 export function useRetroActive() {
   const api = useRetroActiveApi();
+  const checkpointStore = useProcessingCheckpoint();
 
   const employees = ref<RetroActiveEmployee[]>([]);
   const isLoading = ref<boolean>(false);
@@ -36,8 +38,12 @@ export function useRetroActive() {
   const currentPage = ref(1);
   const perPage = ref(10);
 
-  // Processing modal refs
+  // Processing state. `isProcessingActive` tracks the actual batch run in flight —
+  // it drives the background progress pill and is NOT tied to whether the modal is
+  // on screen. `isProgressModalOpen` is the modal's own visibility, toggled
+  // independently so closing it early never interrupts the run underneath.
   const isProcessingActive = ref<boolean>(false);
+  const isProgressModalOpen = ref<boolean>(false);
   const processingProgress = ref(0);
   const processingLogs = ref<string[]>([]);
   const processingSuccess = ref<boolean>(false);
@@ -202,25 +208,59 @@ export function useRetroActive() {
     selectedEmpIds.value = [];
   }
 
-  // Batch process retro-active pay via the real backend API
-  async function processRetroPayroll(empIds: (string | number)[]) {
+  const currentScopeKey = computed(() => {
+    if (!period.value.id) return "";
+    return `period:${period.value.id}_cycle:retro`;
+  });
+
+  watch(currentScopeKey, async (scopeKey) => {
+    if (scopeKey) {
+      await checkpointStore.checkActiveCheckpoint('payroll_retro', scopeKey);
+    }
+  });
+
+  // Batch process retro-active pay via the real backend API with Checkpoint Resume support
+  async function processRetroPayroll(empIds: (string | number)[], isResume: boolean = false) {
     if (!empIds || empIds.length === 0) return;
 
+    let targetIds = [...empIds];
+    const scopeKey = currentScopeKey.value;
+
+    if (isResume && checkpointStore.activeCheckpoint.value) {
+      const chk = checkpointStore.activeCheckpoint.value;
+      if (chk.pending_ids && chk.pending_ids.length > 0) {
+        targetIds = [...chk.pending_ids];
+      }
+      processingProgress.value = chk.progress_pct || 0;
+    } else {
+      if (scopeKey) {
+        await checkpointStore.startCheckpoint('payroll_retro', scopeKey, targetIds, {
+          idperiod: period.value.id
+        });
+      }
+      processingProgress.value = 0;
+    }
+
     isProcessingActive.value = true;
-    processingProgress.value = 0;
+    isProgressModalOpen.value = true;
     processingLogs.value = [];
     processingSuccess.value = false;
 
     const totalToProcess = empIds.length;
     const chunkSize = 10;
 
-    processingLogs.value.push(`[SYSTEM] Starting retro-active calculations for ${totalToProcess} employee(s).`);
+    if (isResume) {
+      processingLogs.value.push(`[CHECKPOINT] Resuming retro-active calculations from last saved checkpoint.`);
+      processingLogs.value.push(`[CHECKPOINT] Skipped ${checkpointStore.completedCount.value} previously computed records.`);
+    }
+
+    processingLogs.value.push(`[SYSTEM] Starting retro-active calculations for ${targetIds.length} remaining employee(s).`);
     processingLogs.value.push(`[SYSTEM] Running batch analysis on salary adjustment history records...`);
 
-    for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
-      const chunk = empIds.slice(offset, offset + chunkSize);
+    for (let offset = 0; offset < targetIds.length; offset += chunkSize) {
+      const chunk = targetIds.slice(offset, offset + chunkSize);
       const batchNum = Math.floor(offset / chunkSize) + 1;
-      const totalBatches = Math.ceil(totalToProcess / chunkSize);
+      const totalBatches = Math.ceil(targetIds.length / chunkSize);
 
       processingLogs.value.push(`[SYSTEM] Dispatching Batch ${batchNum} of ${totalBatches} (${chunk.length} employee(s))...`);
 
@@ -249,10 +289,15 @@ export function useRetroActive() {
         processingLogs.value.push(`[ERROR] Batch ${batchNum} → ${errMsg}`);
       }
 
-      processingProgress.value = Math.round(((offset + chunk.length) / totalToProcess) * 100);
+      // Record chunk success to checkpoint
+      const lastProcessedId = chunk[chunk.length - 1];
+      await checkpointStore.recordChunkSuccess(chunk, lastProcessedId);
 
-      if (offset + chunk.length < totalToProcess) {
-        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} completed successfully.`);
+      const processedSoFar = checkpointStore.completedCount.value || (offset + chunk.length);
+      processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
+
+      if (offset + chunk.length < targetIds.length) {
+        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} completed successfully. Checkpoint saved.`);
       }
     }
 
@@ -260,8 +305,19 @@ export function useRetroActive() {
     processingSuccess.value = true;
     selectedEmpIds.value = [];
 
-    // Refresh the roster from the database so status badges and totals reflect real persisted values
     await fetchRoster();
+    isProcessingActive.value = false;
+  }
+
+  async function handleResumeCheckpoint() {
+    if (!checkpointStore.activeCheckpoint.value) return;
+    const eligibleIds = employees.value.filter(e => e.payroll_status === 'Pending').map(e => e.empid);
+    if (eligibleIds.length === 0) return;
+    await processRetroPayroll(eligibleIds, true);
+  }
+
+  async function handleDiscardCheckpoint() {
+    await checkpointStore.discardCheckpoint();
   }
 
   return {
@@ -276,6 +332,7 @@ export function useRetroActive() {
     selectedStatus,
     selectedAdjustmentType,
     isProcessingActive,
+    isProgressModalOpen,
     processingProgress,
     processingLogs,
     processingSuccess,
@@ -292,5 +349,9 @@ export function useRetroActive() {
     paginatedEmployees,
     totalPages,
     paginationData,
+    activeCheckpoint: checkpointStore.activeCheckpoint,
+    hasActiveCheckpoint: checkpointStore.hasActiveCheckpoint,
+    handleResumeCheckpoint,
+    handleDiscardCheckpoint
   };
 }

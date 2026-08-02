@@ -3,6 +3,24 @@
     <!-- Shared header — dynamically updates title and badges based on active tab -->
     <payroll-processing-header :active-tab="activeTab" />
 
+    <!-- In-page processing status banner — shown when a run is still going but the
+         modal was minimized/closed early, so progress stays visible on the page
+         itself (avoids the fixed chatbot bubble covering a floating indicator) -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <processing-status-banner v-if="isProcessingActive && !isProgressModalOpen" label="Payroll Processing Roster"
+        :progress="processingProgress" @view="isProgressModalOpen = true" />
+    </Transition>
+
+    <!-- Interrupted Task Resume Checkpoint Banner — shown when an unfinished process is detected -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <resume-processing-banner v-if="hasActiveCheckpoint && !isProcessingActive" :checkpoint="activeCheckpoint"
+        @resume="handleResumeCheckpoint" @discard="handleDiscardCheckpoint" />
+    </Transition>
+
     <!-- Cycle & Period Selector Header Bar (only renders if tabs or period options are present) -->
     <div v-if="isSeparateMode || periodsOptions.length"
       class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -123,62 +141,43 @@
       </div>
 
       <!-- Filters & Action Bar Card -->
-      <div
-        class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4">
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <!-- Search and Filter dropdowns -->
-          <div class="flex flex-wrap items-center gap-3 grow">
-            <!-- Pay Group — processing scope. Required before any run can be dispatched. -->
-            
-            <div class="relative w-full sm:w-72 shrink-0">
-              <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-              <input v-model="searchQuery" type="text" placeholder="Search employee name, ID..."
-                :disabled="!isPayGroupSelected"
-                class="w-full h-10 pl-9 pr-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
-            </div>
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden">
 
-            <div class="flex items-center gap-2 w-full sm:w-40 shrink-0">
-              <div class="min-w-0 grow rounded-lg transition-all"
-                :class="!isPayGroupSelected ? 'ring-2 ring-cyan-500/30' : ''">
-                <c-select v-model="selectedPayGroup" :options="uniquePayGroups" placeholder="-- Select Pay Group --"
-                  :disabled="isLoading" clearable />
-              </div>
-              <!-- Loading affordance while the scoped roster fetches after a pay group pick -->
-              <div v-if="isLoading" class="shrink-0" title="Loading pay group roster...">
-                <div
-                  class="w-4 h-4 rounded-full border-2 border-cyan-500/25 border-t-cyan-600 dark:border-t-cyan-400 animate-spin">
-                </div>
-              </div>
-            </div>
-
-            <div class="w-full sm:w-48 shrink-0">
-              <c-select v-model="selectedDepartment" :options="uniqueDepartments" placeholder="All Departments"
-                :disabled="!isPayGroupSelected" clearable />
-            </div>
-
-            <div class="w-full sm:w-40 shrink-0">
-              <c-select v-model="selectedEmployeeType" :options="uniqueEmployeeTypes" placeholder="All Types"
-                :disabled="!isPayGroupSelected" clearable />
-            </div>
-
-            <div class="w-full sm:w-44 shrink-0">
-              <c-select v-model="selectedStatus"
-                :options="['Pending', 'Processed', 'Closed', 'No Rate', 'No Timesheet', 'Pending Retro']"
-                placeholder="All Statuses" :disabled="!isPayGroupSelected" clearable />
-            </div>
-
-            <button v-if="hasActiveFilters" type="button"
-              class="h-10 px-3.5 shrink-0 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer"
-              @click="resetFilters">
-              <i class="mdi mdi-restore text-sm"></i>
-              <span>Reset</span>
-            </button>
+        <!-- ── Row 1: Processing Scope (Pay Group) ─────────────────────────── -->
+        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/20 flex flex-col sm:flex-row sm:items-center gap-3">
+          <!-- Label -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <i class="mdi mdi-layers-outline text-cyan-600 dark:text-cyan-400 text-sm"></i>
+            <span class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest whitespace-nowrap">Processing Scope</span>
           </div>
 
-          <!-- Processing action controls (locked until a pay group scope is chosen) -->
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <!-- Pay Group selector + spinner -->
+          <div class="flex items-center gap-2 w-full sm:w-64 shrink-0">
+            <div class="min-w-0 grow rounded-lg transition-all"
+              :class="!isPayGroupSelected ? 'ring-2 ring-cyan-500/30' : ''">
+              <c-select v-model="selectedPayGroup" :options="uniquePayGroups" placeholder="-- Select Pay Group --"
+                :disabled="isLoading" clearable />
+            </div>
+            <div v-if="isLoading" class="shrink-0" title="Loading pay group roster...">
+              <div class="w-4 h-4 rounded-full border-2 border-cyan-500/25 border-t-cyan-600 dark:border-t-cyan-400 animate-spin"></div>
+            </div>
+          </div>
+
+          <!-- Hint text when no group selected -->
+          <p v-if="!isPayGroupSelected" class="text-[10px] text-slate-400 dark:text-slate-500 italic">
+            Select a pay group to load the roster and enable processing controls.
+          </p>
+
+          <!-- Selected pay group badge -->
+          <span v-else class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-[10px] font-black uppercase tracking-wider">
+            <i class="mdi mdi-account-multiple-check text-xs"></i>
+            {{ selectedPayGroupLabel }}
+          </span>
+
+          <!-- Spacer + action buttons pushed to right -->
+          <div class="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0">
             <button type="button"
-              class="h-10 px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 shadow-sm hover:shadow-md disabled:opacity-45 disabled:hover:bg-cyan-600 disabled:hover:shadow-sm disabled:cursor-not-allowed cursor-pointer"
+              class="h-9 px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 shadow-sm hover:shadow-md disabled:opacity-45 disabled:hover:bg-cyan-600 disabled:hover:shadow-sm disabled:cursor-not-allowed cursor-pointer"
               :disabled="!canProcess || payGroupEligibleIds.length === 0" @click="handleProcessAll"
               :title="!isPayGroupSelected
                 ? 'Select a pay group first — runs are dispatched one group at a time'
@@ -188,7 +187,7 @@
             </button>
 
             <button type="button"
-              class="h-10 px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 shadow-sm hover:shadow-md disabled:opacity-40 disabled:hover:bg-cyan-600 disabled:hover:shadow-sm disabled:cursor-not-allowed cursor-pointer"
+              class="h-9 px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 shadow-sm hover:shadow-md disabled:opacity-40 disabled:hover:bg-cyan-600 disabled:hover:shadow-sm disabled:cursor-not-allowed cursor-pointer"
               :disabled="!canProcess || selectedEmpIds.length === 0" @click="handleBulkProcess"
               :title="!isPayGroupSelected
                 ? 'Select a pay group first — runs are dispatched one group at a time'
@@ -198,6 +197,56 @@
               <span class="whitespace-nowrap">Process Selected ({{ selectedEmpIds.length }})</span>
             </button>
           </div>
+        </div>
+
+        <!-- ── Row 2: Display Filters ──────────────────────────────────────── -->
+        <div class="px-4 py-3 flex flex-wrap items-center gap-3">
+          <!-- Filter label -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <i class="mdi mdi-filter-outline text-slate-400 text-sm"></i>
+            <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest whitespace-nowrap">Filters</span>
+          </div>
+
+          <!-- Search -->
+          <div class="relative w-full sm:w-64 shrink-0">
+            <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+            <input v-model="searchQuery" type="text" placeholder="Search employee name, ID..."
+              :disabled="!isPayGroupSelected"
+              class="w-full h-9 pl-9 pr-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed" />
+          </div>
+
+          <!-- Department -->
+          <div class="w-full sm:w-48 shrink-0">
+            <c-select v-model="selectedDepartment" :options="uniqueDepartments" placeholder="All Departments"
+              :disabled="!isPayGroupSelected" clearable />
+          </div>
+
+          <!-- Employee Type -->
+          <div class="w-full sm:w-40 shrink-0">
+            <c-select v-model="selectedEmployeeType" :options="uniqueEmployeeTypes" placeholder="All Types"
+              :disabled="!isPayGroupSelected" clearable />
+          </div>
+
+          <!-- Status -->
+          <div class="w-full sm:w-44 shrink-0">
+            <c-select v-model="selectedStatus"
+              :options="['Pending', 'Processed', 'Closed', 'No Rate', 'No Timesheet', 'Pending Retro']"
+              placeholder="All Statuses" :disabled="!isPayGroupSelected" clearable />
+          </div>
+
+          <!-- Reset -->
+          <button v-if="hasActiveFilters" type="button"
+            class="h-9 px-3.5 shrink-0 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 flex items-center gap-1.5 transition-colors cursor-pointer"
+            @click="resetFilters">
+            <i class="mdi mdi-restore text-sm"></i>
+            <span>Reset Filters</span>
+          </button>
+
+          <!-- Filter-only hint -->
+          <p v-if="isPayGroupSelected && hasActiveFilters" class="text-[10px] text-amber-500 dark:text-amber-400 italic ml-auto shrink-0">
+            <i class="mdi mdi-information-outline"></i>
+            Display filter only — processing scope is unaffected.
+          </p>
         </div>
       </div>
 
@@ -336,9 +385,10 @@
       :count="confirmModal.count" :confirm-label="confirmModal.confirmLabel" @confirm="onProcessConfirmed"
       @cancel="confirmModal.show = false" />
 
-    <!-- 3. Terminal Run Progress Modal -->
-    <processing-progress-modal :is-active="isProcessingActive" :progress="processingProgress" :logs="processingLogs"
-      :success="processingSuccess" @close="onProcessingModalClose" />
+    <!-- 3. Terminal Run Progress Modal — visibility is independent of the run itself,
+         so dismissing it (backdrop/Escape) never interrupts the batch in progress -->
+    <processing-progress-modal :is-active="isProgressModalOpen" :progress="processingProgress" :logs="processingLogs"
+      :success="processingSuccess" @close="closeProgressModal" />
 
     <!-- 4. Pending Retro Prompt (separate mode, shown after the progress modal closes) -->
     <pending-retro-modal :show="pendingRetro.show" :employees="pendingRetro.employees" @process="goToRetroActive"
@@ -356,6 +406,8 @@ import { formatCurrency } from "@/src/utils/currency";
 
 // Components imports (CSelect / Pagination are globally registered — no import needed)
 import PayrollProcessingHeader from "../../components/PayrollProcessingHeader.vue";
+import ProcessingStatusBanner from "../../components/ProcessingStatusBanner.vue";
+import ResumeProcessingBanner from "../../components/ResumeProcessingBanner.vue";
 import PayrollProcessingTable from "../../components/PayrollProcessingTable.vue";
 import PayslipBreakdownModal from "../../components/PayslipBreakdownModal.vue";
 import ProcessConfirmModal from "../../components/ProcessConfirmModal.vue";
@@ -406,6 +458,7 @@ const {
   selectedPayGroupLabel,
   isPayGroupSelected,
   isProcessingActive,
+  isProgressModalOpen,
   processingProgress,
   processingLogs,
   processingSuccess,
@@ -418,7 +471,6 @@ const {
   resetFilters,
   processSelectedPayroll,
   pendingRetro,
-  showPendingRetroIfAny,
   dismissPendingRetro,
   isSeparateMode,
   isSpecialSeparateMode,
@@ -426,7 +478,11 @@ const {
   perPage,
   paginatedEmployees,
   totalPages,
-  paginationData
+  paginationData,
+  activeCheckpoint,
+  hasActiveCheckpoint,
+  handleResumeCheckpoint,
+  handleDiscardCheckpoint
 } = store;
 
 // Reset active tab if selected tab mode is disabled (merged) by policy
@@ -620,16 +676,13 @@ const handleBulkProcess = () => {
 };
 
 /**
- * Called when the user closes the processing progress modal.
- * Re-fetches the roster from the server first so the table reflects
- * the real DB-computed payroll_run_detail rows instead of local mock state.
+ * Called when the user closes/minimizes the processing progress modal (backdrop,
+ * Escape, or the Close button). This ONLY toggles modal visibility — the batch run,
+ * the roster refetch, and the pending-retro check all live in processSelectedPayroll
+ * and keep running independently, surfacing via the background progress pill instead.
  */
-const onProcessingModalClose = async () => {
-  isProcessingActive.value = false;
-  await fetchRoster();
-  // Only now (progress modal closed) surface the pending-retro notify modal,
-  // so the two modals never stack.
-  showPendingRetroIfAny();
+const closeProgressModal = () => {
+  isProgressModalOpen.value = false;
 };
 
 // Watch activeTab: when switching back to the regular cycle tab, automatically refetch roster

@@ -30,8 +30,11 @@
         <!-- Employee Header Summary Card -->
         <div class="bg-slate-50 dark:bg-slate-900/70 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
           <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white font-black text-base flex items-center justify-center shadow-md shadow-cyan-500/20">
-              {{ employee.fullname.charAt(0) }}
+            <div class="w-11 h-11 rounded-xl bg-linear-to-br from-cyan-500 to-teal-600 dark:from-cyan-600 dark:to-teal-700 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
+              <img v-if="hasCustomProfile(employee.profile)" class="w-full h-full object-cover" :src="getProfileImage(employee.profile)" alt="" />
+              <span v-else class="tracking-tight">
+                {{ getInitials(employee.fullname) }}
+              </span>
             </div>
             <div>
               <div class="flex items-center gap-2">
@@ -275,6 +278,9 @@ import Modal from '@/src/components/Modal.vue';
 import StatusBadge from '@/src/components/StatusBadge.vue';
 import type { ThirteenthMonthItem } from '../types/types.13th_month_details';
 import { formatCurrency } from '@/src/utils/currency';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 defineProps<{
   show: boolean;

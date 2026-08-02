@@ -92,9 +92,9 @@
               <div class="flex items-center gap-2.5">
                 <div
                   class="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-teal-650 dark:from-cyan-600 dark:to-teal-750 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
-                  <img v-if="emp.profile" class="w-full h-full object-cover" :src="emp.profile" alt="" />
+                  <img v-if="hasCustomProfile(emp.profile)" class="w-full h-full object-cover" :src="getProfileImage(emp.profile)" alt="" />
                   <span v-else class="tracking-tight">
-                    {{ emp.fullname.charAt(0) }}{{ emp.fullname.split(' ')[1]?.charAt(0) || '' }}
+                    {{ getInitials(emp.fullname) }}
                   </span>
                 </div>
                 <div class="min-w-0">
@@ -185,10 +185,10 @@
                   No Data
                 </span>
 
-                <!-- View Details -->
-                <button type="button" @click="$emit('viewDetails', emp.empid)" title="View Full 13th Month Details"
-                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400 hover:bg-slate-500/20 transition-colors cursor-pointer">
-                  <i class="mdi mdi-open-in-new text-base"></i>
+                <!-- View Breakdown Modal -->
+                <button type="button" @click="$emit('viewBreakdown', emp)" title="View 13th Month Calculation Breakdown"
+                  class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 transition-colors cursor-pointer">
+                  <i class="mdi mdi-receipt-text-outline text-base"></i>
                 </button>
               </div>
             </td>
@@ -213,6 +213,7 @@
                   class="text-xs font-black uppercase tracking-[0.2em] text-slate-800 dark:text-slate-100 flex items-center justify-center gap-2">
                   <i class="mdi mdi-information-outline text-cyan-500 text-sm"></i>
                   <template v-if="gates && !gates.tk_closed">Timekeeping Period Open</template>
+                  <template v-else-if="payGroupSelected === false">Select a Pay Group</template>
                   <template v-else-if="hasActiveFilters">No Matching 13th Month Items</template>
                   <template v-else>No 13th Month Pay Records Found</template>
                 </h4>
@@ -220,6 +221,9 @@
                   <template v-if="gates && !gates.tk_closed">
                     Timekeeping for this year cutoff must be closed before 13th month pay can be calculated and
                     processed.
+                  </template>
+                  <template v-else-if="payGroupSelected === false">
+                    Select a Pay Group from the dropdown above to load the 13th-month roster and enable calculation controls.
                   </template>
                   <template v-else-if="hasActiveFilters">
                     No employee 13th month records match your active search filters. Try resetting your search filters.
@@ -254,17 +258,22 @@
 import { ref, computed } from 'vue';
 import type { ThirteenthMonthPayItem, ThirteenthMonthGates } from '../types/types.13th_month_pay';
 import { formatCurrency } from '@/src/utils/currency';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps<{
   employees: ThirteenthMonthPayItem[];
   selectedEmpIds: (string | number)[];
   gates?: ThirteenthMonthGates;
   hasActiveFilters?: boolean;
+  payGroupSelected?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:selectedEmpIds', value: (string | number)[]): void;
   (e: 'singleProcess', empid: string): void;
+  (e: 'viewBreakdown', employee: ThirteenthMonthPayItem): void;
   (e: 'viewDetails', empid: string): void;
   (e: 'resetFilters'): void;
 }>();

@@ -30,9 +30,11 @@ export function use13thMonthDetails() {
 
   // Filter States
   const selectedYear = ref<string>('2026');
+  const selectedPayGroup = ref<string>('');
   const searchQuery = ref<string>('');
   const selectedDepartment = ref<string>('');
   const selectedStatus = ref<string>('');
+  const payGroups = ref<{ value: string; label: string }[]>([]);
 
   // Pagination State
   const currentPage = ref(1);
@@ -44,6 +46,11 @@ export function use13thMonthDetails() {
   const isExportModalOpen = ref(false);
 
   // Dropdown Options
+  const payGroupOptions = computed(() => [
+    { value: '', label: 'All Pay Groups' },
+    ...payGroups.value
+  ]);
+
   const departmentOptions = [
     { value: '', label: 'All Departments' },
     { value: 'Information Technology', label: 'Information Technology' },
@@ -65,6 +72,7 @@ export function use13thMonthDetails() {
   const hasActiveFilters = computed(() => {
     return Boolean(
       searchQuery.value ||
+      selectedPayGroup.value ||
       selectedDepartment.value ||
       selectedStatus.value
     );
@@ -123,7 +131,7 @@ export function use13thMonthDetails() {
     debouncedFetch();
   });
 
-  watch([selectedYear, selectedDepartment, selectedStatus], () => {
+  watch([selectedYear, selectedPayGroup, selectedDepartment, selectedStatus], () => {
     currentPage.value = 1;
     fetchData();
   });
@@ -155,6 +163,7 @@ export function use13thMonthDetails() {
     try {
       const res = await api.get13thMonthDetails({
         year: selectedYear.value,
+        idpaygrp: selectedPayGroup.value,
         search: searchQuery.value,
         department: selectedDepartment.value,
         status: selectedStatus.value,
@@ -166,6 +175,12 @@ export function use13thMonthDetails() {
       summary.value = res.summary;
       records.value = res.records || [];
       total.value = res.count || records.value.length;
+      if (res.pay_groups && Array.isArray(res.pay_groups)) {
+        payGroups.value = res.pay_groups.map((pg: any) => ({
+          value: String(pg.id),
+          label: pg.text || pg.group || pg.label || pg.description || `Pay Group ${pg.id}`,
+        }));
+      }
     } catch (err) {
       console.error('Failed to fetch 13th month details:', err);
     } finally {
@@ -175,6 +190,7 @@ export function use13thMonthDetails() {
 
   function resetFilters() {
     searchQuery.value = '';
+    selectedPayGroup.value = '';
     selectedDepartment.value = '';
     selectedStatus.value = '';
     currentPage.value = 1;
@@ -214,6 +230,8 @@ export function use13thMonthDetails() {
     periodInfo,
     yearsList,
     selectedYear,
+    selectedPayGroup,
+    payGroupOptions,
     searchQuery,
     selectedDepartment,
     selectedStatus,

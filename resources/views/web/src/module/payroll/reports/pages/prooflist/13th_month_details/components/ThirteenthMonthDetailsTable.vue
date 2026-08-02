@@ -70,8 +70,11 @@
           <!-- Employee Profile -->
           <td class="py-3 px-3.5">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 text-white font-black text-xs flex items-center justify-center shadow-sm shrink-0">
-                {{ emp.fullname.charAt(0) }}
+              <div class="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-teal-600 dark:from-cyan-600 dark:to-teal-700 flex items-center justify-center text-xs font-black text-white overflow-hidden shadow-sm shrink-0">
+                <img v-if="hasCustomProfile(emp.profile)" class="w-full h-full object-cover" :src="getProfileImage(emp.profile)" alt="" />
+                <span v-else class="tracking-tight">
+                  {{ getInitials(emp.fullname) }}
+                </span>
               </div>
               <div class="min-w-0">
                 <h5 class="text-xs font-black text-slate-900 dark:text-white truncate">
@@ -206,6 +209,9 @@ import { ref, computed } from 'vue';
 import StatusBadge from '@/src/components/StatusBadge.vue';
 import type { ThirteenthMonthItem } from '../types/types.13th_month_details';
 import { formatCurrency } from '@/src/utils/currency';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps<{
   employees: ThirteenthMonthItem[];

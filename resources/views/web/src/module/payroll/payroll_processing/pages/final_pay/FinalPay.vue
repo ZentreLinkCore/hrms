@@ -1,6 +1,24 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 bg-slate-50/70 dark:bg-slate-950/40">
 
+    <!-- In-page processing status banner — shown when a run is still going but the
+         modal was minimized/closed early, so progress stays visible on the page
+         itself (avoids the fixed chatbot bubble covering a floating indicator) -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <processing-status-banner v-if="isProcessingActive && !isProgressModalOpen" label="Final Pay Processing"
+        :progress="processingProgress" @view="isProgressModalOpen = true" />
+    </Transition>
+
+    <!-- Interrupted Task Resume Checkpoint Banner — shown when an unfinished process is detected -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <resume-processing-banner v-if="hasActiveCheckpoint && !isProcessingActive" :checkpoint="activeCheckpoint"
+        @resume="handleResumeCheckpoint" @discard="handleDiscardCheckpoint" />
+    </Transition>
+
     <!-- Header -->
     <HeaderBanner portal="payroll" :breadcrumbs="breadcrumbs" title="Final Pay Processing"
       description="Compute last worked salary, pro-rated 13th month, unused leave conversion, and settlement deductions for separating employees."
@@ -299,9 +317,11 @@
       :count="confirmModal.count" :confirm-label="confirmModal.confirmLabel" @confirm="onProcessConfirmed"
       @cancel="confirmModal.show = false" />
 
-    <!-- Processing Progress Modal -->
-    <ProcessingProgressModal :is-active="isProcessingActive" :progress="processingProgress" :logs="processingLogs"
-      :success="processingSuccess" @close="isProcessingActive = false" />
+    <!-- Processing Progress Modal — visibility is independent of the run itself, so
+         dismissing it (backdrop/Escape) never interrupts the batch in progress -->
+    <ProcessingProgressModal :is-active="isProgressModalOpen" :progress="processingProgress" :logs="processingLogs"
+      :success="processingSuccess" @close="isProgressModalOpen = false" />
+
   </div>
 </template>
 
@@ -318,6 +338,8 @@ import FinalPayRosterTable from '../../components/FinalPayRosterTable.vue';
 import FinalPayBreakdownModal from '../../components/FinalPayBreakdownModal.vue';
 import ProcessConfirmModal from '../../components/ProcessConfirmModal.vue';
 import ProcessingProgressModal from '../../components/ProcessingProgressModal.vue';
+import ProcessingStatusBanner from '../../components/ProcessingStatusBanner.vue';
+import ResumeProcessingBanner from '../../components/ResumeProcessingBanner.vue';
 import simplebar from 'simplebar-vue';
 
 const store = useFinalPay();
@@ -333,6 +355,7 @@ const {
   selectedSeparationReason,
   selectedClearanceStatus,
   isProcessingActive,
+  isProgressModalOpen,
   processingProgress,
   processingLogs,
   processingSuccess,
@@ -349,6 +372,10 @@ const {
   paginatedEmployees,
   totalPages,
   paginationData,
+  activeCheckpoint,
+  hasActiveCheckpoint,
+  handleResumeCheckpoint,
+  handleDiscardCheckpoint
 } = store;
 
 const breadcrumbs = [

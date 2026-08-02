@@ -29,6 +29,7 @@ class GetThirteenthMonthDetailsQuery extends Query
     public static function execute($params = []): array
     {
         $year       = !empty($params['year']) ? (int) $params['year'] : (int) date('Y');
+        $idpaygrp   = trim((string) ($params['idpaygrp']   ?? $params['pay_group'] ?? ''));
         $search     = strtolower(trim((string) ($params['search']     ?? '')));
         $department = trim((string) ($params['department']  ?? ''));
         $status     = trim((string) ($params['status']      ?? ''));
@@ -36,7 +37,10 @@ class GetThirteenthMonthDetailsQuery extends Query
         $page       = max(1, (int) ($params['page']     ?? 1));
 
         // 1. Fetch raw roster calculation data from GetThirteenthMonthPayRosterQuery
-        $rosterData = GetThirteenthMonthPayRosterQuery::execute(['year' => $year]);
+        $rosterData = GetThirteenthMonthPayRosterQuery::execute([
+            'year'     => $year,
+            'idpaygrp' => $idpaygrp,
+        ]);
 
         $periodInfo = [
             'year'         => (string) $year,
@@ -47,12 +51,16 @@ class GetThirteenthMonthDetailsQuery extends Query
 
         $rawEmployees = collect($rosterData['employees'] ?? []);
 
-        // 2. Filter records to only show processed 13th Month Pay data
-        $rawEmployees = $rawEmployees->filter(function ($emp) {
+        // 2. Filter records to show processed 13th Month Pay data if available, or all eligible employees for prooflist
+        $processedRecords = $rawEmployees->filter(function ($emp) {
             return !empty($emp['last_processed'])
                 || strtolower((string) ($emp['payroll_status'] ?? '')) === 'processed'
                 || $emp['gross_amount'] !== null;
         });
+
+        if ($processedRecords->isNotEmpty()) {
+            $rawEmployees = $processedRecords;
+        }
 
         if (!empty($search)) {
             $rawEmployees = $rawEmployees->filter(function ($emp) use ($search) {
@@ -143,10 +151,11 @@ class GetThirteenthMonthDetailsQuery extends Query
         $sliced     = $formattedRecords->slice(($page - 1) * $perPage, $perPage)->values()->toArray();
 
         return [
-            'period'  => $periodInfo,
-            'summary' => $summary,
-            'records' => $sliced,
-            'count'   => $totalCount,
+            'period'     => $periodInfo,
+            'summary'    => $summary,
+            'pay_groups' => $rosterData['pay_groups'] ?? [],
+            'records'    => $sliced,
+            'count'      => $totalCount,
         ];
     }
 }

@@ -1,6 +1,25 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 bg-slate-50/70 dark:bg-slate-950/40">
 
+    <!-- In-page processing status banner — shown when a run is still going but the
+         modal was minimized/closed early, so progress stays visible on the page
+         itself (avoids the fixed chatbot bubble covering a floating indicator) -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <processing-status-banner v-if="isProcessingActive && !isProgressModalOpen"
+        label="Year-End Annualization Processing" :progress="processingProgress"
+        @view="isProgressModalOpen = true" />
+    </Transition>
+
+    <!-- Interrupted Task Resume Checkpoint Banner — shown when an unfinished process is detected -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <resume-processing-banner v-if="hasActiveCheckpoint && !isProcessingActive" :checkpoint="activeCheckpoint"
+        @resume="handleResumeCheckpoint" @discard="handleDiscardCheckpoint" />
+    </Transition>
+
     <!-- Header -->
     <HeaderBanner portal="payroll" :breadcrumbs="breadcrumbs" title="Year End Processing"
       description="Reconcile year-to-date withholding tax against BIR annual tax due, and post the annualized refund or collectible."
@@ -240,9 +259,11 @@
       :count="processingTargetIds.length" confirm-label="Process Annualization" @confirm="executeCalculations"
       @cancel="isConfirmOpen = false" />
 
-    <!-- Process Progress Dialog -->
-    <processing-progress-modal :is-active="isProcessingActive" :progress="processingProgress" :logs="processingLogs"
+    <!-- Process Progress Dialog — visibility is independent of the run itself, so
+         dismissing it (backdrop/Escape) never interrupts the batch in progress -->
+    <processing-progress-modal :is-active="isProgressModalOpen" :progress="processingProgress" :logs="processingLogs"
       :success="processingSuccess" @close="closeProgressModal" />
+
   </div>
 </template>
 
@@ -254,6 +275,8 @@ import YearEndRosterTable from '../../components/YearEndRosterTable.vue';
 import YearEndBreakdownModal from '../../components/YearEndBreakdownModal.vue';
 import ProcessConfirmModal from '../../components/ProcessConfirmModal.vue';
 import ProcessingProgressModal from '../../components/ProcessingProgressModal.vue';
+import ProcessingStatusBanner from '../../components/ProcessingStatusBanner.vue';
+import ResumeProcessingBanner from '../../components/ResumeProcessingBanner.vue';
 import { formatCurrency } from '@/src/utils/currency';
 import type { YearEndEmployee } from '../../types/types.year_end';
 
@@ -274,13 +297,13 @@ const {
   selectedDepartment,
   selectedStatus,
   isProcessingActive,
+  isProgressModalOpen,
   processingProgress,
   processingLogs,
   processingSuccess,
   uniqueDepartments,
   filteredEmployees,
   stats,
-  fetchRoster,
   resetFilters,
   processYearEndPayroll,
   currentPage,
@@ -288,6 +311,10 @@ const {
   paginatedEmployees,
   totalPages,
   paginationData,
+  activeCheckpoint,
+  hasActiveCheckpoint,
+  handleResumeCheckpoint,
+  handleDiscardCheckpoint
 } = useYearEnd();
 
 // Simulation toggles removed — page is now backed by live API data (Gate 2).
@@ -349,9 +376,14 @@ async function executeCalculations() {
   await processYearEndPayroll(processingTargetIds.value);
 }
 
+/**
+ * Called when the user closes/minimizes the processing progress modal. This ONLY
+ * toggles modal visibility — the batch run and its roster refetch live in
+ * processYearEndPayroll and keep running independently (surfaced via the
+ * background progress pill instead).
+ */
 function closeProgressModal() {
-  isProcessingActive.value = false;
-  fetchRoster();
+  isProgressModalOpen.value = false;
 }
 
 function handleViewBreakdown(employee: YearEndEmployee) {

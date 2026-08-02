@@ -2,11 +2,13 @@ import type { PayrollProcessingItem, PayrollPeriod, PayrollGates } from '../type
 import { onMounted, ref, watch, computed } from "vue";
 import { usePayrollProcessingApi } from '../api/payroll_processing.api';
 import { useRetroActiveApi } from '../api/retro_active.api';
+import { useProcessingCheckpoint } from './useProcessingCheckpoint';
 import { useDebounce } from "@vueuse/core";
 
 export function usePayrollProcessing() {
   const apiRequest = usePayrollProcessingApi();
   const retroApi = useRetroActiveApi();
+  const checkpointStore = useProcessingCheckpoint();
 
   const employees = ref<PayrollProcessingItem[]>([]);
   const isLoading = ref<boolean>(false);
@@ -16,6 +18,11 @@ export function usePayrollProcessing() {
   // the backend, not derived from the roster, so every configured group is
   // selectable even with zero employees assigned in the current cutoff.
   const payGroups = ref<{ id: number | string; text: string }[]>([]);
+  // Department (Unit) and Employee Type master lists — also sourced from the
+  // backend rather than scanned off `employees`, so the options always list every
+  // company-wide value instead of only the ones present in the selected pay group.
+  const departmentOptions = ref<string[]>([]);
+  const employeeTypeOptions = ref<string[]>([]);
   
   const period = ref<PayrollPeriod>({
     period_start: "",
@@ -59,11 +66,27 @@ export function usePayrollProcessing() {
     fetchRoster();
   });
 
-  // Processing modal refs
+  // Processing state. `isProcessingActive` tracks the actual batch run in flight
+  // (server calls + roster refetch) — it drives the background progress pill and is
+  // NOT tied to whether the modal is on screen. `isProgressModalOpen` is the modal's
+  // own visibility, toggled independently so a user can dismiss/minimize it (backdrop,
+  // Escape, or the pill's own controls) without interrupting the run underneath.
   const isProcessingActive = ref<boolean>(false);
+  const isProgressModalOpen = ref<boolean>(false);
   const processingProgress = ref(0);
   const processingLogs = ref<string[]>([]);
   const processingSuccess = ref<boolean>(false);
+
+  // The pending-retro notify modal must never stack visually on top of the progress
+  // modal. If the run finishes while the progress modal is still open, defer the
+  // notify check to the moment the user actually closes it (this watcher); if the
+  // modal was already minimized/closed when the run finished, processSelectedPayroll
+  // surfaces it immediately itself.
+  watch(isProgressModalOpen, (open) => {
+    if (!open) {
+      showPendingRetroIfAny();
+    }
+  });
 
   // Pending-retro prompt (separate mode): employees owed a retro differential that
   // the regular run deferred. Surfaced as a modal after a 100% regular process.
@@ -118,6 +141,14 @@ export function usePayrollProcessing() {
         payGroups.value = res.pay_groups;
       }
 
+      if (res.departments) {
+        departmentOptions.value = res.departments;
+      }
+
+      if (res.employee_types) {
+        employeeTypeOptions.value = res.employee_types;
+      }
+
     } catch (err) {
       console.error("Failed to load payroll processing roster", err);
     } finally {
@@ -154,16 +185,21 @@ export function usePayrollProcessing() {
 
 
 
+  // ── Pay group scope computeds (defined first — other filters depend on these) ──
 
-  // Unique filter sources
-  const uniqueDepartments = computed(() => {
-    const set = new Set(employees.value.map(emp => emp.unit).filter(Boolean));
-    return Array.from(set).sort();
-  });
+  const isPayGroupSelected = computed(() => selectedPayGroup.value !== "" && selectedPayGroup.value !== null);
 
-  const uniqueEmployeeTypes = computed(() => {
-    const set = new Set(employees.value.map(emp => emp.employee_type).filter(Boolean));
-    return Array.from(set).sort();
+  /**
+   * Employees inside the selected pay group — the scope every run is dispatched
+   * against. The backend already scopes `employees` server-side by idpaygrp, so
+   * ALL records in employees.value after a pay-group-scoped fetch already belong
+   * to the selected group. We return employees.value directly to avoid a fragile
+   * client-side re-filter that can silently drop records if field names differ.
+   */
+  const payGroupEmployees = computed(() => {
+    if (!isPayGroupSelected.value) return [];
+    // Backend already scopes by idpaygrp — no need to re-filter client-side.
+    return employees.value;
   });
 
   // Pay group options — sourced from the paygroup master table (via payGroups),
@@ -175,19 +211,10 @@ export function usePayrollProcessing() {
       .sort((a, b) => a.label.localeCompare(b.label))
   );
 
-  const isPayGroupSelected = computed(() => selectedPayGroup.value !== "" && selectedPayGroup.value !== null);
-
-  /**
-   * Employees inside the selected pay group — the scope every run is dispatched
-   * against. The backend already scopes `employees` server-side by idpaygrp (it
-   * returns an empty roster until a group is chosen), so this just guards against
-   * a stale array flashing between a group switch and the refetch resolving.
-   */
-  const payGroupEmployees = computed(() => {
-    if (!isPayGroupSelected.value) return [];
-    return employees.value.filter(
-      emp => String(emp.idpaygrp ?? emp.paygroup) === String(selectedPayGroup.value)
-    );
+  /** Label of the active pay group, for confirmation prompts and banners. */
+  const selectedPayGroupLabel = computed(() => {
+    const match = uniquePayGroups.value.find(g => String(g.value) === String(selectedPayGroup.value));
+    return match ? match.label : '';
   });
 
   /** Employee ids in the selected pay group that a run may still touch. */
@@ -197,11 +224,18 @@ export function usePayrollProcessing() {
       .map(e => e.empid)
   );
 
-  /** Label of the active pay group, for confirmation prompts and banners. */
-  const selectedPayGroupLabel = computed(() => {
-    const match = uniquePayGroups.value.find(g => String(g.value) === String(selectedPayGroup.value));
-    return match ? match.label : '';
-  });
+  // ── Display filter option sources ─────────────────────────────────────────────
+  // Sourced from the backend master lists (Units / employee statuses), NOT scanned
+  // off `employees` — that array only ever holds the selected pay group's records,
+  // so deriving options from it would silently hide every department/type that
+  // doesn't happen to have someone in the current group.
+  const uniqueDepartments = computed(() =>
+    [...departmentOptions.value].sort((a, b) => a.localeCompare(b))
+  );
+
+  const uniqueEmployeeTypes = computed(() =>
+    [...employeeTypeOptions.value].sort((a, b) => a.localeCompare(b))
+  );
 
   // Filter Logic — the roster stays empty until a pay group is chosen; every other
   // filter narrows the display only, never the run scope.
@@ -310,26 +344,61 @@ export function usePayrollProcessing() {
     selectedEmpIds.value = [];
   }
 
+  const currentScopeKey = computed(() => {
+    if (!period.value.id || selectedPayGroup.value === "" || selectedPayGroup.value === null) return "";
+    return `period:${period.value.id}_paygroup:${selectedPayGroup.value}_cycle:regular`;
+  });
+
+  watch(currentScopeKey, async (scopeKey) => {
+    if (scopeKey) {
+      await checkpointStore.checkActiveCheckpoint('payroll_regular_cycle', scopeKey);
+    }
+  });
+
   // Batch process payroll in chunks of 10
-  async function processSelectedPayroll(empIds: (string | number)[]) {
+  async function processSelectedPayroll(empIds: (string | number)[], isResume: boolean = false) {
     if (!empIds || empIds.length === 0) return;
 
+    let targetIds = [...empIds];
+    const scopeKey = currentScopeKey.value;
+
+    if (isResume && checkpointStore.activeCheckpoint.value) {
+      const chk = checkpointStore.activeCheckpoint.value;
+      if (chk.pending_ids && chk.pending_ids.length > 0) {
+        targetIds = [...chk.pending_ids];
+      }
+      processingProgress.value = chk.progress_pct || 0;
+    } else {
+      if (scopeKey) {
+        await checkpointStore.startCheckpoint('payroll_regular_cycle', scopeKey, targetIds, {
+          idperiod: period.value.id,
+          idpaygrp: selectedPayGroup.value
+        });
+      }
+      processingProgress.value = 0;
+    }
+
     isProcessingActive.value = true;
-    processingProgress.value = 0;
+    isProgressModalOpen.value = true;
     processingLogs.value = [];
     processingSuccess.value = false;
 
     const totalToProcess = empIds.length;
     const chunkSize = 10;
 
-    processingLogs.value.push(`[SYSTEM] Starting payroll calculations for ${totalToProcess} employee(s).`);
+    if (isResume) {
+      processingLogs.value.push(`[CHECKPOINT] Resuming processing task from last saved checkpoint.`);
+      processingLogs.value.push(`[CHECKPOINT] Skipped ${checkpointStore.completedCount.value} previously computed records.`);
+    }
+
+    processingLogs.value.push(`[SYSTEM] Starting payroll calculations for ${targetIds.length} remaining employee(s).`);
     processingLogs.value.push(`[SYSTEM] Chunk size configuration: ${chunkSize} records per batch.`);
 
     // Iterate in chunks of 10
-    for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
-      const chunk = empIds.slice(offset, offset + chunkSize);
+    for (let offset = 0; offset < targetIds.length; offset += chunkSize) {
+      const chunk = targetIds.slice(offset, offset + chunkSize);
       const batchNum = Math.floor(offset / chunkSize) + 1;
-      const totalBatches = Math.ceil(totalToProcess / chunkSize);
+      const totalBatches = Math.ceil(targetIds.length / chunkSize);
 
       processingLogs.value.push(`[SYSTEM] Dispatching API Batch ${batchNum} of ${totalBatches} (${chunk.length} employees)...`);
 
@@ -341,7 +410,7 @@ export function usePayrollProcessing() {
       }
 
       // Send the batch to the real backend; all calculations are done server-side
-      const isLastChunk = (offset + chunk.length) >= totalToProcess;
+      const isLastChunk = (offset + chunk.length) >= targetIds.length;
       const periodPayload = {
         ...period.value,
         is_last_chunk: isLastChunk ? 1 : 0,
@@ -355,12 +424,16 @@ export function usePayrollProcessing() {
         processingLogs.value.push(`[SUCCESS] Batch ${batchNum} -> Pay computed and saved for ${name} (${chunk[i]}).`);
       }
 
+      // Record chunk success to checkpoint
+      const lastProcessedId = chunk[chunk.length - 1];
+      await checkpointStore.recordChunkSuccess(chunk, lastProcessedId);
+
       // Progress bar update
-      const processedSoFar = offset + chunk.length;
+      const processedSoFar = checkpointStore.completedCount.value || (offset + chunk.length);
       processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
 
-      if (processedSoFar < totalToProcess) {
-        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete.`);
+      if (offset + chunk.length < targetIds.length) {
+        processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete. Checkpoint saved.`);
       }
     }
 
@@ -392,6 +465,19 @@ export function usePayrollProcessing() {
     } catch (e) {
       console.error("Failed to detect pending retro", e);
     }
+
+    // Refresh the roster now — this runs regardless of whether the progress modal
+    // is still open or was minimized/closed early by the user; the run itself was
+    // never tied to the modal's visibility, so the data refresh shouldn't be either.
+    await fetchRoster();
+    isProcessingActive.value = false;
+
+    // If the modal is already closed/minimized, surface the retro prompt right now.
+    // If it's still open, the isProgressModalOpen watcher above handles it the
+    // moment the user closes it, so the two modals never stack.
+    if (!isProgressModalOpen.value) {
+      showPendingRetroIfAny();
+    }
   }
 
   /** Reveal the notify modal if retro is pending — called after the progress modal closes. */
@@ -405,6 +491,19 @@ export function usePayrollProcessing() {
     pendingRetro.value = { show: false, processing: false, employees: [] };
   }
 
+  async function handleResumeCheckpoint() {
+    if (!checkpointStore.activeCheckpoint.value) return;
+
+    // Scope is the selected pay group
+    const eligibleIds = [...payGroupEligibleIds.value];
+    if (eligibleIds.length === 0) return;
+
+    await processSelectedPayroll(eligibleIds, true);
+  }
+
+  async function handleDiscardCheckpoint() {
+    await checkpointStore.discardCheckpoint();
+  }
 
   return {
     employees,
@@ -424,6 +523,7 @@ export function usePayrollProcessing() {
     selectedPayGroupLabel,
     isPayGroupSelected,
     isProcessingActive,
+    isProgressModalOpen,
     processingProgress,
     processingLogs,
     processingSuccess,
@@ -446,6 +546,10 @@ export function usePayrollProcessing() {
     perPage,
     paginatedEmployees,
     totalPages,
-    paginationData
+    paginationData,
+    activeCheckpoint: checkpointStore.activeCheckpoint,
+    hasActiveCheckpoint: checkpointStore.hasActiveCheckpoint,
+    handleResumeCheckpoint,
+    handleDiscardCheckpoint
   };
 }
