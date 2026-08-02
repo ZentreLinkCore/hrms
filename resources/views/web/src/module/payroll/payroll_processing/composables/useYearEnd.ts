@@ -12,6 +12,7 @@ export function useYearEnd() {
   const isLoading = ref<boolean>(false);
   const selectedYear = ref<number | null>(null);
   const yearsList = ref<number[]>([]);
+  const payGroups = ref<{ id: number | string; text: string }[]>([]);
 
   const period = ref<YearEndPeriod | null>(null);
 
@@ -26,17 +27,18 @@ export function useYearEnd() {
   // Filter refs
   const searchQuery = ref('');
   const debouncedQuery = useDebounce(searchQuery, 300);
+  const selectedPayGroup = ref('');
   const selectedDepartment = ref('');
   const selectedStatus = ref('');
+
+  // Pay group selected status
+  const isPayGroupSelected = computed(() => Boolean(selectedPayGroup.value));
 
   // Pagination
   const currentPage = ref(1);
   const perPage = ref(10);
 
-  // Processing state. `isProcessingActive` tracks the actual batch run in flight —
-  // it drives the background progress pill and is NOT tied to whether the modal is
-  // on screen. `isProgressModalOpen` is the modal's own visibility, toggled
-  // independently so closing it early never interrupts the run underneath.
+  // Processing state
   const isProcessingActive = ref<boolean>(false);
   const isProgressModalOpen = ref<boolean>(false);
   const processingProgress = ref(0);
@@ -44,8 +46,18 @@ export function useYearEnd() {
   const processingSuccess = ref<boolean>(false);
 
   // Reset pagination on filter change
-  watch([debouncedQuery, selectedDepartment, selectedStatus, perPage], () => {
+  watch([debouncedQuery, selectedPayGroup, selectedDepartment, selectedStatus, perPage], () => {
     currentPage.value = 1;
+  });
+
+  // Trigger loading feedback when pay group selection changes
+  watch(selectedPayGroup, (newPayGroup) => {
+    if (newPayGroup) {
+      isLoading.value = true;
+      setTimeout(() => {
+        isLoading.value = false;
+      }, 300);
+    }
   });
 
   // Fetch roster when year changes
@@ -71,6 +83,9 @@ export function useYearEnd() {
     try {
       const res = await apiRequest.getRoster({ year: yearToFetch, ...params });
       employees.value = res.employees ?? [];
+      if (res.pay_groups) {
+        payGroups.value = res.pay_groups;
+      }
       if (res.period) {
         period.value = res.period;
       }
@@ -88,7 +103,6 @@ export function useYearEnd() {
     try {
       const res = await apiRequest.getYearsList();
       yearsList.value = res.years ?? [2026, 2025, 2024];
-      // Automatically select the first available year if years exist
       if (yearsList.value.length > 0) {
         selectedYear.value = yearsList.value[0];
       }
@@ -101,14 +115,33 @@ export function useYearEnd() {
     await fetchYears();
   });
 
-  // Unique filter source helpers
+  // Unique filter source helpers — sourced from payGroups master list first, or fallback to scanning roster
+  const uniquePayGroups = computed(() => {
+    if (payGroups.value && payGroups.value.length > 0) {
+      return payGroups.value
+        .map((g) => g.text)
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b));
+    }
+    const set = new Set(
+      employees.value
+        .map((e: any) => e.pay_group_name || e.paygroup?.group || e.paygroup || e.group || e.pay_group)
+        .filter(Boolean)
+    );
+    return Array.from(set).sort();
+  });
+
   const uniqueDepartments = computed(() => {
     const set = new Set(employees.value.map((e) => e.unit).filter(Boolean));
     return Array.from(set).sort();
   });
 
-  // Filtered employees
+  // Filtered employees — only display after a pay group is selected
   const filteredEmployees = computed(() => {
+    if (!isPayGroupSelected.value) {
+      return [];
+    }
+
     let result = employees.value;
 
     if (debouncedQuery.value) {
@@ -118,6 +151,12 @@ export function useYearEnd() {
           e.fullname.toLowerCase().includes(s) ||
           e.empid.toLowerCase().includes(s) ||
           e.position.toLowerCase().includes(s)
+      );
+    }
+    if (selectedPayGroup.value) {
+      result = result.filter(
+        (e: any) =>
+          (e.pay_group_name || e.paygroup?.group || e.paygroup || e.group || e.pay_group) === selectedPayGroup.value
       );
     }
     if (selectedDepartment.value) {
@@ -147,18 +186,19 @@ export function useYearEnd() {
     return { from, to, total };
   });
 
-  // Stats — Headcount / Total Refunds / Total Collectibles (per spec §4)
+  // Stats
   const stats = computed(() => {
-    const total = employees.value.length;
-    const pending = employees.value.filter((e) => e.payroll_status === 'Pending').length;
-    const processed = employees.value.filter((e) => e.payroll_status === 'Processed').length;
-    const closed = employees.value.filter((e) => e.payroll_status === 'Closed').length;
+    const source = isPayGroupSelected.value ? filteredEmployees.value : employees.value;
+    const total = source.length;
+    const pending = source.filter((e) => e.payroll_status === 'Pending').length;
+    const processed = source.filter((e) => e.payroll_status === 'Processed').length;
+    const closed = source.filter((e) => e.payroll_status === 'Closed').length;
 
-    const totalRefunds = employees.value.reduce(
+    const totalRefunds = source.reduce(
       (s, e) => s + (e.adjustment < 0 ? Math.abs(e.adjustment) : 0),
       0
     );
-    const totalCollectibles = employees.value.reduce(
+    const totalCollectibles = source.reduce(
       (s, e) => s + (e.adjustment > 0 ? e.adjustment : 0),
       0
     );
@@ -191,7 +231,7 @@ export function useYearEnd() {
     }
   });
 
-  // Batch process Year End annualization in chunks of 10 with Checkpoint Resume support
+  // Batch process Year End annualization
   async function processYearEndPayroll(empIds: (string | number)[], isResume: boolean = false) {
     if (!empIds || empIds.length === 0 || !selectedYear.value) return;
 
@@ -271,10 +311,7 @@ export function useYearEnd() {
         );
       }
 
-      // Record chunk success to checkpoint
-      const lastProcessedId = chunk[chunk.length - 1];
-      await checkpointStore.recordChunkSuccess(chunk, lastProcessedId);
-
+      await checkpointStore.recordChunkSuccess(chunk, chunk[chunk.length - 1]);
       const processedSoFar = checkpointStore.completedCount.value || (offset + chunk.length);
       processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
 
@@ -311,13 +348,16 @@ export function useYearEnd() {
     gates,
     selectedEmpIds,
     searchQuery,
+    selectedPayGroup,
     selectedDepartment,
     selectedStatus,
+    isPayGroupSelected,
     isProcessingActive,
     isProgressModalOpen,
     processingProgress,
     processingLogs,
     processingSuccess,
+    uniquePayGroups,
     uniqueDepartments,
     filteredEmployees,
     stats,

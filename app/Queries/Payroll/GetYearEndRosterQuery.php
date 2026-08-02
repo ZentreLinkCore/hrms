@@ -54,19 +54,30 @@ class GetYearEndRosterQuery extends Query
         $tk_closed = true;
         $pay_processed = (int) $payPeriod->pay_process_status === 1;
 
+        $idpaygrp = isset($params['idpaygrp']) ? $params['idpaygrp'] : null;
+
         // 3. Fetch active employees
-        $activeEmployees = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+        $activeEmployeesQuery = AccountDetailVW::leftJoin('employee_status', 'vw_accounts_details.emptype_id', '=', 'employee_status.id')
+            ->leftJoin('paygroup', 'vw_accounts_details.idpaygrp', '=', 'paygroup.id')
             ->select(
                 'vw_accounts_details.id',
                 'vw_accounts_details.empid',
                 'vw_accounts_details.fullname',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit',
+                'vw_accounts_details.profile',
                 'vw_accounts_details.status',
+                'vw_accounts_details.idpaygrp',
+                'paygroup.group as pay_group_name',
                 'employee_status.type as employee_type'
             )
-            ->where('vw_accounts_details.status', 1)
-            ->get();
+            ->where('vw_accounts_details.status', 1);
+
+        if (!empty($idpaygrp)) {
+            $activeEmployeesQuery->where('vw_accounts_details.idpaygrp', $idpaygrp);
+        }
+
+        $activeEmployees = $activeEmployeesQuery->get();
 
         $employeeDbIds = $activeEmployees->pluck('id')->toArray();
 
@@ -204,12 +215,14 @@ class GetYearEndRosterQuery extends Query
             }
 
             $list[] = [
-                'empid'         => $employee->empid,
-                'fullname'      => $employee->fullname,
-                'position'      => $employee->position ?? 'N/A',
-                'unit'          => $employee->unit ?? 'General',
-                'employee_type' => $employee->employee_type ?? 'Regular',
-                'profile'       => null,
+                'empid'          => $employee->empid,
+                'fullname'       => $employee->fullname,
+                'position'       => $employee->position ?? 'N/A',
+                'unit'           => $employee->unit ?? 'General',
+                'employee_type'  => $employee->employee_type ?? 'Regular',
+                'idpaygrp'       => $employee->idpaygrp,
+                'pay_group_name' => $employee->pay_group_name ?? 'General Pay Group',
+                'profile'        => $employee->profile,
 
                 // YTD aggregation & BIR fields
                 'ytd_gross'          => $ytd_gross,
@@ -236,6 +249,10 @@ class GetYearEndRosterQuery extends Query
             ];
         }
 
+        $payGroups = \App\Models\PayGroup::where('flags', 1)
+            ->select('id', 'group as text')
+            ->get();
+
         return [
             'period' => [
                 'year'               => $year,
@@ -246,8 +263,9 @@ class GetYearEndRosterQuery extends Query
                 'tk_closed'     => $tk_closed,
                 'pay_processed' => $pay_processed,
             ],
-            'employees' => $list,
-            'count'     => count($list),
+            'pay_groups' => $payGroups,
+            'employees'  => $list,
+            'count'      => count($list),
         ];
     }
 
