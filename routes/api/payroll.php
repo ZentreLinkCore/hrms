@@ -21,12 +21,16 @@ use App\Http\Controllers\payroll\PhilhealthContributionController;
 use App\Http\Controllers\payroll\PagibigContributionController;
 use App\Http\Controllers\Payroll\BirTaxController;
 use App\Http\Controllers\payroll\JournalVoucherController;
+use App\Http\Controllers\payroll\PayrollDashboardController;
 use App\Http\Controllers\hr\CompanyProfileController;
 
 /*
 | Payroll portal routes — loaded from routes/api.php inside the
 | auth:sanctum group under the `payroll` prefix (URLs: /api/payroll/...).
 */
+
+// payroll dashboard
+Route::get('/dashboard/summary', [PayrollDashboardController::class, 'getSummary']);
 
 // chart of accounts
 Route::apiResource('chartOfAccount', ChartofAccountController::class);

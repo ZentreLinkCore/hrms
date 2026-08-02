@@ -1,64 +1,90 @@
-export interface PayrollMetrics {
-  employeesIncluded: number;
-  grossPayroll: number;
-  netPayroll: number;
-  pendingApprovals: number;
-  payrollProgress: number;
+export interface PayrollPeriodSummary {
+  id: number;
+  period: string;
+  periodStart: string;
+  periodEnd: string;
+  payDate: string;
+  status: 'not_started' | 'in_progress' | 'calculated' | 'closed';
+  statusLabel: string;
+}
+
+export interface ProcessingCheckpointSummary {
+  hasActiveCheckpoint: boolean;
+  taskType: string;
+  scopeKey: string;
+  progressPct: number;
+  processedCount: number;
+  totalRecords: number;
+  lastHeartbeatAt: string;
+}
+
+export interface DashboardMetrics {
+  totalActiveEmployees: number;
+  employeesProcessed: number;
+  pendingBatchesCount: number;
+  pendingLoansCount: number;
+  missingRequirementsCount: number;
+  negativePayExceptionsCount: number;
+  currentPeriodGross: number;
+  currentPeriodNet: number;
+  monthlyTotalNet: number;
+  payrollRunsThisMonth: number;
   costChangeMoM: number;
-  employeesExcluded: number;
 }
 
-export interface PayrollChartPoint {
+export interface CostTrendPoint {
   month: string;
-  value: number;
+  grossAmount: number;
+  netAmount: number;
 }
 
-export interface DepartmentCost {
-  name: string;
-  amount: number;
-  employees: number;
+export interface DepartmentDistribution {
+  departmentName: string;
+  employeeCount: number;
+  totalGross: number;
+  percentage: number;
 }
 
-export interface PendingApprovalItem {
-  id: number;
-  employeeName: string;
-  department: string;
-  requestType: string;
+export interface CalendarEvent {
+  id: string;
+  title: string;
   date: string;
-  detail: string;
-  status: number;
+  category: 'pay_date' | 'cutoff' | 'government' | 'processing';
+  isUrgent: boolean;
+  daysRemaining: number;
 }
 
-export interface ActivityLogItem {
+export interface RecentActivityItem {
   id: number;
-  type: string;
-  user: {
-    name: string;
-    avatar: string;
-    role: string;
-  };
   action: string;
   description: string;
-  time: string;
+  userName: string;
+  userRole: string;
+  timeAgo: string;
+  category: 'payroll' | 'entry' | 'report' | 'system';
   icon: string;
-  color: string;
-  category: string;
+  color?: string;
 }
 
-export interface UpcomingDateItem {
-  id: number;
-  title: string;
-  time: string;
-  type: string;
+export interface QuickActionItem {
+  id: string;
+  label: string;
+  description: string;
+  icon: string;
+  routeName: string;
+  category: 'Core Processing' | 'Reports' | 'Adjustments' | 'Compliance' | 'Special Cycles' | 'Period Management' | 'Accounting';
+  badge?: string;
+  badgeType?: 'amber' | 'cyan' | 'emerald' | 'rose';
+  isPrimary?: boolean;
 }
 
-export interface DashboardSummary {
-  formattedPeriod: string;
-  payrollStatus: string;
-  metrics: PayrollMetrics;
-  payrollChart: PayrollChartPoint[];
-  departments: DepartmentCost[];
-  pendingApprovals: PendingApprovalItem[];
-  activities: ActivityLogItem[];
-  upcomingDates: UpcomingDateItem[];
+export interface DashboardSummaryResponse {
+  activePeriod: PayrollPeriodSummary | null;
+  checkpoint: ProcessingCheckpointSummary | null;
+  metrics: DashboardMetrics;
+  costTrends: CostTrendPoint[];
+  departmentDistribution: DepartmentDistribution[];
+  upcomingEvents: CalendarEvent[];
+  recentActivities: RecentActivityItem[];
+  lastUpdated: string;
 }

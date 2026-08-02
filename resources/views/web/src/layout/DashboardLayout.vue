@@ -77,18 +77,7 @@
 
       <!-- Main content area -->
       <div v-if="route.meta?.lockViewport" class="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <Transition
-          enter-active-class="transition-opacity duration-200"
-          enter-from-class="opacity-0"
-          enter-to-class="opacity-100"
-          leave-active-class="transition-opacity duration-150"
-          leave-from-class="opacity-100"
-          leave-to-class="opacity-0"
-        >
-          <PortalContentSkeleton v-if="isPortalSwitching && isDashboardRoute" />
-        </Transition>
-
-        <router-view v-if="!isPortalSwitching" v-slot="{ Component }" :key="route.path">
+        <router-view v-slot="{ Component }" :key="route.path">
           <Transition name="fade" mode="out-in">
             <component :is="Component" :key="route.path" />
           </Transition>
@@ -101,19 +90,7 @@
       <SimpleBar v-else class="flex-1 min-h-0">
         <div class="flex flex-col min-h-full">
           <div class="flex-1 flex flex-col">
-            <!-- Portal content skeleton shown during portal switch -->
-            <Transition
-              enter-active-class="transition-opacity duration-200"
-              enter-from-class="opacity-0"
-              enter-to-class="opacity-100"
-              leave-active-class="transition-opacity duration-150"
-              leave-from-class="opacity-100"
-              leave-to-class="opacity-0"
-            >
-              <PortalContentSkeleton v-if="isPortalSwitching && isDashboardRoute" />
-            </Transition>
-
-            <router-view v-if="!isPortalSwitching" v-slot="{ Component }" :key="route.path">
+            <router-view v-slot="{ Component }" :key="route.path">
               <Transition name="fade" mode="out-in">
                 <component :is="Component" :key="route.path" />
               </Transition>
