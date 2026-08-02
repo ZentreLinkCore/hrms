@@ -49,9 +49,36 @@ export function usePayrollClosing() {
   });
   const history = ref<PayrollClosingItem[]>([]);
   const periodsList = ref<any[]>([]);
+  const selectedPeriodId = ref<number | null>(null);
   const availableYears = ref<string[]>([]);
   const activeYear = ref<string>('');
   const isLoading = ref<boolean>(true);
+
+  const periodsOptions = computed(() =>
+    periodsList.value.map(p => ({
+      value: p.id,
+      label: `${p.period_start} to ${p.period_end}`
+    }))
+  );
+
+  watch(() => period.value.id, (newId) => {
+    if (newId) {
+      selectedPeriodId.value = newId;
+    }
+  }, { immediate: true });
+
+  const onPeriodSelect = async (val: any) => {
+    const pId = val && typeof val === 'object' ? val.value : val;
+    if (!pId) return;
+    const found = periodsList.value.find(p => String(p.id) === String(pId));
+    if (found) {
+      period.value.id = found.id;
+      period.value.period_start = found.period_start;
+      period.value.period_end = found.period_end;
+      selectedPeriodId.value = found.id;
+      await loadPeriodData({ idperiod: found.id, from: found.period_start, to: found.period_end });
+    }
+  };
 
   // Simulation settings toggles for design review
   const simulateTkOpen = ref(false);
@@ -350,6 +377,9 @@ export function usePayrollClosing() {
     exceptionsPaginationData,
     history,
     periodsList,
+    selectedPeriodId,
+    periodsOptions,
+    onPeriodSelect,
     availableYears,
     activeYear,
     fetchPeriodsList,
