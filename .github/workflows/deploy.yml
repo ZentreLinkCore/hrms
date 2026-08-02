@@ -56,6 +56,8 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
+          port: 21
+          timeout: 60000
           local-dir: ./public/build/
           server-dir: ${{ env.TARGET_DIR }}
           dangerous-clean-slate: false
@@ -73,6 +75,8 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
+          port: 21
+          timeout: 60000
           local-dir: ./public/build/
           server-dir: ${{ env.TARGET_DIR_MANIFEST }}
           dangerous-clean-slate: false
