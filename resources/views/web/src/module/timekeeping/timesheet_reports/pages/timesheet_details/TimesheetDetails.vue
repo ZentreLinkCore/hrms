@@ -1,7 +1,7 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
-    <!-- 1. Header Area (Breadcrumb + Hero Title Banner) -->
-    <timesheet-details-header />
+    <!-- 1. Header Area (Breadcrumb + Hero Title Banner with Period Details) -->
+    <timesheet-details-header :period="timesheetStore.timesheet.value?.period" />
 
     <!-- 2. Integrated Control Toolbar (Selector & Filters) -->
     <div
