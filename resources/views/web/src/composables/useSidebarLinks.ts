@@ -249,7 +249,6 @@ export function useSidebarLinks() {
           name: "Timekeeping Processing",
           items: [
             { name: "Timesheet Processing", icon: "fas fa-clock", route: "/timekeeping/timesheet-processing" },
-            { name: "Adjustment Processing", icon: "fas fa-edit", route: "/timekeeping/adjustment-processing" },
             { name: "Final Pay Processing", icon: "fas fa-money-check-alt", route: "/timekeeping/final-pay-processing" },
             { name: "Timesheet Closing", icon: "fas fa-folder", route: "/timekeeping/timesheet-closing" },
             { name: "Timesheet Link", icon: "fas fa-link", route: "/timekeeping/timesheet-link" },
