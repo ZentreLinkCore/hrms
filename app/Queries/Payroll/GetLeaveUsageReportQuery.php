@@ -42,27 +42,25 @@ class GetLeaveUsageReportQuery extends Query
                 });
             }
 
-            if ($department && $department !== 'All Departments') {
+            if ($department && $department !== 'all' && $department !== 'All Departments') {
                 $q->where('wad.unit', $department);
             }
 
-            if ($leaveType && $leaveType !== 'All Leave Types') {
+            if ($leaveType && $leaveType !== 'all' && $leaveType !== 'All Leave Types') {
                 $q->where(function($sq) use ($leaveType) {
                     $sq->where('l.type', 'like', "%{$leaveType}%")
                       ->orWhere('l.alias', 'like', "%{$leaveType}%");
                 });
             }
 
-            if ($status && $status !== 'All Statuses') {
+            if ($status && $status !== 'all' && $status !== 'All Statuses') {
                 if ($status === 'Processed' || $status === 'Processed in Payroll') {
                     $q->where('pp.pay_process_status', 1);
-                } elseif ($status === 'Pending' || $status === 'Pending Processing') {
-                    $q->where(function($sq) {
-                        $sq->whereNull('pp.pay_process_status')->orWhere('pp.pay_process_status', 0);
-                    });
-                } elseif ($status === 'Approved') {
+                } elseif ($status === 'Pending' || $status === 'Pending Processing' || $status === '0') {
+                    $q->where('al.status', 0);
+                } elseif ($status === 'Approved' || $status === '1') {
                     $q->where('al.status', 1);
-                } elseif ($status === 'Rejected') {
+                } elseif ($status === 'Rejected' || $status === 'Disapproved' || $status === '2') {
                     $q->where('al.status', 2);
                 } elseif ($status === 'Paid') {
                     $q->where('l.paid', 1);
@@ -71,7 +69,7 @@ class GetLeaveUsageReportQuery extends Query
                 }
             }
 
-            if ($periodId) {
+            if ($periodId && $periodId !== 'all') {
                 $q->where('al.idpayperiod', $periodId);
             }
 
@@ -98,6 +96,9 @@ class GetLeaveUsageReportQuery extends Query
                 'al.idacct',
                 'al.idleave',
                 'al.date',
+                'al.idtimeleavetype',
+                'al.stime',
+                'al.etime',
                 'al.hrs',
                 'al.days',
                 'al.remarks',
@@ -182,6 +183,9 @@ class GetLeaveUsageReportQuery extends Query
             $rawId = !empty($row->empid) ? $row->empid : $row->idacct;
             $empIdStr = str_pad((string)$rawId, 5, '0', STR_PAD_LEFT);
 
+            $sTimeStr = !empty($row->stime) ? date('h:i A', strtotime($row->stime)) : null;
+            $eTimeStr = !empty($row->etime) ? date('h:i A', strtotime($row->etime)) : null;
+
             return [
                 'id'                => $row->id,
                 'docnumber'         => $row->docnumber ?? ('LV-' . date('Y') . '-' . str_pad($row->id, 4, '0', STR_PAD_LEFT)),
@@ -189,13 +193,18 @@ class GetLeaveUsageReportQuery extends Query
                 'empid'             => $empIdStr,
                 'fullname'          => $row->fullname ?? 'Employee Name',
                 'department'        => $row->department ?? 'General',
+                'unit'              => $row->department ?? 'General',
                 'position'          => $row->position ?? 'Staff',
                 'idleave'           => $row->idleave,
                 'leave_type'        => $leaveTypeName,
+                'leave_name'        => $leaveTypeName,
                 'leavetype_name'    => $leaveTypeName,
                 'leave_alias'       => $alias,
                 'leavetype_alias'   => $alias,
                 'color_class'       => $colorClass,
+                'idtimeleavetype'   => (int)($row->idtimeleavetype ?? 1),
+                'stime'             => $sTimeStr,
+                'etime'             => $eTimeStr,
                 'date'              => $row->date,
                 'date_from'         => $row->date,
                 'date_to'           => $row->date,
@@ -205,6 +214,8 @@ class GetLeaveUsageReportQuery extends Query
                 'is_paid'           => $isPaid,
                 'paid_status'       => $isPaid ? 'Paid' : 'Unpaid',
                 'payroll_status'    => $payrollStatus,
+                'status'            => (int)($row->db_status ?? 0),
+                'status_label'      => $statusStr,
                 'approval_status'   => $statusStr,
                 'remarks'           => $row->remarks ?? 'Leave request',
                 'reason'            => $row->remarks ?? 'Leave request',

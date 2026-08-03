@@ -44,11 +44,11 @@ class GetOfficialBusinessTripReportQuery extends Query
                 });
             }
 
-            if ($department && $department !== 'All Departments') {
+            if ($department && $department !== 'all' && $department !== 'All Departments') {
                 $q->where('wad.unit', $department);
             }
 
-            if ($status && $status !== 'All Statuses') {
+            if ($status && $status !== 'all' && $status !== 'All Statuses') {
                 if ($status === 'Approved' || $status === '1') {
                     $q->where('aob.status', 1);
                 } elseif ($status === 'Pending' || $status === '0') {
@@ -58,7 +58,7 @@ class GetOfficialBusinessTripReportQuery extends Query
                 }
             }
 
-            if ($payrollStatus && $payrollStatus !== 'All Payroll Statuses') {
+            if ($payrollStatus && $payrollStatus !== 'all' && $payrollStatus !== 'All Payroll Statuses') {
                 if ($payrollStatus === 'Processed') {
                     $q->where('pp.pay_process_status', 1);
                 } elseif ($payrollStatus === 'Pending' || $payrollStatus === 'Pending Cut-off') {
@@ -68,7 +68,7 @@ class GetOfficialBusinessTripReportQuery extends Query
                 }
             }
 
-            if ($periodId) {
+            if ($periodId && $periodId !== 'all') {
                 $q->where('aob.idpayperiod', $periodId);
             }
 

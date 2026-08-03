@@ -15,6 +15,7 @@ use App\Http\Controllers\tk\NsdController;
 use App\Http\Controllers\tk\LeaveRecordsController;
 use App\Http\Controllers\tk\TimesheetAdjustmentController;
 use App\Http\Controllers\tk\FinalPayProcessingController;
+use App\Http\Controllers\tk\ApplicationsController;
 use App\Http\Controllers\global\GlobalController;
 
 /*
@@ -142,3 +143,13 @@ Route::get('/final-pay/employees', [FinalPayProcessingController::class, 'index'
 Route::post('/final-pay/checklist', [FinalPayProcessingController::class, 'updateChecklist']);
 Route::post('/final-pay/workflow', [FinalPayProcessingController::class, 'updateWorkflow']);
 Route::get('/final-pay/export/{empid}', [FinalPayProcessingController::class, 'export']);
+
+// Timekeeping Application Reports (read-only)
+Route::prefix('applications')->group(function () {
+    Route::get('/departments',         [ApplicationsController::class, 'departments']);
+    Route::get('/pay-periods',         [ApplicationsController::class, 'payPeriods']);
+    Route::get('/{type}',             [ApplicationsController::class, 'index']);
+    Route::get('/{type}/statistics',  [ApplicationsController::class, 'statistics']);
+    Route::get('/{type}/{id}',        [ApplicationsController::class, 'show'])->whereNumber('id');
+});
+

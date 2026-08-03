@@ -24,47 +24,49 @@ class GetOvertimeReportQuery extends Query
             $perPage = 15;
         }
 
-        // ── Base Query Builder Helper for Overtime ─────────────────────────
+        // ── Base Query Builder Helper for Overtime (app_overtime) ──────────
         $buildFilteredQuery = function () use ($search, $department, $status, $periodId, $dateFrom, $dateTo) {
-            $q = DB::table('timesheet AS ts')
-                ->leftJoin('vw_accounts_details AS wad', 'ts.idacct', '=', 'wad.id')
-                ->leftJoin('shift AS s', 'ts.idshift', '=', 's.id')
-                ->leftJoin('payroll_period AS pp', 'ts.idpayperiod', '=', 'pp.id')
-                ->whereRaw('CAST(ts.excess AS DECIMAL(10,2)) > 0');
+            $q = DB::table('app_overtime AS aot')
+                ->leftJoin('vw_accounts_details AS wad', 'aot.idacct', '=', 'wad.id')
+                ->leftJoin('shift AS s', 'aot.idshift', '=', 's.id')
+                ->leftJoin('payroll_period AS pp', 'aot.idpayperiod', '=', 'pp.id')
+                ->leftJoin('vw_accounts_details AS approver_wad', 'aot.cancelby', '=', 'approver_wad.id');
 
             if ($search) {
                 $q->where(function ($sq) use ($search) {
                     $sq->where('wad.empid', 'like', "%{$search}%")
                        ->orWhere('wad.fullname', 'like', "%{$search}%")
                        ->orWhere('wad.unit', 'like', "%{$search}%")
-                       ->orWhere('wad.position', 'like', "%{$search}%");
+                       ->orWhere('wad.position', 'like', "%{$search}%")
+                       ->orWhere('aot.docnumber', 'like', "%{$search}%")
+                       ->orWhere('aot.remarks', 'like', "%{$search}%");
                 });
             }
 
-            if ($department && $department !== 'All Departments') {
+            if ($department && $department !== 'all' && $department !== 'All Departments') {
                 $q->where('wad.unit', $department);
             }
 
-            if ($status && $status !== 'All Statuses') {
-                if ($status === 'Processed' || $status === 'Processed in Payroll') {
-                    $q->where('pp.pay_process_status', 1);
-                } elseif ($status === 'Pending' || $status === 'Pending Processing') {
-                    $q->where(function ($sq) {
-                        $sq->whereNull('pp.pay_process_status')->orWhere('pp.pay_process_status', 0);
-                    });
+            if ($status && $status !== 'all' && $status !== 'All Statuses') {
+                if ($status === 'Approved' || $status === '1') {
+                    $q->where('aot.status', 1);
+                } elseif ($status === 'Pending' || $status === '0') {
+                    $q->where('aot.status', 0);
+                } elseif ($status === 'Disapproved' || $status === 'Rejected' || $status === '2') {
+                    $q->where('aot.status', 2);
                 }
             }
 
-            if ($periodId) {
-                $q->where('ts.idpayperiod', $periodId);
+            if ($periodId && $periodId !== 'all') {
+                $q->where('aot.idpayperiod', $periodId);
             }
 
             if ($dateFrom) {
-                $q->where('ts.date', '>=', $dateFrom);
+                $q->where('aot.date', '>=', $dateFrom);
             }
 
             if ($dateTo) {
-                $q->where('ts.date', '<=', $dateTo);
+                $q->where('aot.date', '<=', $dateTo);
             }
 
             return $q;
@@ -73,14 +75,19 @@ class GetOvertimeReportQuery extends Query
         // ── Fetch All Matched Rows for Data Processing & Aggregation ───────
         $rawRows = $buildFilteredQuery()
             ->select(
-                'ts.id',
-                'ts.idacct',
-                'ts.date',
-                'ts.timein',
-                'ts.timeout',
-                'ts.excess',
-                'ts.idpayperiod',
-                'ts.created_at',
+                'aot.id',
+                'aot.docnumber',
+                'aot.idacct',
+                'aot.date',
+                'aot.stime',
+                'aot.etime',
+                'aot.planhrs',
+                'aot.hrs',
+                'aot.remarks',
+                'aot.status',
+                'aot.eto_stat',
+                'aot.idpayperiod',
+                'aot.created_at',
                 'wad.empid',
                 'wad.fullname',
                 'wad.unit AS department',
@@ -91,19 +98,30 @@ class GetOvertimeReportQuery extends Query
                 'pp.period AS pay_period_label',
                 'pp.period_start',
                 'pp.period_end',
+                'approver_wad.fullname AS approver_name',
+                'aot.date_approve',
                 DB::raw("COALESCE(pp.pay_process_status, 0) AS pay_process_status")
             )
-            ->orderBy('ts.date', 'desc')
+            ->orderBy('aot.date', 'desc')
+            ->orderBy('aot.id', 'desc')
             ->get();
 
         // Map all processed rows to DTOs
         $allMappedRows = $rawRows->map(function ($row) {
-            $otHrs = (float)($row->excess ?? 0);
+            $otHrs = (float)($row->hrs ?? ($row->planhrs ?? 0));
+            $planHrs = (float)($row->planhrs ?? $otHrs);
             $isProcessedInPayroll = ($row->pay_process_status == 1);
             $payrollStatus = $isProcessedInPayroll ? 'Processed' : 'Pending';
 
-            $clockInStr  = !empty($row->timein) ? date('h:i A', strtotime($row->timein)) : '';
-            $clockOutStr = !empty($row->timeout) ? date('h:i A', strtotime($row->timeout)) : '';
+            $statusLabel = 'Pending';
+            if ((int)$row->status === 1) {
+                $statusLabel = 'Approved';
+            } elseif ((int)$row->status === 2) {
+                $statusLabel = 'Disapproved';
+            }
+
+            $clockInStr  = !empty($row->stime) ? date('h:i A', strtotime($row->stime)) : '';
+            $clockOutStr = !empty($row->etime) ? date('h:i A', strtotime($row->etime)) : '';
             $timeRange   = (!empty($clockInStr) && !empty($clockOutStr)) ? "{$clockInStr} - {$clockOutStr}" : "{$otHrs} hrs rendered";
 
             $shiftLabel = $row->shift_name ?? 'Regular Shift';
@@ -122,10 +140,12 @@ class GetOvertimeReportQuery extends Query
 
             $rawEmpId = !empty($row->empid) ? $row->empid : $row->idacct;
             $empIdStr = is_numeric($rawEmpId) ? str_pad((string)$rawEmpId, 5, '0', STR_PAD_LEFT) : (string)$rawEmpId;
+            $etoStatStr = ((int)$row->eto_stat === 1) ? 'ETO' : 'Paid OT';
 
             return [
-                'id'                 => 'OT_' . $row->id,
-                'idacct'             => $row->idacct,
+                'id'                 => $row->id,
+                'docnumber'          => $row->docnumber ?: 'OT-' . str_pad($row->id, 5, '0', STR_PAD_LEFT),
+                'idacct'             => (int)$row->idacct,
                 'empid'              => $empIdStr,
                 'fullname'           => $row->fullname ?? 'Unknown Employee',
                 'department'         => $row->department ?? 'General',
@@ -133,14 +153,21 @@ class GetOvertimeReportQuery extends Query
                 'avatar_url'         => '',
                 'date'               => $row->date ? date('Y-m-d', strtotime($row->date)) : '',
                 'time_range'         => $timeRange,
+                'planhrs'            => $planHrs,
+                'hrs'                => $otHrs,
                 'ot_hours'           => $otHrs,
                 'shift'              => $shiftLabel,
+                'eto_stat'           => $etoStatStr,
+                'status'             => (int)$row->status,
+                'status_label'       => $statusLabel,
                 'payroll_status'     => $payrollStatus,
-                'idpayperiod'        => $row->idpayperiod,
+                'idpayperiod'        => $row->idpayperiod ? (int)$row->idpayperiod : null,
                 'pay_period'         => $payPeriodText,
-                'remarks'            => "Rendered {$otHrs} hours of overtime",
-                'created_at'         => $row->created_at ? (string)$row->created_at : '',
-                'pay_process_status' => $row->pay_process_status,
+                'approved_by'        => $row->approver_name ?: null,
+                'date_approve'       => $row->date_approve ? date('Y-m-d H:i', strtotime($row->date_approve)) : null,
+                'remarks'            => $row->remarks ?: "Rendered {$otHrs} hours of overtime",
+                'created_at'         => $row->created_at ? date('Y-m-d H:i', strtotime($row->created_at)) : '',
+                'pay_process_status' => (int)$row->pay_process_status,
             ];
         });
 
@@ -241,7 +268,7 @@ class GetOvertimeReportQuery extends Query
                 'processed_ot_count'        => $processedCount,
             ],
             'departments' => $departments,
-            'statuses'    => ['All Statuses', 'Pending', 'Processed'],
+            'statuses'    => ['All Statuses', 'Pending', 'Approved', 'Disapproved'],
             'pay_periods' => $payPeriods,
         ];
     }
