@@ -87,13 +87,12 @@ class GetTimesheetProcessingRosterQuery extends Query
             $leaves_count = $hasSummary ? (float) $summary->leaves : 0.0;
             $absents = $hasSummary ? (float) $summary->absents : 0.0;
 
-            // Determine individual processing status
-            if ($periodIsLocked) {
-                $processing_status = "Locked";
-            } elseif ($hasSummary) {
-                $processing_status = $summary->is_locked == 1 ? "Locked" : "Processed";
+            // Determine individual processing status:
+            // If employee summary exists, respect summary->is_locked (allowing single employee unlock)
+            if ($hasSummary) {
+                $processing_status = ((int) $summary->is_locked === 1) ? "Locked" : "Processed";
             } else {
-                $processing_status = "Pending";
+                $processing_status = $periodIsLocked ? "Locked" : "Pending";
             }
 
             // Find last processed timestamp

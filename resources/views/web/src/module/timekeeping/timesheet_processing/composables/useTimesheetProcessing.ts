@@ -79,12 +79,6 @@ export function useTimesheetProcessing() {
             const lockStatus = await apiRequest.getPeriodLockStatus(key);
             isPeriodLocked.value = lockStatus.status === "Locked";
 
-            if (isPeriodLocked.value) {
-                employees.value.forEach(emp => {
-                    emp.processing_status = "Locked";
-                });
-            }
-
             // Check for active interrupted checkpoint
             const scopeKey = getScopeKey();
             await checkpointStore.checkActiveCheckpoint('timesheet_process', scopeKey);
@@ -292,9 +286,17 @@ export function useTimesheetProcessing() {
 
     // Lock actions
     async function toggleLockStatus(empIds: any, isLocked: any) {
+        const targetStatus = isLocked ? "Locked" : "Processed";
+        const ids = Array.isArray(empIds) ? empIds : [empIds];
+        employees.value.forEach(emp => {
+            if (ids.includes(emp.empid)) {
+                emp.processing_status = targetStatus;
+            }
+        });
+
         isLoading.value = true;
         try {
-            await apiRequest.toggleLockStatus(empIds, isLocked);
+            await apiRequest.toggleLockStatus(empIds, isLocked, period.value);
             await fetchEmployeesList();
             selectedEmpIds.value = [];
         } catch (err) {

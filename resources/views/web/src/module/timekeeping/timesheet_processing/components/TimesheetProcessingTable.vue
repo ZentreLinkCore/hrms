@@ -1,5 +1,11 @@
 <template>
-  <div class="overflow-x-auto w-full scrollbar-thin">
+  <div
+    ref="tableContainerRef"
+    class="overflow-x-auto w-full scrollbar-thin select-none cursor-grab active:cursor-grabbing"
+    @mousedown="handleMouseDown"
+    @mouseleave="handleMouseLeave"
+    @mouseup="handleMouseUp"
+    @mousemove="handleMouseMove">
     <table class="w-full text-left border-collapse">
       <!-- Table Head -->
       <thead class="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
@@ -57,8 +63,7 @@
             <!-- Checkbox Column -->
             <td class="p-3 text-center">
               <input type="checkbox" :value="emp.empid" v-model="localSelectedEmpIds"
-                class="rounded border-slate-300 dark:border-slate-750 text-teal-600 focus:ring-teal-500/20 w-4 h-4 cursor-pointer"
-                :disabled="emp.processing_status === 'Locked'" />
+                class="rounded border-slate-300 dark:border-slate-750 text-teal-600 focus:ring-teal-500/20 w-4 h-4 cursor-pointer" />
             </td>
 
             <!-- Employee Profile Details -->
@@ -188,9 +193,10 @@
                 class="inline-flex items-center bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl p-1 gap-1">
                 <!-- Recalculate button -->
                 <button type="button"
-                  class="w-7 h-7 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:hover:text-slate-500 cursor-pointer"
-                  :disabled="emp.processing_status === 'Locked'" @click="$emit('singleProcess', emp.empid)"
-                  title="Recalculate Timesheet">
+                  class="w-7 h-7 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-slate-500 cursor-pointer"
+                  :disabled="emp.processing_status === 'Locked'"
+                  @click="$emit('singleProcess', emp.empid)"
+                  :title="emp.processing_status === 'Locked' ? 'Timesheet is locked. Unlock employee first to recalculate.' : 'Recalculate Timesheet'">
                   <i class="mdi mdi-cog-play-outline text-base"></i>
                 </button>
 
@@ -198,13 +204,12 @@
                 <button type="button"
                   class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   :class="emp.processing_status === 'Locked'
-                    ? 'text-rose-500 dark:text-rose-455 hover:text-rose-600 dark:hover:text-rose-400'
+                    ? 'text-rose-500 dark:text-rose-450 hover:text-rose-600 dark:hover:text-rose-400'
                     : 'text-slate-500 dark:text-slate-400 hover:text-blue-500 dark:hover:text-blue-400'"
-                  :disabled="emp.processing_status === 'Pending'"
                   @click="$emit('singleLock', { empid: emp.empid, lock: emp.processing_status !== 'Locked' })"
-                  :title="emp.processing_status === 'Locked' ? 'Unlock Timesheet' : 'Lock Timesheet'">
+                  :title="emp.processing_status === 'Locked' ? 'Unlock Employee Timesheet' : 'Lock Employee Timesheet'">
                   <i class="mdi text-base"
-                    :class="emp.processing_status === 'Locked' ? 'mdi-lock-open-outline' : 'mdi-lock-outline'"></i>
+                    :class="emp.processing_status === 'Locked' ? 'mdi-lock-outline' : 'mdi-lock-open-outline'"></i>
                 </button>
 
                 <!-- View Details button -->
@@ -707,4 +712,36 @@ function viewDetails(empid) {
     }
   });
 }
+
+// Table horizontal drag-to-scroll handlers
+const tableContainerRef = ref(null);
+const isMouseDown = ref(false);
+const startX = ref(0);
+const scrollLeft = ref(0);
+
+const handleMouseDown = (e) => {
+  const target = e.target;
+  if (target && target.closest && target.closest('button, input, a, select, label')) return;
+
+  isMouseDown.value = true;
+  if (!tableContainerRef.value) return;
+  startX.value = e.pageX - tableContainerRef.value.offsetLeft;
+  scrollLeft.value = tableContainerRef.value.scrollLeft;
+};
+
+const handleMouseLeave = () => {
+  isMouseDown.value = false;
+};
+
+const handleMouseUp = () => {
+  isMouseDown.value = false;
+};
+
+const handleMouseMove = (e) => {
+  if (!isMouseDown.value || !tableContainerRef.value) return;
+  e.preventDefault();
+  const x = e.pageX - tableContainerRef.value.offsetLeft;
+  const walk = (x - startX.value) * 1.5;
+  tableContainerRef.value.scrollLeft = scrollLeft.value - walk;
+};
 </script>

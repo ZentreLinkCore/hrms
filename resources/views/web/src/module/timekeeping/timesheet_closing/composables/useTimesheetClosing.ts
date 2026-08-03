@@ -1,12 +1,9 @@
 import type { TimesheetClosingItem, TimesheetClosingFilters } from '../types/types.timesheet_closing';
-import { onMounted, ref, computed, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { onMounted, ref, computed } from "vue";
 import { useTimesheetClosingApi } from '../api/timesheet_closing.api';
 
 export function useTimesheetClosing() {
     const apiRequest = useTimesheetClosingApi();
-    const route = useRoute();
-    const router = useRouter();
 
     const selectedCutoffPeriod = ref<Date[]>([]);
     const period = ref<{
@@ -48,10 +45,6 @@ export function useTimesheetClosing() {
     async function loadPeriodData(params: Record<string, any> = {}) {
         isLoading.value = true;
         try {
-            // Send the raw navigation params (prev/next/period/reload) alongside the
-            // current from/to/idperiod so the backend resolves the actual cutoff.
-            // When from/to are empty (fresh load, no URL query) we send NOTHING so the
-            // backend falls back to the ACTIVE period instead of an old hardcoded one.
             const query: Record<string, any> = {
                 ...(period.value.period_start && period.value.period_end
                     ? { from: period.value.period_start, to: period.value.period_end }
@@ -63,7 +56,6 @@ export function useTimesheetClosing() {
             const statusRes = await apiRequest.getPeriodLockStatus(query);
             statusData.value = statusRes;
 
-            // Adopt the backend-resolved period so the picker + detail stay in sync.
             if (statusRes.period) {
                 period.value = {
                     ...period.value,
@@ -77,15 +69,8 @@ export function useTimesheetClosing() {
                     new Date(`${sdate}T00:00:00+08:00`),
                     new Date(`${edate}T00:00:00+08:00`)
                 ];
-
-                // Keep the URL in sync with the resolved period (shareable / refresh-safe).
-                if (route.query.from !== sdate || route.query.to !== edate) {
-                    router.push({ query: { from: sdate, to: edate } });
-                }
             }
 
-            // Exceptions use the now-resolved concrete dates (NOT the raw nav params,
-            // which would navigate a second time from the already-resolved period).
             const exceptionsRes = await apiRequest.getExceptions({
                 from: period.value.period_start,
                 to: period.value.period_end
@@ -104,43 +89,8 @@ export function useTimesheetClosing() {
     }
 
     onMounted(() => {
-        if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from as string;
-            period.value.period_end = route.query.to as string;
-            const sdate = period.value.period_start;
-            const edate = period.value.period_end;
-            selectedCutoffPeriod.value = [
-                new Date(`${sdate}T00:00:00+08:00`),
-                new Date(`${edate}T00:00:00+08:00`)
-            ];
-        }
-        // With no URL query, from/to stay empty so loadPeriodData resolves the
-        // ACTIVE period on the backend (status = 0), not an old hardcoded cutoff.
         loadPeriodData();
     });
-
-    watch(
-        () => route.query,
-        (newQuery) => {
-            const routeFrom = newQuery.from as string || "";
-            const routeTo = newQuery.to as string || "";
-            if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
-                period.value.period_start = routeFrom;
-                period.value.period_end = routeTo;
-                period.value.id = null; // reset period ID to re-resolve
-                if (routeFrom && routeTo) {
-                    selectedCutoffPeriod.value = [
-                        new Date(`${routeFrom}T00:00:00+08:00`),
-                        new Date(`${routeTo}T00:00:00+08:00`)
-                    ];
-                } else {
-                    selectedCutoffPeriod.value = [];
-                }
-                loadPeriodData();
-            }
-        },
-        { deep: true }
-    );
 
     // Period changes are driven explicitly via loadPeriodData(params) from
     // onPeriodChanged. A watch here would double-fetch/loop because loadPeriodData

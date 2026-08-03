@@ -369,19 +369,16 @@ const unlockedCount = computed(() => {
 const canLockSelected = computed(() => {
   const ids = processingStore.selectedEmpIds.value;
   if (ids.length === 0) return false;
-  // Can only lock employees that are NOT already locked and are processed (not pending)
-  return ids.every(id => {
+  return ids.some(id => {
     const emp = processingStore.employees.value.find(e => e.empid === id);
-    return emp && emp.processing_status === "Processed";
+    return emp && emp.processing_status !== "Locked";
   });
 });
 
 const canUnlockSelected = computed(() => {
   const ids = processingStore.selectedEmpIds.value;
-  // Since checkbox inputs are disabled for locked items in table, we need to allow locking/unlocking.
-  // To lock/unlock in bulk, we evaluate the selected IDs:
   if (ids.length === 0) return false;
-  return ids.every(id => {
+  return ids.some(id => {
     const emp = processingStore.employees.value.find(e => e.empid === id);
     return emp && emp.processing_status === "Locked";
   });
@@ -422,17 +419,29 @@ const onProcessCancelled = () => {
 
 // Processing actions
 const handleSingleProcess = (empid) => {
+  const emp = processingStore.employees.value.find(e => e.empid === empid);
+  if (emp && emp.processing_status === 'Locked') {
+    toast.add({
+      severity: 'warn',
+      summary: 'Timesheet Locked',
+      detail: `Employee ${empid} is locked. Please unlock the employee first to recalculate.`,
+      life: 3000
+    });
+    return;
+  }
+
   requestProcessConfirm({
     title: "Process Timesheet",
     message: `This will recalculate and overwrite the timesheet totals for employee ${empid} for this period.`,
     count: 1,
+    confirmLabel: "Yes, Process",
     action: async () => {
       isProgressModalOpen.value = true;
       await processingStore.processSelectedTimesheets([empid]);
       toast.add({
         severity: 'success',
         summary: 'Timesheet Processed',
-        detail: 'Recalculation successfully written.',
+        detail: `Recalculation successfully written for employee ${empid}.`,
         life: 3000
       });
     }
@@ -448,14 +457,14 @@ const handleProcessAll = () => {
     toast.add({
       severity: 'warn',
       summary: 'Nothing to Process',
-      detail: 'All employees in this period are locked.',
+      detail: 'All employees in this period are locked. Unlock specific employees first before recalculating.',
       life: 3000
     });
     return;
   }
 
   requestProcessConfirm({
-    title: "Process All Timesheets",
+    title: "Process All Unlocked Timesheets",
     message: "This will recalculate and overwrite the totals for all unlocked employees in this period.",
     count: unlockedIds.length,
     confirmLabel: "Process All",
@@ -479,10 +488,26 @@ const handleBulkProcess = () => {
     return;
   }
 
+  const lockedIds = ids.filter(id => {
+    const emp = processingStore.employees.value.find(e => e.empid === id);
+    return emp && emp.processing_status === 'Locked';
+  });
+
+  if (lockedIds.length > 0) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Locked Employees Selected',
+      detail: `${lockedIds.length} of your selected employee(s) are locked. Please unlock them first to process.`,
+      life: 3000
+    });
+    return;
+  }
+
   requestProcessConfirm({
     title: "Process Selected Timesheets",
     message: "This will recalculate and overwrite the totals for the selected employees for this period.",
     count: ids.length,
+    confirmLabel: "Process Selected",
     action: async () => {
       isProgressModalOpen.value = true;
       await processingStore.processSelectedTimesheets(ids);
@@ -496,36 +521,80 @@ const handleBulkProcess = () => {
   });
 };
 
-// Lock/Unlock triggers
+// Lock/Unlock triggers with modal confirmation
 const handleSingleLock = async ({ empid, lock }) => {
-  await processingStore.toggleLockStatus([empid], lock);
-  toast.add({
-    severity: 'success',
-    summary: lock ? 'Period Locked' : 'Period Unlocked',
-    detail: lock ? 'Timesheet is locked from recalculation.' : 'Timesheet is open for modification.',
-    life: 3000
+  const emp = processingStore.employees.value.find(e => e.empid === empid);
+  const name = emp ? emp.fullname : empid;
+  const isUnlocking = !lock;
+
+  requestProcessConfirm({
+    title: isUnlocking ? "Confirm Unlock Employee Timesheet" : "Confirm Lock Employee Timesheet",
+    message: isUnlocking
+      ? `Are you sure you want to unlock timesheet calculations for ${name} (${empid})? This will allow recalculation of their timesheet.`
+      : `Are you sure you want to lock timesheet calculations for ${name} (${empid})?`,
+    count: 1,
+    confirmLabel: isUnlocking ? "Yes, Unlock" : "Yes, Lock",
+    action: async () => {
+      await processingStore.toggleLockStatus([empid], lock);
+      toast.add({
+        severity: 'success',
+        summary: isUnlocking ? 'Employee Unlocked' : 'Employee Locked',
+        detail: isUnlocking
+          ? `Timesheet for ${name} (${empid}) is unlocked and open for recalculation.`
+          : `Timesheet for ${name} (${empid}) is locked.`,
+        life: 3000
+      });
+    }
   });
 };
 
 const handleBulkLock = async () => {
   const ids = [...processingStore.selectedEmpIds.value];
-  await processingStore.toggleLockStatus(ids, true);
-  toast.add({
-    severity: 'success',
-    summary: 'Batch Locked',
-    detail: `Successfully locked ${ids.length} timesheets.`,
-    life: 3000
+  const unlockedIds = ids.filter(id => {
+    const emp = processingStore.employees.value.find(e => e.empid === id);
+    return emp && emp.processing_status !== 'Locked';
+  });
+  if (unlockedIds.length === 0) return;
+
+  requestProcessConfirm({
+    title: "Confirm Lock Selected Timesheets",
+    message: `Are you sure you want to lock timesheet calculations for ${unlockedIds.length} selected employee(s)?`,
+    count: unlockedIds.length,
+    confirmLabel: "Yes, Lock Selected",
+    action: async () => {
+      await processingStore.toggleLockStatus(unlockedIds, true);
+      toast.add({
+        severity: 'success',
+        summary: 'Batch Locked',
+        detail: `Successfully locked ${unlockedIds.length} timesheet(s).`,
+        life: 3000
+      });
+    }
   });
 };
 
 const handleBulkUnlock = async () => {
   const ids = [...processingStore.selectedEmpIds.value];
-  await processingStore.toggleLockStatus(ids, false);
-  toast.add({
-    severity: 'success',
-    summary: 'Batch Unlocked',
-    detail: `Successfully unlocked ${ids.length} timesheets.`,
-    life: 3000
+  const lockedIds = ids.filter(id => {
+    const emp = processingStore.employees.value.find(e => e.empid === id);
+    return emp && emp.processing_status === 'Locked';
+  });
+  if (lockedIds.length === 0) return;
+
+  requestProcessConfirm({
+    title: "Confirm Unlock Selected Timesheets",
+    message: `Are you sure you want to unlock timesheet calculations for ${lockedIds.length} selected employee(s)?`,
+    count: lockedIds.length,
+    confirmLabel: "Yes, Unlock Selected",
+    action: async () => {
+      await processingStore.toggleLockStatus(lockedIds, false);
+      toast.add({
+        severity: 'success',
+        summary: 'Batch Unlocked',
+        detail: `Successfully unlocked ${lockedIds.length} timesheet(s) for recalculation.`,
+        life: 3000
+      });
+    }
   });
 };
 

@@ -15,10 +15,11 @@ export function useTimesheetProcessingApi() {
       return response.data;
     },
 
-    toggleLockStatus: async (empIds: any, isLocked: any) => {
+    toggleLockStatus: async (empIds: any, isLocked: any, period = {}) => {
       const response = await http.post("api/timekeeping/timesheet-processing/toggle-lock", {
         emp_ids: empIds,
-        is_locked: isLocked
+        is_locked: isLocked,
+        period: period
       });
       return response.data;
     },

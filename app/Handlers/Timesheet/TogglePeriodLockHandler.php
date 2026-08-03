@@ -36,12 +36,18 @@ class TogglePeriodLockHandler extends Handler
             throw new Exception("No matching employee accounts found.");
         }
 
-        // Update summaries
-        TimesheetSummary::whereIn('idacct', $accountIds)
-            ->where('idpayperiod', $periodId)
-            ->update([
-                'is_locked' => $isLocked ? 1 : 0
-            ]);
+        // Update or create summaries for each account
+        foreach ($accountIds as $acctId) {
+            TimesheetSummary::updateOrCreate(
+                [
+                    'idacct' => $acctId,
+                    'idpayperiod' => $periodId,
+                ],
+                [
+                    'is_locked' => $isLocked ? 1 : 0
+                ]
+            );
+        }
 
         return true;
     }

@@ -44,10 +44,6 @@ class ProcessTimesheetsHandler extends Handler
             throw new Exception("Target pay period not found.");
         }
 
-        if (isset($cutoff_period['tk_process_status']) && $cutoff_period['tk_process_status'] == 1) {
-            throw new Exception("This pay period is locked. Cannot process timesheets.");
-        }
-
         $periodId = $cutoff_period['id'];
 
         $tSetup = microtime(true);
