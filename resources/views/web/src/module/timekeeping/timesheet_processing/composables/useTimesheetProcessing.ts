@@ -1,14 +1,12 @@
 import type { TimesheetProcessingItem, TimesheetProcessingFilters, TimesheetPeriod } from '../types/types.timesheet_processing';
 import { onMounted, ref, watch, computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
 import { useTimesheetProcessingApi } from '../api/timesheet_processing.api';
 import { useDebounce } from "@vueuse/core";
-
+import { useProcessingCheckpoint } from "@/src/module/payroll/payroll_processing/composables/useProcessingCheckpoint";
 
 export function useTimesheetProcessing() {
     const apiRequest = useTimesheetProcessingApi();
-    const route = useRoute();
-    const router = useRouter();
+    const checkpointStore = useProcessingCheckpoint();
 
     const employees = ref<TimesheetProcessingItem[]>([]);
     const isLoading = ref<boolean>(false);
@@ -18,6 +16,14 @@ export function useTimesheetProcessing() {
         period_end: "",
         check_period_flag: true
     });
+
+    // Scope key helper for checkpointing
+    const getScopeKey = () => {
+        if (period.value.period_start && period.value.period_end) {
+            return `period:${period.value.period_start}_to_${period.value.period_end}`;
+        }
+        return `period_default`;
+    };
 
     // Selection
     const selectedEmpIds = ref<(string | number)[]>([]);
@@ -67,7 +73,6 @@ export function useTimesheetProcessing() {
                     new Date(`${sdate}T00:00:00+08:00`),
                     new Date(`${edate}T00:00:00+08:00`)
                 ];
-                router.push({ query: { from: sdate, to: edate } });
             }
 
             const key = `${period.value.period_start}_${period.value.period_end}`;
@@ -79,6 +84,10 @@ export function useTimesheetProcessing() {
                     emp.processing_status = "Locked";
                 });
             }
+
+            // Check for active interrupted checkpoint
+            const scopeKey = getScopeKey();
+            await checkpointStore.checkActiveCheckpoint('timesheet_process', scopeKey);
         } catch (err) {
             console.error("Failed to load employees for processing status", err);
         } finally {
@@ -87,41 +96,14 @@ export function useTimesheetProcessing() {
     }
 
     onMounted(() => {
-        if (route.query.from && route.query.to) {
-            period.value.period_start = route.query.from as string;
-            period.value.period_end = route.query.to as string;
-            const sdate = period.value.period_start;
-            const edate = period.value.period_end;
-            selectedCutoffPeriod.value = [
-                new Date(`${sdate}T00:00:00+08:00`),
-                new Date(`${edate}T00:00:00+08:00`)
-            ];
-        }
         fetchEmployeesList();
-    });
 
-    watch(
-        () => route.query,
-        (newQuery) => {
-            const routeFrom = newQuery.from as string || "";
-            const routeTo = newQuery.to as string || "";
-            if (routeFrom !== period.value.period_start || routeTo !== period.value.period_end) {
-                period.value.period_start = routeFrom;
-                period.value.period_end = routeTo;
-                period.value.id = undefined; // reset period ID to re-resolve
-                if (routeFrom && routeTo) {
-                    selectedCutoffPeriod.value = [
-                        new Date(`${routeFrom}T00:00:00+08:00`),
-                        new Date(`${routeTo}T00:00:00+08:00`)
-                    ];
-                } else {
-                    selectedCutoffPeriod.value = [];
-                }
-                fetchEmployeesList();
+        window.addEventListener('beforeunload', () => {
+            if (isProcessingActive.value) {
+                checkpointStore.markInterrupted();
             }
-        },
-        { deep: true }
-    );
+        });
+    });
 
     // Unique filter sources
     const uniqueDepartments = computed(() => {
@@ -218,24 +200,41 @@ export function useTimesheetProcessing() {
         selectedEmpIds.value = [];
     }
 
-    // Process actions with batch chunking (by 10)
-    async function processSelectedTimesheets(empIds: string | any[]) {
+    // Process actions with batch chunking (by 10) & checkpoint tracking
+    async function processSelectedTimesheets(empIds: string | any[], isResume = false) {
         if (!empIds || empIds.length === 0) return;
 
+        const scopeKey = getScopeKey();
+
         isProcessingActive.value = true;
-        processingProgress.value = 0;
         processingLogs.value = [];
         processingSuccess.value = false;
 
-        const totalToProcess = empIds.length;
+        let idsToProcess = [...empIds];
+
+        if (!isResume) {
+            processingProgress.value = 0;
+            await checkpointStore.startCheckpoint('timesheet_process', scopeKey, idsToProcess, {
+                period_start: period.value.period_start,
+                period_end: period.value.period_end
+            });
+            processingLogs.value.push(`[SYSTEM] Starting fresh execution for ${idsToProcess.length} employee(s).`);
+        } else if (checkpointStore.activeCheckpoint.value) {
+            const chk = checkpointStore.activeCheckpoint.value;
+            idsToProcess = chk.pending_ids && chk.pending_ids.length > 0 ? chk.pending_ids : idsToProcess;
+            processingProgress.value = checkpointStore.progressPercentage.value;
+            processingLogs.value.push(`[SYSTEM] Resuming execution from checkpoint: ${checkpointStore.completedCount.value}/${checkpointStore.totalRecordsCount.value} completed (${checkpointStore.progressPercentage.value}%).`);
+            processingLogs.value.push(`[SYSTEM] Skipping ${checkpointStore.completedCount.value} previously calculated records.`);
+        }
+
+        const totalToProcess = idsToProcess.length;
         const chunkSize = 10;
         
-        processingLogs.value.push(`[SYSTEM] Starting execution for ${totalToProcess} employee(s).`);
         processingLogs.value.push(`[SYSTEM] Batching size configuration: ${chunkSize} per API request.`);
 
         // Iterate in chunks of 10
         for (let offset = 0; offset < totalToProcess; offset += chunkSize) {
-            const chunk = empIds.slice(offset, offset + chunkSize);
+            const chunk = idsToProcess.slice(offset, offset + chunkSize);
             const batchNum = Math.floor(offset / chunkSize) + 1;
             const totalBatches = Math.ceil(totalToProcess / chunkSize);
 
@@ -252,6 +251,13 @@ export function useTimesheetProcessing() {
             // Call API for this chunk
             await apiRequest.processTimesheets(chunk, period.value);
 
+            // Record chunk checkpoint success
+            const lastEmpId = chunk[chunk.length - 1];
+            await checkpointStore.recordChunkSuccess(chunk, lastEmpId);
+
+            // Update progress bar
+            processingProgress.value = checkpointStore.progressPercentage.value;
+
             // Print success logs for this batch
             for (let i = 0; i < chunk.length; i++) {
                 const currentEmpId = chunk[i];
@@ -260,16 +266,14 @@ export function useTimesheetProcessing() {
                 processingLogs.value.push(`[SUCCESS] Batch ${batchNum} -> Process completed for ${name} (${currentEmpId}).`);
             }
 
-            // Progress bar mapping
             const processedSoFar = offset + chunk.length;
-            processingProgress.value = Math.round((processedSoFar / totalToProcess) * 100);
-
             if (processedSoFar < totalToProcess) {
-                processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete.`);
+                processingLogs.value.push(`[SYSTEM] Batch ${batchNum} complete. Checkpoint saved.`);
             }
         }
 
         processingLogs.value.push(`[SYSTEM] All batches resolved successfully. Committing records.`);
+        processingProgress.value = 100;
         processingSuccess.value = true;
         
         // Fetch updated statuses
@@ -277,6 +281,13 @@ export function useTimesheetProcessing() {
         
         // Clear bulk selections
         selectedEmpIds.value = [];
+    }
+
+    // Resume interrupted checkpoint timesheets
+    async function resumeCheckpointTimesheets() {
+        const chk = checkpointStore.activeCheckpoint.value;
+        if (!chk || !chk.pending_ids || chk.pending_ids.length === 0) return;
+        await processSelectedTimesheets(chk.pending_ids, true);
     }
 
     // Lock actions
@@ -316,6 +327,8 @@ export function useTimesheetProcessing() {
         fetchEmployeesList,
         resetFilters,
         processSelectedTimesheets,
+        resumeCheckpointTimesheets,
+        checkpointStore,
         toggleLockStatus,
         currentPage,
         perPage,

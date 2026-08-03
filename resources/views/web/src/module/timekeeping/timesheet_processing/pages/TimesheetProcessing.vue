@@ -2,9 +2,31 @@
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6 bg-slate-50/70 dark:bg-slate-950/40">
     <timesheet-processing-header />
 
+    <!-- In-page background processing status banner — shown when a run is still going but modal is closed -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <processing-status-banner v-if="processingStore.isProcessingActive.value && processingStore.processingProgress.value < 100 && !isProgressModalOpen"
+        label="Timesheet Processing Roster"
+        :progress="processingStore.processingProgress.value"
+        @view="isProgressModalOpen = true" />
+    </Transition>
+
+    <!-- Interrupted Task Resume Checkpoint Banner — shown when an unfinished process is detected -->
+    <Transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 -translate-y-2"
+      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+      <resume-processing-banner v-if="processingStore.checkpointStore.hasActiveCheckpoint.value && !processingStore.isProcessingActive.value"
+        :checkpoint="processingStore.checkpointStore.activeCheckpoint.value"
+        @resume="handleResumeCheckpoint"
+        @discard="handleDiscardCheckpoint" />
+    </Transition>
+
+    <!-- 1. Filters & Action Control Bar -->
     <div
       class="bg-white/90 dark:bg-slate-800/90 rounded-3xl border border-slate-200/70 dark:border-slate-700/80 shadow-sm p-4 space-y-4 backdrop-blur-sm">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <!-- Search & Filter Controls -->
         <div class="flex flex-wrap items-center gap-3 grow">
           <div class="relative w-full sm:w-72">
             <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
@@ -23,16 +45,17 @@
           </div>
 
           <button v-if="hasActiveFilters" type="button"
-            class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
+            class="px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
             @click="processingStore.resetFilters">
             <i class="mdi mdi-restore text-sm"></i>
             <span>Reset</span>
           </button>
         </div>
 
+        <!-- Action Buttons Group -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button type="button"
-            class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             :disabled="unlockedCount === 0" @click="handleProcessAll"
             title="Recalculate timesheets for all unlocked employees in batches of 10">
             <i class="mdi mdi-cog-double-play-outline text-base"></i>
@@ -40,7 +63,7 @@
           </button>
 
           <button type="button"
-            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-blue-600 disabled:cursor-not-allowed cursor-pointer"
             :disabled="processingStore.selectedEmpIds.value.length === 0" @click="handleBulkProcess"
             title="Recalculate selected timesheets">
             <i class="mdi mdi-cog-play text-base animate-pulse-short"
@@ -50,23 +73,23 @@
           </button>
 
           <button type="button"
-            class="px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-slate-700 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-slate-700 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!canLockSelected" @click="handleBulkLock" title="Lock selected timesheets for payroll">
             <i class="mdi mdi-lock text-base"></i>
             <span>Lock Selected</span>
           </button>
 
           <button type="button"
-            class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-rose-600 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:hover:bg-rose-600 disabled:cursor-not-allowed cursor-pointer"
             :disabled="!canUnlockSelected" @click="handleBulkUnlock" title="Unlock selected locked timesheets">
             <i class="mdi mdi-lock-open-variant text-base"></i>
             <span>Unlock Selected</span>
           </button>
 
-          <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1"></div>
+          <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
 
           <button type="button"
-            class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-650 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            class="px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-650 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
             @click="exportToExcel" title="Export filtered records to Excel"
             :disabled="processingStore.filteredEmployees.value.length === 0">
             <i class="mdi mdi-export-variant text-base text-blue-600"></i>
@@ -76,6 +99,7 @@
       </div>
     </div>
 
+    <!-- 2. Stat Summary Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div
         class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
@@ -86,20 +110,20 @@
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{
             processingStore.stats.value.total }}</p>
-          <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Total Headcount</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Total Headcount</p>
         </div>
       </div>
 
       <div
         class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
         <div
-          class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-450 flex items-center justify-center shrink-0">
+          class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-timer-sand text-xl"></i>
         </div>
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{
             processingStore.stats.value.pending }}</p>
-          <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Pending Run</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Pending Run</p>
         </div>
       </div>
 
@@ -112,59 +136,73 @@
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{
             processingStore.stats.value.processed }}</p>
-          <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Calculated</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Calculated</p>
         </div>
       </div>
 
       <div
         class="flex items-center gap-3.5 p-4 bg-white/95 dark:bg-slate-800/95 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
         <div
-          class="w-10 h-10 rounded-xl bg-violet-500/10 dark:bg-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+          class="w-10 h-10 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-lock-outline text-xl"></i>
         </div>
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">{{
             processingStore.stats.value.locked }}</p>
-          <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Locked Period</p>
+          <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate mt-0.5">Locked Period</p>
         </div>
       </div>
     </div>
 
-    <!-- 4. Main Table Sheet (Employees list) -->
+    <!-- 3. Main Processing Queue Table Card -->
     <div
       class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col min-h-[520px]">
       <!-- Loading Glass Overlay -->
       <div v-if="processingStore.isLoading.value"
         class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/60 dark:bg-slate-900/60 backdrop-blur-[2px] rounded-2xl transition-all duration-300">
         <div class="flex flex-col items-center gap-3">
-          <div
-            class="w-10 h-10 rounded-full border-4 border-teal-500/20 border-t-teal-500 border-r-teal-500 animate-spin">
-          </div>
+          <Spinner />
           <span
             class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest animate-pulse">Fetching
             Statuses...</span>
         </div>
       </div>
 
+      <!-- Table Card Header with Auto-Detected Cutoff Display -->
       <div
-        class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between">
-        <div class="flex items-center gap-2">
+        class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-900/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
           <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
             Processing Queue
           </h5>
           <span
-            class="bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2.5 py-0.5 rounded-lg text-[10px] font-black font-mono">
+            class="bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-500/20 px-2.5 py-0.5 rounded-lg text-[10px] font-black font-mono">
             {{ processingStore.filteredEmployees.value.length }} active rows
           </span>
         </div>
 
-        <div class="flex w-full sm:w-auto justify-end ml-auto">
-          <div class="flex justify-end">
-            <period-component :change_period_flag="processingStore.period.value.check_period_flag" :data="{
-              period: processingStore.period.value,
-              selectedCutoffPeriod: processingStore.selectedCutoffPeriod.value
-            }" @periodChanged="onPeriodChanged" />
+        <!-- Automatic Cutoff Period Badge & Refresh -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div
+            class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
+            <i class="mdi mdi-calendar-clock text-blue-600 dark:text-blue-400 text-sm"></i>
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 font-mono">
+              {{ formattedPeriodRange }}
+            </span>
+            <span class="h-3 w-px bg-slate-300 dark:bg-slate-700"></span>
+            <StatusBadge
+              :status="processingStore.isPeriodLocked.value ? 'closed' : 'active'"
+              :customLabel="processingStore.isPeriodLocked.value ? 'Locked Cutoff' : 'Active Cutoff'"
+            />
           </div>
+
+          <button
+            type="button"
+            @click="refreshData"
+            class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/60 transition-all cursor-pointer"
+            title="Refresh Roster Status">
+            <i class="mdi mdi-refresh text-base" :class="{ 'animate-spin': processingStore.isLoading.value }"></i>
+          </button>
         </div>
       </div>
 
@@ -201,20 +239,16 @@
               v-model:selectedEmpIds="processingStore.selectedEmpIds.value" :period="processingStore.period.value"
               @singleProcess="handleSingleProcess" @singleLock="handleSingleLock" />
           </template>
-          <div v-else class="flex min-h-[320px] items-center justify-center p-8">
-            <div
-              class="max-w-sm rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 p-8 text-center shadow-sm">
-              <div
-                class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <i class="mdi mdi-account-search-outline text-2xl"></i>
-              </div>
-              <h3 class="text-sm font-black uppercase tracking-[0.24em] text-slate-700 dark:text-slate-200">No matching
-                records
-              </h3>
-              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Try resetting the filters or changing the
-                selected period
-                to see roster entries again.</p>
-            </div>
+          <div v-else class="grow flex items-center justify-center p-6">
+            <EmptyState
+              title="No Matching Records Found"
+              description="No employees match your search query or department filters for this cutoff period."
+              icon="mdi mdi-account-search-outline"
+              :showAction="hasActiveFilters"
+              actionText="Reset Filters"
+              actionIcon="mdi mdi-restore"
+              @action="processingStore.resetFilters"
+            />
           </div>
         </simplebar>
       </div>
@@ -250,9 +284,9 @@
       @cancel="onProcessCancelled" />
 
     <!-- 6. Recalculation Progress Console Modal -->
-    <processing-progress-modal :is-active="processingStore.isProcessingActive.value"
+    <processing-progress-modal :is-active="isProgressModalOpen && processingStore.isProcessingActive.value"
       :progress="processingStore.processingProgress.value" :logs="processingStore.processingLogs.value"
-      :success="processingStore.processingSuccess.value" @close="processingStore.isProcessingActive.value = false" />
+      :success="processingStore.processingSuccess.value" @close="handleCloseProgressModal" />
   </div>
 </template>
 
@@ -262,17 +296,63 @@ import { useToast } from "primevue/usetoast";
 import { useTimesheetProcessing } from "../composables/useTimesheetProcessing";
 import * as XLSX from "xlsx";
 
-import PeriodComponent from "@/src/components/custom/PeriodComponent.vue";
 import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
 import TimesheetProcessingHeader from "../components/TimesheetProcessingHeader.vue";
 import TimesheetProcessingTable from "../components/TimesheetProcessingTable.vue";
 import ProcessingProgressModal from "../components/ProcessingProgressModal.vue";
 import ProcessConfirmModal from "../components/ProcessConfirmModal.vue";
+import ProcessingStatusBanner from "@/src/module/payroll/payroll_processing/components/ProcessingStatusBanner.vue";
+import ResumeProcessingBanner from "@/src/module/payroll/payroll_processing/components/ResumeProcessingBanner.vue";
 import simplebar from "simplebar-vue";
 
 // Init Composable and Toast
 const processingStore = useTimesheetProcessing();
 const toast = useToast();
+
+// Progress modal open visibility flag
+const isProgressModalOpen = ref(false);
+
+const handleCloseProgressModal = () => {
+  isProgressModalOpen.value = false;
+  if (processingStore.processingSuccess.value || processingStore.processingProgress.value >= 100) {
+    processingStore.isProcessingActive.value = false;
+  }
+};
+
+// Period formatting computed helper
+const formatPeriodDate = (dateStr) => {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return dateStr;
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).format(d);
+};
+
+const formattedPeriodRange = computed(() => {
+  const start = processingStore.period.value?.period_start;
+  const end = processingStore.period.value?.period_end;
+  if (!start || !end) return 'Current Cutoff';
+  return `${formatPeriodDate(start)} – ${formatPeriodDate(end)}`;
+});
+
+const refreshData = async () => {
+  await processingStore.fetchEmployeesList();
+};
+
+// Checkpoint Resume Handlers
+const handleResumeCheckpoint = async () => {
+  isProgressModalOpen.value = true;
+  await processingStore.resumeCheckpointTimesheets();
+};
+
+const handleDiscardCheckpoint = async () => {
+  await processingStore.checkpointStore.discardCheckpoint();
+  toast.add({
+    severity: 'info',
+    summary: 'Checkpoint Discarded',
+    detail: 'Interrupted process state cleared.',
+    life: 3000
+  });
+};
 
 // Computed states
 const hasActiveFilters = computed(() => {
@@ -306,12 +386,6 @@ const canUnlockSelected = computed(() => {
     return emp && emp.processing_status === "Locked";
   });
 });
-
-// Period change handler — PeriodComponent emits raw params (prev/next/period/reload/idperiod).
-// fetchEmployeesList handles all param shapes and maps them to from/to for the backend.
-const onPeriodChanged = async (params) => {
-  await processingStore.fetchEmployeesList(params);
-};
 
 // Confirmation modal state. `pendingAction` holds the work to run once confirmed.
 const processConfirm = ref({
@@ -353,6 +427,7 @@ const handleSingleProcess = (empid) => {
     message: `This will recalculate and overwrite the timesheet totals for employee ${empid} for this period.`,
     count: 1,
     action: async () => {
+      isProgressModalOpen.value = true;
       await processingStore.processSelectedTimesheets([empid]);
       toast.add({
         severity: 'success',
@@ -385,6 +460,7 @@ const handleProcessAll = () => {
     count: unlockedIds.length,
     confirmLabel: "Process All",
     action: async () => {
+      isProgressModalOpen.value = true;
       await processingStore.processSelectedTimesheets(unlockedIds);
     }
   });
@@ -408,6 +484,7 @@ const handleBulkProcess = () => {
     message: "This will recalculate and overwrite the totals for the selected employees for this period.",
     count: ids.length,
     action: async () => {
+      isProgressModalOpen.value = true;
       await processingStore.processSelectedTimesheets(ids);
       toast.add({
         severity: 'success',

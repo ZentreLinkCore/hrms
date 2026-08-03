@@ -21,7 +21,7 @@
 
       <div class="space-y-2">
         <div class="flex justify-between items-center text-xs font-bold">
-          <span class="text-slate-555 dark:text-slate-350">Status: {{ success ? 'Calculation Complete' : 'Calculating hours...' }}</span>
+          <span class="text-slate-600 dark:text-slate-300">Status: {{ success ? 'Calculation Complete' : 'Calculating hours...' }}</span>
           <span class="text-blue-600 dark:text-blue-400 font-mono font-black">{{ progress }}%</span>
         </div>
 
@@ -34,7 +34,7 @@
       </div>
 
       <div class="flex flex-col space-y-1.5">
-        <label class="text-[10px] font-black text-slate-400 dark:text-slate-550 uppercase tracking-widest">
+        <label class="text-[10px] font-black text-slate-400 dark:text-slate-400 uppercase tracking-widest">
           Console Logs
         </label>
         <div 
@@ -74,12 +74,12 @@
           class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
           :class="success 
             ? 'bg-blue-600 hover:bg-blue-700 text-white hover:shadow-md' 
-            : 'bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-400 cursor-not-allowed opacity-50'"
-          :disabled="!success"
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'"
           @click="$emit('close')"
         >
-          <span>Close</span>
-          <i class="mdi mdi-close text-sm"></i>
+          <span v-if="success">Close</span>
+          <span v-else>Minimize to Background</span>
+          <i class="mdi text-sm" :class="success ? 'mdi-close' : 'mdi-minus-box-outline'"></i>
         </button>
       </div>
     </div>
