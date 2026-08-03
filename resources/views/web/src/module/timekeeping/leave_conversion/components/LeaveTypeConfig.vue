@@ -1,157 +1,163 @@
 <template>
-  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-    <!-- Left Column: Leave Configurations Table (8 Cols) -->
-    <div class="xl:col-span-8 space-y-6">
+  <div class="space-y-6">
+    <!-- Top Stat Summary Cards for Leave Settings -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <!-- Stat 1: Total Leave Types -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm">
-        <div class="mb-4">
-          <h3 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Leave Type Rules Directory</h3>
-          <p class="text-[10px] text-slate-450 dark:text-slate-400 mt-0.5">Define payroll rules, balance deduction logic, and cash conversion parameters per leave credit type.</p>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Total Leave Types</span>
+          <div class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <i class="mdi mdi-format-list-bulleted text-lg"></i>
+          </div>
         </div>
+        <div class="mt-3">
+          <h3 class="text-xl font-black text-slate-800 dark:text-white font-mono">{{ leaveTypes.length }} Types</h3>
+          <p class="text-[10px] text-slate-450 dark:text-slate-500 mt-0.5">Defined leave credit categories</p>
+        </div>
+      </div>
 
-        <!-- Table View -->
-        <div class="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
+      <!-- Stat 2: Periodic Convertible -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Periodic Convertible</span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <i class="mdi mdi-cash-check text-lg"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <h3 class="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+            {{ leaveTypes.filter(t => t.isConvertible).length }} Types
+          </h3>
+          <p class="text-[10px] text-slate-450 dark:text-slate-500 mt-0.5">Eligible for annual encashment</p>
+        </div>
+      </div>
+
+      <!-- Stat 3: Final Pay Encashment -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Final Pay Convertible</span>
+          <div class="w-8 h-8 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <i class="mdi mdi-account-cash text-lg"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <h3 class="text-xl font-black text-indigo-600 dark:text-indigo-400 font-mono">
+            {{ leaveTypes.filter(t => t.isFinalPayConvertible).length }} Types
+          </h3>
+          <p class="text-[10px] text-slate-450 dark:text-slate-500 mt-0.5">Eligible upon separation</p>
+        </div>
+      </div>
+
+      <!-- Stat 4: Multiplier Standard -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider">Rate Multiplier</span>
+          <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <i class="mdi mdi-calculator text-lg"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <h3 class="text-xl font-black text-slate-800 dark:text-white font-mono">1.00x</h3>
+          <p class="text-[10px] text-slate-450 dark:text-slate-500 mt-0.5">Standard daily rate factor</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Banner -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <i class="mdi mdi-cog-sync-outline text-xl"></i>
+        </div>
+        <div>
+          <h3 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Leave Convertible Policy Rules</h3>
+          <p class="text-[10px] text-slate-450 dark:text-slate-500 mt-0.5">Configure which leave types can be converted into cash payouts during periodic encashment and final pay processing.</p>
+        </div>
+      </div>
+      <button 
+        @click="showAuditLogs = !showAuditLogs"
+        class="px-3.5 py-2 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl text-xs font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+      >
+        <i class="mdi mdi-history text-blue-600"></i>
+        <span>{{ showAuditLogs ? 'Hide Audit Log' : 'View Audit Log' }}</span>
+      </button>
+    </div>
+
+    <!-- Main Config Grid + Optional Audit Log Drawer -->
+    <div class="grid grid-cols-1" :class="{ 'lg:grid-cols-12 gap-6': showAuditLogs }">
+      <!-- Leave Types Convertible Rules Table -->
+      <div :class="showAuditLogs ? 'lg:col-span-8' : 'w-full'">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-left text-xs">
+            <table class="w-full text-left text-xs border-collapse whitespace-nowrap">
               <thead>
-                <tr class="bg-slate-50/60 dark:bg-slate-900/20 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-100 dark:border-slate-800 uppercase tracking-wider text-[10px]">
-                  <th class="px-4 py-3.5 w-1/3">Leave Type</th>
-                  <th class="px-3 py-3.5 text-center">Paid</th>
-                  <th class="px-3 py-3.5 text-center">Unpaid</th>
-                  <th class="px-3 py-3.5 text-center">Deduct Bal</th>
-                  <th class="px-3 py-3.5 text-center">Cash Convert</th>
-                  <th class="px-3 py-3.5 text-center">Final Pay</th>
-                  <th class="px-3 py-3.5 text-center">Status</th>
+                <tr class="bg-slate-50/70 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 font-bold border-b border-slate-200/60 dark:border-slate-700/60 uppercase tracking-wider text-[10px]">
+                  <th class="px-5 py-3.5">Leave Type</th>
+                  <th class="px-5 py-3.5 text-center">Periodic Encashment</th>
+                  <th class="px-5 py-3.5 text-center">Final Pay Encashment</th>
+                  <th class="px-5 py-3.5 text-center">Deduct Balance</th>
+                  <th class="px-5 py-3.5 text-right">Multiplier</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
                 <tr 
-                  v-for="lt in leaveTypes" 
-                  :key="lt.id" 
-                  class="hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors duration-150"
+                  v-for="leave in leaveTypes" 
+                  :key="leave.id"
+                  class="hover:bg-slate-50/50 dark:hover:bg-slate-750/30 transition-colors"
                 >
-                  <!-- Name & Description -->
-                  <td class="px-4 py-3.5">
-                    <div class="flex items-start gap-2.5">
-                      <div class="w-7 h-7 rounded-lg text-slate-550 dark:text-slate-350 bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <i class="mdi text-base" :class="lt.icon"></i>
-                      </div>
-                      <div>
-                        <h4 class="font-bold text-slate-800 dark:text-white">{{ lt.name }}</h4>
-                        <p class="text-[10px] text-slate-450 dark:text-slate-500 leading-normal mt-0.5">{{ lt.description }}</p>
-                      </div>
+                  <!-- Leave Name -->
+                  <td class="px-5 py-4 font-bold text-slate-800 dark:text-slate-200">
+                    <div class="flex items-center gap-2">
+                      <span>{{ leave.name }}</span>
+                      <span v-if="leave.alias" class="text-xs text-slate-400 font-mono">({{ leave.alias }})</span>
+                      <span v-if="leave.isConvertible" class="px-1.5 py-0.5 text-[8px] font-black uppercase rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                        Convertible
+                      </span>
                     </div>
                   </td>
 
-                  <!-- Paid Toggle -->
-                  <td class="px-3 py-3.5 text-center">
-                    <div class="flex justify-center items-center">
-                      <label 
-                        class="relative inline-flex items-center cursor-pointer"
-                        title="Marking as Paid disables payroll salary deductions when leave is taken."
-                      >
-                        <input 
-                          type="checkbox" 
-                          :checked="lt.isPaid" 
-                          @change="toggleConfig(lt.id, 'isPaid', !lt.isPaid)"
-                          class="sr-only peer"
-                        />
-                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-teal-650"></div>
-                      </label>
-                    </div>
+                  <!-- Periodic Encashment Switch -->
+                  <td class="px-5 py-4 text-center">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="leave.isConvertible" 
+                        @change="handleToggle(leave.id, 'isConvertible', $event.target.checked)"
+                        class="sr-only peer"
+                      />
+                      <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
                   </td>
 
-                  <!-- Unpaid Toggle -->
-                  <td class="px-3 py-3.5 text-center">
-                    <div class="flex justify-center items-center">
-                      <label 
-                        class="relative inline-flex items-center cursor-pointer"
-                        title="Marking as Unpaid (LWOP) triggers automated daily rate salary deduction during payroll cycles."
-                      >
-                        <input 
-                          type="checkbox" 
-                          :checked="lt.isUnpaid" 
-                          @change="toggleConfig(lt.id, 'isUnpaid', !lt.isUnpaid)"
-                          class="sr-only peer"
-                        />
-                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-indigo-600"></div>
-                      </label>
-                    </div>
+                  <!-- Final Pay Encashment Switch -->
+                  <td class="px-5 py-4 text-center">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="leave.isFinalPayConvertible" 
+                        @change="handleToggle(leave.id, 'isFinalPayConvertible', $event.target.checked)"
+                        class="sr-only peer"
+                      />
+                      <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
                   </td>
 
-                  <!-- Deduct Balance Toggle -->
-                  <td class="px-3 py-3.5 text-center">
-                    <div class="flex justify-center items-center">
-                      <label 
-                        class="relative inline-flex items-center cursor-pointer"
-                        title="Controls whether taking this leave reduces the employee's remaining leave credits."
-                      >
-                        <input 
-                          type="checkbox" 
-                          :checked="lt.deductBalance" 
-                          @change="toggleConfig(lt.id, 'deductBalance', !lt.deductBalance)"
-                          class="sr-only peer"
-                        />
-                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-amber-600"></div>
-                      </label>
-                    </div>
+                  <!-- Deduct Balance Switch -->
+                  <td class="px-5 py-4 text-center">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="leave.deductBalance" 
+                        @change="handleToggle(leave.id, 'deductBalance', $event.target.checked)"
+                        class="sr-only peer"
+                      />
+                      <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
                   </td>
 
-                  <!-- Eligible for Conversion Toggle -->
-                  <td class="px-3 py-3.5 text-center">
-                    <div class="flex justify-center items-center">
-                      <label 
-                        class="relative inline-flex items-center cursor-pointer"
-                        :class="{ 'opacity-30 cursor-not-allowed': lt.isUnpaid }"
-                        title="Allows employees to encash unused credits into cash at year-end."
-                      >
-                        <input 
-                          type="checkbox" 
-                          :checked="lt.isConvertible" 
-                          :disabled="lt.isUnpaid"
-                          @change="toggleConfig(lt.id, 'isConvertible', !lt.isConvertible)"
-                          class="sr-only peer"
-                        />
-                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-teal-650"></div>
-                      </label>
-                    </div>
-                  </td>
-
-                  <!-- Eligible for Final Pay Toggle -->
-                  <td class="px-3 py-3.5 text-center">
-                    <div class="flex justify-center items-center">
-                      <label 
-                        class="relative inline-flex items-center cursor-pointer"
-                        :class="{ 'opacity-30 cursor-not-allowed': lt.isUnpaid }"
-                        title="Includes this leave's remaining balance in final pay encashment calculations."
-                      >
-                        <input 
-                          type="checkbox" 
-                          :checked="lt.isFinalPayConvertible" 
-                          :disabled="lt.isUnpaid"
-                          @change="toggleConfig(lt.id, 'isFinalPayConvertible', !lt.isFinalPayConvertible)"
-                          class="sr-only peer"
-                        />
-                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-pink-600"></div>
-                      </label>
-                    </div>
-                  </td>
-
-                  <!-- Active/Inactive Status Toggle -->
-                  <td class="px-3 py-3.5 text-center">
-                    <div class="flex justify-center items-center">
-                      <label 
-                        class="relative inline-flex items-center cursor-pointer"
-                        title="Disable this leave type from future employee applications."
-                      >
-                        <input 
-                          type="checkbox" 
-                          :checked="lt.status === 'Active'" 
-                          @change="toggleConfig(lt.id, 'status', lt.status === 'Active' ? 'Inactive' : 'Active')"
-                          class="sr-only peer"
-                        />
-                        <div class="w-8 h-4 bg-slate-200 peer-focus:outline-none dark:bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all dark:border-slate-600 peer-checked:bg-emerald-500"></div>
-                      </label>
-                    </div>
+                  <!-- Multiplier -->
+                  <td class="px-5 py-4 text-right font-mono font-bold text-slate-700 dark:text-slate-300">
+                    {{ (leave.conversionRateMultiplier || 1.0).toFixed(2) }}x
                   </td>
                 </tr>
               </tbody>
@@ -160,56 +166,36 @@
         </div>
       </div>
 
-      <!-- Quick Guidelines Info -->
-      <div class="bg-linear-to-br from-teal-500/3 to-slate-500/2 dark:from-teal-500/5 dark:to-slate-900/10 border border-slate-200/50 dark:border-slate-800/80 rounded-2xl p-5 shadow-xs flex gap-3 text-xs">
-        <i class="mdi mdi-information-outline text-teal-600 dark:text-teal-400 text-lg"></i>
-        <div>
-          <h4 class="font-bold text-slate-800 dark:text-white uppercase tracking-wider">Payroll Processing Impact</h4>
-          <p class="text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
-            Configurations set here are live. **LWOP (Leave Without Pay)** configurations automatically map to salary deduction routines in the payroll engine based on the employee's daily rate. All approved **Cash Conversions** map directly to the year-end cutoff bonuses file.
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Column: Configurations Audit Trail (4 Cols) -->
-    <div class="xl:col-span-4">
-      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm h-full flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">
-            <h3 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Rule Modifications Log</h3>
-            <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-slate-455 font-extrabold text-[8px] tracking-wider uppercase">Audit Trail</span>
+      <!-- Audit Logs Side Panel -->
+      <div v-if="showAuditLogs" class="lg:col-span-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h4 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+              <i class="mdi mdi-shield-text-outline text-blue-600"></i>
+              Config Audit Trail
+            </h4>
+            <span class="text-[10px] font-bold text-slate-400">{{ auditLogs.length }} logs</span>
           </div>
 
-          <!-- Audit Logs List -->
-          <div class="space-y-4 max-h-[460px] overflow-y-auto pr-1 scrollbar">
+          <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
             <div 
               v-for="log in auditLogs" 
               :key="log.id"
-              class="relative pl-4 border-l-2 border-slate-200 dark:border-slate-700 text-[11px]"
+              class="p-3 bg-slate-50/70 dark:bg-slate-900/40 rounded-xl border border-slate-200/40 dark:border-slate-800 text-[11px] space-y-1"
             >
-              <div class="absolute w-2 h-2 rounded-full bg-teal-500 left-[-5px] top-[3px]"></div>
-              <div class="font-extrabold text-slate-800 dark:text-slate-200 uppercase tracking-wide">
-                {{ log.leaveTypeName }}
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-blue-600 dark:text-blue-400 uppercase text-[9px]">{{ log.leaveName || 'Leave Policy' }}</span>
+                <span class="text-[9px] text-slate-400 font-mono">{{ log.timestamp }}</span>
               </div>
-              <p class="text-slate-655 dark:text-slate-400 italic mt-0.5">"{{ log.action }}"</p>
-              <div class="flex items-center justify-between text-[9px] text-slate-450 dark:text-slate-500 mt-1">
-                <span>By {{ log.user }}</span>
-                <span>{{ formatTimestamp(log.timestamp) }}</span>
-              </div>
+              <p class="text-slate-700 dark:text-slate-300">{{ log.action }}</p>
+              <p class="text-[9px] text-slate-400 italic">By {{ log.user }}</p>
             </div>
 
-            <!-- Empty audit trail state -->
-            <div v-if="auditLogs.length === 0" class="text-center py-12 text-slate-455">
-              <i class="mdi mdi-shield-history text-3xl opacity-35"></i>
-              <p class="font-bold mt-1 uppercase text-[10px] tracking-wider">No modifications recorded</p>
+            <div v-if="auditLogs.length === 0" class="text-center py-6 text-slate-400">
+              <i class="mdi mdi-text-box-remove-outline text-3xl opacity-30"></i>
+              <p class="text-xs mt-1">No audit log entries recorded.</p>
             </div>
           </div>
-        </div>
-
-        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 text-[9px] text-slate-450 uppercase font-black tracking-wider flex items-center gap-1.5">
-          <i class="mdi mdi-shield-check text-xs text-emerald-500"></i>
-          <span>Secure configuration logs</span>
         </div>
       </div>
     </div>
@@ -217,47 +203,17 @@
 </template>
 
 <script setup>
-const props = defineProps({
-  leaveTypes: {
-    type: Array,
-    required: true
-  },
-  auditLogs: {
-    type: Array,
-    required: true
-  }
+import { ref } from 'vue';
+
+defineProps({
+  leaveTypes: { type: Array, required: true },
+  auditLogs: { type: Array, default: () => [] }
 });
 
-const emit = defineEmits(["configChanged"]);
+const emit = defineEmits(['configChanged']);
+const showAuditLogs = ref(false);
 
-function toggleConfig(id, field, value) {
-  emit("configChanged", { id, field, value });
-}
-
-function formatTimestamp(ts) {
-  if (!ts) return "-";
-  return new Date(ts.replace(/-/g, '/')).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+function handleToggle(id, field, value) {
+  emit('configChanged', { id, field, value });
 }
 </script>
-
-<style scoped>
-/* Custom scrollbar for audit trail panel */
-.scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-.scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-[data-bs-theme="dark"] .scrollbar::-webkit-scrollbar-thumb {
-  background: #334155;
-}
-</style>

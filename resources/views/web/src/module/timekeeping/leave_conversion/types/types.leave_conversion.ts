@@ -1,14 +1,21 @@
-export interface LeaveConversionItem {
-  id?: number | string;
-  [key: string]: any;
+export interface LeaveTypeConfigItem {
+  id: number | string;
+  name: string;
+  alias: string;
+  isConvertible: boolean;
+  isFinalPayConvertible: boolean;
+  deductBalance: boolean;
+  conversionRateMultiplier: number;
+  status: 'Active' | 'Inactive';
 }
 
-export interface LeaveConversionFilters {
-  [key: string]: any;
-}
-
-export interface LeaveConversionStatistics {
-  [key: string]: any;
+export interface LeaveTypeAuditLog {
+  id: number | string;
+  idleave: number | string;
+  leaveName: string;
+  action: string;
+  user: string;
+  timestamp: string;
 }
 
 export interface ApiResponse<T> {

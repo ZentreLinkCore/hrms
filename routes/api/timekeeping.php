@@ -66,6 +66,7 @@ Route::get('/calendar-schedule/stats', [CalendarScheduleController::class, 'stat
 
 // Leave Conversion Routes
 Route::get('/leave-conversion/period', [LeaveConversionController::class, 'getPeriod']);
+Route::get('/leave-conversion/period/history', [LeaveConversionController::class, 'getPeriodHistory']);
 Route::post('/leave-conversion/period/status', [LeaveConversionController::class, 'updatePeriodStatus']);
 Route::get('/leave-conversion/requests', [LeaveConversionController::class, 'getRequests']);
 Route::post('/leave-conversion/requests/submit', [LeaveConversionController::class, 'submitRequest']);

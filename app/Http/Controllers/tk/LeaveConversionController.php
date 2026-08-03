@@ -32,6 +32,16 @@ class LeaveConversionController extends Controller
         }
     }
 
+    public function getPeriodHistory()
+    {
+        try {
+            $data = \App\Queries\Leave\GetPeriodHistoryQuery::execute();
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
     public function updatePeriodStatus(Request $request)
     {
         try {
