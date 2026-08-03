@@ -5,7 +5,7 @@
 
     <!-- 2. Integrated Control Toolbar (Selector & Filters) -->
     <div
-      class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4 space-y-4">
+      class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-3.5 sm:p-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
           <!-- Autocomplete Employee Selection Dropdown -->
@@ -18,7 +18,7 @@
         <div class="flex items-center gap-2">
           <!-- Export Button (Only if there are records) -->
           <button v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length" type="button"
-            class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-350 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            class="px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
             @click="exportTimesheet" title="Export to Excel">
             <i class="mdi mdi-export-variant text-base"></i>
             <span>Export</span>
@@ -26,7 +26,7 @@
 
           <!-- Print Button (Only if there are records) -->
           <button v-if="timesheetStore.timesheet.value.timesheets?.timesheet_records?.length" type="button"
-            class="px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-350 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            class="px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
             @click="printTimesheet" title="Print Timesheet">
             <i class="mdi mdi-printer text-base"></i>
             <span>Print</span>
@@ -34,10 +34,10 @@
 
           <!-- Advanced Filters Trigger Button -->
           <button type="button"
-            class="px-4 py-2 border rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            class="px-4 py-2.5 border rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
             :class="isFilterOpen || hasActiveFilters
               ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30'
-              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-800'"
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'"
             @click="isFilterOpen = !isFilterOpen">
             <i class="mdi mdi-filter-cog-outline text-base"></i>
             <span>Filters</span>
@@ -46,7 +46,7 @@
 
           <!-- Reset Filter Button (Shows only if filters are active) -->
           <button v-if="hasActiveFilters" type="button"
-            class="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 transition-colors cursor-pointer"
+            class="px-3.5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer"
             @click="resetFilters">
             <i class="mdi mdi-restore text-sm"></i>
             <span>Reset</span>
@@ -54,51 +54,49 @@
         </div>
       </div>
 
-      <!-- Collapsible Advanced Filter Panel -->
+      <!-- Collapsible Advanced Filter Panel using global c-select -->
       <transition enter-active-class="transition duration-200 ease-out"
         enter-from-class="transform -translate-y-2 opacity-0 max-h-0"
         enter-to-class="transform translate-y-0 opacity-100 max-h-[160px]"
         leave-active-class="transition duration-150 ease-in"
         leave-from-class="transform translate-y-0 opacity-100 max-h-[160px]"
         leave-to-class="transform -translate-y-2 opacity-0 max-h-0">
-        <div v-show="isFilterOpen" class="pt-3 border-t border-slate-100 dark:border-slate-700">
+        <div v-if="isFilterOpen" class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-700">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <!-- Department filter -->
             <div>
               <label
                 class="block text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-1.5">Department</label>
-              <select v-model="timesheetStore.selectedDepartment.value"
-                class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-250 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 cursor-pointer transition-all">
-                <option value="">All Departments</option>
-                <option v-for="dept in timesheetStore.uniqueDepartments.value" :key="dept" :value="dept">{{ dept }}
-                </option>
-              </select>
+              <c-select
+                v-model="timesheetStore.selectedDepartment.value"
+                :options="departmentOptions"
+                placeholder="All Departments"
+                clearable
+              />
             </div>
 
             <!-- Status filter -->
             <div>
               <label
-                class="block text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-1.5">Employee
-                Status</label>
-              <select v-model="timesheetStore.selectedStatus.value"
-                class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-250 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 cursor-pointer transition-all">
-                <option value="">All Statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+                class="block text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-1.5">Employee Status</label>
+              <c-select
+                v-model="timesheetStore.selectedStatus.value"
+                :options="statusOptions"
+                placeholder="All Statuses"
+                clearable
+              />
             </div>
 
             <!-- Employee Type filter -->
             <div>
               <label
-                class="block text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-1.5">Employment
-                Type</label>
-              <select v-model="timesheetStore.selectedEmployeeType.value"
-                class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-250 focus:outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 cursor-pointer transition-all">
-                <option value="">All Types</option>
-                <option v-for="type in timesheetStore.uniqueEmployeeTypes.value" :key="type" :value="type">{{ type }}
-                </option>
-              </select>
+                class="block text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-1.5">Employment Type</label>
+              <c-select
+                v-model="timesheetStore.selectedEmployeeType.value"
+                :options="employeeTypeOptions"
+                placeholder="All Employment Types"
+                clearable
+              />
             </div>
           </div>
         </div>
@@ -116,7 +114,7 @@
           <i class="mdi mdi-clock-outline text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
             {{ timesheetStore.timesheet.value.timesheets.grandtotal?.reghrs ?? 0 }}
           </p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Regular Hrs</p>
@@ -127,11 +125,11 @@
       <div
         class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
         <div
-          class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          class="w-10 h-10 rounded-xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
           <i class="mdi mdi-briefcase-check-outline text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
             {{ timesheetStore.timesheet.value.timesheets.grandtotal?.acthrs ?? 0 }}
           </p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Actual Worked</p>
@@ -146,7 +144,7 @@
           <i class="mdi mdi-clock-fast text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
             {{ timesheetStore.timesheet.value.timesheets.grandtotal?.ot ?? 0 }}
           </p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Overtime Hrs</p>
@@ -161,7 +159,7 @@
           <i class="mdi mdi-alert-circle-outline text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
             {{ timesheetStore.timesheet.value.timesheets.grandtotal?.late ?? 0 }} / {{
               timesheetStore.timesheet.value.timesheets.grandtotal?.ut ?? 0 }}
           </p>
@@ -177,7 +175,7 @@
           <i class="mdi mdi-account-off-outline text-xl"></i>
         </div>
         <div class="min-w-0">
-          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
+          <p class="text-lg font-black text-slate-900 dark:text-white leading-tight font-mono">
             {{ timesheetStore.timesheet.value.timesheets.grandtotal?.absent ?? 0 }}
           </p>
           <p class="text-[10px] font-bold text-slate-450 uppercase tracking-wider truncate mt-0.5">Absent Days</p>
@@ -200,15 +198,15 @@
         </div>
       </div>
 
-      <!-- Profile Header & Navigation Tab Row (Responsive grid layout) -->
+      <!-- Profile Header & Navigation Tab Row (Clean flex-row layout) -->
       <div
-        class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 grid grid-cols-1 lg:grid-cols-3 items-center gap-4">
+        class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
 
         <!-- Left: Employee detail summary banner -->
         <div class="flex items-center gap-3.5" v-if="timesheetStore.selectedEmployee.value">
           <div class="relative shrink-0">
             <div
-              class="w-11 h-11 rounded-xl bg-slate-200 dark:bg-slate-700 border border-slate-250 dark:border-slate-650 flex items-center justify-center text-sm font-black text-slate-700 dark:text-slate-200 overflow-hidden">
+              class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-sm flex items-center justify-center shadow-sm overflow-hidden">
               <img v-if="hasCustomProfile(timesheetStore.selectedEmployee.value.profile)"
                 class="w-full h-full object-cover" :src="getProfileImage(timesheetStore.selectedEmployee.value.profile)"
                 alt="" />
@@ -243,16 +241,15 @@
             Selected</span>
         </div>
 
-        <!-- Center: Centered Period Selector Component -->
-        <div class="flex justify-center w-full">
+        <!-- Right Group: Period Component + Tab Navigation -->
+        <div class="flex flex-wrap items-center justify-center md:justify-end gap-3 shrink-0">
+          <!-- Period Selector Component -->
           <period-component :change_period_flag="timesheetStore.timesheet.value.period?.check_period_flag" :data="{
             period: timesheetStore.timesheet.value.period,
             selectedCutoffPeriod: timesheetStore.selectedCutoffPeriod.value
           }" @periodChanged="onPeriodChanged" />
-        </div>
 
-        <!-- Right: Segmented Tab Navigation aligned to the right -->
-        <div class="flex lg:justify-end w-full">
+          <!-- Segmented Tab Navigation -->
           <div
             class="flex items-center bg-slate-200/60 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-700/60 rounded-xl p-0.5">
             <button type="button"
@@ -469,7 +466,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, inject, computed, watch } from "vue";
 import { useToast } from "primevue/usetoast";
 import { useTimesheetDetails } from "./composables/useTimesheetDetails";
@@ -490,15 +487,29 @@ const router = useRouter();
 const route = useRoute();
 
 // Injections
-const printContent = inject('printContent', null);
+const printContent = inject<any>('printContent', null);
 
 // State
 const toast = useToast();
 const activeTab = ref(1);
-const periodChanged = ref({});
-const empid = ref(route.query.empid);
+const periodChanged = ref<Record<string, any>>({});
+const empid = ref(route.query.empid as string);
 const user = inject('user');
 const isFilterOpen = ref(false);
+
+// Filter options mapped for c-select
+const departmentOptions = computed(() =>
+  timesheetStore.uniqueDepartments.value.map((d: string) => ({ value: d, label: d }))
+);
+
+const statusOptions = [
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" }
+];
+
+const employeeTypeOptions = computed(() =>
+  timesheetStore.uniqueEmployeeTypes.value.map((t: string) => ({ value: t, label: t }))
+);
 
 // Compute if any filters are active
 const hasActiveFilters = computed(() => {
@@ -508,7 +519,7 @@ const hasActiveFilters = computed(() => {
 });
 
 // Methods
-const onPeriodChanged = async (params) => {
+const onPeriodChanged = async (params: any) => {
   periodChanged.value = params;
 
   const routeParams = {
@@ -520,15 +531,15 @@ const onPeriodChanged = async (params) => {
   handleOnPeriodChange(routeParams, params);
 };
 
-const handleSelectEmployee = async (employee) => {
+const handleSelectEmployee = async (employee: any) => {
   empid.value = employee.empid;
   timesheetStore.isLoading.value = true;
 
   const period = periodChanged.value;
   const routeParams = {
     empid: empid.value,
-    from: route.query.from,
-    to: route.query.to,
+    from: route.query.from as string,
+    to: route.query.to as string,
   };
 
   await timesheetStore.fetchTimesheetDetails({ ...routeParams, ...period });
@@ -538,7 +549,7 @@ const handleSelectEmployee = async (employee) => {
   });
 };
 
-const handleOnPeriodChange = async (routeParams, params) => {
+const handleOnPeriodChange = async (routeParams: any, params: any) => {
   timesheetStore.isLoading.value = true;
   await timesheetStore.fetchTimesheetDetails({ ...routeParams, ...params });
   const updateRouteParams = {

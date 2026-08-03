@@ -2,11 +2,11 @@
   <div class="relative w-full md:w-80" ref="dropdownRef">
     <!-- Toggle Button displaying Selected Employee -->
     <button type="button"
-      class="w-full flex items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-teal-500 dark:hover:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-500/10 transition-all text-left shadow-sm"
+      class="w-full flex items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl hover:border-teal-500 dark:hover:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-500/10 transition-all text-left shadow-sm cursor-pointer"
       @click="isOpen = !isOpen">
       <div class="flex items-center gap-3 min-w-0" v-if="selectedEmployee">
         <div
-          class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 overflow-hidden shrink-0">
+          class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-sm overflow-hidden shrink-0">
           <img v-if="hasCustomProfile(selectedEmployee.profile)" class="w-full h-full object-cover"
             :src="getProfileImage(selectedEmployee.profile)" alt="" />
           <span v-else>{{ getInitials(selectedEmployee.fullname) }}</span>
@@ -55,7 +55,7 @@
             :class="{ 'bg-teal-500/5 dark:bg-teal-950/20 border-l-4 border-teal-500 pl-2': selectedEmployee?.empid === item.empid }"
             @click="onSelect(item)">
             <div
-              class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black text-slate-700 dark:text-slate-200 overflow-hidden shrink-0">
+              class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-xs flex items-center justify-center shadow-sm overflow-hidden shrink-0">
               <img v-if="hasCustomProfile(item.profile)" class="w-full h-full object-cover"
                 :src="getProfileImage(item.profile)" alt="" />
               <span v-else>{{ getInitials(item.fullname) }}</span>
@@ -71,8 +71,7 @@
                 <span>•</span>
                 <span class="truncate max-w-[120px]">{{ item.position }}</span>
                 <span v-if="item.unit">•</span>
-                <span v-if="item.unit" class="text-teal-600/70 dark:text-teal-500/70 truncate max-w-[80px]">{{ item.unit
-                  }}</span>
+                <span v-if="item.unit" class="text-teal-600/70 dark:text-teal-500/70 truncate max-w-[80px]">{{ item.unit }}</span>
               </div>
             </div>
             <i class="mdi mdi-check-circle text-teal-500 text-base shrink-0"
@@ -90,36 +89,32 @@
   </div>
 </template>
 
-<script setup>
-import { ref } from 'vue';
+<script setup lang="ts">
+import { ref, watch } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 import { useInitialProfile } from '@/src/composables/useInitialProfile';
 
-const props = defineProps({
-  employees: {
-    type: Array,
-    required: true,
-    default: () => []
-  },
-  selectedEmployee: {
-    type: Object,
-    default: null
-  },
-  modelValue: {
-    type: String,
-    default: ""
-  }
+const props = withDefaults(defineProps<{
+  employees: any[];
+  selectedEmployee?: any;
+  modelValue?: string;
+}>(), {
+  employees: () => [],
+  selectedEmployee: null,
+  modelValue: ''
 });
 
-const emit = defineEmits(['selectEmployee', 'update:modelValue']);
+const emit = defineEmits<{
+  (e: 'selectEmployee', item: any): void;
+  (e: 'update:modelValue', val: string): void;
+}>();
+
 const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const isOpen = ref(false);
-const dropdownRef = ref(null);
+const dropdownRef = ref<HTMLElement | null>(null);
+const searchQuery = ref(props.modelValue || "");
 
-// Bind search query text using computed property mapping update:modelValue
-const searchQuery = ref("");
-import { watch } from 'vue';
 watch(searchQuery, (val) => {
   emit('update:modelValue', val);
 });
@@ -128,8 +123,10 @@ onClickOutside(dropdownRef, () => {
   isOpen.value = false;
 });
 
-function onSelect(item) {
+function onSelect(item: any) {
   emit('selectEmployee', item);
   isOpen.value = false;
 }
 </script>
+
+<style scoped></style>
