@@ -1,7 +1,7 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
-    <!-- Render Spinner while loading -->
-    <Spinner v-if="isLoading" :isVisible="isLoading" />
+    <!-- Standard Loading Overlay -->
+    <LoadingState :is-visible="isLoading" message="Loading leave conversion settings..." />
 
     <!-- Breadcrumb and Hero Banner -->
     <header class="space-y-6">
@@ -43,9 +43,10 @@
     </header>
 
     <!-- Main Settings Component Rendering -->
-    <LeaveTypeConfig 
+    <LeaveTypeConfig
       :leaveTypes="leaveTypesList"
       :auditLogs="leaveTypeAuditLogs"
+      :class="{ 'pointer-events-none': isLoading }"
       @configChanged="handleConfigChange"
     />
   </div>
@@ -53,6 +54,7 @@
 
 <script setup>
 import { useLeaveConversion } from '../composables/useLeaveConversion';
+import LoadingState from '@/src/components/LoadingState.vue';
 import LeaveTypeConfig from '../components/LeaveTypeConfig.vue';
 
 const {
