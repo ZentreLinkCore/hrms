@@ -1,3 +1,2 @@
-export * from './types/types.undertime';
-export { useUndertime } from './composables/useUndertime';
-export { useUndertimeApi } from './api/undertime.api';
+export { default as Undertime } from './Undertime.vue';
+export * from './config/undertime.config';

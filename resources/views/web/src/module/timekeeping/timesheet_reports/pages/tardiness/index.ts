@@ -1,3 +1,2 @@
-export * from './types/types.tardiness';
-export { useTardiness } from './composables/useTardiness';
-export { useTardinessApi } from './api/tardiness.api';
+export { default as Tardiness } from './Tardiness.vue';
+export * from './config/tardiness.config';

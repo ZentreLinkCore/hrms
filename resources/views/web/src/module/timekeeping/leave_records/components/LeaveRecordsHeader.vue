@@ -7,7 +7,7 @@
       { label: 'Leave Records' }
     ]"
     title="Leave Records Dashboard"
-    description="Monitor individual leave balances (VL/SL/EL), review comprehensive filing usage logs, adjust credits, and track detailed historical audit ledgers."
+    description="Monitor individual leave balances (VL/SL/EL), review comprehensive filing usage logs, and track detailed historical audit ledgers."
     icon-class="mdi-account-file-text"
   />
 </template>

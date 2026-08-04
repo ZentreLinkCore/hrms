@@ -118,11 +118,7 @@
     </div>
 
     <!-- Dialog Modal components -->
-    <LeaveAdjustModal :show="store.isAdjustModalOpen.value" :employee="store.selectedEmployee.value"
-      :form="store.adjustmentForm" :isLoading="store.isLoading.value"
-      @update:show="(val) => store.isAdjustModalOpen.value = val" @submit-adjustment="store.submitAdjustment" />
-
-    <LeaveHistoryLedger :show="store.isHistoryLedgerOpen.value" :employee="store.selectedEmployee.value"
+    <LeaveHistoryLedger :show="store.isHistoryLedgerOpen.value" :employee="store.selectedEmployee.value || undefined"
       :history="store.ledgerHistory.value" @update:show="(val) => store.isHistoryLedgerOpen.value = val" />
   </div>
 </template>
@@ -133,7 +129,6 @@ import LoadingState from "@/src/components/LoadingState.vue";
 import LeaveRecordsHeader from "../components/LeaveRecordsHeader.vue";
 import LeaveBalanceReport from "../components/LeaveBalanceReport.vue";
 import LeaveUsageReport from "../components/LeaveUsageReport.vue";
-import LeaveAdjustModal from "../components/LeaveAdjustModal.vue";
 import LeaveHistoryLedger from "../components/LeaveHistoryLedger.vue";
 
 const store = useLeaveRecords();

@@ -172,17 +172,7 @@
 
               <!-- Actions (Center Aligned) -->
               <td class="py-3 px-4 text-center">
-                <div class="flex items-center justify-center gap-2">
-                  <button 
-                    type="button"
-                    class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-600 dark:bg-slate-900 dark:hover:bg-blue-600 text-blue-600 hover:text-white dark:text-blue-400 dark:hover:text-white rounded-lg border border-blue-100/60 dark:border-slate-800 hover:border-blue-600 dark:hover:border-blue-600 text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer"
-                    @click="store.openAdjustModal(emp)"
-                    title="Adjust Leave Balances"
-                  >
-                    <i class="mdi mdi-plus-minus-box text-sm"></i>
-                    <span>Adjust</span>
-                  </button>
-
+                <div class="flex items-center justify-center">
                   <button 
                     type="button"
                     class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-700 dark:bg-slate-900 dark:hover:bg-slate-750 text-slate-600 hover:text-white dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200/60 dark:border-slate-800 hover:border-slate-700 dark:hover:border-slate-750 text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer"

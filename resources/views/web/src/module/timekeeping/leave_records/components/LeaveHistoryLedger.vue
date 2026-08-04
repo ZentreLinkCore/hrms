@@ -114,7 +114,7 @@ defineProps({
     required: true
   },
   employee: {
-    type: Object,
+    type: Object as () => Record<string, any> | null,
     default: null
   },
   history: {
