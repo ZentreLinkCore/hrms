@@ -43,6 +43,17 @@ class DeployController extends Controller
         return 'php';
     }
 
+    /**
+     * Composer/artisan/git output can carry ANSI color escape codes (e.g. from
+     * `artisan package:discover --ansi` in composer's post-autoload-dump
+     * script). There's no terminal to render them here, so strip them before
+     * the raw output reaches the deploy log view.
+     */
+    private function stripAnsi(?string $text): string
+    {
+        return preg_replace('/\x1B\[[0-9;]*[a-zA-Z]/', '', (string) $text);
+    }
+
     public function deploy(Request $request)
     {
         $STATIC_KEY = 'd9F3kT8qP1xL6vWz';
@@ -74,7 +85,7 @@ class DeployController extends Controller
 
         // Fetch latest changes
         $deploymentLogs[] = "Fetching latest changes from: {$branch}";
-        $deploymentLogs[] = shell_exec("git fetch origin {$branch} 2>&1");
+        $deploymentLogs[] = $this->stripAnsi(shell_exec("git fetch origin {$branch} 2>&1"));
 
         $local = trim(shell_exec("git rev-parse HEAD 2>&1"));
         $remote = trim(shell_exec("git rev-parse origin/{$branch} 2>&1"));
@@ -87,20 +98,20 @@ class DeployController extends Controller
         if ($hasChanges) {
 
             // Get commits
-            $commitOutput = trim(shell_exec("git log {$local}..{$remote} --oneline 2>&1"));
+            $commitOutput = trim($this->stripAnsi(shell_exec("git log {$local}..{$remote} --oneline 2>&1")));
             $newCommits = !empty($commitOutput)
                 ? explode("\n", $commitOutput)
                 : [];
 
             // Get changed files
-            $fileOutput = trim(shell_exec("git diff --name-status {$local}..{$remote} 2>&1"));
+            $fileOutput = trim($this->stripAnsi(shell_exec("git diff --name-status {$local}..{$remote} 2>&1")));
             $changedFiles = !empty($fileOutput)
                 ? explode("\n", $fileOutput)
                 : [];
 
             // Pull latest code
             $deploymentLogs[] = "Resetting repository...";
-            $deploymentLogs[] = shell_exec("git reset --hard origin/{$branch} 2>&1");
+            $deploymentLogs[] = $this->stripAnsi(shell_exec("git reset --hard origin/{$branch} 2>&1"));
 
             // Composer Home
             $composerHome = storage_path('app/composer');
@@ -126,7 +137,7 @@ class DeployController extends Controller
 
             exec($composerCommand, $composerOutput, $composerExitCode);
 
-            $deploymentLogs[] = implode("\n", $composerOutput);
+            $deploymentLogs[] = $this->stripAnsi(implode("\n", $composerOutput));
             $deploymentLogs[] = "Composer Exit Code: {$composerExitCode}";
 
             $deployStatus = ($composerExitCode === 0) ? 'success' : 'error';
@@ -141,9 +152,9 @@ class DeployController extends Controller
 
             foreach ($artisanCommands as $artisanCommand) {
                 $deploymentLogs[] = "Running artisan {$artisanCommand}";
-                $deploymentLogs[] = shell_exec(
+                $deploymentLogs[] = $this->stripAnsi(shell_exec(
                     "{$phpPath} artisan {$artisanCommand} 2>&1"
-                );
+                ));
             }
         }
 

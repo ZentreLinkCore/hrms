@@ -73,11 +73,11 @@
         .commit-label { color: var(--muted); min-width: 90px; }
         .hash { font-family: var(--mono-font); background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
 
-        ul.plain-list { list-style: none; margin: 0; padding: 0; }
+        ul.plain-list { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; }
         ul.plain-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; font-family: var(--mono-font); }
         ul.plain-list li:last-child { border-bottom: none; }
 
-        .file-list { list-style: none; margin: 0; padding: 0; }
+        .file-list { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow-y: auto; }
         .file-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
         .file-row:last-child { border-bottom: none; }
         .file-path { font-family: var(--mono-font); word-break: break-all; }

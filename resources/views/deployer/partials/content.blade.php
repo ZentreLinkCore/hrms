@@ -25,7 +25,7 @@
 </div>
 
 <div class="card">
-    <h2>New Commits</h2>
+    <h2>New Commits ({{ count($newCommits) }})</h2>
     @if(count($newCommits))
         <ul class="plain-list">
             @foreach($newCommits as $commit)
@@ -38,7 +38,7 @@
 </div>
 
 <div class="card">
-    <h2>Changed Files</h2>
+    <h2>Changed Files ({{ count($changedFiles) }})</h2>
     @include('deployer.partials.changed-files', ['items' => $changedFiles])
 </div>
 
