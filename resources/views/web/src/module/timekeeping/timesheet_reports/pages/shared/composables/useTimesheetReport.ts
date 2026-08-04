@@ -1,14 +1,11 @@
 import type { EmployeeReportRow, ReportConfig, ReportPeriod, ColumnGroup, ColumnDef, FlatColumn, FilterOption } from '../types/types.timesheet_reports';
 import { onMounted, onUnmounted, ref, watch, computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
 import { useTimesheetReportsApi } from '../api/timesheet_reports.api';
 import { debounce } from '@/src/utils/debounce';
 import { getColumnValue, exportReportToExcel, toFilterOptions } from '../utils/timesheet_reports.utils';
 
 export function useTimesheetReport(config: ReportConfig) {
   const api = useTimesheetReportsApi();
-  const route = useRoute();
-  const router = useRouter();
 
   const employees = ref<EmployeeReportRow[]>([]);
   const isLoading = ref(false);
@@ -58,7 +55,6 @@ export function useTimesheetReport(config: ReportConfig) {
 
       if (res.period) {
         period.value = res.period;
-        router.push({ query: { from: res.period.period_start, to: res.period.period_end } });
       }
     } catch (err) {
       console.error(`Failed to load timesheet report [${config.type}]:`, err);
@@ -81,15 +77,7 @@ export function useTimesheetReport(config: ReportConfig) {
 
   onMounted(() => {
     loadPayPeriods();
-
-    const queryParams: Record<string, any> = {};
-    if (route.query.from && route.query.to) {
-      period.value.period_start = route.query.from as string;
-      period.value.period_end = route.query.to as string;
-      queryParams.from = route.query.from;
-      queryParams.to = route.query.to;
-    }
-    fetchSummaries(queryParams);
+    fetchSummaries();
   });
 
   onUnmounted(() => {
