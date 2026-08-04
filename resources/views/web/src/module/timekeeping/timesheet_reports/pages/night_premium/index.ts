@@ -1,3 +1,2 @@
-export * from './types/types.night_premium';
-export { useNightPremium } from './composables/useNightPremium';
-export { useNightPremiumApi } from './api/night_premium.api';
+export { default as NightPremium } from './NightPremium.vue';
+export * from './config/night_premium.config';

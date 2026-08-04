@@ -1,6 +1,6 @@
 import type { LeaveRecordsItem, LeaveRecordsFilters } from '../types/types.leave_records';
 // State management composable for the Leave Records module
-import { ref, reactive, computed, onMounted, watch, onUnmounted } from "vue";
+import { ref, computed, onMounted, watch, onUnmounted } from "vue";
 import { useLeaveRecordsApi } from '../api/leave_records.api';
 import { useToast } from "vue-toastification";
 import { debounce } from "@/src/utils/debounce";
@@ -29,18 +29,9 @@ export function useLeaveRecords() {
   const perPage = ref(10);
 
   // Modal Dialogs
-  const isAdjustModalOpen = ref<boolean>(false);
   const isHistoryLedgerOpen = ref<boolean>(false);
   const selectedEmployee = ref<LeaveRecordsItem | null>(null);
   const ledgerHistory = ref<LeaveRecordsItem[]>([]);
-
-  // Adjustment Form Form State
-  const adjustmentForm = reactive<Record<string, any>>({ empid: "",
-    leaveType: "VL",
-    operation: "Add",
-    amount: "",
-    comments: ""
-  });
 
   // Watchers to trigger re-fetch and reset page
   const debouncedFetchBalances = debounce(async () => {
@@ -187,53 +178,6 @@ export function useLeaveRecords() {
   }
 
   // Modals operations
-  function openAdjustModal(employee: LeaveRecordsItem) {
-    selectedEmployee.value = employee;
-    adjustmentForm.empid = employee.empid;
-    adjustmentForm.leaveType = "VL";
-    adjustmentForm.operation = "Add";
-    adjustmentForm.amount = "";
-    adjustmentForm.comments = "";
-    isAdjustModalOpen.value = true;
-  }
-
-  async function submitAdjustment() {
-    const amt = parseFloat(adjustmentForm.amount);
-    if (isNaN(amt) || amt <= 0) {
-      toast.warning("Please specify a valid credits amount.");
-      return;
-    }
-    if (!adjustmentForm.comments.trim()) {
-      toast.warning("Please enter adjustment justification remarks.");
-      return;
-    }
-
-    try {
-      isLoading.value = true;
-      const res = await api.adjustCredits({
-        empid: adjustmentForm.empid,
-        leaveType: adjustmentForm.leaveType,
-        operation: adjustmentForm.operation,
-        amount: amt,
-        comments: adjustmentForm.comments,
-        operator: "Timekeeper Admin"
-      });
-
-      if (res.success) {
-        toast.success(`Successfully adjusted ${adjustmentForm.leaveType} credits for ${selectedEmployee.value?.fullname}`);
-        isAdjustModalOpen.value = false;
-        // Re-fetch list to sync updated balances
-        await fetchBalances();
-      }
-    } catch (err) {
-      console.error(err);
-      const message = err instanceof Error ? err.message : "Failed to submit credit adjustments.";
-      toast.error(message);
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
   async function openHistoryLedger(employee: LeaveRecordsItem) {
     selectedEmployee.value = employee;
     try {
@@ -275,17 +219,13 @@ export function useLeaveRecords() {
     totalPages,
     paginatedData,
     paginationData,
-    isAdjustModalOpen,
     isHistoryLedgerOpen,
     selectedEmployee,
     ledgerHistory,
-    adjustmentForm,
     uniqueDepartments,
     uniqueEmployeeTypes,
     stats,
     resetFilters,
-    openAdjustModal,
-    submitAdjustment,
     openHistoryLedger,
     fetchBalances,
     fetchUsage

@@ -1,3 +1,2 @@
-export * from './types/types.absences';
-export { useAbsences } from './composables/useAbsences';
-export { useAbsencesApi } from './api/absences.api';
+export { default as Absences } from './Absences.vue';
+export * from './config/absences.config';

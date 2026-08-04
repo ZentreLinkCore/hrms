@@ -1,3 +1,2 @@
-export * from './types/types.overtime';
-export { useOvertime } from './composables/useOvertime';
-export { useOvertimeApi } from './api/overtime.api';
+export { default as Overtime } from './Overtime.vue';
+export * from './config/overtime.config';
