@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Filters Toolbar -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-4 space-y-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 shadow-xs p-4 space-y-4">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 grow">
           <!-- Search input -->
@@ -11,7 +11,7 @@
               v-model="searchQuery" 
               type="text" 
               placeholder="Search employee, Document #..." 
-              class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all shadow-sm"
+              class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all shadow-xs"
             />
           </div>
 
@@ -51,7 +51,7 @@
         <div class="flex items-center gap-2 shrink-0">
           <button 
             type="button"
-            class="px-4 py-2 bg-linear-to-r from-blue-600 to-indigo-650 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             @click="exportToExcel"
             title="Export usage history logs to Excel"
             :disabled="store.usageList.value.length === 0"
@@ -64,9 +64,9 @@
     </div>
 
     <!-- Data Table Container -->
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm overflow-hidden relative flex flex-col min-h-[400px]">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700/80 shadow-xs overflow-hidden relative flex flex-col min-h-[400px]">
       <!-- Table Header Status Bar -->
-      <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center justify-between gap-4">
+      <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex items-center justify-between gap-4">
         <div class="flex items-center gap-2">
           <h5 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">
             Leave Usage Ledger Logs
@@ -77,19 +77,26 @@
         </div>
       </div>
 
-      <!-- Main report table -->
-      <div class="grow overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+      <!-- Main report table with Mouse Drag-to-Scroll -->
+      <div 
+        ref="tableContainer"
+        class="grow overflow-x-auto select-none cursor-grab active:cursor-grabbing"
+        @mousedown="startDrag"
+        @mouseleave="stopDrag"
+        @mouseup="stopDrag"
+        @mousemove="onDrag"
+      >
+        <table class="w-full text-left border-collapse min-w-[950px]">
           <thead>
             <tr class="border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/20 text-slate-450 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
-              <th class="py-3 px-4">Document #</th>
-              <th class="py-3 px-4">Employee</th>
-              <th class="py-3 px-4">Type</th>
-              <th class="py-3 px-4">Duration</th>
-              <th class="py-3 px-4">Date Range</th>
-              <th class="py-3 px-4">Remarks / Purpose</th>
-              <th class="py-3 px-4">Date Filed</th>
-              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-left">Document #</th>
+              <th class="py-3 px-4 text-left">Employee</th>
+              <th class="py-3 px-4 text-center">Type</th>
+              <th class="py-3 px-4 text-right">Duration</th>
+              <th class="py-3 px-4 text-left">Date Range</th>
+              <th class="py-3 px-4 text-left">Remarks / Purpose</th>
+              <th class="py-3 px-4 text-center">Date Filed</th>
+              <th class="py-3 px-4 text-center">Status</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
@@ -118,51 +125,56 @@
               class="text-xs text-slate-700 dark:text-slate-350 hover:bg-slate-50/60 dark:hover:bg-slate-900/30 transition-colors"
             >
               <!-- Document Number -->
-              <td class="py-3 px-4 font-mono font-bold text-slate-950 dark:text-white">
+              <td class="py-3 px-4 font-mono font-bold text-slate-950 dark:text-white text-left">
                 {{ log.docnumber }}
               </td>
 
-              <!-- Employee Info -->
-              <td class="py-3 px-4">
+              <!-- Employee Info with useInitialProfile avatar -->
+              <td class="py-3 px-4 text-left">
                 <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 flex items-center justify-center font-bold text-xs shrink-0 uppercase">
-                    {{ log.fullname.charAt(0) }}
+                  <div v-if="hasCustomProfile(log.profile)" class="w-8 h-8 rounded-full shadow-xs overflow-hidden shrink-0 border border-slate-200/60 dark:border-slate-700">
+                    <img class="w-full h-full object-cover" :src="getProfileImage(log.profile)" :alt="`${log.fullname} profile`" />
                   </div>
-                  <div>
-                    <span class="font-extrabold text-slate-900 dark:text-white block">{{ log.fullname }}</span>
+                  <div v-else class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 flex items-center justify-center font-bold text-xs shrink-0 uppercase">
+                    {{ getInitials(log.fullname) }}
+                  </div>
+                  <div class="min-w-0">
+                    <span class="font-extrabold text-slate-900 dark:text-white block truncate">{{ log.fullname }}</span>
                     <span class="text-[10px] text-slate-400 font-mono block">{{ log.empid }} • {{ log.unit }}</span>
                   </div>
                 </div>
               </td>
 
-              <!-- Leave Type -->
-              <td class="py-3 px-4">
+              <!-- Leave Type (Center Aligned) -->
+              <td class="py-3 px-4 text-center">
                 <span 
-                  class="px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wider border"
+                  class="px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wider border inline-block"
                   :class="getTypeBadgeClass(log.type)"
                 >
                   {{ log.type }}
                 </span>
               </td>
 
-              <!-- Duration -->
-              <td class="py-3 px-4 font-mono font-bold">{{ log.days.toFixed(1) }} days</td>
+              <!-- Duration (Right Aligned) -->
+              <td class="py-3 px-4 text-right font-mono font-bold text-slate-900 dark:text-white">
+                {{ log.days.toFixed(1) }} days
+              </td>
 
-              <!-- Date Range -->
-              <td class="py-3 px-4 font-semibold">
+              <!-- Date Range (Left Aligned) -->
+              <td class="py-3 px-4 text-left font-semibold">
                 {{ log.start_date }} <i class="mdi mdi-arrow-right text-[10px] mx-1 text-slate-400"></i> {{ log.end_date }}
               </td>
 
-              <!-- Remarks -->
-              <td class="py-3 px-4 max-w-xs truncate" :title="log.remarks">
+              <!-- Remarks (Left Aligned) -->
+              <td class="py-3 px-4 text-left max-w-xs truncate" :title="log.remarks">
                 <span class="text-slate-500 dark:text-slate-400 leading-relaxed">{{ log.remarks }}</span>
               </td>
 
-              <!-- Date Filed -->
-              <td class="py-3 px-4 text-slate-400 font-mono">{{ log.date_filed }}</td>
+              <!-- Date Filed (Center Aligned) -->
+              <td class="py-3 px-4 text-center text-slate-400 font-mono">{{ log.date_filed }}</td>
 
-              <!-- Status -->
-              <td class="py-3 px-4">
+              <!-- Status (Center Aligned) -->
+              <td class="py-3 px-4 text-center">
                 <StatusBadge 
                   :status="log.status" 
                   :labels="{ 'Approved': 'Approved', 'Pending': 'Pending', 'Rejected': 'Rejected' }"
@@ -182,16 +194,17 @@
           :total-pages="store.totalPages.value"
           :limit="3"
           :is-loading="store.isLoading.value"
-          @page-changed="(page) => store.currentPage.value = page"
+          @page-changed="(page: number) => store.currentPage.value = page"
         />
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { computed } from "vue";
+<script setup lang="ts">
+import { ref, computed } from "vue";
 import * as XLSX from "xlsx";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
 
 const props = defineProps({
   store: {
@@ -199,6 +212,33 @@ const props = defineProps({
     required: true
   }
 });
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
+
+// Table Drag-to-Scroll implementation
+const tableContainer = ref<HTMLElement | null>(null);
+const isDragging = ref(false);
+const startX = ref(0);
+const scrollLeft = ref(0);
+
+function startDrag(e: MouseEvent) {
+  if (!tableContainer.value) return;
+  isDragging.value = true;
+  startX.value = e.pageX - tableContainer.value.offsetLeft;
+  scrollLeft.value = tableContainer.value.scrollLeft;
+}
+
+function stopDrag() {
+  isDragging.value = false;
+}
+
+function onDrag(e: MouseEvent) {
+  if (!isDragging.value || !tableContainer.value) return;
+  e.preventDefault();
+  const x = e.pageX - tableContainer.value.offsetLeft;
+  const walk = (x - startX.value) * 1.5;
+  tableContainer.value.scrollLeft = scrollLeft.value - walk;
+}
 
 // Alias values for local v-models
 const searchQuery = computed({
@@ -222,7 +262,7 @@ const hasActiveFilters = computed(() => {
          (selectedStatus.value !== "" && selectedStatus.value !== "All");
 });
 
-function getTypeBadgeClass(type) {
+function getTypeBadgeClass(type: string) {
   switch (type) {
     case "VL":
       return "bg-blue-50 text-blue-600 border-blue-200/50 dark:bg-blue-950/20 dark:text-blue-400 dark:border-blue-900/30";
@@ -238,7 +278,7 @@ function getTypeBadgeClass(type) {
 // Excel Exporting
 function exportToExcel() {
   const data = props.store.usageList.value;
-  const formatted = data.map(item => ({
+  const formatted = data.map((item: any) => ({
     "Document #": item.docnumber,
     "Employee ID": item.empid,
     "Employee Name": item.fullname,

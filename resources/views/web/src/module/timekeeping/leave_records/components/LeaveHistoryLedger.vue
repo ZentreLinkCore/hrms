@@ -14,13 +14,16 @@
 
       <!-- Modal Body -->
       <div class="p-6 space-y-5 max-h-[500px] overflow-y-auto">
-        <!-- Target Employee Card -->
+        <!-- Target Employee Card with useInitialProfile avatar -->
         <div v-if="employee" class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-slate-200/60 dark:bg-slate-900 text-slate-700 dark:text-slate-400 flex items-center justify-center font-bold text-sm shrink-0">
-            {{ employee.fullname.charAt(0) }}
+          <div v-if="hasCustomProfile(employee.profile)" class="w-10 h-10 rounded-full shadow-xs overflow-hidden shrink-0 border border-slate-200/60 dark:border-slate-700">
+            <img class="w-full h-full object-cover" :src="getProfileImage(employee.profile)" :alt="`${employee.fullname} profile`" />
           </div>
-          <div>
-            <span class="text-xs font-black text-slate-900 dark:text-white block">{{ employee.fullname }}</span>
+          <div v-else class="w-10 h-10 rounded-full bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm shrink-0 uppercase">
+            {{ getInitials(employee.fullname) }}
+          </div>
+          <div class="min-w-0">
+            <span class="text-xs font-black text-slate-900 dark:text-white block truncate">{{ employee.fullname }}</span>
             <span class="text-[10px] text-slate-450 font-mono block">{{ employee.empid }} • {{ employee.unit }}</span>
           </div>
         </div>
@@ -34,7 +37,7 @@
           >
             <!-- Dot Indicator -->
             <div 
-              class="absolute left-[-30px] top-1 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-sm"
+              class="absolute left-[-30px] top-1 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800 flex items-center justify-center shadow-xs"
               :class="getIndicatorClass(item.type)"
             >
               <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
@@ -101,8 +104,9 @@
   </Modal>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import Modal from "@/src/components/Modal.vue";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
 
 defineProps({
   show: {
@@ -114,18 +118,20 @@ defineProps({
     default: null
   },
   history: {
-    type: Array,
+    type: Array as () => any[],
     default: () => []
   }
 });
 
 const emit = defineEmits(["update:show"]);
 
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
+
 function close() {
   emit("update:show", false);
 }
 
-function getIndicatorClass(type) {
+function getIndicatorClass(type: string) {
   switch (type) {
     case "Allocation":
       return "bg-blue-500";
@@ -138,7 +144,7 @@ function getIndicatorClass(type) {
   }
 }
 
-function getBadgeClass(type) {
+function getBadgeClass(type: string) {
   switch (type) {
     case "Allocation":
       return "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400";
