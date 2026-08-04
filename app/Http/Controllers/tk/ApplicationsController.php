@@ -3,18 +3,19 @@
 namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
-use App\Queries\Timesheet\GetCancelledApplicationsQuery;
-use App\Queries\Timesheet\GetApplicationStatisticsQuery;
-use App\Queries\Timesheet\GetApplicationDetailQuery;
+use App\Models\PayPeriod;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Queries\Payroll\GetChangeShiftReportQuery;
 use App\Queries\Payroll\GetLeaveUsageReportQuery;
 use App\Queries\Payroll\GetLogsheetReportQuery;
-use App\Queries\Payroll\GetOvertimeReportQuery;
 use App\Queries\Payroll\GetOfficialBusinessTripReportQuery;
-use App\Queries\Payroll\GetChangeShiftReportQuery;
-use App\Models\PayPeriod;
+use App\Queries\Payroll\GetOvertimeReportQuery;
+use App\Queries\Timesheet\GetApplicationDetailQuery;
+use App\Queries\Timesheet\GetApplicationStatisticsQuery;
+use App\Queries\Timesheet\GetCancelledApplicationsQuery;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Exception;
 
 class ApplicationsController extends Controller
 {
@@ -130,18 +131,7 @@ class ApplicationsController extends Controller
     public function payPeriods(Request $request)
     {
         try {
-            $periods = PayPeriod::orderBy('period_start', 'desc')
-                ->take(12)
-                ->get()
-                ->map(function ($pp) {
-                    $pStart = date('M j, Y', strtotime($pp->period_start));
-                    $pEnd   = date('M j, Y', strtotime($pp->period_end));
-                    return [
-                        'value' => (string)$pp->id,
-                        'label' => "{$pStart} - {$pEnd} (PP {$pp->period})",
-                    ];
-                })
-                ->toArray();
+            $periods = HandlePayPeriodQuery::timesheet_periods();
 
             array_unshift($periods, ['value' => 'all', 'label' => 'All Pay Periods']);
 

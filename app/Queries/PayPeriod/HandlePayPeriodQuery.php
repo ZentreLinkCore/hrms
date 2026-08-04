@@ -76,4 +76,42 @@ class HandlePayPeriodQuery extends Query
 
         return $payperiod;
     }
+    
+    /**
+     * Curated period set: every closed (tk_process_status = 1) period for the
+     * given year, plus the single oldest still-open period — the one actively
+     * being processed — so it stays selectable/default even before it's locked.
+     */
+    public static function rawTimesheetPeriods($year = null) {
+        $year = $year ?: now()->year;
+
+        return PayPeriod::fromSub(function ($query) {
+            $query->select('id', 'period', 'period_start', 'period_end', 'paydate', 'tk_process_status', 'pay_process_status', 'status', 'year_end')
+                ->selectRaw('ROW_NUMBER() OVER (PARTITION BY tk_process_status ORDER BY id ASC) AS rn')
+                ->from('payroll_period')
+                ->whereIn('tk_process_status', [1, 0]);
+        }, 't')
+        ->where(function ($query) use ($year) {
+            $query->where('tk_process_status', 1)->where('year_end', $year);
+        })
+        ->orWhere(function ($query) {
+            $query->where('tk_process_status', 0)
+                ->where('rn', 1);
+        })
+        ->orderByDesc('id')
+        ->get(['id', 'period', 'period_start', 'period_end', 'paydate', 'tk_process_status', 'pay_process_status', 'status']);
+    }
+
+    public static function timesheet_periods() {
+        return self::rawTimesheetPeriods()
+            ->map(function ($pp) {
+                $pStart = date('M j, Y', strtotime($pp->period_start));
+                $pEnd   = date('M j, Y', strtotime($pp->period_end));
+                return [
+                    'value' => (string)$pp->id,
+                    'label' => "{$pStart} - {$pEnd}",
+                ];
+            })
+            ->toArray();
+    }
 }

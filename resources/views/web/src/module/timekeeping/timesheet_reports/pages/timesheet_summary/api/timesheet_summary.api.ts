@@ -8,7 +8,9 @@ export function useTimesheetSummaryApi() {
       return response.data;
     },
     getPeriodsList: async () => {
-      const response = await http.get("api/timekeeping/timesheet-closing/periods");
+      const response = await http.get("api/timekeeping/timesheet-closing/periods", {
+        params: { current_only: 1 }
+      });
       return response.data;
     },
     getPayGroupsList: async () => {

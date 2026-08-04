@@ -4,12 +4,19 @@ namespace App\Queries\Timesheet;
 
 use App\Queries\Query;
 use App\Models\PayPeriod;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class GetTimesheetClosingPeriodsQuery extends Query
 {
+    private const COLUMNS = [
+        'id', 'period', 'period_start', 'period_end', 'paydate',
+        'tk_process_status', 'pay_process_status', 'status',
+    ];
+
     public static function execute($params = [])
     {
         $year = $params['year'] ?? null;
+        $currentOnly = !empty($params['current_only']);
 
         // Fetch distinct years for the filter dropdown using the year_end column
         $years = PayPeriod::select('year_end')
@@ -29,28 +36,25 @@ class GetTimesheetClosingPeriodsQuery extends Query
             }
         }
 
-        $periodsQuery = PayPeriod::select(
-                'id',
-                'period',
-                'period_start',
-                'period_end',
-                'paydate',
-                'tk_process_status',
-                'pay_process_status',
-                'status'
-            )
-            ->orderBy('id', 'desc');
-
-        if ($year) {
-            $periodsQuery->where('year_end', $year);
-        }
-
-        $periods = $periodsQuery->get();
+        $periods = $currentOnly
+            ? HandlePayPeriodQuery::rawTimesheetPeriods($year)
+            : self::allPeriodsForYear($year);
 
         return [
             'periods' => $periods,
             'years' => $years,
             'selected_year' => $year
         ];
+    }
+
+    private static function allPeriodsForYear($year)
+    {
+        $periodsQuery = PayPeriod::select(self::COLUMNS)->orderBy('id', 'desc');
+
+        if ($year) {
+            $periodsQuery->where('year_end', $year);
+        }
+
+        return $periodsQuery->get();
     }
 }

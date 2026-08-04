@@ -46,9 +46,9 @@ export function useTimesheetSummary() {
       const res = await apiRequest.getPeriodsList();
       const rawPeriods = res.periods || [];
 
-      // Filter only closed/processed timekeeping periods (tk_process_status === 1)
-      const closedPeriods = rawPeriods.filter((p: any) => Number(p.tk_process_status) === 1);
-      periodsList.value = closedPeriods.length > 0 ? closedPeriods : rawPeriods;
+      // Backend already returns the curated set (current open period + closed
+      // periods for the year) ordered newest-first via `current_only=1`.
+      periodsList.value = rawPeriods;
 
       // Automatically select and load the current/latest period on page open
       if (periodsList.value.length > 0) {
