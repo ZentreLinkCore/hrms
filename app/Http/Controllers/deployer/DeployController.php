@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\deployer;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class DeployController extends Controller
 {
@@ -42,7 +43,7 @@ class DeployController extends Controller
         return 'php';
     }
 
-    public function deploy()
+    public function deploy(Request $request)
     {
         $STATIC_KEY = 'd9F3kT8qP1xL6vWz';
 
@@ -69,6 +70,7 @@ class DeployController extends Controller
         $changedFiles = [];
         $deploymentLogs = [];
         $githubLogs = null;
+        $deployStatus = 'up_to_date';
 
         // Fetch latest changes
         $deploymentLogs[] = "Fetching latest changes from: {$branch}";
@@ -126,6 +128,8 @@ class DeployController extends Controller
 
             $deploymentLogs[] = implode("\n", $composerOutput);
             $deploymentLogs[] = "Composer Exit Code: {$composerExitCode}";
+
+            $deployStatus = ($composerExitCode === 0) ? 'success' : 'error';
 
             // Laravel Optimize Commands
             $artisanCommands = [
@@ -194,13 +198,16 @@ class DeployController extends Controller
             $githubLogs = "ℹ️ No changes detected. GitHub Action not triggered.";
         }
 
-        return view('deployer.deploy', compact(
+        $view = $request->ajax() ? 'deployer.partials.content' : 'deployer.deploy';
+
+        return view($view, compact(
             'newCommits',
             'changedFiles',
             'local',
             'remote',
             'deploymentLogs',
-            'githubLogs'
+            'githubLogs',
+            'deployStatus'
         ));
     }
 }

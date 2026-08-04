@@ -7,12 +7,6 @@ on:
         description: "Branch to deploy (master or staging/server)"
         required: true
 
-env:
-  TARGET_DIR: ${{ github.event.inputs.branch == 'master' && './public_html/build/' || github.event.inputs.branch == 'staging/server' && './public_html/staging/build/' || format('./public_html/{0}/build/', github.event.inputs.branch) }}
-  TARGET_DIR_MANIFEST: ${{ github.event.inputs.branch == 'master' && './subhrms.site/public/build/' || github.event.inputs.branch == 'staging/server' && './staging.subhrms.site/public/build/' || format('./public_html/{0}/', github.event.inputs.branch) }}
-  APP_ENV: ${{ github.event.inputs.branch == 'master' && 'production' || github.event.inputs.branch == 'staging/server' && 'staging' || 'local' }}
-  API_URL: ${{ github.event.inputs.branch == 'master' && 'https://subhrms.site/' || github.event.inputs.branch == 'staging/server' && 'https://staging.subhrms.site/' || 'http://localhost:8000/' }}
-
 jobs:
   vue-build-deploy:
     runs-on: ubuntu-latest
@@ -25,6 +19,46 @@ jobs:
       contents: read
 
     steps:
+      - name: Resolve deploy environment
+        id: env
+        run: |
+          branch="${{ github.event.inputs.branch }}"
+
+          # Guard against path traversal / absolute paths leaking into the
+          # FTP server-dir below (branch is free text on workflow_dispatch).
+          if [[ "$branch" == *".."* || "$branch" == /* ]]; then
+            echo "::error::Invalid branch input: $branch"
+            exit 1
+          fi
+
+          case "$branch" in
+            master)
+              target_dir="./public_html/build/"
+              target_dir_manifest="./subhrms.site/public/build/"
+              app_env="production"
+              api_url="https://subhrms.site/"
+              ;;
+            staging/server)
+              target_dir="./public_html/staging/build/"
+              target_dir_manifest="./staging.subhrms.site/public/build/"
+              app_env="staging"
+              api_url="https://staging.subhrms.site/"
+              ;;
+            *)
+              target_dir="./public_html/${branch}/build/"
+              target_dir_manifest="./public_html/${branch}/"
+              app_env="local"
+              api_url="http://localhost:8000/"
+              ;;
+          esac
+
+          {
+            echo "target_dir=${target_dir}"
+            echo "target_dir_manifest=${target_dir_manifest}"
+            echo "app_env=${app_env}"
+            echo "api_url=${api_url}"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
@@ -42,12 +76,12 @@ jobs:
       - name: Build Vue App 🛠
         env:
           NODE_ENV: production
-          VITE_APP_ENV: ${{ env.APP_ENV }}
-          VITE_API_URL: ${{ env.API_URL }}
+          VITE_APP_ENV: ${{ steps.env.outputs.app_env }}
+          VITE_API_URL: ${{ steps.env.outputs.api_url }}
           VITE_ENCRYPTION_KEY: ${{ secrets.VITE_ENCRYPTION_KEY }}
           VITE_BROADCAST_CONNECTION: pusher
-          VITE_PUSHER_APP_KEY: d90d68c08efebb845946
-          VITE_PUSHER_APP_CLUSTER: ap1
+          VITE_PUSHER_APP_KEY: ${{ vars.VITE_PUSHER_APP_KEY || 'd90d68c08efebb845946' }}
+          VITE_PUSHER_APP_CLUSTER: ${{ vars.VITE_PUSHER_APP_CLUSTER || 'ap1' }}
         run: npm run build
 
       - name: Deploy Vue build folder via FTP
@@ -56,10 +90,11 @@ jobs:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
+          protocol: ftps
           port: 21
           timeout: 60000
           local-dir: ./public/build/
-          server-dir: ${{ env.TARGET_DIR }}
+          server-dir: ${{ steps.env.outputs.target_dir }}
           dangerous-clean-slate: false
           dry-run: false
           log-level: minimal
@@ -69,19 +104,22 @@ jobs:
             **/node_modules/**
             **/.**
 
+      - name: Stage manifest.json for isolated upload
+        run: |
+          mkdir -p ./manifest-only
+          cp ./public/build/manifest.json ./manifest-only/manifest.json
+
       - name: Deploy manifest.json separately
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.FTP_STAGING_SERVER }}
           username: ${{ secrets.FTP_STAGING_USERNAME }}
           password: ${{ secrets.FTP_STAGING_PASSWORD }}
+          protocol: ftps
           port: 21
           timeout: 60000
-          local-dir: ./public/build/
-          server-dir: ${{ env.TARGET_DIR_MANIFEST }}
+          local-dir: ./manifest-only/
+          server-dir: ${{ steps.env.outputs.target_dir_manifest }}
           dangerous-clean-slate: false
           dry-run: false
           log-level: minimal
-          exclude: |
-            *
-            !manifest.json
