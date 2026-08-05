@@ -239,17 +239,34 @@
 
                 <!-- Quick action resolver button -->
                 <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <!-- Case 1: Pending Leave Filing — Awaiting Manager/HR Approval (No manual HR action needed) -->
+                  <span 
+                    v-if="item.status !== 'Resolved' && (item.issue_type && item.issue_type.includes('Pending'))"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60"
+                    title="Awaiting leave approval from Manager/HR. Auto-resolves once approved."
+                  >
+                    <i class="mdi mdi-clock-outline text-xs animate-pulse text-amber-500"></i>
+                    <span>Awaiting Approval</span>
+                  </span>
+
+                  <!-- Case 2: Unresolved Exception — Active Manual Resolver Button -->
                   <button 
-                    v-if="item.status !== 'Resolved'" 
+                    v-else-if="item.status !== 'Resolved'" 
                     type="button"
-                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-blue-600 hover:text-white bg-blue-500/10 hover:bg-blue-600 dark:text-blue-400 dark:hover:text-white border border-blue-500/20 hover:border-transparent transition-all cursor-pointer"
+                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-blue-600 hover:text-white bg-blue-500/10 hover:bg-blue-600 dark:text-blue-400 dark:hover:text-white border border-blue-500/20 hover:border-transparent transition-all cursor-pointer shadow-xs"
                     @click="store.openResolveModal(item)"
                   >
                     <i class="mdi mdi-auto-fix"></i>
                     <span>Resolve</span>
                   </button>
-                  <span v-else class="text-[10px] text-slate-400 dark:text-slate-500 italic">
-                    Resolved
+
+                  <!-- Case 3: Resolved / Auto-cleared Exception -->
+                  <span 
+                    v-else 
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60"
+                  >
+                    <i class="mdi mdi-check-circle text-xs"></i>
+                    <span>Fixed</span>
                   </span>
                 </td>
               </tr>

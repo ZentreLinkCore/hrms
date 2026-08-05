@@ -29,7 +29,7 @@ export function useResolutionCenter() {
   const selectedUnit = ref("");
   const selectedSeverity = ref("");
   const selectedType = ref("");
-  const selectedStatus = ref("");
+  const selectedStatus = ref("Unresolved");
   const selectedPayPeriod = ref("all");
   const payPeriodOptions = ref<{ value: string; label: string }[]>([]);
 
@@ -103,7 +103,7 @@ export function useResolutionCenter() {
   // Watch tab switches to fetch corresponding data lists
   watch(activeTab, (newTab) => {
     searchQuery.value = "";
-    selectedStatus.value = "";
+    selectedStatus.value = newTab === "exceptions" ? "Unresolved" : "Pending";
     selectedUnit.value = "";
     selectedSeverity.value = "";
     selectedType.value = "";
@@ -237,11 +237,12 @@ export function useResolutionCenter() {
       clearInterval(interval);
       console.error(err);
       toast.error("Auto-audit scanning failed.");
+    } finally {
       setTimeout(() => {
         isScanning.value = false;
         scanProgress.value = 0;
         scanMessage.value = "";
-      }, 1500);
+      }, 1000);
     }
   }
 
@@ -358,7 +359,7 @@ export function useResolutionCenter() {
     selectedUnit.value = "";
     selectedSeverity.value = "";
     selectedType.value = "";
-    selectedStatus.value = "";
+    selectedStatus.value = activeTab.value === "exceptions" ? "Unresolved" : "Pending";
     selectedPayPeriod.value = "all";
     currentPage.value = 1;
 
