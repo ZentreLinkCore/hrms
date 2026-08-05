@@ -323,4 +323,16 @@ function onModalShowUpdate(val: boolean) {
     emit('close');
   }
 }
+
+function getStatusKey(status: number): 'pending' | 'approved' | 'rejected' {
+  if (status === 1) return 'approved';
+  if (status === 2) return 'rejected';
+  return 'pending';
+}
+
+function getStatusLabel(status: number): string {
+  if (status === 1) return 'Approved';
+  if (status === 2) return 'Disapproved';
+  return 'Pending';
+}
 </script>

@@ -22,17 +22,6 @@
 
       <!-- Filter Dropdowns Grid -->
       <div class="flex flex-wrap items-center gap-3">
-        <!-- Category Dropdown -->
-        <div class="w-44">
-          <CSelect
-            :model-value="selectedCategory"
-            @update:model-value="$emit('update:selectedCategory', $event)"
-            :options="categoryOptions"
-            placeholder="All Categories"
-            size="sm"
-          />
-        </div>
-
         <!-- Status Dropdown -->
         <div class="w-36">
           <CSelect
@@ -66,7 +55,6 @@ defineProps<{
   searchQuery: string;
   selectedStatus: string;
   selectedDepartment: string;
-  selectedCategory: string;
   departments: FilterOption[];
   payPeriods: FilterOption[];
 }>();
@@ -75,7 +63,6 @@ defineEmits([
   'update:searchQuery',
   'update:selectedStatus',
   'update:selectedDepartment',
-  'update:selectedCategory',
 ]);
 
 const statusOptions: FilterOption[] = [
@@ -83,14 +70,5 @@ const statusOptions: FilterOption[] = [
   { value: '0', label: 'Pending' },
   { value: '1', label: 'Approved' },
   { value: '2', label: 'Disapproved' },
-];
-
-const categoryOptions: FilterOption[] = [
-  { value: 'all', label: 'All Categories' },
-  { value: 'logsheet', label: 'Logsheet Adjustments' },
-  { value: 'change-shift', label: 'Change Shift' },
-  { value: 'overtime', label: 'Overtime' },
-  { value: 'obt', label: 'Official Business' },
-  { value: 'leaves', label: 'Leaves' },
 ];
 </script>

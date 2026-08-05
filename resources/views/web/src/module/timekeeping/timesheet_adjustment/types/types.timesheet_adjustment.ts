@@ -36,6 +36,14 @@ export interface TimesheetAdjustmentRecord {
   days?: number | string;
   shift_name?: string | null;
 
+  // Change Shift & Logsheet — resulting timesheet audit metrics for the affected date
+  timein?: string | null;
+  timeout?: string | null;
+  late?: number;
+  ut?: number;
+  absent?: number;
+  np?: number;
+
   // Change Shift
   old_shift_name?: string | null;
   old_shift_time?: string | null;
@@ -48,11 +56,39 @@ export interface TimesheetAdjustmentRecord {
   // Overtime
   planhrs?: number | string | null;
   eto_stat?: number | null; // 0: Paid OT, 1: ETO
+  holiday_type?: string | null;
+  ot_reg_days?: number; ot_reg_hrs?: number;
+  ot_rd_days?: number; ot_rd_hrs?: number;
+  ot_lh_days?: number; ot_lh_hrs?: number;
+  ot_lhrd_days?: number; ot_lhrd_hrs?: number;
+  ot_sh_days?: number; ot_sh_hrs?: number;
+  ot_shrd_days?: number; ot_shrd_hrs?: number;
+  ot_lsh_days?: number; ot_lsh_hrs?: number;
+  ot_lshrd_days?: number; ot_lshrd_hrs?: number;
+  ot_dlh_days?: number; ot_dlh_hrs?: number;
+  ot_dlhrd_days?: number; ot_dlhrd_hrs?: number;
+  ot_dsh_days?: number; ot_dsh_hrs?: number;
+  ot_dshrd_days?: number; ot_dshrd_hrs?: number;
+
+  // Overtime — night premium portion of the OT span (same 12 holiday/rest-day buckets)
+  npot_reg_days?: number; npot_reg_hrs?: number;
+  npot_rd_days?: number; npot_rd_hrs?: number;
+  npot_lh_days?: number; npot_lh_hrs?: number;
+  npot_lhrd_days?: number; npot_lhrd_hrs?: number;
+  npot_sh_days?: number; npot_sh_hrs?: number;
+  npot_shrd_days?: number; npot_shrd_hrs?: number;
+  npot_lsh_days?: number; npot_lsh_hrs?: number;
+  npot_lshrd_days?: number; npot_lshrd_hrs?: number;
+  npot_dlh_days?: number; npot_dlh_hrs?: number;
+  npot_dlhrd_days?: number; npot_dlhrd_hrs?: number;
+  npot_dsh_days?: number; npot_dsh_hrs?: number;
+  npot_dshrd_days?: number; npot_dshrd_hrs?: number;
 
   // Leave
   leave_type?: string | null;
   leave_alias?: string | null;
   leave_color?: string | null;
+  leave_paid?: boolean;
   idtimeleavetype?: number | null;
 }
 

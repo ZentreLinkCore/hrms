@@ -9,8 +9,19 @@ class GetTimesheetAdjustmentStatisticsQuery extends Query
 {
     public static function execute($params = [])
     {
-        $tables = ['app_adjustment', 'app_shift', 'app_overtime', 'app_obt', 'app_leave'];
-        
+        $categoryTableMap = [
+            'logsheet'     => 'app_adjustment',
+            'change-shift' => 'app_shift',
+            'overtime'     => 'app_overtime',
+            'obt'          => 'app_obt',
+            'leaves'       => 'app_leave',
+        ];
+
+        $category = $params['category'] ?? null;
+        $tables = ($category && isset($categoryTableMap[$category]))
+            ? [$categoryTableMap[$category]]
+            : array_values($categoryTableMap);
+
         $total = 0;
         $pending = 0;
         $approved = 0;

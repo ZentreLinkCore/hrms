@@ -40,20 +40,39 @@
     <!-- Overview Metric Cards -->
     <TimesheetAdjustmentMetrics :metrics="metrics" />
 
+    <!-- Category Tabs -->
+    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl overflow-x-auto">
+      <button
+        v-for="tab in CATEGORY_TABS"
+        :key="tab.value"
+        type="button"
+        @click="setActiveCategory(tab.value)"
+        :class="[
+          'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+          activeCategory === tab.value
+            ? 'bg-blue-600 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+        ]"
+      >
+        <i :class="['mdi', tab.icon, 'text-sm']"></i>
+        <span>{{ tab.label }}</span>
+      </button>
+    </div>
+
     <!-- Search & Filters -->
     <TimesheetAdjustmentFilters
       v-model:searchQuery="searchQuery"
       v-model:selectedStatus="selectedStatus"
       v-model:selectedDepartment="selectedDepartment"
-      v-model:selectedCategory="selectedCategory"
       :departments="departments"
       :payPeriods="payPeriods"
     />
 
     <!-- Wide Data Table with Drag-to-Scroll -->
     <TableSkeleton v-if="isLoading && records.length === 0" :columns="8" :rows="itemsPerPage" />
-    <TimesheetAdjustmentTable
+    <component
       v-else
+      :is="activeTableComponent"
       :records="records"
       :currentPage="currentPage"
       :totalItems="totalItems"
@@ -74,13 +93,19 @@
 </template>
 
 <script setup lang="ts">
+import { computed, type Component } from 'vue';
 import HeaderBanner from '@/src/components/HeaderBanner.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 import TimesheetAdjustmentMetrics from '../components/TimesheetAdjustmentMetrics.vue';
 import TimesheetAdjustmentFilters from '../components/TimesheetAdjustmentFilters.vue';
-import TimesheetAdjustmentTable from '../components/TimesheetAdjustmentTable.vue';
 import TimesheetAdjustmentDetailsModal from '../components/TimesheetAdjustmentDetailsModal.vue';
+import LogsheetAdjustmentTable from '../components/tables/LogsheetAdjustmentTable.vue';
+import ChangeShiftAdjustmentTable from '../components/tables/ChangeShiftAdjustmentTable.vue';
+import OvertimeAdjustmentTable from '../components/tables/OvertimeAdjustmentTable.vue';
+import ObtAdjustmentTable from '../components/tables/ObtAdjustmentTable.vue';
+import LeaveAdjustmentTable from '../components/tables/LeaveAdjustmentTable.vue';
 import { useTimesheetAdjustment } from '../composables/useTimesheetAdjustment';
+import type { AdjustmentCategory } from '../types/types.timesheet_adjustment';
 
 const breadcrumbs = [
   { label: "TIMEKEEPER'S ACCESS", link: "/timekeeping/dashboard" },
@@ -88,16 +113,33 @@ const breadcrumbs = [
   { label: "Timesheet Adjustment", active: true },
 ];
 
+const CATEGORY_TABS: { value: AdjustmentCategory; label: string; icon: string }[] = [
+  { value: 'logsheet', label: 'Logsheet', icon: 'mdi-tune-vertical' },
+  { value: 'change-shift', label: 'Change Shift', icon: 'mdi-camera-switch-outline' },
+  { value: 'overtime', label: 'Overtime', icon: 'mdi-clock-fast' },
+  { value: 'obt', label: 'Official Business Trip', icon: 'mdi-briefcase-outline' },
+  { value: 'leaves', label: 'Leave', icon: 'mdi-calendar-remove-outline' },
+];
+
+const TABLE_COMPONENTS: Record<AdjustmentCategory, Component> = {
+  logsheet: LogsheetAdjustmentTable,
+  'change-shift': ChangeShiftAdjustmentTable,
+  overtime: OvertimeAdjustmentTable,
+  obt: ObtAdjustmentTable,
+  leaves: LeaveAdjustmentTable,
+};
+
 const {
   isLoading,
   records,
   metrics,
   departments,
   payPeriods,
+  activeCategory,
+  setActiveCategory,
   searchQuery,
   selectedStatus,
   selectedDepartment,
-  selectedCategory,
   currentPage,
   itemsPerPage,
   totalItems,
@@ -108,4 +150,6 @@ const {
   closeDetailsModal,
   startDrag,
 } = useTimesheetAdjustment();
+
+const activeTableComponent = computed(() => TABLE_COMPONENTS[activeCategory.value]);
 </script>

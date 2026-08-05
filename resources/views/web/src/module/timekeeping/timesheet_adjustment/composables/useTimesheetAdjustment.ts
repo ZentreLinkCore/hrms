@@ -5,6 +5,7 @@ import type {
   TimesheetAdjustmentMetrics,
   TimesheetAdjustmentRecord,
   FilterOption,
+  AdjustmentCategory,
 } from '../types/types.timesheet_adjustment';
 import { debounce } from '@/src/utils/debounce';
 
@@ -20,15 +21,17 @@ export function useTimesheetAdjustment() {
     disapproved: 0,
   });
 
-  const departments = ref<FilterOption[]>([]);
-  const payPeriods = ref<FilterOption[]>([]);
+  const departments = ref<FilterOption[]>([{ value: 'all', label: 'All Departments' }]);
+  const payPeriods = ref<FilterOption[]>([{ value: 'all', label: 'All Pay Periods' }]);
+
+  // Active category tab
+  const activeCategory = ref<AdjustmentCategory>('logsheet');
 
   // Filter states
   const searchQuery = ref('');
   const selectedStatus = ref<string>('all');
   const selectedDepartment = ref<string>('all');
   const selectedPayPeriod = ref<string>('all');
-  const selectedCategory = ref<string>('all');
 
   // Pagination states
   const currentPage = ref(1);
@@ -54,22 +57,21 @@ export function useTimesheetAdjustment() {
     debouncedFetch();
   });
 
-  watch([selectedStatus, selectedDepartment, selectedPayPeriod, selectedCategory], () => {
+  watch([selectedStatus, selectedDepartment, selectedPayPeriod], () => {
     currentPage.value = 1;
     fetchData();
   });
 
-  async function loadDropdowns() {
-    try {
-      const [depts, periods] = await Promise.all([
-        api.getDepartments(),
-        api.getPayPeriods(),
-      ]);
-      departments.value = depts;
-      payPeriods.value = periods;
-    } catch (err) {
-      console.error('Failed to load timesheet adjustment filter options:', err);
-    }
+  watch(activeCategory, () => {
+    currentPage.value = 1;
+    searchQuery.value = '';
+    selectedStatus.value = 'all';
+    selectedDepartment.value = 'all';
+    fetchData();
+  });
+
+  function setActiveCategory(category: AdjustmentCategory) {
+    activeCategory.value = category;
   }
 
   async function fetchData() {
@@ -80,7 +82,7 @@ export function useTimesheetAdjustment() {
         status: selectedStatus.value,
         department: selectedDepartment.value,
         pay_period: selectedPayPeriod.value,
-        category: selectedCategory.value,
+        category: activeCategory.value,
         page: currentPage.value,
         per_page: itemsPerPage.value,
       };
@@ -92,6 +94,8 @@ export function useTimesheetAdjustment() {
 
       records.value = resList.data;
       totalItems.value = resList.total;
+      if (resList.departments.length) departments.value = resList.departments;
+      if (resList.pay_periods.length) payPeriods.value = resList.pay_periods;
       metrics.value = resMetrics;
     } catch (err) {
       console.error('Failed to fetch timesheet adjustment records:', err);
@@ -105,17 +109,9 @@ export function useTimesheetAdjustment() {
     fetchData();
   }
 
-  async function viewRecordDetails(record: TimesheetAdjustmentRecord) {
+  function viewRecordDetails(record: TimesheetAdjustmentRecord) {
     selectedRecord.value = record;
     isDetailsModalOpen.value = true;
-    try {
-      const detail = await api.getDetail(record.id);
-      if (detail) {
-        selectedRecord.value = detail;
-      }
-    } catch (err) {
-      console.error('Failed to fetch adjustment record details:', err);
-    }
   }
 
   function closeDetailsModal() {
@@ -151,7 +147,6 @@ export function useTimesheetAdjustment() {
   }
 
   onMounted(() => {
-    loadDropdowns();
     fetchData();
   });
 
@@ -167,11 +162,12 @@ export function useTimesheetAdjustment() {
     metrics,
     departments,
     payPeriods,
+    activeCategory,
+    setActiveCategory,
     searchQuery,
     selectedStatus,
     selectedDepartment,
     selectedPayPeriod,
-    selectedCategory,
     currentPage,
     itemsPerPage,
     totalItems,
