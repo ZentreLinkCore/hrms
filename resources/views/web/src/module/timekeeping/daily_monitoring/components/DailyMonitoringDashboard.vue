@@ -9,7 +9,7 @@
             <i class="mdi mdi-account-multiple-outline text-xl"></i>
           </div>
           <div class="min-w-0">
-            <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate">Monitored Headcount</p>
+            <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">Monitored Headcount</p>
             <p class="text-xl font-black text-slate-900 dark:text-white leading-tight mt-0.5">
               {{ store.dashboardStats.value.headcount }}
             </p>
@@ -24,7 +24,7 @@
             <i class="mdi mdi-percent-outline text-xl"></i>
           </div>
           <div class="min-w-0">
-            <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate">Checked-in Rate</p>
+            <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">Checked-in Rate</p>
             <p class="text-xl font-black text-slate-900 dark:text-white leading-tight mt-0.5">
               {{ store.dashboardStats.value.checkedInRate }}%
             </p>
@@ -39,7 +39,7 @@
             <i class="mdi mdi-account-check text-xl"></i>
           </div>
           <div class="min-w-0">
-            <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate">Present Today</p>
+            <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">Present Today</p>
             <p class="text-xl font-black text-slate-900 dark:text-white leading-tight mt-0.5">
               {{ store.dashboardStats.value.present }}
             </p>
@@ -54,7 +54,7 @@
             <i class="mdi mdi-clock-alert-outline text-xl"></i>
           </div>
           <div class="min-w-0">
-            <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate">Late Today</p>
+            <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">Late Today</p>
             <p class="text-xl font-black text-slate-900 dark:text-white leading-tight mt-0.5">
               {{ store.dashboardStats.value.late }}
             </p>
@@ -69,7 +69,7 @@
             <i class="mdi mdi-account-remove-outline text-xl"></i>
           </div>
           <div class="min-w-0">
-            <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate">Absent / On Leave</p>
+            <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate">Absent / On Leave</p>
             <p class="text-xl font-black text-slate-900 dark:text-white leading-tight mt-0.5">
               {{ store.dashboardStats.value.absent }} <span class="text-xs font-normal text-slate-400">/</span> {{ store.dashboardStats.value.leave }}
             </p>
@@ -85,11 +85,18 @@
         <div class="p-5 border-b border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <i class="mdi mdi-alert-octagram text-xl text-rose-500"></i>
-            <h2 class="text-sm font-bold text-slate-850 dark:text-slate-100 uppercase tracking-wide">Exceptions Alert Feed</h2>
+            <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">Exceptions Alert Feed</h2>
+            <span class="px-2 py-0.5 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 rounded-full text-[10px] font-black uppercase border border-rose-100 dark:border-rose-900/30">
+              {{ store.exceptionsList.value.length }} Pending Alerts
+            </span>
           </div>
-          <span class="px-2 py-0.5 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 rounded-full text-[10px] font-black uppercase border border-rose-100 dark:border-rose-900/30">
-            {{ store.exceptionsList.value.length }} Pending Alerts
-          </span>
+          <router-link 
+            to="/timekeeping/resolution-center"
+            class="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer"
+          >
+            <span>View All</span>
+            <i class="mdi mdi-arrow-right"></i>
+          </router-link>
         </div>
 
         <div class="p-5 space-y-4 flex-1">
@@ -109,26 +116,28 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">{{ alert.fullname }} <span class="font-normal text-slate-400">({{ alert.empid }})</span></h3>
+                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">
+                  {{ alert.fullname }} <span class="font-normal text-slate-500 dark:text-slate-400">({{ alert.empid }})</span>
+                </h3>
                 <span 
                   class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md"
-                  :class="alert.severity === 'danger' ? 'bg-rose-100/50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-350' : 'bg-amber-100/50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-350'"
+                  :class="alert.severity === 'danger' ? 'bg-rose-100/50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-amber-100/50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'"
                 >
-                  {{ alert.type }}
+                  {{ alert.issue_type }}
                 </span>
               </div>
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+              <p class="text-xs font-medium text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                 {{ alert.description }}
               </p>
-              <div class="mt-3 flex items-center justify-end">
-                <button 
-                  type="button" 
+              <div class="mt-3 flex items-center justify-between">
+                <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">Date: {{ alert.date }}</span>
+                <router-link 
+                  to="/timekeeping/resolution-center"
                   class="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer"
-                  @click="handleResolve(alert.empid, alert.type)"
                 >
-                  <span>Resolve Log</span>
-                  <i class="mdi mdi-arrow-right"></i>
-                </button>
+                  <span>Open in Resolution Center</span>
+                  <i class="mdi mdi-open-in-new text-xs"></i>
+                </router-link>
               </div>
             </div>
           </div>
@@ -146,16 +155,16 @@
       <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm p-5 flex flex-col">
         <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
           <i class="mdi mdi-office-building text-xl text-blue-600 dark:text-blue-400"></i>
-          <h2 class="text-sm font-bold text-slate-850 dark:text-slate-100 uppercase tracking-wide">Department Attendance</h2>
+          <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">Department Attendance</h2>
         </div>
 
-        <div class="space-y-4 flex-1">
+        <div class="space-y-4 flex-1 max-h-85 overflow-y-auto pr-1.5 scrollbar-thin">
           <div v-for="dept in store.departmentBreakdown.value" :key="dept.name" class="space-y-1.5">
             <div class="flex items-center justify-between text-xs font-bold">
-              <span class="text-slate-750 dark:text-slate-350">{{ dept.name }}</span>
+              <span class="text-slate-700 dark:text-slate-300">{{ dept.name }}</span>
               <span class="text-slate-900 dark:text-white">
                 {{ dept.present }}/{{ dept.total }} 
-                <span class="text-[10px] text-slate-400 font-normal">({{ Math.round((dept.present / dept.total) * 100) }}%)</span>
+                <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">({{ Math.round((dept.present / dept.total) * 100) }}%)</span>
               </span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
@@ -180,22 +189,4 @@ const props = defineProps({
     required: true
   }
 });
-
-const handleResolve = (empid, exceptionType) => {
-  // Pre-select employee and date for DTR
-  props.store.selectedEmpId.value = empid;
-  // Route/Switch to DTR tab
-  props.store.activeTab.value = "dtr";
-  
-  // Set date based on exception
-  let targetDate = "2026-06-18"; // default from mock exception
-  if (exceptionType === "Missing Clock-Out") {
-    targetDate = "2026-07-01"; // today date
-  }
-  
-  // Trigger modal open in next ticks
-  setTimeout(() => {
-    props.store.openAdjustmentModal(empid, targetDate);
-  }, 100);
-};
 </script>

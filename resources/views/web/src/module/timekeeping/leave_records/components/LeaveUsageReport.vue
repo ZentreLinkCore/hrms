@@ -88,7 +88,7 @@
       >
         <table class="w-full text-left border-collapse min-w-[950px]">
           <thead>
-            <tr class="border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/20 text-slate-450 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
+            <tr class="border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/20 text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
               <th class="py-3 px-4 text-left">Document #</th>
               <th class="py-3 px-4 text-left">Employee</th>
               <th class="py-3 px-4 text-center">Type</th>
@@ -140,7 +140,7 @@
                   </div>
                   <div class="min-w-0">
                     <span class="font-extrabold text-slate-900 dark:text-white block truncate">{{ log.fullname }}</span>
-                    <span class="text-[10px] text-slate-400 font-mono block">{{ log.empid }} • {{ log.unit }}</span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono block">{{ log.empid }} • {{ log.unit }}</span>
                   </div>
                 </div>
               </td>
@@ -167,11 +167,11 @@
 
               <!-- Remarks (Left Aligned) -->
               <td class="py-3 px-4 text-left max-w-xs truncate" :title="log.remarks">
-                <span class="text-slate-500 dark:text-slate-400 leading-relaxed">{{ log.remarks }}</span>
+                <span class="text-slate-600 dark:text-slate-300 leading-relaxed">{{ log.remarks }}</span>
               </td>
 
               <!-- Date Filed (Center Aligned) -->
-              <td class="py-3 px-4 text-center text-slate-400 font-mono">{{ log.date_filed }}</td>
+              <td class="py-3 px-4 text-center text-slate-500 dark:text-slate-400 font-mono">{{ log.date_filed }}</td>
 
               <!-- Status (Center Aligned) -->
               <td class="py-3 px-4 text-center">

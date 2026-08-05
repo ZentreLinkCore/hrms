@@ -84,7 +84,7 @@
         class="relative py-3.5 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
         :class="store.activeTab.value === 'balance'
           ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400 font-extrabold'
-          : 'border-transparent text-slate-450 hover:text-slate-700 dark:hover:text-slate-200'"
+          : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
         @click="store.activeTab.value = 'balance'">
         <div class="flex items-center gap-2">
           <i class="mdi mdi-account-file-text text-base"></i>
@@ -96,7 +96,7 @@
         class="relative py-3.5 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
         :class="store.activeTab.value === 'usage'
           ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400 font-extrabold'
-          : 'border-transparent text-slate-450 hover:text-slate-700 dark:hover:text-slate-200'"
+          : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'"
         @click="store.activeTab.value = 'usage'">
         <div class="flex items-center gap-2">
           <i class="mdi mdi-account-box-minus-outline text-base"></i>

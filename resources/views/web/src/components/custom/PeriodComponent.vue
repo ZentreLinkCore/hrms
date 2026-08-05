@@ -59,21 +59,35 @@ const normalizeDate = (value) => {
 };
 
 const renderInputText = (value) => {
-  if (!Array.isArray(value) || value.length < 2) {
+  if (!Array.isArray(value) || value.length < 2 || !value[0] || !value[1]) {
     return "Select date range";
   }
 
-  const format = (date) => {
+  const parseDate = (val) => {
+    if (!val) return null;
+    if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
+    const str = String(val).trim();
+    const d = new Date(str.includes("-") ? str.replace(/-/g, "/") : str);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+
+  const d1 = parseDate(value[0]);
+  const d2 = parseDate(value[1]);
+
+  if (!d1 || !d2) {
+    return "Select date range";
+  }
+
+  const format = (d) => {
     return new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
-    }).format(new Date(date));
+    }).format(d);
   };
 
-  const start = format(value[0]);
-  const end = format(value[1]);
-
-  const year = new Date(value[1]).getFullYear();
+  const start = format(d1);
+  const end = format(d2);
+  const year = d2.getFullYear();
 
   return `${start} – ${end}, ${year}`;
 };

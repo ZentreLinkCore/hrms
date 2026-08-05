@@ -8,7 +8,41 @@ export interface DailyMonitoringFilters {
 }
 
 export interface DailyMonitoringStatistics {
-  [key: string]: any;
+  headcount: number;
+  checkedInRate: number;
+  present: number;
+  late: number;
+  absent: number;
+  leave: number;
+  underReview: number;
+}
+
+export interface ExceptionAlert {
+  id: string | number;
+  empid: string;
+  fullname: string;
+  unit?: string;
+  issue_type: string;
+  date: string;
+  description: string;
+  severity: 'danger' | 'warning' | 'info';
+  status: string;
+}
+
+export interface AttendanceBoardItem {
+  empid: string;
+  fullname: string;
+  unit: string;
+  position?: string;
+  shift: string;
+  timein: string;
+  timeout: string;
+  clock_in?: string;
+  clock_out?: string;
+  status: string;
+  device?: string;
+  ip?: string;
+  warning?: string;
 }
 
 export interface ApiResponse<T> {
@@ -29,6 +63,7 @@ export interface DtrLog {
   ut_min: number;
   status: string;
   device: string;
+  has_adjustment?: boolean;
   remarks?: string;
 }
 
@@ -36,4 +71,7 @@ export interface AttendanceBoardFilters {
   search?: string;
   department?: string;
   status?: string;
+  page?: number;
+  perPage?: number;
 }
+

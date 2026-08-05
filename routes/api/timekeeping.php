@@ -16,6 +16,7 @@ use App\Http\Controllers\tk\LeaveRecordsController;
 use App\Http\Controllers\tk\TimesheetAdjustmentController;
 use App\Http\Controllers\tk\FinalPayProcessingController;
 use App\Http\Controllers\tk\ApplicationsController;
+use App\Http\Controllers\tk\DailyMonitoringController;
 use App\Http\Controllers\global\GlobalController;
 
 /*
@@ -26,6 +27,13 @@ use App\Http\Controllers\global\GlobalController;
 
 Route::get('/timesheet_details', [TimesheetController::class, 'index']);
 Route::get('/employees', [GlobalController::class, 'employees']);
+
+// Daily Monitoring Routes
+Route::prefix('daily-monitoring')->group(function () {
+    Route::get('/dashboard', [DailyMonitoringController::class, 'dashboard']);
+    Route::get('/board',     [DailyMonitoringController::class, 'board']);
+    Route::get('/dtr',       [DailyMonitoringController::class, 'dtr']);
+});
 
 // Timesheet Reports Routes
 Route::prefix('timesheet-reports')->group(function() {

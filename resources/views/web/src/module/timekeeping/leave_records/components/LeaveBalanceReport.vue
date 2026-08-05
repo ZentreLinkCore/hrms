@@ -88,7 +88,7 @@
       >
         <table class="w-full text-left border-collapse min-w-[900px]">
           <thead>
-            <tr class="border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/20 text-slate-450 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
+            <tr class="border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/20 text-slate-500 dark:text-slate-400 text-[10px] font-black uppercase tracking-wider">
               <th class="py-3 px-4 text-left">Employee</th>
               <th class="py-3 px-4 text-left">Department</th>
               <th class="py-3 px-4 text-right">VL Credit</th>
@@ -136,7 +136,7 @@
                   </div>
                   <div class="min-w-0">
                     <span class="font-extrabold text-slate-900 dark:text-white block truncate">{{ emp.fullname }}</span>
-                    <span class="text-[10px] text-slate-400 font-mono block">{{ emp.empid }}</span>
+                    <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono block">{{ emp.empid }}</span>
                   </div>
                 </div>
               </td>
@@ -175,7 +175,7 @@
                 <div class="flex items-center justify-center">
                   <button 
                     type="button"
-                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-700 dark:bg-slate-900 dark:hover:bg-slate-750 text-slate-600 hover:text-white dark:text-slate-400 dark:hover:text-white rounded-lg border border-slate-200/60 dark:border-slate-800 hover:border-slate-700 dark:hover:border-slate-750 text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer"
+                    class="px-2.5 py-1.5 bg-slate-50 hover:bg-slate-700 dark:bg-slate-900 dark:hover:bg-slate-750 text-slate-700 hover:text-white dark:text-slate-300 dark:hover:text-white rounded-lg border border-slate-200/60 dark:border-slate-800 hover:border-slate-700 dark:hover:border-slate-750 text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer"
                     @click="store.openHistoryLedger(emp)"
                     title="View Ledger Audit History"
                   >

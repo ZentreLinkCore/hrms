@@ -24,7 +24,7 @@
           </div>
           <div class="min-w-0">
             <span class="text-xs font-black text-slate-900 dark:text-white block truncate">{{ employee.fullname }}</span>
-            <span class="text-[10px] text-slate-450 font-mono block">{{ employee.empid }} • {{ employee.unit }}</span>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono block">{{ employee.empid }} • {{ employee.unit }}</span>
           </div>
         </div>
 
@@ -53,15 +53,15 @@
                   >
                     {{ item.type }}
                   </span>
-                  <span class="text-[10px] font-bold text-slate-400 font-mono">{{ item.date }}</span>
+                  <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 font-mono">{{ item.date }}</span>
                 </div>
                 
                 <p class="text-xs text-slate-700 dark:text-slate-350 leading-relaxed font-semibold">
                   {{ item.remarks }}
                 </p>
 
-                <div class="text-[10px] text-slate-400">
-                  Processed by: <span class="font-bold text-slate-500 dark:text-slate-300">{{ item.operator }}</span>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">
+                  Processed by: <span class="font-bold text-slate-700 dark:text-slate-200">{{ item.operator }}</span>
                 </div>
               </div>
 
@@ -73,8 +73,8 @@
                 >
                   {{ item.change >= 0 ? '+' : '' }}{{ item.change.toFixed(1) }} {{ item.leave_type }}
                 </div>
-                <div class="text-[10px] font-semibold text-slate-400">
-                  Bal: <span class="font-mono font-bold text-slate-700 dark:text-slate-200">{{ item.balance.toFixed(1) }}</span>
+                <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                  Bal: <span class="font-mono font-bold text-slate-800 dark:text-slate-100">{{ item.balance.toFixed(1) }}</span>
                 </div>
               </div>
             </div>

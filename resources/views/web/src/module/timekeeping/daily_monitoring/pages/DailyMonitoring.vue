@@ -6,46 +6,70 @@
     <!-- Breadcrumb & Hero Banner Header -->
     <DailyMonitoringHeader />
 
-    <!-- Navigation Tab Toggles (Standardized for Timekeeping Portal - Blue Accent) -->
+    <!-- Premium Navigation Segmented Tab Deck Container -->
     <div
-      class="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-t-2xl px-2 flex gap-2 no-print">
+      class="bg-white dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 no-print select-none"
+    >
       <!-- 1. Overview Dashboard Tab -->
-      <button type="button"
-        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
-        :class="store.activeTab.value === 'dashboard'
-          ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400'
-          : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-250'"
-        @click="store.activeTab.value = 'dashboard'">
-        <div class="flex items-center gap-1.5">
-          <i class="mdi mdi-view-dashboard-outline text-sm"></i>
-          <span>Dashboard Overview</span>
-        </div>
+      <button 
+        type="button"
+        @click="store.activeTab.value = 'dashboard'"
+        :class="[
+          'flex-1 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer flex items-center justify-center gap-2',
+          store.activeTab.value === 'dashboard'
+            ? 'bg-blue-600 dark:bg-blue-600 text-white shadow-md shadow-blue-500/20 font-black'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-700/60'
+        ]"
+      >
+        <i class="mdi mdi-view-dashboard-outline text-base"></i>
+        <span class="uppercase tracking-wider">Dashboard Overview</span>
+        <span 
+          v-if="store.exceptionsList.value.length > 0"
+          class="ml-1 px-1.5 py-0.5 text-[9px] font-black rounded-full transition-colors"
+          :class="store.activeTab.value === 'dashboard' 
+            ? 'bg-rose-500 text-white' 
+            : 'bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800'"
+        >
+          {{ store.exceptionsList.value.length }}
+        </span>
       </button>
 
       <!-- 2. Real-Time Attendance Board Tab -->
-      <button type="button"
-        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
-        :class="store.activeTab.value === 'board'
-          ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400'
-          : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-250'"
-        @click="store.activeTab.value = 'board'">
-        <div class="flex items-center gap-1.5">
-          <i class="mdi mdi-card-account-details-star-outline text-sm"></i>
-          <span>Attendance Board</span>
-        </div>
+      <button 
+        type="button"
+        @click="store.activeTab.value = 'board'"
+        :class="[
+          'flex-1 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer flex items-center justify-center gap-2',
+          store.activeTab.value === 'board'
+            ? 'bg-blue-600 dark:bg-blue-600 text-white shadow-md shadow-blue-500/20 font-black'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-700/60'
+        ]"
+      >
+        <i class="mdi mdi-card-account-details-star-outline text-base"></i>
+        <span class="uppercase tracking-wider">Attendance Board</span>
+        <span 
+          class="ml-1 px-1.5 py-0.5 text-[9px] font-black rounded-full transition-colors"
+          :class="store.activeTab.value === 'board' 
+            ? 'bg-white/20 text-white' 
+            : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'"
+        >
+          {{ store.boardList.value.length }}
+        </span>
       </button>
 
       <!-- 3. DTR Explorer Tab -->
-      <button type="button"
-        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
-        :class="store.activeTab.value === 'dtr'
-          ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400'
-          : 'border-transparent text-slate-400 hover:text-slate-700 dark:hover:text-slate-250'"
-        @click="store.activeTab.value = 'dtr'">
-        <div class="flex items-center gap-1.5">
-          <i class="mdi mdi-calendar-text text-sm"></i>
-          <span>DTR Explorer</span>
-        </div>
+      <button 
+        type="button"
+        @click="store.activeTab.value = 'dtr'"
+        :class="[
+          'flex-1 py-2.5 px-4 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer flex items-center justify-center gap-2',
+          store.activeTab.value === 'dtr'
+            ? 'bg-blue-600 dark:bg-blue-600 text-white shadow-md shadow-blue-500/20 font-black'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-700/60'
+        ]"
+      >
+        <i class="mdi mdi-calendar-text text-base"></i>
+        <span class="uppercase tracking-wider">DTR Explorer</span>
       </button>
     </div>
 
@@ -60,11 +84,6 @@
         </KeepAlive>
       </Transition>
     </div>
-
-    <!-- Log Adjustment Modal -->
-    <DtrAdjustmentModal :show="store.isAdjustmentModalOpen.value" :form="store.adjustmentForm"
-      :isLoading="store.isAdjustmentSubmitting.value" @update:show="(val) => store.isAdjustmentModalOpen.value = val"
-      @submit-adjustment="store.submitAdjustment" />
   </div>
 </template>
 
@@ -75,7 +94,6 @@ import DailyMonitoringHeader from "../components/DailyMonitoringHeader.vue";
 import DailyMonitoringDashboard from "../components/DailyMonitoringDashboard.vue";
 import AttendanceBoard from "../components/AttendanceBoard.vue";
 import DtrReport from "../components/DtrReport.vue";
-import DtrAdjustmentModal from "../components/DtrAdjustmentModal.vue";
 
 const store = useDailyMonitoring();
 

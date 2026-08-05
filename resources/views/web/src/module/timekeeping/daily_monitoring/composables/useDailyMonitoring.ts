@@ -1,9 +1,8 @@
-import type { DailyMonitoringItem } from '../types/types.daily_monitoring';
-import { ref, reactive, watch, onMounted, onUnmounted } from "vue";
+import type { ExceptionAlert, AttendanceBoardItem, DtrLog } from '../types/types.daily_monitoring';
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { useDailyMonitoringApi } from '../api/daily_monitoring.api';
 import { useToast } from "vue-toastification";
 import { debounce } from "@/src/utils/debounce";
-import { mockEmployees } from "../../mockTimekeepingDb";
 
 export function useDailyMonitoring() {
   const api = useDailyMonitoringApi();
@@ -14,7 +13,34 @@ export function useDailyMonitoring() {
   const isLoading = ref<boolean>(false);
 
   // Active Employees list for dropdowns
-  const activeEmployees = ref(mockEmployees.filter(e => e.status === 1));
+  const activeEmployees = ref<any[]>([]);
+
+  // Options for c-select components
+  const employeeOptions = computed(() =>
+    activeEmployees.value.map(e => ({
+      label: `${e.fullname} (${e.empid})`,
+      value: e.empid
+    }))
+  );
+
+  const departmentOptions = [
+    { label: "All Departments", value: "All" },
+    { label: "Engineering", value: "Engineering" },
+    { label: "HR", value: "HR" },
+    { label: "Operations", value: "Operations" },
+    { label: "Finance", value: "Finance" },
+    { label: "Marketing", value: "Marketing" },
+    { label: "Product", value: "Product" }
+  ];
+
+  const statusOptions = [
+    { label: "All Statuses", value: "All" },
+    { label: "Present / Clocked In", value: "Present" },
+    { label: "Late", value: "Late" },
+    { label: "Absent", value: "Absent" },
+    { label: "On Leave", value: "Leave" },
+    { label: "Under Review", value: "Under Review" }
+  ];
 
   // --- Dashboard States ---
   const dashboardStats = ref({
@@ -26,22 +52,57 @@ export function useDailyMonitoring() {
     leave: 0,
     underReview: 0
   });
-  const exceptionsList = ref<DailyMonitoringItem[]>([]);
-  const departmentBreakdown = ref<DailyMonitoringItem[]>([]);
+  const exceptionsList = ref<ExceptionAlert[]>([]);
+  const departmentBreakdown = ref<any[]>([]);
 
   // --- Attendance Board States ---
-  const boardList = ref<DailyMonitoringItem[]>([]);
+  const boardList = ref<AttendanceBoardItem[]>([]);
   const boardSearchQuery = ref("");
   const boardSelectedDept = ref("All");
   const boardSelectedStatus = ref("All");
   const boardViewMode = ref(localStorage.getItem("dm_board_view_mode") || "table"); // 'table' or 'grid'
 
+  // --- Attendance Board Pagination ---
+  const boardCurrentPage = ref(1);
+  const boardPerPage = ref(10);
+
+  const boardTotalItems = computed(() => boardList.value.length);
+
+  const boardTotalPages = computed(() =>
+    Math.ceil(boardTotalItems.value / boardPerPage.value) || 1
+  );
+
+  const boardPaginatedList = computed(() => {
+    const start = (boardCurrentPage.value - 1) * boardPerPage.value;
+    return boardList.value.slice(start, start + boardPerPage.value);
+  });
+
+  const boardPaginationData = computed(() => {
+    const from = (boardCurrentPage.value - 1) * boardPerPage.value + 1;
+    const to = Math.min(boardCurrentPage.value * boardPerPage.value, boardTotalItems.value);
+    return {
+      from: boardTotalItems.value > 0 ? from : 0,
+      to: to,
+      total: boardTotalItems.value,
+      current_page: boardCurrentPage.value,
+      last_page: boardTotalPages.value,
+      per_page: boardPerPage.value
+    };
+  });
+
+  const formatYmd = (date: Date) => {
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, "0");
+    const day = `${date.getDate()}`.padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
   // --- DTR Explorer States ---
   const selectedEmpId = ref(activeEmployees.value[0]?.empid || "");
-  // Default date period: June 16, 2026 - June 30, 2026
   const dtrStartDate = ref("2026-06-16");
   const dtrEndDate = ref("2026-06-30");
-  const dtrLogs = ref<DailyMonitoringItem[]>([]);
+  const selectedCutoffPeriod = ref<any[]>([new Date(2026, 5, 16), new Date(2026, 5, 30)]);
+  const dtrLogs = ref<DtrLog[]>([]);
   const dtrSummary = ref({
     presentDays: 0,
     totalHours: 0,
@@ -50,26 +111,48 @@ export function useDailyMonitoring() {
     totalUt: 0
   });
 
-  // --- DTR Adjustment Modal Form ---
-  const isAdjustmentModalOpen = ref<boolean>(false);
-  const adjustmentForm = reactive<Record<string, any>>({
-    empid: "",
-    fullname: "",
-    date: "",
-    logType: "In", // 'In' or 'Out'
-    time: "08:00 AM",
-    reason: ""
-  });
-  const isAdjustmentSubmitting = ref<boolean>(false);
+  const handlePeriodChanged = (params: any) => {
+    if (params.period && Array.isArray(params.period) && params.period.length >= 2 && params.period[0] && params.period[1]) {
+      dtrStartDate.value = params.period[0];
+      dtrEndDate.value = params.period[1];
+      const d1 = new Date(String(params.period[0]).replace(/-/g, "/"));
+      const d2 = new Date(String(params.period[1]).replace(/-/g, "/"));
+      selectedCutoffPeriod.value = [d1, d2];
+    } else if (params.prev === "prev") {
+      const start = new Date(dtrStartDate.value.replace(/-/g, "/"));
+      const end = new Date(dtrEndDate.value.replace(/-/g, "/"));
+      start.setDate(start.getDate() - 15);
+      end.setDate(end.getDate() - 15);
+      dtrStartDate.value = formatYmd(start);
+      dtrEndDate.value = formatYmd(end);
+      selectedCutoffPeriod.value = [start, end];
+    } else if (params.next === "next") {
+      const start = new Date(dtrStartDate.value.replace(/-/g, "/"));
+      const end = new Date(dtrEndDate.value.replace(/-/g, "/"));
+      start.setDate(start.getDate() + 15);
+      end.setDate(end.getDate() + 15);
+      dtrStartDate.value = formatYmd(start);
+      dtrEndDate.value = formatYmd(end);
+      selectedCutoffPeriod.value = [start, end];
+    } else if (params.reload === "reload") {
+      fetchDtrReport();
+    }
+  };
 
   // Debounced search for Attendance Board
   const debouncedFetchBoard = debounce(async () => {
     await fetchAttendanceBoard();
   }, 300);
 
-  // Watchers for Attendance Board Filters
+  // Watchers for Attendance Board Filters (reset page to 1 on filter change)
   watch([boardSearchQuery, boardSelectedDept, boardSelectedStatus], () => {
+    boardCurrentPage.value = 1;
     debouncedFetchBoard();
+  });
+
+  // Reset page if perPage changes
+  watch(boardPerPage, () => {
+    boardCurrentPage.value = 1;
   });
 
   // Watcher for view mode changes to persist in localStorage
@@ -143,51 +226,24 @@ export function useDailyMonitoring() {
     }
   }
 
-  // --- Actions ---
-  function openAdjustmentModal(employeeId: string, prefilledDate: string = "") {
-    const emp = activeEmployees.value.find(e => e.empid === employeeId) || activeEmployees.value[0];
-    if (!emp) return;
-
-    adjustmentForm.empid = emp.empid;
-    adjustmentForm.fullname = emp.fullname;
-    adjustmentForm.date = prefilledDate || new Date().toISOString().split("T")[0];
-    adjustmentForm.logType = "In";
-    adjustmentForm.time = "08:00 AM";
-    adjustmentForm.reason = "";
-
-    isAdjustmentModalOpen.value = true;
-  }
-
-  async function submitAdjustment() {
-    if (!adjustmentForm.reason.trim()) {
-      toast.warning("Please provide a reason for the adjustment.");
-      return;
-    }
-
-    isAdjustmentSubmitting.value = true;
+  async function fetchEmployees() {
     try {
-      const res = await api.submitAdjustment({ ...adjustmentForm });
-      if (res.success) {
-        toast.success(res.message);
-        isAdjustmentModalOpen.value = false;
-
-        // Refresh appropriate view
-        if (activeTab.value === "dtr") {
-          await fetchDtrReport();
-        } else if (activeTab.value === "board") {
-          await fetchAttendanceBoard();
-        }
+      const res = await api.getEmployees();
+      const emps = res.employees || res.data || res || [];
+      activeEmployees.value = Array.isArray(emps) 
+        ? emps.filter((e: any) => e.status === 1 || e.status === '1' || e.status === true)
+        : [];
+      if (activeEmployees.value.length > 0 && !selectedEmpId.value) {
+        selectedEmpId.value = activeEmployees.value[0].empid;
       }
     } catch (err) {
-      console.error(err);
-      toast.error("Failed to submit adjustment request.");
-    } finally {
-      isAdjustmentSubmitting.value = false;
+      console.error("Failed to fetch active employees:", err);
     }
   }
 
   // Initialize
   onMounted(() => {
+    fetchEmployees();
     fetchDashboardData();
   });
 
@@ -199,6 +255,9 @@ export function useDailyMonitoring() {
     activeTab,
     isLoading,
     activeEmployees,
+    employeeOptions,
+    departmentOptions,
+    statusOptions,
 
     // Dashboard State
     dashboardStats,
@@ -208,25 +267,26 @@ export function useDailyMonitoring() {
 
     // Board State
     boardList,
+    boardPaginatedList,
     boardSearchQuery,
     boardSelectedDept,
     boardSelectedStatus,
     boardViewMode,
+    boardCurrentPage,
+    boardPerPage,
+    boardTotalItems,
+    boardTotalPages,
+    boardPaginationData,
     fetchAttendanceBoard,
 
     // DTR State
     selectedEmpId,
     dtrStartDate,
     dtrEndDate,
+    selectedCutoffPeriod,
+    handlePeriodChanged,
     dtrLogs,
     dtrSummary,
-    fetchDtrReport,
-
-    // Adjustment Modal
-    isAdjustmentModalOpen,
-    adjustmentForm,
-    isAdjustmentSubmitting,
-    openAdjustmentModal,
-    submitAdjustment
+    fetchDtrReport
   };
 }
