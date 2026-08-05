@@ -4,9 +4,11 @@ namespace App\Queries\AttendanceAdjustment;
 
 use App\Queries\Query;
 use App\Models\AppAdjustment;
+use App\Models\PayPeriod;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Handlers\HandleGlobal;
+use Exception;
 
 class HandleAttendanceAdjustmentQuery extends Query
 {
@@ -254,5 +256,55 @@ class HandleAttendanceAdjustmentQuery extends Query
             ->first();
 
         return $adjustmentLogs ?? [];
+    }
+
+    /**
+     * Shared creation path for an attendance-adjustment record, used both by the
+     * employee-portal filing flow (TKApplicationController) and by Resolution
+     * Center's Timekeeper-initiated corrections. Callers must pass a `docnumber`
+     * (kept caller-supplied so each already knows its own uniqueness scheme) and
+     * `idacct`/`date`; `idpayperiod` is resolved from the date when omitted.
+     */
+    public static function createAdjustment(array $data): AppAdjustment
+    {
+        $idacct = $data['idacct'];
+        $date = $data['date'];
+
+        $exists = AppAdjustment::where('idacct', $idacct)
+            ->where('date', $date)
+            ->whereIn('status', [0, 1])
+            ->exists();
+
+        if ($exists) {
+            throw new Exception('Attendance adjustment already exists for this date. Cancel the existing request first.');
+        }
+
+        $idpayperiod = $data['idpayperiod'] ?? null;
+        if (!$idpayperiod) {
+            $period = PayPeriod::where('period_start', '<=', $date)
+                ->where('period_end', '>=', $date)
+                ->first();
+            $idpayperiod = $period->id ?? 0;
+        }
+
+        $adjustment = AppAdjustment::create([
+            'docnumber' => $data['docnumber'],
+            'idacct' => $idacct,
+            'idshift' => $data['idshift'] ?? 0,
+            'date' => $date,
+            'stime' => $data['stime'] ?? null,
+            'etime' => $data['etime'] ?? null,
+            'hrs' => $data['hrs'] ?? 0.00,
+            'remarks' => $data['remarks'] ?? null,
+            'idpayperiod' => $idpayperiod,
+            'approvers' => json_encode($data['approvers'] ?? []),
+        ]);
+
+        if (!empty($data['status'])) {
+            $adjustment->status = $data['status'];
+            $adjustment->save();
+        }
+
+        return $adjustment;
     }
 }

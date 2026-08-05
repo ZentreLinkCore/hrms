@@ -300,7 +300,7 @@ class TKApplicationController extends Controller
                     $timein = date('H:i:s', strtotime($item['timein']));
                     $timeout = date('H:i:s', strtotime($item['timeout']));
         
-                    $adjustment = AppAdjustment::create([
+                    $adjustment = HandleAttendanceAdjustmentQuery::createAdjustment([
                         'docnumber' => $docnumber,
                         'idacct' => Auth::id(),
                         'idshift' => $item['idshift'] ?? 0,
@@ -310,7 +310,7 @@ class TKApplicationController extends Controller
                         'hrs' => $item['hrs'] ?? 0.00,
                         'remarks' => $additional['remarks'] ?? null,
                         'idpayperiod' => $item['idpayperiod'] ?? 0,
-                        'approvers' => json_encode($approverList),
+                        'approvers' => $approverList,
                     ]);
                     
                     if(isset($adjustment) && $adjustment){

@@ -24,8 +24,9 @@
       <div class="px-6 py-6 space-y-5 text-slate-700 dark:text-slate-350 text-xs">
         <!-- Target Employee Card -->
         <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-850 rounded-xl">
-          <div class="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-450 font-bold flex items-center justify-center shrink-0 border border-blue-500/15">
-            {{ exception.fullname.charAt(0) }}
+          <div class="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-450 font-bold flex items-center justify-center shrink-0 border border-blue-500/15 overflow-hidden">
+            <img v-if="hasCustomProfile(exception.profile)" class="w-full h-full object-cover" :src="getProfileImage(exception.profile)" :alt="exception.fullname" />
+            <span v-else>{{ getInitials(exception.fullname) }}</span>
           </div>
           <div class="min-w-0">
             <p class="font-bold text-slate-900 dark:text-white leading-tight truncate">{{ exception.fullname }}</p>
@@ -49,20 +50,7 @@
           <label class="block font-black text-slate-800 dark:text-slate-200 text-[10px] uppercase tracking-wider">
             Select Resolution Strategy
           </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- Autofill Strategy Card -->
-            <button 
-              type="button"
-              class="flex flex-col items-center gap-1.5 p-3 rounded-xl border text-center transition-all cursor-pointer"
-              :class="form.strategy === 'autofill' 
-                ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/15 text-blue-600 dark:text-blue-400' 
-                : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-500 dark:text-slate-400'"
-              @click="form.strategy = 'autofill'"
-            >
-              <i class="mdi mdi-clock-check-outline text-xl"></i>
-              <span class="font-bold text-[10px] uppercase tracking-wide">Auto-Fill Shift</span>
-            </button>
-
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <!-- Custom Strategy Card -->
             <button 
               type="button"
@@ -155,6 +143,9 @@
 
 <script setup>
 import Modal from "@/src/components/Modal.vue";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps({
   show: {

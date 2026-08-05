@@ -14,30 +14,10 @@
         </div>
 
         <!-- Unit Selector -->
-        <div>
-          <select v-model="store.selectedUnit.value"
-            class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors">
-            <option value="All">All Departments</option>
-            <option value="Engineering">Engineering</option>
-            <option value="HR">HR</option>
-            <option value="Product">Product</option>
-            <option value="Operations">Operations</option>
-            <option value="Marketing">Marketing</option>
-            <option value="Finance">Finance</option>
-          </select>
-        </div>
+        <c-select v-model="store.selectedUnit.value" :options="unitOptions" placeholder="All Departments" clearable />
 
         <!-- Status Selector -->
-        <div>
-          <select v-model="store.selectedStatus.value"
-            class="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors">
-            <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
-            <option value="Info Requested">Info Requested</option>
-          </select>
-        </div>
+        <c-select v-model="store.selectedStatus.value" :options="statusOptions" placeholder="All Statuses" clearable />
       </div>
 
       <!-- Reset button -->
@@ -55,7 +35,14 @@
     <!-- Table content -->
     <div v-else-if="store.disputesList.value.length > 0"
       class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 overflow-hidden shadow-sm">
-      <div class="overflow-x-auto">
+      <div
+        ref="tableContainerRef"
+        class="overflow-x-auto scrollbar-thin select-none cursor-grab active:cursor-grabbing"
+        @mousedown="handleMouseDown"
+        @mouseleave="handleMouseLeave"
+        @mouseup="handleMouseUp"
+        @mousemove="handleMouseMove"
+      >
         <table class="w-full text-left border-collapse">
           <thead>
             <tr
@@ -69,14 +56,15 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-700/40 text-xs text-slate-700 dark:text-slate-350">
-            <tr v-for="item in store.disputesList.value" :key="item.id"
+            <tr v-for="item in store.paginatedDisputes.value" :key="item.id"
               class="hover:bg-slate-50/40 dark:hover:bg-slate-850/20 transition-all duration-150">
               <!-- Employee Profile Block -->
               <td class="px-6 py-4">
                 <div class="flex items-center gap-3">
                   <div
-                    class="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center border border-blue-500/20 shadow-xs shrink-0">
-                    {{ item.fullname.charAt(0) }}
+                    class="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center border border-blue-500/20 shadow-xs shrink-0 overflow-hidden">
+                    <img v-if="hasCustomProfile(item.profile)" class="w-full h-full object-cover" :src="getProfileImage(item.profile)" :alt="item.fullname" />
+                    <span v-else>{{ getInitials(item.fullname) }}</span>
                   </div>
                   <div class="min-w-0">
                     <p class="font-bold text-slate-900 dark:text-white leading-tight truncate">{{ item.fullname }}</p>
@@ -135,6 +123,27 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Pagination Footer -->
+      <div
+        class="p-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-900/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2 shrink-0 sm:order-1 order-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Rows per page:</span>
+          <select v-model="store.perPage.value"
+            class="px-2.5 py-1 text-xs border border-slate-205 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:border-blue-500 transition-colors shadow-sm cursor-pointer">
+            <option :value="10">10</option>
+            <option :value="20">20</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+        </div>
+
+        <div class="flex-1 w-full sm:order-2 order-1">
+          <center-pagination :data="store.paginationData.value" :current-page="store.currentPage.value"
+            :total-pages="store.totalPages.value" :limit="3" :is-loading="store.isLoading.value"
+            @page-changed="(page) => (store.currentPage.value = page)" />
+        </div>
+      </div>
     </div>
 
     <!-- Empty Results Layout -->
@@ -144,9 +153,14 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import TableSkeleton from "@/src/components/TableSkeleton.vue";
 import StatusBadge from "@/src/components/StatusBadge.vue";
 import EmptyState from "@/src/components/EmptyState.vue";
+import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps({
   store: {
@@ -154,4 +168,39 @@ const props = defineProps({
     required: true
   }
 });
+
+const unitOptions = ["Engineering", "HR", "Product", "Operations", "Marketing", "Finance"];
+const statusOptions = ["Pending", "Approved", "Rejected", "Info Requested"];
+
+// Table horizontal drag-to-scroll handlers
+const tableContainerRef = ref(null);
+const isMouseDown = ref(false);
+const startX = ref(0);
+const scrollLeft = ref(0);
+
+const handleMouseDown = (e) => {
+  const target = e.target;
+  if (target && target.closest && target.closest("button, input, a, select, label")) return;
+
+  isMouseDown.value = true;
+  if (!tableContainerRef.value) return;
+  startX.value = e.pageX - tableContainerRef.value.offsetLeft;
+  scrollLeft.value = tableContainerRef.value.scrollLeft;
+};
+
+const handleMouseLeave = () => {
+  isMouseDown.value = false;
+};
+
+const handleMouseUp = () => {
+  isMouseDown.value = false;
+};
+
+const handleMouseMove = (e) => {
+  if (!isMouseDown.value || !tableContainerRef.value) return;
+  e.preventDefault();
+  const x = e.pageX - tableContainerRef.value.offsetLeft;
+  const walk = (x - startX.value) * 1.5;
+  tableContainerRef.value.scrollLeft = scrollLeft.value - walk;
+};
 </script>

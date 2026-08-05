@@ -25,14 +25,18 @@ export function useResolutionCenter() {
 
   // Filter & Search states
   const searchQuery = ref("");
-  const selectedUnit = ref("All");
-  const selectedSeverity = ref("All");
-  const selectedType = ref("All");
-  const selectedStatus = ref("All");
+  const selectedUnit = ref("");
+  const selectedSeverity = ref("");
+  const selectedType = ref("");
+  const selectedStatus = ref("");
 
   // Data lists
   const exceptionsList = ref<ResolutionCenterItem[]>([]);
   const disputesList = ref<ResolutionCenterItem[]>([]);
+
+  // Pagination (client-side — the backend returns the full filtered list)
+  const currentPage = ref(1);
+  const perPage = ref(10);
 
   // Scanning simulation states
   const isScanning = ref<boolean>(false);
@@ -42,7 +46,7 @@ export function useResolutionCenter() {
   // Exception Resolution Form Modal State
   const isResolutionOpen = ref<boolean>(false);
   const selectedException = ref<ResolutionCenterItem | null>(null);
-  const resolutionForm = reactive<Record<string, any>>({ strategy: "autofill", // 'autofill', 'custom', 'ignore'
+  const resolutionForm = reactive<Record<string, any>>({ strategy: "custom", // 'custom', 'ignore'
     punchIn: "",
     punchOut: "",
     remark: ""
@@ -67,6 +71,7 @@ export function useResolutionCenter() {
   watch(
     [searchQuery, selectedUnit, selectedSeverity, selectedType, selectedStatus],
     () => {
+      currentPage.value = 1;
       if (activeTab.value === "exceptions") {
         debouncedFetchExceptions();
       }
@@ -76,6 +81,7 @@ export function useResolutionCenter() {
   watch(
     [searchQuery, selectedUnit, selectedStatus],
     () => {
+      currentPage.value = 1;
       if (activeTab.value === "disputes") {
         debouncedFetchDisputes();
       }
@@ -85,9 +91,12 @@ export function useResolutionCenter() {
   // Watch tab switches to fetch corresponding data lists
   watch(activeTab, (newTab) => {
     searchQuery.value = "";
-    selectedStatus.value = "All";
-    selectedUnit.value = "All";
-    
+    selectedStatus.value = "";
+    selectedUnit.value = "";
+    selectedSeverity.value = "";
+    selectedType.value = "";
+    currentPage.value = 1;
+
     if (newTab === "exceptions") {
       fetchExceptions();
     } else {
@@ -204,7 +213,7 @@ export function useResolutionCenter() {
   // Exceptions actions
   function openResolveModal(exception: ResolutionCenterItem | { [x: string]: any; id?: number | string | undefined; } | null) {
     selectedException.value = exception;
-    resolutionForm.strategy = "autofill";
+    resolutionForm.strategy = "custom";
     resolutionForm.punchIn = "";
     resolutionForm.punchOut = "";
     resolutionForm.remark = "";
@@ -311,17 +320,42 @@ export function useResolutionCenter() {
 
   function resetFilters() {
     searchQuery.value = "";
-    selectedUnit.value = "All";
-    selectedSeverity.value = "All";
-    selectedType.value = "All";
-    selectedStatus.value = "All";
-    
+    selectedUnit.value = "";
+    selectedSeverity.value = "";
+    selectedType.value = "";
+    selectedStatus.value = "";
+    currentPage.value = 1;
+
     if (activeTab.value === "exceptions") {
       fetchExceptions();
     } else {
       fetchDisputes();
     }
   }
+
+  // Client-side pagination — the backend returns the full filtered list per tab
+  const activeList = computed(() =>
+    activeTab.value === "exceptions" ? exceptionsList.value : disputesList.value
+  );
+
+  const paginatedExceptions = computed(() => {
+    const start = (currentPage.value - 1) * perPage.value;
+    return exceptionsList.value.slice(start, start + perPage.value);
+  });
+
+  const paginatedDisputes = computed(() => {
+    const start = (currentPage.value - 1) * perPage.value;
+    return disputesList.value.slice(start, start + perPage.value);
+  });
+
+  const totalPages = computed(() => Math.ceil(activeList.value.length / perPage.value) || 1);
+
+  const paginationData = computed(() => {
+    const total = activeList.value.length;
+    const from = total ? (currentPage.value - 1) * perPage.value + 1 : 0;
+    const to = Math.min(currentPage.value * perPage.value, total);
+    return { from, to, total };
+  });
 
   onMounted(() => {
     fetchExceptions();
@@ -344,6 +378,12 @@ export function useResolutionCenter() {
     selectedStatus,
     exceptionsList,
     disputesList,
+    currentPage,
+    perPage,
+    paginatedExceptions,
+    paginatedDisputes,
+    totalPages,
+    paginationData,
     isScanning,
     scanProgress,
     scanMessage,

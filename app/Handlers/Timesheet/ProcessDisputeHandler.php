@@ -3,7 +3,9 @@
 namespace App\Handlers\Timesheet;
 
 use App\Handlers\Handler;
+use App\Models\AccountDetailVW;
 use App\Models\AttendanceDispute;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class ProcessDisputeHandler extends Handler
@@ -23,27 +25,33 @@ class ProcessDisputeHandler extends Handler
                 $dispute->status = $status;
             }
 
+            $senderName = optional(AccountDetailVW::find(Auth::id()))->fullname ?? ('Account #' . Auth::id());
             $nowStr = now()->format('Y-m-d H:i:s');
             $timeline = $dispute->timeline ?? [];
 
+            // Approving a dispute here only changes its status/timeline — it does NOT
+            // by itself create an attendance adjustment, since this screen never
+            // collects a corrected punch-in/punch-out. If the underlying day's hours
+            // actually need correcting, that's done via Resolution Center's Exceptions
+            // tab (Custom Punches), which does collect the real correction.
             if (!empty($details['message'])) {
                 $timeline[] = [
-                    'sender' => 'Timekeeper Admin',
+                    'sender' => $senderName,
                     'role' => 'Timekeeper',
                     'message' => $details['message'],
                     'timestamp' => $nowStr
                 ];
             } else if ($status === 'Approved') {
                 $timeline[] = [
-                    'sender' => 'Timekeeper Admin',
+                    'sender' => $senderName,
                     'role' => 'Timekeeper',
-                    'message' => 'Dispute approved. Recalculated hours successfully synced to timesheet records.',
+                    'message' => 'Dispute approved.',
                     'timestamp' => $nowStr
                 ];
             } else if ($status === 'Rejected') {
                 $remark = $details['remark'] ?? 'Insufficient justification.';
                 $timeline[] = [
-                    'sender' => 'Timekeeper Admin',
+                    'sender' => $senderName,
                     'role' => 'Timekeeper',
                     'message' => "Dispute rejected. Remarks: $remark",
                     'timestamp' => $nowStr
@@ -51,7 +59,7 @@ class ProcessDisputeHandler extends Handler
             } else if ($status === 'Info Requested') {
                 $remark = $details['remark'] ?? '';
                 $timeline[] = [
-                    'sender' => 'Timekeeper Admin',
+                    'sender' => $senderName,
                     'role' => 'Timekeeper',
                     'message' => "Information requested. Remark: $remark",
                     'timestamp' => $nowStr

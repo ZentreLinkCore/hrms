@@ -28,8 +28,9 @@
           <div class="space-y-4">
             <!-- Employee Card -->
             <div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-850 rounded-xl">
-              <div class="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center shrink-0 border border-blue-500/20">
-                {{ dispute.fullname.charAt(0) }}
+              <div class="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold flex items-center justify-center shrink-0 border border-blue-500/20 overflow-hidden">
+                <img v-if="hasCustomProfile(dispute.profile)" class="w-full h-full object-cover" :src="getProfileImage(dispute.profile)" :alt="dispute.fullname" />
+                <span v-else>{{ getInitials(dispute.fullname) }}</span>
               </div>
               <div class="min-w-0">
                 <p class="font-bold text-slate-900 dark:text-white leading-tight truncate">{{ dispute.fullname }}</p>
@@ -181,6 +182,9 @@
 import { ref, watch } from "vue";
 import Modal from "@/src/components/Modal.vue";
 import StatusBadge from "@/src/components/StatusBadge.vue";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps({
   show: {
