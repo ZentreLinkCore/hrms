@@ -257,6 +257,40 @@
                 </div>
               </div>
             </div>
+
+            <!-- Late Approved / Retro Adjustments Section -->
+            <div class="pt-2 space-y-3 border-t border-slate-100 dark:border-slate-700">
+              <div class="flex items-center gap-2 pb-2">
+                <div class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <i class="mdi mdi-clock-check-outline text-sm"></i>
+                </div>
+                <h5 class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                  Late Approvals / Retro Adjustments
+                </h5>
+              </div>
+
+              <div v-if="hasAdjustmentDetails" class="space-y-2 text-xs">
+                <div v-if="parseFloat(employee.adj_aa_reg) > 0" class="flex justify-between items-center py-1 border-b border-slate-50 dark:border-slate-800/40">
+                  <span class="text-slate-500 dark:text-slate-400">Attendance Adjustment (Worked Hrs)</span>
+                  <span class="font-mono font-bold text-amber-600 dark:text-amber-400">+{{ formatHours(employee.adj_aa_reg) }} hrs</span>
+                </div>
+                <div v-if="parseFloat(employee.adj_ot_reg) > 0" class="flex justify-between items-center py-1 border-b border-slate-50 dark:border-slate-800/40">
+                  <span class="text-slate-500 dark:text-slate-400">Overtime Adjustment</span>
+                  <span class="font-mono font-bold text-amber-600 dark:text-amber-400">+{{ formatHours(employee.adj_ot_reg) }} hrs</span>
+                </div>
+                <div v-if="parseFloat(employee.adj_np_reg) > 0" class="flex justify-between items-center py-1 border-b border-slate-50 dark:border-slate-800/40">
+                  <span class="text-slate-500 dark:text-slate-400">Night Diff Adjustment</span>
+                  <span class="font-mono font-bold text-amber-600 dark:text-amber-400">+{{ formatHours(employee.adj_np_reg) }} hrs</span>
+                </div>
+                <div v-if="parseFloat(employee.adj_npot_reg) > 0" class="flex justify-between items-center py-1 border-b border-slate-50 dark:border-slate-800/40">
+                  <span class="text-slate-500 dark:text-slate-400">Night OT Adjustment</span>
+                  <span class="font-mono font-bold text-amber-600 dark:text-amber-400">+{{ formatHours(employee.adj_npot_reg) }} hrs</span>
+                </div>
+              </div>
+              <p v-else class="text-xs text-slate-400 italic py-1">
+                No carryover adjustments from prior cutoffs recorded.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -313,6 +347,17 @@ const hasOvertimeDetails = computed(() => {
 const hasNightDiffDetails = computed(() => {
   if (!props.employee) return false;
   const fields = ['np_npreg', 'np_rd', 'np_sh', 'np_lh', 'npot_npot'];
+  return fields.some(f => parseFloat(props.employee[f]) > 0);
+});
+
+const hasAdjustmentDetails = computed(() => {
+  if (!props.employee) return false;
+  const fields = [
+    'adj_aa_reg', 'adj_aa_rd', 'adj_aa_sh', 'adj_aa_lh',
+    'adj_ot_reg', 'adj_ot_rd', 'adj_ot_sh', 'adj_ot_lh',
+    'adj_np_reg', 'adj_np_rd', 'adj_np_sh', 'adj_np_lh',
+    'adj_npot_reg', 'adj_npot_rd', 'adj_npot_sh', 'adj_npot_lh'
+  ];
   return fields.some(f => parseFloat(props.employee[f]) > 0);
 });
 </script>
