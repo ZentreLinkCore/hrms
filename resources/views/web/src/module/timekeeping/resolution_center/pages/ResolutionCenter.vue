@@ -1,7 +1,7 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- Full-screen loader layout -->
-    <LoadingState :isVisible="store.isLoading.value" message="Syncing Resolution Records..." />
+    <LoadingState :isVisible="store.isInitialLoading.value" message="Syncing Resolution Records..." />
 
     <!-- Breadcrumb & Banner Header component -->
     <ResolutionCenterHeader :store="store" />
@@ -73,57 +73,16 @@
       </div>
     </div>
 
-    <!-- Navigation Tab Toggles (Standardized for Timekeeping - Blue Accent) -->
-    <div
-      class="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-t-2xl px-2 flex gap-2 no-print">
-      <!-- 1. System-identified Exceptions Tab -->
-      <button type="button"
-        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
-        :class="store.activeTab.value === 'exceptions'
-          ? 'text-blue-600 dark:text-blue-450 border-blue-600 dark:border-blue-450 font-black'
-          : 'border-transparent text-slate-450 hover:text-slate-700 dark:hover:text-slate-200'"
-        @click="store.activeTab.value = 'exceptions'">
-        <div class="flex items-center gap-2">
-          <i class="mdi mdi-alert-octagram-outline text-sm"></i>
-          <span>System Exceptions</span>
-          <span v-if="store.stats.value.unresolvedExceptions > 0"
-            class="text-[9px] font-bold bg-rose-500 text-white px-1.5 py-0.5 rounded-full">
-            {{ store.stats.value.unresolvedExceptions }}
-          </span>
-        </div>
-      </button>
-
-      <!-- 2. Employee disputes Tab -->
-      <button type="button"
-        class="relative py-3 px-4 text-xs font-black uppercase tracking-wider transition-all duration-200 border-b-2 cursor-pointer"
-        :class="store.activeTab.value === 'disputes'
-          ? 'text-blue-600 dark:text-blue-450 border-blue-600 dark:border-blue-450 font-black'
-          : 'border-transparent text-slate-450 hover:text-slate-750 dark:hover:text-slate-200'"
-        @click="store.activeTab.value = 'disputes'">
-        <div class="flex items-center gap-2">
-          <i class="mdi mdi-message-bulleted text-sm"></i>
-          <span>Employee Disputes</span>
-          <span v-if="store.stats.value.pendingDisputes > 0"
-            class="text-[9px] font-bold bg-amber-500 text-white px-1.5 py-0.5 rounded-full">
-            {{ store.stats.value.pendingDisputes }}
-          </span>
-        </div>
-      </button>
-    </div>
-
-    <!-- Active Tab Component view -->
+    <!-- Active Tab Component view - v-show keeps DOM alive, no unmount on switch -->
     <div class="mt-0">
-      <Transition mode="out-in" enter-active-class="transition duration-150 ease-out"
-        enter-from-class="opacity-0 translate-y-1" enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition duration-100 ease-in" leave-from-class="opacity-100 translate-y-0"
-        leave-to-class="opacity-0 translate-y-1">
-        <KeepAlive>
-          <component :is="store.activeTab.value === 'exceptions' ? ExceptionsTab : DisputesTab" :store="store" />
-        </KeepAlive>
-      </Transition>
+      <ExceptionsTab v-show="store.activeTab.value === 'exceptions'" :store="store" />
+      <DisputesTab   v-show="store.activeTab.value === 'disputes'"   :store="store" />
     </div>
 
     <!-- Modal Dialogs -->
+    <ManualScanModal :show="store.isScanModalOpen.value" :form="store.scanForm" :isLoading="store.isScanning.value"
+      @update:show="(val) => store.isScanModalOpen.value = val" @submit-scan="store.runAuditScan" />
+
     <ResolutionModal :show="store.isResolutionOpen.value" :exception="store.selectedException.value"
       :form="store.resolutionForm" :isLoading="store.isLoading.value"
       @update:show="(val) => store.isResolutionOpen.value = val" @submit-resolution="store.submitResolution" />
@@ -140,6 +99,7 @@ import LoadingState from "@/src/components/LoadingState.vue";
 import ResolutionCenterHeader from "../components/ResolutionCenterHeader.vue";
 import ExceptionsTab from "../components/ExceptionsTab.vue";
 import DisputesTab from "../components/DisputesTab.vue";
+import ManualScanModal from "../components/ManualScanModal.vue";
 import ResolutionModal from "../components/ResolutionModal.vue";
 import DisputeDetailsModal from "../components/DisputeDetailsModal.vue";
 

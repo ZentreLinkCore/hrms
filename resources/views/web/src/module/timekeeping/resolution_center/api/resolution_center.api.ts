@@ -13,7 +13,8 @@ export function useResolutionCenterApi() {
           unit: filters.unit,
           severity: filters.severity,
           issue_type: filters.issue_type,
-          status: filters.status
+          status: filters.status,
+          pay_period_id: filters.pay_period_id
         }
       });
       return response.data;
@@ -25,9 +26,16 @@ export function useResolutionCenterApi() {
         params: {
           search: filters.search,
           unit: filters.unit,
-          status: filters.status
+          status: filters.status,
+          pay_period_id: filters.pay_period_id
         }
       });
+      return response.data;
+    },
+
+    // Get pay periods list
+    getPayPeriods: async () => {
+      const response = await http.get("api/timekeeping/applications/pay-periods");
       return response.data;
     },
 
@@ -53,8 +61,8 @@ export function useResolutionCenterApi() {
     },
 
     // 6. Run simulated Auto-Audit scan
-    runAutoAuditScan: async () => {
-      const response = await http.post("api/timekeeping/resolution-center/auto-audit-scan");
+    runAutoAuditScan: async (payload: Record<string, any> = {}) => {
+      const response = await http.post("api/timekeeping/resolution-center/auto-audit-scan", payload);
       return response.data;
     }
   };

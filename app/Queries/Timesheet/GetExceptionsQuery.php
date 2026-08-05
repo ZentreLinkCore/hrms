@@ -50,6 +50,14 @@ class GetExceptionsQuery extends Query
             $query->where('status', $params['status']);
         }
 
+        // Apply pay period / cutoff filter
+        if (!empty($params['pay_period_id']) && $params['pay_period_id'] !== 'all') {
+            $payPeriod = \App\Models\PayPeriod::find($params['pay_period_id']);
+            if ($payPeriod && $payPeriod->period_start && $payPeriod->period_end) {
+                $query->whereBetween('date', [$payPeriod->period_start, $payPeriod->period_end]);
+            }
+        }
+
         $exceptions = $query->orderBy('created_at', 'desc')->get();
 
         return $exceptions->map(function ($exc) {

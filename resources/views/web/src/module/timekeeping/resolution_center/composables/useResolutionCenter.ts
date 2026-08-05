@@ -12,6 +12,7 @@ export function useResolutionCenter() {
   // Core navigation state
   const activeTab = ref("exceptions"); // 'exceptions' or 'disputes'
   const isLoading = ref<boolean>(false);
+  const isInitialLoading = ref<boolean>(true);
 
   // Stats summary counts
   const stats = ref({
@@ -29,6 +30,8 @@ export function useResolutionCenter() {
   const selectedSeverity = ref("");
   const selectedType = ref("");
   const selectedStatus = ref("");
+  const selectedPayPeriod = ref("all");
+  const payPeriodOptions = ref<{ value: string; label: string }[]>([]);
 
   // Data lists
   const exceptionsList = ref<ResolutionCenterItem[]>([]);
@@ -42,6 +45,15 @@ export function useResolutionCenter() {
   const isScanning = ref<boolean>(false);
   const scanProgress = ref(0);
   const scanMessage = ref("");
+  const isScanModalOpen = ref<boolean>(false);
+  const scanForm = reactive<Record<string, any>>({
+    period: "today",
+    startDate: "",
+    endDate: "",
+    coverage: "entire_company",
+    department: "",
+    employeeSearch: ""
+  });
 
   // Exception Resolution Form Modal State
   const isResolutionOpen = ref<boolean>(false);
@@ -69,7 +81,7 @@ export function useResolutionCenter() {
 
   // Watchers to trigger re-fetch on filter changes
   watch(
-    [searchQuery, selectedUnit, selectedSeverity, selectedType, selectedStatus],
+    [searchQuery, selectedUnit, selectedSeverity, selectedType, selectedStatus, selectedPayPeriod],
     () => {
       currentPage.value = 1;
       if (activeTab.value === "exceptions") {
@@ -79,7 +91,7 @@ export function useResolutionCenter() {
   );
 
   watch(
-    [searchQuery, selectedUnit, selectedStatus],
+    [searchQuery, selectedUnit, selectedStatus, selectedPayPeriod],
     () => {
       currentPage.value = 1;
       if (activeTab.value === "disputes") {
@@ -105,6 +117,16 @@ export function useResolutionCenter() {
   });
 
   // Fetch functions
+  async function fetchPayPeriods() {
+    try {
+      const res = await api.getPayPeriods();
+      const periods = Array.isArray(res) ? res : (res?.data || []);
+      payPeriodOptions.value = periods;
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
   async function fetchExceptions() {
     isLoading.value = true;
     try {
@@ -113,7 +135,8 @@ export function useResolutionCenter() {
         unit: selectedUnit.value,
         severity: selectedSeverity.value,
         issue_type: selectedType.value,
-        status: selectedStatus.value
+        status: selectedStatus.value,
+        pay_period_id: selectedPayPeriod.value
       });
       if (res.success) {
         exceptionsList.value = res.data;
@@ -132,7 +155,8 @@ export function useResolutionCenter() {
       const res = await api.getDisputes({
         search: searchQuery.value,
         unit: selectedUnit.value,
-        status: selectedStatus.value
+        status: selectedStatus.value,
+        pay_period_id: selectedPayPeriod.value
       });
       if (res.success) {
         disputesList.value = res.data;
@@ -156,10 +180,15 @@ export function useResolutionCenter() {
     }
   }
 
-  // Auto-Audit Scan Simulation with interactive progress increments
+  function openScanModal() {
+    isScanModalOpen.value = true;
+  }
+
+  // Auto-Audit Scan Execution with custom scope & coverage payload
   async function runAuditScan() {
     if (isScanning.value) return;
     
+    isScanModalOpen.value = false;
     isScanning.value = true;
     scanProgress.value = 0;
     scanMessage.value = "Initializing database validation scanners...";
@@ -182,7 +211,14 @@ export function useResolutionCenter() {
     }, 200);
 
     try {
-      const res = await api.runAutoAuditScan();
+      const res = await api.runAutoAuditScan({
+        period: scanForm.period,
+        startDate: scanForm.startDate,
+        endDate: scanForm.endDate,
+        coverage: scanForm.coverage,
+        department: scanForm.department,
+        employeeSearch: scanForm.employeeSearch
+      });
       clearInterval(interval);
       scanProgress.value = 100;
       scanMessage.value = res.message;
@@ -201,7 +237,6 @@ export function useResolutionCenter() {
       clearInterval(interval);
       console.error(err);
       toast.error("Auto-audit scanning failed.");
-    } finally {
       setTimeout(() => {
         isScanning.value = false;
         scanProgress.value = 0;
@@ -324,6 +359,7 @@ export function useResolutionCenter() {
     selectedSeverity.value = "";
     selectedType.value = "";
     selectedStatus.value = "";
+    selectedPayPeriod.value = "all";
     currentPage.value = 1;
 
     if (activeTab.value === "exceptions") {
@@ -357,9 +393,11 @@ export function useResolutionCenter() {
     return { from, to, total };
   });
 
-  onMounted(() => {
-    fetchExceptions();
-    fetchStats();
+  onMounted(async () => {
+    isInitialLoading.value = true;
+    await fetchPayPeriods();
+    await Promise.all([fetchExceptions(), fetchDisputes(), fetchStats()]);
+    isInitialLoading.value = false;
   });
 
   onUnmounted(() => {
@@ -370,12 +408,15 @@ export function useResolutionCenter() {
   return {
     activeTab,
     isLoading,
+    isInitialLoading,
     stats,
     searchQuery,
     selectedUnit,
     selectedSeverity,
     selectedType,
     selectedStatus,
+    selectedPayPeriod,
+    payPeriodOptions,
     exceptionsList,
     disputesList,
     currentPage,
@@ -387,6 +428,9 @@ export function useResolutionCenter() {
     isScanning,
     scanProgress,
     scanMessage,
+    isScanModalOpen,
+    scanForm,
+    openScanModal,
     isResolutionOpen,
     selectedException,
     resolutionForm,

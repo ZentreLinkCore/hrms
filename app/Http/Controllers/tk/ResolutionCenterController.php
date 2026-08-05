@@ -117,10 +117,10 @@ class ResolutionCenterController extends Controller
     /**
      * Run simulated auto audit scan.
      */
-    public function runAutoAuditScan()
+    public function runAutoAuditScan(Request $request)
     {
         try {
-            $data = RunAutoAuditScanHandler::execute();
+            $data = RunAutoAuditScanHandler::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json([
