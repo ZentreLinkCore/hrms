@@ -17,13 +17,11 @@ class UpdateLeaveTypeConfigHandler extends Handler
 
         $lt = Leave::findOrFail($id);
 
-        // Map frontend values back to DB columns
-        if (isset($updated['isPaid'])) {
-            $lt->is_paid = $updated['isPaid'] ? 1 : 0;
-        }
-        if (isset($updated['isUnpaid'])) {
-            $lt->is_unpaid = $updated['isUnpaid'] ? 1 : 0;
-        }
+        // Map frontend values back to DB columns.
+        // Ownership rules (per spec leave_master_conversion_consolidation):
+        //   paid, active  → Leave Master only (SaveLeavePolicyHandler / ToggleLeavePolicyStatusHandler)
+        //   isconvertible, is_final_pay_convertible, deduct_balance → this handler only
+        // is_paid / is_unpaid are dead columns — nothing live reads them; do NOT write them.
         if (isset($updated['deductBalance'])) {
             $lt->deduct_balance = $updated['deductBalance'] ? 1 : 0;
         }
@@ -32,9 +30,6 @@ class UpdateLeaveTypeConfigHandler extends Handler
         }
         if (isset($updated['isFinalPayConvertible'])) {
             $lt->is_final_pay_convertible = $updated['isFinalPayConvertible'] ? 1 : 0;
-        }
-        if (isset($updated['status'])) {
-            $lt->active = $updated['status'] === 'Active' ? 'Y' : 'N';
         }
 
         $lt->save();
@@ -52,18 +47,13 @@ class UpdateLeaveTypeConfigHandler extends Handler
         return [
             'success' => true,
             'leaveType' => [
-                'id' => $lt->id,
-                'code' => strtolower($lt->alias),
-                'name' => $lt->type,
-                'isPaid' => (bool)$lt->is_paid,
-                'isUnpaid' => (bool)$lt->is_unpaid,
-                'deductBalance' => (bool)$lt->deduct_balance,
-                'isConvertible' => $lt->isconvertible === 'Y',
+                'id'                    => $lt->id,
+                'alias'                 => $lt->alias,
+                'name'                  => $lt->type,
+                'deductBalance'         => (bool)$lt->deduct_balance,
+                'isConvertible'         => $lt->isconvertible === 'Y',
                 'isFinalPayConvertible' => (bool)$lt->is_final_pay_convertible,
-                'status' => $lt->active === 'Y' ? 'Active' : 'Inactive',
-                'description' => $lt->accumulation ?? "Accumulated leave credits.",
-                'icon' => $lt->imgicon ? 'mdi-' . str_replace('.png', '', $lt->imgicon) : 'mdi-palm-tree',
-                'color' => $lt->color ?? 'teal'
+                'status'                => $lt->active === 'Y' ? 'Active' : 'Inactive',
             ]
         ];
     }

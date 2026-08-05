@@ -13,18 +13,15 @@ class GetLeaveTypesQuery extends Query
 
         return $leaves->map(function ($lt) {
             return [
-                'id' => $lt->id,
-                'code' => strtolower($lt->alias),
-                'name' => $lt->type,
-                'isPaid' => (bool)$lt->is_paid,
-                'isUnpaid' => (bool)$lt->is_unpaid,
-                'deductBalance' => (bool)$lt->deduct_balance,
-                'isConvertible' => $lt->isconvertible === 'Y',
-                'isFinalPayConvertible' => (bool)$lt->is_final_pay_convertible,
-                'status' => $lt->active === 'Y' ? 'Active' : 'Inactive',
-                'description' => $lt->accumulation ?? "Accumulated leave credits.",
-                'icon' => $lt->imgicon ? 'mdi-' . str_replace('.png', '', $lt->imgicon) : 'mdi-palm-tree',
-                'color' => $lt->color ?? 'teal'
+                'id'                       => $lt->id,
+                'name'                     => $lt->type,
+                'alias'                    => $lt->alias,
+                'isPaid'                   => (bool)($lt->paid ?? 1),
+                'isConvertible'            => $lt->isconvertible === 'Y',
+                'isFinalPayConvertible'    => (bool)$lt->is_final_pay_convertible,
+                'deductBalance'            => (bool)$lt->deduct_balance,
+                'conversionRateMultiplier' => 1.0,
+                'status'                   => $lt->active === 'Y' ? 'Active' : 'Inactive',
             ];
         });
     }
