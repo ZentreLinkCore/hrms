@@ -1,5 +1,5 @@
 import type { NightDifferentialItem, NightDifferentialFilters } from '../types/types.night_differential';
-import { ref, reactive, computed, onMounted, watch } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useNightDifferentialApi } from '../api/night_differential.api';
 import { useToast } from 'vue-toastification';
 import { debounce } from '@/src/utils/debounce';
@@ -9,14 +9,13 @@ export function useNightDifferential() {
   const toast = useToast();
 
   const isLoading = ref<boolean>(false);
-  const isRecalculating = ref<boolean>(false);
   const isSavingPolicy = ref<boolean>(false);
   const activeTab = ref('logs');
 
   const searchQuery = ref('');
   const selectedDepartment = ref('All');
   const selectedStatus = ref('All');
-  const departments = ref(['All']);
+  const departments = ref<string[]>(['All']);
 
   const logs = ref<NightDifferentialItem[]>([]);
   const stats = ref({
@@ -26,35 +25,52 @@ export function useNightDifferential() {
     avgNightHours: 0
   });
 
-  const policy = reactive<Record<string, any>>({ nightStart: '22:00',
+  const policy = reactive<Record<string, any>>({
+    nightStart: '22:00',
     nightEnd: '06:00',
     standardRate: 10,
     restDaySpecialRate: 13,
     regularHolidayRate: 20
   });
 
-  const isOverrideModalOpen = ref<boolean>(false);
-  const selectedLog = ref<NightDifferentialItem | null>(null);
-  const overrideForm = reactive<Record<string, any>>({ overrideHours: '',
-    remarks: ''
-  });
+  // Pagination state
+  const currentPage = ref(1);
+  const perPage = ref(10);
+  const perPageOptions = ref([10, 15, 25, 50, 100]);
+  const totalItems = ref(0);
+  const lastPage = ref(1);
+
+  const paginationData = computed(() => ({
+    current_page: currentPage.value,
+    last_page: lastPage.value,
+    from: totalItems.value ? (currentPage.value - 1) * perPage.value + 1 : 0,
+    to: Math.min(currentPage.value * perPage.value, totalItems.value),
+    total: totalItems.value
+  }));
 
   const statusOptions = [
     { value: 'All', label: 'All Statuses' },
     { value: 'audited', label: 'Audited' },
     { value: 'pending', label: 'Pending' },
-    { value: 'overridden', label: 'Overridden' },
-    { value: 'recalculating', label: 'Recalculating' }
+    { value: 'overridden', label: 'Manually Adjusted' }
   ];
 
-  const debouncedFetchLogs = debounce(() => fetchLogs(), 300);
+  const debouncedFetchLogs = debounce(() => {
+    currentPage.value = 1;
+    fetchLogs();
+  }, 300);
 
   watch([selectedDepartment, selectedStatus], () => {
+    currentPage.value = 1;
     fetchLogs();
   });
 
   watch(searchQuery, () => {
     debouncedFetchLogs();
+  });
+
+  watch([currentPage, perPage], () => {
+    fetchLogs();
   });
 
   async function fetchLogs() {
@@ -63,9 +79,16 @@ export function useNightDifferential() {
       const res = await api.getLogs({
         search: searchQuery.value,
         department: selectedDepartment.value,
-        status: selectedStatus.value
+        status: selectedStatus.value,
+        page: currentPage.value,
+        per_page: perPage.value
       });
-      if (res.success) logs.value = res.data;
+      if (res.success) {
+        logs.value = res.data || [];
+        totalItems.value = res.total || 0;
+        lastPage.value = res.last_page || 1;
+        currentPage.value = res.current_page || 1;
+      }
     } catch (e) {
       console.error(e);
       toast.error('Failed to load night differential logs.');
@@ -114,53 +137,19 @@ export function useNightDifferential() {
     searchQuery.value = '';
     selectedDepartment.value = 'All';
     selectedStatus.value = 'All';
+    currentPage.value = 1;
     fetchLogs();
   }
 
-  function openOverrideModal(log: NightDifferentialItem) {
-    selectedLog.value = log;
-    overrideForm.overrideHours = String(log.overrideHours ?? log.calculatedHours ?? '');
-    overrideForm.remarks = log.remarks || '';
-    isOverrideModalOpen.value = true;
+  function goToPage(page: number) {
+    if (page >= 1 && page <= lastPage.value) {
+      currentPage.value = page;
+    }
   }
 
-  function closeOverrideModal() {
-    isOverrideModalOpen.value = false;
-    selectedLog.value = null;
-    overrideForm.overrideHours = '';
-    overrideForm.remarks = '';
-  }
-
-  async function submitOverride() {
-    if (!selectedLog.value) return;
-    const hours = parseFloat(overrideForm.overrideHours);
-    if (Number.isNaN(hours) || hours < 0) {
-      toast.warning('Enter a valid night hours amount.');
-      return;
-    }
-    if (!overrideForm.remarks.trim()) {
-      toast.warning('Remarks are required for overrides.');
-      return;
-    }
-    isLoading.value = true;
-    try {
-      const res = await api.overrideLog(selectedLog.value.id, {
-        overrideHours: hours,
-        remarks: overrideForm.remarks.trim()
-      });
-      if (res.success) {
-        toast.success(`Override saved for ${selectedLog.value.employeeName}.`);
-        closeOverrideModal();
-        await Promise.all([fetchLogs(), fetchStats()]);
-      } else {
-        toast.error('Failed to save override.');
-      }
-    } catch (e) {
-      console.error(e);
-      toast.error('Failed to save override.');
-    } finally {
-      isLoading.value = false;
-    }
+  function onPerPageChange(newPerPage: number) {
+    perPage.value = Number(newPerPage);
+    currentPage.value = 1;
   }
 
   async function savePolicy() {
@@ -181,31 +170,16 @@ export function useNightDifferential() {
     }
   }
 
-  async function recalculatePeriod() {
-    isRecalculating.value = true;
-    try {
-      const res = await api.recalculatePeriod();
-      if (res.success) {
-        toast.success(res.message || 'NSD period recalculated.');
-        await Promise.all([fetchLogs(), fetchStats()]);
-      } else {
-        toast.error('Recalculation failed.');
-      }
-    } catch (e) {
-      console.error(e);
-      toast.error('Recalculation failed.');
-    } finally {
-      isRecalculating.value = false;
-    }
-  }
-
   onMounted(() => {
     loadAll();
   });
 
+  onUnmounted(() => {
+    debouncedFetchLogs.cancel();
+  });
+
   return {
     isLoading,
-    isRecalculating,
     isSavingPolicy,
     activeTab,
     searchQuery,
@@ -216,15 +190,16 @@ export function useNightDifferential() {
     logs,
     stats,
     policy,
-    isOverrideModalOpen,
-    selectedLog,
-    overrideForm,
+    currentPage,
+    perPage,
+    perPageOptions,
+    totalItems,
+    lastPage,
+    paginationData,
     resetFilters,
-    openOverrideModal,
-    closeOverrideModal,
-    submitOverride,
     savePolicy,
-    recalculatePeriod,
-    fetchLogs
+    fetchLogs,
+    goToPage,
+    onPerPageChange
   };
 }

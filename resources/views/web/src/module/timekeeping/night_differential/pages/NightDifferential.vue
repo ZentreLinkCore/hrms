@@ -15,9 +15,9 @@
         </div>
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ store.stats.value.totalNsdHours }} <span class="text-[10px] text-slate-400 font-normal">hrs</span>
+            {{ store.stats.value.totalNsdHours }} <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">hrs</span>
           </p>
-          <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate mt-0.5">Total NSD Hours</p>
+          <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate mt-0.5">Total NSD Hours</p>
         </div>
       </div>
 
@@ -31,7 +31,7 @@
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
             {{ store.stats.value.monitoredEmployees }}
           </p>
-          <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate mt-0.5">Monitored Employees
+          <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate mt-0.5">Monitored Employees
           </p>
         </div>
       </div>
@@ -46,7 +46,7 @@
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
             {{ store.stats.value.overriddenCases }}
           </p>
-          <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate mt-0.5">Overridden Cases</p>
+          <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate mt-0.5">Manually Adjusted Records</p>
         </div>
       </div>
 
@@ -58,10 +58,9 @@
         </div>
         <div class="min-w-0">
           <p class="text-lg font-black text-slate-900 dark:text-white leading-tight">
-            {{ store.stats.value.avgNightHours }} <span class="text-[10px] text-slate-400 font-normal">avg</span>
+            {{ store.stats.value.avgNightHours }} <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">avg</span>
           </p>
-          <p class="text-[9px] font-black text-slate-450 uppercase tracking-widest truncate mt-0.5">Avg Night Hrs /
-            Shift</p>
+          <p class="text-[9px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest truncate mt-0.5">Avg Night Hrs / Shift</p>
         </div>
       </div>
     </div>
@@ -70,35 +69,30 @@
     <div class="border-b border-slate-200 dark:border-slate-700">
       <nav class="flex gap-6 -mb-px">
         <button type="button" :class="[
-          'pb-3 text-sm font-bold uppercase tracking-wider transition-colors relative',
+          'pb-3 text-sm font-bold uppercase tracking-wider transition-colors relative cursor-pointer',
           store.activeTab.value === 'logs'
             ? 'text-blue-600 dark:text-blue-400'
-            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
         ]" @click="store.activeTab.value = 'logs'">
           NSD Logs
           <span v-if="store.activeTab.value === 'logs'"
-            class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full"></span>
+            class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></span>
         </button>
         <button type="button" :class="[
-          'pb-3 text-sm font-bold uppercase tracking-wider transition-colors relative',
+          'pb-3 text-sm font-bold uppercase tracking-wider transition-colors relative cursor-pointer',
           store.activeTab.value === 'settings'
             ? 'text-blue-600 dark:text-blue-400'
-            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
         ]" @click="store.activeTab.value = 'settings'">
           Policy Settings
           <span v-if="store.activeTab.value === 'settings'"
-            class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-full"></span>
+            class="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-full"></span>
         </button>
       </nav>
     </div>
 
     <NightDifferentialLogs v-if="store.activeTab.value === 'logs'" :store="store" />
     <NightDifferentialSettings v-else :store="store" />
-
-    <NsdOverrideModal :show="store.isOverrideModalOpen.value" :log="store.selectedLog.value" :form="store.overrideForm"
-      :is-loading="store.isLoading.value" @update:show="(v) => { if (!v) store.closeOverrideModal(); }"
-      @update:override-hours="store.overrideForm.overrideHours = $event"
-      @update:remarks="store.overrideForm.remarks = $event" @submit="store.submitOverride" />
   </div>
 </template>
 
@@ -107,7 +101,6 @@ import LoadingState from '@/src/components/LoadingState.vue';
 import NightDifferentialHeader from '../components/NightDifferentialHeader.vue';
 import NightDifferentialLogs from '../components/NightDifferentialLogs.vue';
 import NightDifferentialSettings from '../components/NightDifferentialSettings.vue';
-import NsdOverrideModal from '../components/NsdOverrideModal.vue';
 import { useNightDifferential } from '../composables/useNightDifferential';
 
 const store = useNightDifferential();

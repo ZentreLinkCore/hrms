@@ -65,7 +65,7 @@ class AuthController extends Controller
     
     public function login(Request $request) {        
         $validator = Validator::make($request->all(), [
-            'email' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string'],
         ]);
         
@@ -102,8 +102,8 @@ class AuthController extends Controller
     }
     
     public function logout(Request $request) {
-        $request->user()->tokens()->delete();
-        
+        $request->user()->currentAccessToken()->delete();
+
         return response()->json([
             'status' => 200,
             'message' => 'Logged out successfully',

@@ -126,7 +126,6 @@ Route::get('/nsd/stats', [NsdController::class, 'stats']);
 Route::get('/nsd/policy', [NsdController::class, 'getPolicy']);
 Route::post('/nsd/policy', [NsdController::class, 'updatePolicy']);
 Route::post('/nsd/override', [NsdController::class, 'overrideLog']);
-Route::post('/nsd/recalculate', [NsdController::class, 'recalculatePeriod']);
 Route::get('/nsd/departments', [NsdController::class, 'getDepartments']);
 
 // Transaction Logs Routes

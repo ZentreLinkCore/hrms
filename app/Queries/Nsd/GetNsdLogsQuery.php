@@ -34,7 +34,7 @@ class GetNsdLogsQuery extends Query
             });
 
         if (!empty($params['search'])) {
-            $search = strtolower($params['search']);
+            $search = strtolower(trim($params['search']));
             $query->where(function ($q) use ($search) {
                 $q->whereRaw('LOWER(vw_accounts_details.fullname) LIKE ?', ["%{$search}%"])
                   ->orWhereRaw('LOWER(vw_accounts_details.empid) LIKE ?', ["%{$search}%"])
@@ -58,9 +58,12 @@ class GetNsdLogsQuery extends Query
             }
         }
 
-        $logs = $query->orderBy('timesheet.id', 'desc')->get();
+        $perPage = isset($params['per_page']) ? (int)$params['per_page'] : 10;
+        $page = isset($params['page']) ? (int)$params['page'] : 1;
 
-        return $logs->map(function ($log) {
+        $paginated = $query->orderBy('timesheet.id', 'desc')->paginate($perPage, ['*'], 'page', $page);
+
+        $items = collect($paginated->items())->map(function ($log) {
             $status = $log->status ?? 'pending';
 
             $punchInStr = '';
@@ -80,7 +83,7 @@ class GetNsdLogsQuery extends Query
             return [
                 'id' => 'NSD-' . str_pad($log->timesheet_id, 3, '0', STR_PAD_LEFT),
                 'db_id' => $log->timesheet_id,
-                'employeeId' => $log->employee_code ?? 'EMP-' . $log->idacct,
+                'employeeId' => $log->employee_code ?? 'EMP-' . $log->timesheet_id,
                 'employeeName' => $log->employee_name ?? 'Unknown',
                 'department' => $log->department_name ?? 'Operations',
                 'schedule' => $log->shift_schedule_desc ?? '22:00 – 06:00',
@@ -91,6 +94,14 @@ class GetNsdLogsQuery extends Query
                 'status' => $status,
                 'remarks' => $log->remarks,
             ];
-        });
+        })->toArray();
+
+        return [
+            'data' => $items,
+            'total' => $paginated->total(),
+            'current_page' => $paginated->currentPage(),
+            'last_page' => $paginated->lastPage(),
+            'per_page' => $paginated->perPage(),
+        ];
     }
 }

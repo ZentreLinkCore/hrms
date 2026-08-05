@@ -10,28 +10,28 @@
     <form class="p-6 md:p-8 space-y-6" @submit.prevent="store.savePolicy">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Night Hour Start</label>
+          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Night Hour Start</label>
           <input
             v-model="store.policy.nightStart"
             type="time"
             class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-800 dark:text-slate-200"
           />
-          <p class="text-[10px] text-slate-400 mt-1.5">Default: 22:00 (10:00 PM)</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5">Default: 22:00 (10:00 PM)</p>
         </div>
         <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Night Hour End</label>
+          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Night Hour End</label>
           <input
             v-model="store.policy.nightEnd"
             type="time"
             class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-800 dark:text-slate-200"
           />
-          <p class="text-[10px] text-slate-400 mt-1.5">Default: 06:00 (6:00 AM)</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5">Default: 06:00 (6:00 AM)</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Standard NSD Premium (%)</label>
+          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Standard NSD Premium (%)</label>
           <div class="relative">
             <input
               v-model.number="store.policy.standardRate"
@@ -41,12 +41,12 @@
               step="0.5"
               class="w-full px-4 py-2.5 pr-10 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-800 dark:text-slate-200"
             />
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">%</span>
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm">%</span>
           </div>
-          <p class="text-[10px] text-slate-400 mt-1.5">e.g. 10% night differential</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5">e.g. 10% night differential</p>
         </div>
         <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Rest / Special Holiday NSD (%)</label>
+          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Rest / Special Holiday NSD (%)</label>
           <div class="relative">
             <input
               v-model.number="store.policy.restDaySpecialRate"
@@ -56,11 +56,11 @@
               step="0.5"
               class="w-full px-4 py-2.5 pr-10 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-800 dark:text-slate-200"
             />
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">%</span>
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm">%</span>
           </div>
         </div>
         <div>
-          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Regular Holiday NSD (%)</label>
+          <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Regular Holiday NSD (%)</label>
           <div class="relative">
             <input
               v-model.number="store.policy.regularHolidayRate"
@@ -70,7 +70,7 @@
               step="0.5"
               class="w-full px-4 py-2.5 pr-10 text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-250 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-800 dark:text-slate-200"
             />
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">%</span>
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm">%</span>
           </div>
         </div>
       </div>

@@ -22,8 +22,8 @@ use App\Http\Controllers\AI\McpInternalController;
 |
 */
 
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:login');
 
 // Biometric Auth Routes (public - no auth required)
 Route::prefix('biometric')->group(function () {
