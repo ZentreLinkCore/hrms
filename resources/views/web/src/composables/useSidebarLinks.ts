@@ -377,6 +377,19 @@ export function useSidebarLinks() {
           ]
         },
         {
+          name: "User & Access Management",
+          items: [
+            { name: "User Management", icon: "fas fa-users-cog", route: "/admin/users" },
+            { name: "Role Management", icon: "fas fa-user-shield", route: "/admin/roles" },
+          ]
+        },
+        {
+          name: "Audit",
+          items: [
+            { name: "Transaction Logs", icon: "fas fa-exchange-alt", route: "/admin/transaction-logs" },
+          ]
+        },
+        {
           name: "Development",
           items: [
             { name: "Database Migrations", icon: "fas fa-database", route: "/admin/migrations" },

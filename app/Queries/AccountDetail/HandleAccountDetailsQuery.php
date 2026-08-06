@@ -53,6 +53,12 @@ class HandleAccountDetailsQuery extends Query
                 $employee->where('units.name', 'like', '%'.$req['unit'].'%');
             }
         }
+        if (!empty($req['access_type'])) {
+            $employee->where('vw_accounts_details.access_type_id', $req['access_type']);
+        }
+        if (!empty($req['status'])) {
+            $employee->where('vw_accounts_details.status', $req['status']);
+        }
         if(!empty($req['sort'])){
             $employee->orderBy('lname', $req['sort']);
         }

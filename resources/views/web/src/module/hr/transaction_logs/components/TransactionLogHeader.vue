@@ -1,15 +1,11 @@
 <template>
     <header class="mb-6 space-y-6">
         <HeaderBanner
-            portal="hr"
-            title="Transaction Logs"
-            description="A secure record-keeping mechanism capturing all organizational, employee, and database updates to ensure transparency, data integrity, and compliance."
-            iconClass="mdi-database-eye-outline"
-            :breadcrumbs="[
-                { label: 'HR Access' },
-                { label: 'Audit Trail' },
-                { label: 'Transaction Logs' }
-            ]"
+            :portal="portal"
+            :title="title"
+            :description="description"
+            :iconClass="iconClass"
+            :breadcrumbs="breadcrumbs"
         />
 
         <!-- Dynamic Statistics Cards -->
@@ -62,6 +58,21 @@ import HeaderBanner from "@/src/components/HeaderBanner.vue";
 
 defineProps({
     stats: { type: Object, required: true },
+    portal: { type: String, default: "hr" },
+    title: { type: String, default: "Transaction Logs" },
+    description: {
+        type: String,
+        default: "A secure record-keeping mechanism capturing all organizational, employee, and database updates to ensure transparency, data integrity, and compliance.",
+    },
+    iconClass: { type: String, default: "mdi-database-eye-outline" },
+    breadcrumbs: {
+        type: Array,
+        default: () => [
+            { label: "HR Access" },
+            { label: "Audit Trail" },
+            { label: "Transaction Logs" },
+        ],
+    },
 });
 
 defineEmits(["back"]);

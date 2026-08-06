@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\admin\MigrationController;
 use App\Http\Controllers\admin\PayrollPolicyController;
+use App\Http\Controllers\admin\UserManagementController;
+use App\Http\Controllers\admin\AccessTypeController;
 
 /*
 | Admin portal routes — loaded from routes/api.php inside the auth:sanctum
@@ -19,3 +21,19 @@ Route::prefix('database')->group(function () {
 // Payroll Policy Settings
 Route::get('/payroll-settings',  [PayrollPolicyController::class, 'index']);
 Route::post('/payroll-settings', [PayrollPolicyController::class, 'update']);
+
+// User Management
+Route::prefix('users')->group(function () {
+    Route::get('/', [UserManagementController::class, 'index']);
+    Route::post('/', [UserManagementController::class, 'store']);
+    Route::put('/{id}', [UserManagementController::class, 'update']);
+    Route::post('/{id}/reset-password', [UserManagementController::class, 'resetPassword']);
+});
+
+// Role / Access-Type Management
+Route::prefix('access-types')->group(function () {
+    Route::get('/', [AccessTypeController::class, 'index']);
+    Route::post('/', [AccessTypeController::class, 'store']);
+    Route::put('/{id}', [AccessTypeController::class, 'update']);
+    Route::delete('/{id}', [AccessTypeController::class, 'destroy']);
+});

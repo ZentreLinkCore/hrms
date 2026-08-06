@@ -45,12 +45,13 @@ class HandleAccountDetails extends Handler
     {
     
         $handlers = [
-            'both'                  => 'handleBothUpdate',
-            'status_update'         => 'handleStatusUpdate',
-            'account_type_update'   => 'handleAccountTypeUpdate',
-            'configuration'         => 'handleConfigurationUpdate',
-            'previous_employer'     => 'handlePreviousEmployerUpdate',
-            'salary_update'         => 'handleSalaryHistoryUpdate',
+            'both'                    => 'handleBothUpdate',
+            'status_update'           => 'handleStatusUpdate',
+            'account_type_update'     => 'handleAccountTypeUpdate',
+            'account_identity_update' => 'handleAccountIdentityUpdate',
+            'configuration'           => 'handleConfigurationUpdate',
+            'previous_employer'       => 'handlePreviousEmployerUpdate',
+            'salary_update'           => 'handleSalaryHistoryUpdate',
         ];
 
         $type    = $req['type'] ?? null;
@@ -158,6 +159,19 @@ class HandleAccountDetails extends Handler
         ]);
 
         return ['status' => 200, 'message' => 'Employee account type updated successfully.'];
+    }
+
+    private static function handleAccountIdentityUpdate(array $req): array
+    {
+        Account::where('id', $req['id'])->update([
+            'empid' => $req['empid'] ?? null,
+            'fname' => $req['fname'] ?? null,
+            'lname' => $req['lname'] ?? null,
+            'mname' => $req['mname'] ?? null,
+            'email' => $req['email'] ?? null,
+        ]);
+
+        return ['status' => 200, 'message' => 'Account identity updated successfully.'];
     }
 
     private static function handleConfigurationUpdate(array $req): array

@@ -25,6 +25,7 @@ class TransLog extends Model
     public const MODULE_LEAVE_RECORDS = 'Leave Records';
     public const MODULE_TIMESHEET_CLOSING = 'Timesheet Closing';
     public const MODULE_BIOMETRIC_SYNC = 'Biometric Sync';
+    public const MODULE_ADMIN_ACCESS = 'Admin Access';
 
     public const MODULES = [
         self::MODULE_HR_ACCESS,
@@ -36,6 +37,7 @@ class TransLog extends Model
         self::MODULE_LEAVE_RECORDS,
         self::MODULE_TIMESHEET_CLOSING,
         self::MODULE_BIOMETRIC_SYNC,
+        self::MODULE_ADMIN_ACCESS,
     ];
 
     protected $casts = [
