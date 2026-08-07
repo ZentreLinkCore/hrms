@@ -156,12 +156,12 @@
                             <!-- Shift schedule (hidden if holiday shown) -->
                             <div v-if="day.events.schedule && !day.events.holiday && isFilterActive('schedule')"
                                 class="px-2 py-0.5 rounded-lg text-[9px] font-bold border flex items-center gap-1.5 cursor-pointer transition-all hover:scale-[1.02] truncate"
-                                :class="day.events.schedule.title === 'Restday'
-                                    ? 'bg-teal-50/80 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 border-teal-100/50 dark:border-teal-900/50'
-                                    : 'bg-orange-50/80 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border-orange-100/50 dark:border-orange-900/50'"
+                                :class="isRestDayTitle(day.events.schedule.title)
+                                    ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/50'
+                                    : 'bg-amber-50/80 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-200/50 dark:border-amber-900/50'"
                                 :title="day.events.schedule.title">
                                 <i class="mdi text-[11px] shrink-0"
-                                    :class="day.events.schedule.title === 'Restday' ? 'mdi-sofa-single-outline text-teal-500' : 'mdi-briefcase-outline text-orange-500'"></i>
+                                    :class="isRestDayTitle(day.events.schedule.title) ? 'mdi-sofa-single-outline text-emerald-500 dark:text-emerald-400' : 'mdi-briefcase-outline text-amber-600 dark:text-amber-400'"></i>
                                 <span class="truncate">{{ day.events.schedule.title }}</span>
                             </div>
 
@@ -239,11 +239,11 @@
                             </div>
                             <div v-if="day.events.schedule && !day.events.holiday && isFilterActive('schedule')"
                                 class="p-2 rounded-xl text-[10px] font-bold border flex items-center gap-1.5 leading-snug"
-                                :class="day.events.schedule.title === 'Restday'
-                                    ? 'bg-teal-50/80 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300 border-teal-100/50 dark:border-teal-900/50'
-                                    : 'bg-orange-50/80 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 border-orange-100/50 dark:border-orange-900/50'">
+                                :class="isRestDayTitle(day.events.schedule.title)
+                                    ? 'bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-800/50'
+                                    : 'bg-amber-50/80 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 border-amber-200/50 dark:border-amber-900/50'">
                                 <i class="mdi text-xs shrink-0"
-                                    :class="day.events.schedule.title === 'Restday' ? 'mdi-sofa-single-outline text-teal-500' : 'mdi-briefcase-outline text-orange-500'"></i>
+                                    :class="isRestDayTitle(day.events.schedule.title) ? 'mdi-sofa-single-outline text-emerald-500 dark:text-emerald-400' : 'mdi-briefcase-outline text-amber-600 dark:text-amber-400'"></i>
                                 <span class="truncate">{{ day.events.schedule.title }}</span>
                             </div>
 
@@ -330,16 +330,16 @@
                             <!-- Shift schedule -->
                             <div v-if="group.schedule && !group.holiday && isFilterActive('schedule')"
                                 class="flex items-center gap-3 p-3 border rounded-xl border-l-4"
-                                :class="group.schedule.title === 'Restday'
-                                    ? 'bg-teal-50 dark:bg-teal-900/20 border-teal-100 dark:border-teal-800/50 border-l-teal-500'
-                                    : 'bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800/50 border-l-orange-500'">
-                                <i class="mdi text-base shrink-0" :class="group.schedule.title === 'Restday'
-                                    ? 'mdi-weather-sunny text-teal-500'
-                                    : 'mdi-clock-time-eight text-orange-500'"></i>
+                                :class="isRestDayTitle(group.schedule.title)
+                                    ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/50 border-l-emerald-500'
+                                    : 'bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800/50 border-l-amber-500'">
+                                <i class="mdi text-base shrink-0" :class="isRestDayTitle(group.schedule.title)
+                                    ? 'mdi-sofa-single-outline text-emerald-500 dark:text-emerald-400'
+                                    : 'mdi-briefcase-outline text-amber-600 dark:text-amber-400'"></i>
                                 <div class="min-w-0">
-                                    <p class="text-xs font-bold truncate" :class="group.schedule.title === 'Restday'
-                                        ? 'text-teal-800 dark:text-teal-300'
-                                        : 'text-orange-800 dark:text-orange-300'">
+                                    <p class="text-xs font-bold truncate" :class="isRestDayTitle(group.schedule.title)
+                                        ? 'text-emerald-800 dark:text-emerald-300'
+                                        : 'text-amber-800 dark:text-amber-300'">
                                         {{ group.schedule.title }}
                                     </p>
                                     <p class="text-[10px] mt-0.5 opacity-70">Shift Schedule</p>
@@ -420,16 +420,16 @@
 
                 <div v-if="selectedDay.events.schedule"
                     class="flex items-center gap-2.5 p-3 border rounded-xl border-l-4"
-                    :class="selectedDay.events.schedule.title === 'Restday'
-                        ? 'bg-teal-50 dark:bg-teal-900/20 border-teal-100 dark:border-teal-800/50 border-l-teal-500'
-                        : 'bg-orange-50 dark:bg-orange-900/20 border-orange-100 dark:border-orange-800/50 border-l-orange-500'">
-                    <i class="mdi text-sm shrink-0" :class="selectedDay.events.schedule.title === 'Restday'
-                        ? 'mdi-weather-sunny text-teal-500'
-                        : 'mdi-clock-time-eight text-orange-500'"></i>
+                    :class="isRestDayTitle(selectedDay.events.schedule.title)
+                        ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-800/50 border-l-emerald-500'
+                        : 'bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800/50 border-l-amber-500'">
+                    <i class="mdi text-sm shrink-0" :class="isRestDayTitle(selectedDay.events.schedule.title)
+                        ? 'mdi-sofa-single-outline text-emerald-500 dark:text-emerald-400'
+                        : 'mdi-briefcase-outline text-amber-600 dark:text-amber-400'"></i>
                     <div>
-                        <p class="text-xs font-bold" :class="selectedDay.events.schedule.title === 'Restday'
-                            ? 'text-teal-800 dark:text-teal-300'
-                            : 'text-orange-800 dark:text-orange-300'">
+                        <p class="text-xs font-bold" :class="isRestDayTitle(selectedDay.events.schedule.title)
+                            ? 'text-emerald-800 dark:text-emerald-300'
+                            : 'text-amber-800 dark:text-amber-300'">
                             {{ selectedDay.events.schedule.title }}
                         </p>
                         <p class="text-[10px] mt-0.5 opacity-70">Shift Schedule</p>
@@ -534,6 +534,10 @@ const isFilterActive = (id) => activeFilters.value.includes(id)
 // ── Static helpers ────────────────────────────────────
 const weekHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const formatSelectedDay = (date) => format(date, 'MMMM d, yyyy')
+const isRestDayTitle = (title) => {
+    if (!title) return false
+    return title.toLowerCase().includes('rest')
+}
 
 // ── All events aggregated ─────────────────────────────
 const allEvents = computed(() => {

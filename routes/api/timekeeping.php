@@ -111,6 +111,7 @@ Route::post('/shifts/save', [ShiftsController::class, 'store']);
 Route::post('/shifts/update', [ShiftsController::class, 'update']);
 Route::post('/shifts/toggle-status', [ShiftsController::class, 'toggleStatus']);
 Route::post('/shifts/duplicate', [ShiftsController::class, 'duplicate']);
+Route::post('/shifts/delete', [ShiftsController::class, 'destroy']);
 
 // Leave Policy Master Routes
 Route::get('/leaves/policies', [LeavePoliciesController::class, 'index']);

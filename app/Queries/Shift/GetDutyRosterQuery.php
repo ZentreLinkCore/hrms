@@ -87,8 +87,6 @@ class GetDutyRosterQuery extends Query
         $shifts = Shift::all()->keyBy('id');
 
         $accountJobs = AccountJob::whereIn('idacct', $employeeIds)
-            ->leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
-            ->select('accountjob.idacct', 'shift.*')
             ->get()
             ->keyBy('idacct');
 

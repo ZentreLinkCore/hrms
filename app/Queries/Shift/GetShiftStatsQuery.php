@@ -5,6 +5,7 @@ namespace App\Queries\Shift;
 use App\Queries\Query;
 use App\Models\Shift;
 use App\Models\AccountJob;
+use App\Models\AccountDetailVW;
 
 class GetShiftStatsQuery extends Query
 {
@@ -20,10 +21,14 @@ class GetShiftStatsQuery extends Query
             $q->where('color', 'slate')->orWhereRaw('LOWER(type) LIKE ?', ['%rest%']);
         })->count();
 
-        $assignedEmployees = AccountJob::whereNotNull('wshift')
-            ->whereHas('account', function ($q) {
-                $q->where('status', 1);
-            })->count();
+        $assignedEmployeeIds = AccountJob::whereNotNull('wshift')
+            ->where('wshift', '!=', 0)
+            ->pluck('idacct')
+            ->toArray();
+
+        $assignedEmployees = AccountDetailVW::whereIn('id', $assignedEmployeeIds)
+            ->where('status', 1)
+            ->count();
 
         return [
             'success' => true,

@@ -29,7 +29,7 @@
   </HeaderBanner>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import HeaderBanner from '@/src/components/HeaderBanner.vue';
 defineProps({
   store: { type: Object, required: true }

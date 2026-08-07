@@ -47,6 +47,28 @@
                 <p class="whitespace-nowrap" style="color: #64748B; font-size: 0.7rem;">HR Management</p>
             </div>
         </div>
+
+        <!-- Sticky Search Input for Admin Module Only -->
+        <div v-if="currentPortal === 'admin' && !isMinimized" class="px-3 pt-3 pb-3 flex-shrink-0 border-b border-slate-700/60 bg-slate-800/95 backdrop-blur z-10">
+            <div class="relative flex items-center">
+                <span class="fas fa-search absolute left-3 text-slate-400 text-xs pointer-events-none"></span>
+                <input 
+                    v-model="searchQuery"
+                    type="text" 
+                    placeholder="Search admin pages..." 
+                    class="w-full pl-8 pr-7 py-1.5 text-xs rounded-md bg-slate-900/80 text-slate-200 placeholder-slate-500 border border-slate-700 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                />
+                <button 
+                    v-if="searchQuery" 
+                    @click="searchQuery = ''" 
+                    type="button"
+                    class="absolute right-2.5 text-slate-400 hover:text-slate-200 text-xs focus:outline-none"
+                    title="Clear search">
+                    <span class="fas fa-times"></span>
+                </button>
+            </div>
+        </div>
+
         <!-- Navigation -->
         <SimpleBar class="flex-1 min-h-0">
         <Transition name="sidebar-fade" mode="out-in">
@@ -57,54 +79,67 @@
 
             <div v-else key="nav" :class="[isMinimized ? 'px-2' : 'px-3', 'py-4']">
                 <!-- Main Navigation -->
-                <div class="mb-6" v-for="(section, index) in currentMenu" :key="index">
-                <p v-if="!isMinimized"
-                     class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider" style="color: #475569;">
-                    {{ section.name }}
-                </p>
-                <div v-else class="mb-3" style="border-top: 1px solid rgba(31, 41, 55, 0.8);"></div>
-                <ul role="list" class="space-y-1">
-                    <li v-for="item in section.items" :key="item.name">
-                        <!-- Item with children (collapsible) -->
-                        <template v-if="item.children">
-                            <button 
-                                @click="toggleCollapse(item.id)"
-                                :class="[ 'nav-link w-full', isMinimized ? 'justify-center px-3' : '' ]" 
-                                :title="isMinimized ? item.name : undefined">
-                                <span :class="item.icon" class="flex-shrink-0"></span>
-                                <span v-if="!isMinimized" class="flex-1 text-left truncate">{{ item.name }}</span>
-                                <svg v-if="!isMinimized" :class="['w-4 h-4 transition-transform', collapsedItems[item.id] ? '' : 'rotate-90']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-                            <!-- Children links -->
-                            <ul v-show="!isMinimized && !collapsedItems[item.id]" class="ml-6 mt-1 space-y-1">
-                                <li v-for="child in item.children" :key="child.name">
+                <template v-if="filteredMenu.length > 0">
+                    <div class="mb-6" v-for="(section, index) in filteredMenu" :key="index">
+                        <p v-if="!isMinimized"
+                             class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider" style="color: #475569;">
+                            {{ section.name }}
+                        </p>
+                        <div v-else class="mb-3" style="border-top: 1px solid rgba(31, 41, 55, 0.8);"></div>
+                        <ul role="list" class="space-y-1">
+                            <li v-for="item in section.items" :key="item.name">
+                                <!-- Item with children (collapsible) -->
+                                <template v-if="item.children">
+                                    <button 
+                                        @click="toggleCollapse(item.id)"
+                                        :class="[ 'nav-link w-full', isMinimized ? 'justify-center px-3' : '' ]" 
+                                        :title="isMinimized ? item.name : undefined">
+                                        <span :class="item.icon" class="flex-shrink-0"></span>
+                                        <span v-if="!isMinimized" class="flex-1 text-left truncate">{{ item.name }}</span>
+                                        <svg v-if="!isMinimized" :class="['w-4 h-4 transition-transform', collapsedItems[item.id] ? '' : 'rotate-90']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        </svg>
+                                    </button>
+                                    <!-- Children links -->
+                                    <ul v-show="!isMinimized && !collapsedItems[item.id]" class="ml-6 mt-1 space-y-1">
+                                        <li v-for="child in item.children" :key="child.name">
+                                            <router-link 
+                                                :to="child.route"
+                                                :active-class="activeLinkClass"
+                                                class="nav-link text-sm">
+                                                <span class="truncate">{{ child.name }}</span>
+                                            </router-link>
+                                        </li>
+                                    </ul>
+                                </template>
+                                <!-- Regular item (direct link) -->
+                                <template v-else>
                                     <router-link 
-                                        :to="child.route"
-                                        :active-class="activeLinkClass"
-                                        class="nav-link text-sm">
-                                        <span class="truncate">{{ child.name }}</span>
+                                        :to="item.route" 
+                                        @click="handleNavClick(item.pageKey)" 
+                                        :active-class="activeLinkClass" 
+                                        :class="[ 'nav-link', isMinimized ? 'justify-center px-3' : '' ]" 
+                                        :title="isMinimized ? item.name : undefined"
+                                        :aria-current="currentPage === item.pageKey ? 'page' : undefined">
+                                        <span :class="item.icon" class="flex-shrink-0"></span>
+                                        <span v-if="!isMinimized" class="truncate">{{ item.name }}</span>
                                     </router-link>
-                                </li>
-                            </ul>
-                        </template>
-                        <!-- Regular item (direct link) -->
-                        <template v-else>
-                            <router-link 
-                                :to="item.route" 
-                                @click="handleNavClick(item.pageKey)" 
-                                :active-class="activeLinkClass" 
-                                :class="[ 'nav-link', isMinimized ? 'justify-center px-3' : '' ]" 
-                                :title="isMinimized ? item.name : undefined"
-                                :aria-current="currentPage === item.pageKey ? 'page' : undefined">
-                                <span :class="item.icon" class="flex-shrink-0"></span>
-                                <span v-if="!isMinimized" class="truncate">{{ item.name }}</span>
-                            </router-link>
-                        </template>
-                    </li>
-                </ul>
-            </div>
+                                </template>
+                            </li>
+                        </ul>
+                    </div>
+                </template>
+
+                <!-- No Search Results Empty State -->
+                <div v-else-if="searchQuery" class="px-3 py-6 text-center">
+                    <span class="fas fa-search-minus text-slate-600 text-2xl mb-2 block"></span>
+                    <p class="text-xs text-slate-400 font-medium">No pages found matching "{{ searchQuery }}"</p>
+                    <button 
+                        @click="searchQuery = ''" 
+                        class="mt-2 text-xs text-blue-400 hover:text-blue-300 underline font-medium">
+                        Clear search filter
+                    </button>
+                </div>
             </div>
         </Transition>
         </SimpleBar>
@@ -145,6 +180,9 @@ const currentPage = inject('currentPage')
 const route = useRoute()
 const store = useAuthStore()
 
+// Admin page search query
+const searchQuery = ref('')
+
 // Collapsed items state (true = collapsed, false/undefined = expanded)
 const collapsedItems = ref({})
 
@@ -183,6 +221,52 @@ const currentMenu = computed(() => {
     })
 })
 
+// Filtered menu based on search query (Admin Module Only)
+const filteredMenu = computed(() => {
+    const rawMenu = currentMenu.value
+    const query = searchQuery.value.trim().toLowerCase()
+    if (!query || currentPortal.value !== 'admin') {
+        return rawMenu
+    }
+
+    const result = []
+
+    for (const section of rawMenu) {
+        const sectionNameMatches = section.name.toLowerCase().includes(query)
+        const matchingItems = []
+
+        for (const item of section.items) {
+            const itemNameMatches = item.name.toLowerCase().includes(query)
+
+            if (item.children) {
+                const matchingChildren = item.children.filter(child =>
+                    child.name.toLowerCase().includes(query)
+                )
+
+                if (sectionNameMatches || itemNameMatches || matchingChildren.length > 0) {
+                    matchingItems.push({
+                        ...item,
+                        children: (sectionNameMatches || itemNameMatches) ? item.children : matchingChildren
+                    })
+                }
+            } else {
+                if (sectionNameMatches || itemNameMatches) {
+                    matchingItems.push(item)
+                }
+            }
+        }
+
+        if (matchingItems.length > 0) {
+            result.push({
+                ...section,
+                items: matchingItems
+            })
+        }
+    }
+
+    return result
+})
+
 // Initialize collapsed state based on current route
 const initializeCollapsedState = () => {
     const newCollapsedItems = {}
@@ -197,15 +281,34 @@ const initializeCollapsedState = () => {
     collapsedItems.value = newCollapsedItems
 }
 
+// Watch for search query to expand matching dropdowns
+watch(searchQuery, (newVal) => {
+    if (newVal.trim() !== '') {
+        filteredMenu.value.forEach(section => {
+            section.items?.forEach(item => {
+                if (item.children) {
+                    collapsedItems.value[item.id] = false
+                }
+            })
+        })
+    } else {
+        initializeCollapsedState()
+    }
+})
+
 // Watch for route changes to update collapsed state
 watch(() => route.path, () => {
     initializeCollapsedState()
 }, { immediate: true })
 
-// Watch for menu changes
+// Watch for menu or portal changes
 watch(currentMenu, () => {
     initializeCollapsedState()
 }, { immediate: true })
+
+watch(currentPortal, () => {
+    searchQuery.value = ''
+})
 
 // Toggle collapse state for items with children
 const toggleCollapse = (itemId) => {

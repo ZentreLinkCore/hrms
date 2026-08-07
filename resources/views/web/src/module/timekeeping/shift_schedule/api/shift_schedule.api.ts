@@ -66,6 +66,15 @@ export function useShiftScheduleApi() {
         id: id
       });
       return response.data;
+    },
+
+    // 9. Delete shift template (supports optional replacementShiftId)
+    deleteShift: async (id: any, replacementShiftId?: any) => {
+      const response = await http.post("api/timekeeping/shifts/delete", {
+        id: id,
+        replacementShiftId: replacementShiftId,
+      });
+      return response.data;
     }
   };
 }

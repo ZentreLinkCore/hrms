@@ -10,6 +10,7 @@ use App\Queries\Shift\GetShiftPolicyQuery;
 use App\Handlers\Shift\SaveShiftHandler;
 use App\Handlers\Shift\ToggleShiftStatusHandler;
 use App\Handlers\Shift\DuplicateShiftHandler;
+use App\Handlers\Shift\DeleteShiftHandler;
 use App\Handlers\Shift\SaveShiftPolicyHandler;
 use Exception;
 
@@ -135,6 +136,22 @@ class ShiftsController extends Controller
     {
         try {
             $data = DuplicateShiftHandler::execute($request->all());
+            return response()->json($data);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    /**
+     * Delete shift template.
+     */
+    public function destroy(Request $request)
+    {
+        try {
+            $data = DeleteShiftHandler::execute($request->all());
             return response()->json($data);
         } catch (Exception $e) {
             return response()->json([

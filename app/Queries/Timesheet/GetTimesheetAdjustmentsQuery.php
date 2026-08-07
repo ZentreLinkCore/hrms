@@ -3,6 +3,7 @@
 namespace App\Queries\Timesheet;
 
 use App\Queries\Query;
+use App\Queries\Shared\OrgOptionsQuery;
 use App\Handlers\Shift\HandleShiftSchedule;
 use App\Queries\Holiday\HandleHolidayQuery;
 use App\Actions\Timesheet\ComputeNightPremiumAction;
@@ -70,16 +71,9 @@ class GetTimesheetAdjustmentsQuery extends Query
 
     private static function departmentOptions()
     {
-        return DB::table('vw_accounts_details')
-            ->whereNotNull('unit')
-            ->where('unit', '!=', '')
-            ->distinct()
-            ->orderBy('unit')
-            ->pluck('unit')
-            ->map(fn ($u) => ['value' => $u, 'label' => $u])
-            ->prepend(['value' => 'all', 'label' => 'All Departments'])
-            ->values()
-            ->toArray();
+        // Delegated to shared helper — single source of truth for department options
+        // across CalendarSchedule, TimesheetAdjustments, and any future consumers.
+        return OrgOptionsQuery::departments();
     }
 
     private static function payPeriodOptions()

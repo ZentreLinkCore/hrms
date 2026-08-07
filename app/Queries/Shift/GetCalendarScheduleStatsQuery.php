@@ -10,44 +10,63 @@ use App\Models\AppChangeShift;
 use App\Models\Timesheet;
 use App\Models\AppLeave;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class GetCalendarScheduleStatsQuery extends Query
 {
     public static function execute($params = [])
     {
+        // Resolve the date to compute stats for — defaults to today (spec §4)
         $today = Carbon::now()->toDateString();
 
-        // 1. Fetch active employees
-        $employees = AccountDetailVW::where('vw_accounts_details.status', 1)
-            ->where('vw_accounts_details.id', '!=', 1)
-            ->get();
+        // Support optional date override (frontend passes startDate from the
+        // currently visible calendar range so KPI cards stay in sync — Finding 5 fix)
+        $statsDate = !empty($params['startDate']) ? $params['startDate'] : $today;
+
+        // 1. Fetch active employees, optionally scoped to search or department
+        $employeeQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
+
+        if (empty($params['search'])) {
+            $employeeQuery->where('vw_accounts_details.id', '!=', 1);
+        } else {
+            $search = $params['search'];
+            $employeeQuery->where(function ($q) use ($search) {
+                $q->where('vw_accounts_details.fullname', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.empid', 'like', "%{$search}%")
+                  ->orWhere('vw_accounts_details.position', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($params['department']) && $params['department'] !== 'All' && $params['department'] !== 'all') {
+            $employeeQuery->where('vw_accounts_details.unit', $params['department']);
+        }
+
+        $employees   = $employeeQuery->get();
         $employeeIds = $employees->pluck('id')->toArray();
 
-        // 2. Fetch shifts and template fallback
-        $shifts = Shift::all()->keyBy('id');
+        // 2. Batch-load shift reference data
+        $shifts      = Shift::all()->keyBy('id');
         $accountJobs = AccountJob::whereIn('idacct', $employeeIds)
-            ->leftJoin('shift', 'accountjob.wshift', '=', 'shift.id')
-            ->select('accountjob.idacct', 'shift.*')
             ->get()
             ->keyBy('idacct');
 
-        // 3. Fetch leaves, shift changes and timesheets for today
+        // 3. Fetch per-date data for the stats date
         $leaves = AppLeave::whereIn('idacct', $employeeIds)
-            ->where('date', $today)
+            ->where('date', $statsDate)
+            ->where('status', 1)
             ->get()
             ->keyBy('idacct');
 
         $shiftChanges = AppChangeShift::whereIn('idacct', $employeeIds)
-            ->where('date', $today)
+            ->where('date', $statsDate)
             ->get()
             ->keyBy('idacct');
 
         $timesheets = Timesheet::whereIn('idacct', $employeeIds)
-            ->where('date', $today)
+            ->where('date', $statsDate)
             ->get()
             ->keyBy('idacct');
 
+        // 4. Determine the weekday field for the job template
         $daysOfWeekMap = [
             0 => 'shiftsun',
             1 => 'shiftmon',
@@ -57,69 +76,46 @@ class GetCalendarScheduleStatsQuery extends Query
             5 => 'shiftfri',
             6 => 'shiftsat',
         ];
-        $dayIndex = Carbon::parse($today)->dayOfWeek;
-        $field = $daysOfWeekMap[$dayIndex];
+        $field = $daysOfWeekMap[Carbon::parse($statsDate)->dayOfWeek];
+
+        // 5. Resolve each employee using the shared priority helper
+        $resolved = ResolveDailyShiftAssignments::forEmployees(
+            $employeeIds,
+            $field,
+            $shifts,
+            $accountJobs,
+            $leaves,
+            $shiftChanges,
+            $timesheets
+        );
 
         $activeSchedules = 0;
-        $workingCount = 0;
-        $leaveCount = 0;
-        $restCount = 0;
+        $workingCount    = 0;
+        $leaveCount      = 0;
 
-        foreach ($employees as $emp) {
-            $idacct = $emp->id;
-            $shiftId = null;
-            $isLeave = false;
-            $isCS = false;
-
-            // 1. Approved Leave
-            if ($leaves->has($idacct) && $leaves->get($idacct)->status == 1) {
-                $isLeave = true;
-            }
-
-            // 2. Approved CS override
-            if (!$isLeave && $shiftChanges->has($idacct) && $shiftChanges->get($idacct)->status == 1) {
-                $shiftId = $shiftChanges->get($idacct)->newshiftid;
-                $isCS = true;
-            }
-
-            // 3. Timesheet
-            if (!$isLeave && !$isCS && $timesheets->has($idacct)) {
-                $shiftId = $timesheets->get($idacct)->idshift;
-            }
-
-            // 4. Default job
-            if (!$isLeave && !$isCS && !$shiftId && $accountJobs->has($idacct)) {
-                $shiftId = $accountJobs->get($idacct)->$field;
-            }
-
-            if ($isLeave) {
+        foreach ($resolved as $row) {
+            if ($row['isLeave']) {
                 $leaveCount++;
-            } elseif ($shiftId) {
-                $s = $shifts->get($shiftId);
-                $isRest = ($shiftId == 1 || ($s && stripos($s->type, 'Rest') !== false));
-                if ($isRest) {
-                    $restCount++;
-                } else {
-                    $workingCount++;
-                    $activeSchedules++;
-                }
+            } elseif (!$row['isRest'] && $row['resolvedShift']) {
+                $workingCount++;
+                $activeSchedules++;
             }
         }
 
-        $activeCount = $workingCount + $leaveCount;
+        $activeCount  = $workingCount + $leaveCount;
         $coverageRate = $activeCount > 0 ? round(($workingCount / $activeCount) * 100) : 100;
 
-        // Pending swaps (all pending AppChangeShift in system)
+        // Pending swaps across the system (company-wide, independent of department filter)
         $pendingSwaps = AppChangeShift::where('status', 0)->count();
 
         return [
             'success' => true,
-            'data' => [
+            'data'    => [
                 'activeSchedules' => $activeSchedules,
-                'coverageRate' => $coverageRate . '%',
-                'pendingSwaps' => $pendingSwaps,
-                'nextPublish' => '08:00 AM'
-            ]
+                'coverageRate'    => $coverageRate . '%',
+                'pendingSwaps'    => $pendingSwaps,
+                'nextPublish'     => '08:00 AM',
+            ],
         ];
     }
 }

@@ -42,7 +42,22 @@ export function useShiftSchedule() {
 
   const isModalOpen = ref<boolean>(false);
   const selectedShift = ref<ShiftScheduleItem | null>(null);
-  const form = reactive<Record<string, any>>({ code: '',
+
+  // Pattern Modal State
+  const isPatternModalOpen = ref<boolean>(false);
+  const selectedPatternShift = ref<ShiftScheduleItem | null>(null);
+
+  function openPatternModal(shift: ShiftScheduleItem) {
+    selectedPatternShift.value = shift;
+    isPatternModalOpen.value = true;
+  }
+
+  function closePatternModal() {
+    isPatternModalOpen.value = false;
+    selectedPatternShift.value = null;
+  }
+  const form = reactive<Record<string, any>>({
+    code: '',
     name: '',
     startTime: '08:00',
     endTime: '17:00',
@@ -52,8 +67,21 @@ export function useShiftSchedule() {
     breakMinutes: 60,
     color: 'emerald',
     isNightShift: false,
-    status: 'active'
+    status: 'active',
+    sunShift: 'Rest Day',
+    monShift: '',
+    tueShift: '',
+    wedShift: '',
+    thuShift: '',
+    friShift: '',
+    satShift: 'Rest Day',
   });
+
+  // Drag-to-scroll tracking variables
+  let isDragging = false;
+  let startX = 0;
+  let scrollLeft = 0;
+  let activeContainer: HTMLElement | null = null;
 
   const debouncedFetchShifts = debounce(() => {
     fetchShifts();
@@ -81,7 +109,14 @@ export function useShiftSchedule() {
       breakMinutes: 60,
       color: 'emerald',
       isNightShift: false,
-      status: 'active'
+      status: 'active',
+      sunShift: 'Rest Day',
+      monShift: '',
+      tueShift: '',
+      wedShift: '',
+      thuShift: '',
+      friShift: '',
+      satShift: 'Rest Day',
     });
   }
 
@@ -93,14 +128,16 @@ export function useShiftSchedule() {
     fetchShifts();
   }
 
-  function setViewMode(mode) {
+  function setViewMode(mode: string) {
     viewMode.value = mode;
   }
 
-  function goToPage(page) {
+  function goToPage(page: number) {
     currentPage.value = page;
     fetchShifts();
   }
+
+  const allShifts = ref<any[]>([]);
 
   async function fetchShifts() {
     isLoading.value = true;
@@ -115,6 +152,12 @@ export function useShiftSchedule() {
       if (response.success) {
         shifts.value = response.data;
         pagination.value = response.pagination;
+      }
+
+      // Also fetch unpaginated list for dropdown selections (up to 1000 shifts)
+      const allRes = await api.getShifts({ perPage: 1000 });
+      if (allRes.success) {
+        allShifts.value = allRes.data;
       }
     } catch (error) {
       console.error(error);
@@ -161,7 +204,7 @@ export function useShiftSchedule() {
     isModalOpen.value = true;
   }
 
-  function openEditModal(shift) {
+  function openEditModal(shift: any) {
     selectedShift.value = shift;
     Object.assign(form, {
       code: shift.code || '',
@@ -174,7 +217,14 @@ export function useShiftSchedule() {
       breakMinutes: shift.breakMinutes || 60,
       color: shift.color || 'emerald',
       isNightShift: Boolean(shift.isNightShift),
-      status: shift.status || 'active'
+      status: shift.status || 'active',
+      sunShift: shift.sunShift || 'Rest Day',
+      monShift: shift.monShift || shift.name || '',
+      tueShift: shift.tueShift || shift.name || '',
+      wedShift: shift.wedShift || shift.name || '',
+      thuShift: shift.thuShift || shift.name || '',
+      friShift: shift.friShift || shift.name || '',
+      satShift: shift.satShift || 'Rest Day',
     });
     isModalOpen.value = true;
   }
@@ -212,7 +262,14 @@ export function useShiftSchedule() {
         breakMinutes: Number(form.breakMinutes) || 0,
         color: form.color,
         isNightShift: Boolean(form.isNightShift),
-        status: form.status
+        status: form.status,
+        sunShift: form.sunShift,
+        monShift: form.monShift,
+        tueShift: form.tueShift,
+        wedShift: form.wedShift,
+        thuShift: form.thuShift,
+        friShift: form.friShift,
+        satShift: form.satShift,
       };
 
       const response = selectedShift.value
@@ -234,7 +291,7 @@ export function useShiftSchedule() {
     }
   }
 
-  async function toggleShiftStatus(shift) {
+  async function toggleShiftStatus(shift: any) {
     try {
       const response = await api.toggleShiftStatus(shift.id);
       if (response.success) {
@@ -249,7 +306,7 @@ export function useShiftSchedule() {
     }
   }
 
-  async function duplicateShift(shift) {
+  async function duplicateShift(shift: any) {
     try {
       const response = await api.duplicateShift(shift.id);
       if (response.success) {
@@ -262,6 +319,75 @@ export function useShiftSchedule() {
       console.error(error);
       toast.error('Unable to duplicate shift template.');
     }
+  }
+
+  // Confirmation Alert Modal State
+  const showDeleteConfirmModal = ref<boolean>(false);
+  const shiftPendingDelete = ref<any>(null);
+
+  // Delete & Reassign Modal State
+  const isDeleteModalOpen = ref<boolean>(false);
+  const shiftToDelete = ref<any>(null);
+  const linkedEmployeesCount = ref<number>(0);
+  const isDeleting = ref<boolean>(false);
+
+  function closeDeleteModal() {
+    isDeleteModalOpen.value = false;
+    shiftToDelete.value = null;
+    linkedEmployeesCount.value = 0;
+  }
+
+  function promptDeleteShift(shift: any) {
+    shiftPendingDelete.value = shift;
+    showDeleteConfirmModal.value = true;
+  }
+
+  async function confirmInitialDelete() {
+    showDeleteConfirmModal.value = false;
+    if (shiftPendingDelete.value) {
+      await deleteShift(shiftPendingDelete.value);
+    }
+  }
+
+  async function deleteShift(shift: any, replacementShiftId?: any) {
+    isDeleting.value = true;
+    try {
+      const response = await api.deleteShift(shift.id, replacementShiftId);
+
+      if (response.requires_reassignment) {
+        // Shift is in use by employees! Fetch full shift list and open Reassign modal
+        try {
+          const allRes = await api.getShifts({ perPage: 1000 });
+          if (allRes.success) {
+            allShifts.value = allRes.data;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        shiftToDelete.value = shift;
+        linkedEmployeesCount.value = response.linked_count || 0;
+        isDeleteModalOpen.value = true;
+        return;
+      }
+
+      if (response.success) {
+        toast.success(response.message || 'Shift template deleted.');
+        closeDeleteModal();
+        await Promise.all([fetchShifts(), fetchStats()]);
+      } else {
+        toast.error(response.message || 'Unable to delete shift template.');
+      }
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error?.response?.data?.message || 'Unable to delete shift template.');
+    } finally {
+      isDeleting.value = false;
+    }
+  }
+
+  async function confirmReassignDelete(replacementId: string | number) {
+    if (!shiftToDelete.value) return;
+    await deleteShift(shiftToDelete.value, replacementId);
   }
 
   async function savePolicy() {
@@ -281,12 +407,41 @@ export function useShiftSchedule() {
     }
   }
 
+  // Mouse Drag-to-Scroll implementation for wide data tables
+  function startDrag(e: MouseEvent) {
+    const target = e.currentTarget as HTMLElement;
+    if (!target) return;
+    isDragging = true;
+    activeContainer = target;
+    startX = e.pageX - target.offsetLeft;
+    scrollLeft = target.scrollLeft;
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  }
+
+  function onMouseMove(e: MouseEvent) {
+    if (!isDragging || !activeContainer) return;
+    e.preventDefault();
+    const x = e.pageX - activeContainer.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    activeContainer.scrollLeft = scrollLeft - walk;
+  }
+
+  function onMouseUp() {
+    isDragging = false;
+    activeContainer = null;
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+  }
+
   onMounted(() => {
     loadAll();
   });
 
   onUnmounted(() => {
     debouncedFetchShifts.cancel();
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
   });
 
   return {
@@ -300,10 +455,15 @@ export function useShiftSchedule() {
     pagination,
     viewMode,
     shifts,
+    allShifts,
     stats,
     policy,
     isModalOpen,
     selectedShift,
+    isPatternModalOpen,
+    selectedPatternShift,
+    openPatternModal,
+    closePatternModal,
     form,
     resetFilters,
     setViewMode,
@@ -315,6 +475,18 @@ export function useShiftSchedule() {
     submitShift,
     toggleShiftStatus,
     duplicateShift,
-    savePolicy
+    deleteShift,
+    showDeleteConfirmModal,
+    shiftPendingDelete,
+    promptDeleteShift,
+    confirmInitialDelete,
+    isDeleteModalOpen,
+    shiftToDelete,
+    linkedEmployeesCount,
+    isDeleting,
+    closeDeleteModal,
+    confirmReassignDelete,
+    savePolicy,
+    startDrag,
   };
 }
