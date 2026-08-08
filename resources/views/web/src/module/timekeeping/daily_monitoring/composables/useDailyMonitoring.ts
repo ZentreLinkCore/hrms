@@ -99,9 +99,9 @@ export function useDailyMonitoring() {
 
   // --- DTR Explorer States ---
   const selectedEmpId = ref(activeEmployees.value[0]?.empid || "");
-  const dtrStartDate = ref("2026-06-16");
-  const dtrEndDate = ref("2026-06-30");
-  const selectedCutoffPeriod = ref<any[]>([new Date(2026, 5, 16), new Date(2026, 5, 30)]);
+  const dtrStartDate = ref("2026-01-01");
+  const dtrEndDate = ref("2026-01-15");
+  const selectedCutoffPeriod = ref<any[]>([new Date("2026-01-01T00:00:00+08:00"), new Date("2026-01-15T00:00:00+08:00")]);
   const dtrLogs = ref<DtrLog[]>([]);
   const dtrSummary = ref({
     presentDays: 0,
@@ -218,6 +218,13 @@ export function useDailyMonitoring() {
       const res = await api.getEmployeeDtr(selectedEmpId.value, dtrStartDate.value, dtrEndDate.value);
       dtrLogs.value = res.data;
       dtrSummary.value = res.summary;
+      if (res.period?.period_start && res.period?.period_end) {
+        dtrStartDate.value = res.period.period_start;
+        dtrEndDate.value = res.period.period_end;
+        const d1 = new Date(res.period.period_start.replace(/-/g, "/"));
+        const d2 = new Date(res.period.period_end.replace(/-/g, "/"));
+        selectedCutoffPeriod.value = [d1, d2];
+      }
     } catch (err) {
       console.error(err);
       toast.error("Failed to load employee DTR logs.");

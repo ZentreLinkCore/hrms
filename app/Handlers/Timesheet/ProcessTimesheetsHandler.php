@@ -174,6 +174,40 @@ class ProcessTimesheetsHandler extends Handler
             'db_queries'     => $queryCount,
             'db_time_ms'     => round($queryTimeMs),
         ]);
+
+        // Record or update audit trail entry in translog (consolidates batch runs into 1 single log entry)
+        if ($processed > 0) {
+            $pStart = $cutoff_period['period_start'] ?? '';
+            $pEnd = $cutoff_period['period_end'] ?? '';
+            $userId = \Illuminate\Support\Facades\Auth::id() ?: ($params['user_id'] ?? null);
+            $resolvedUserId = \App\Models\TransLog::resolveUserId($userId);
+
+            $totalInPeriod = \App\Models\TimesheetSummary::where('idpayperiod', $periodId)->count();
+
+            $recentLog = \App\Models\TransLog::where('module', \App\Models\TransLog::MODULE_TIMESHEET_PROCESSING)
+                ->where('createdby', $resolvedUserId)
+                ->where('created_at', '>=', now()->subMinutes(3))
+                ->orderBy('id', 'desc')
+                ->first();
+
+            if ($recentLog) {
+                $recentLog->update([
+                    'action' => "Calculated & processed timesheets for {$totalInPeriod} employee(s) (Period: {$pStart} - {$pEnd})",
+                    'updated_at' => now(),
+                ]);
+            } else {
+                \App\Models\TransLog::logAction(
+                    "Calculated & processed timesheets for {$totalInPeriod} employee(s) (Period: {$pStart} - {$pEnd})",
+                    [],
+                    ['processed_count' => $totalInPeriod, 'period_id' => $periodId],
+                    \App\Models\TransLog::MODULE_TIMESHEET_PROCESSING,
+                    request(),
+                    \App\Models\TransLog::ACTION_UPDATE,
+                    $resolvedUserId
+                );
+            }
+        }
+
         // Invalidate dashboard cache for this pay period so progress bar reflects immediately
         \Illuminate\Support\Facades\Cache::forget("tk_dashboard:{$periodId}:" . date('Y-m-d'));
 

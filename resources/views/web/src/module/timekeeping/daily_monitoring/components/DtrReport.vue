@@ -23,7 +23,7 @@
               :change_period_flag="true"
               :reload="true"
               :data="{
-                period: { id: 1, check_period_flag: 1 },
+                period: { check_period_flag: 1 },
                 selectedCutoffPeriod: store.selectedCutoffPeriod.value
               }"
               @periodChanged="store.handlePeriodChanged"

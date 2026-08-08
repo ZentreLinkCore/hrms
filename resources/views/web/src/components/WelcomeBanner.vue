@@ -11,7 +11,7 @@
 
     <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="flex items-center gap-4 md:gap-5">
-        <!-- Avatar -->
+        <!-- Avatar / Portal Icon Container -->
         <div class="w-16 h-16 md:w-[4.5rem] md:h-[4.5rem] rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 overflow-hidden flex items-center justify-center shrink-0 shadow-inner group">
           <img
             v-if="hasCustomProfile(user?.profile)"
@@ -20,10 +20,16 @@
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
           <div
-            v-else
+            v-else-if="user?.fullname"
             class="w-full h-full bg-gradient-to-br from-white/30 to-white/10 flex items-center justify-center text-white font-bold text-xl md:text-2xl uppercase"
           >
             {{ getInitials(user?.fullname) }}
+          </div>
+          <div
+            v-else
+            class="w-full h-full bg-gradient-to-br from-white/30 to-white/10 flex items-center justify-center text-white font-bold text-2xl md:text-3xl"
+          >
+            <i :class="portalIconClass"></i>
           </div>
         </div>
 
@@ -100,121 +106,107 @@
               </p>
             </div>
           </div>
-          <!-- Otherwise render custom stat card if provided -->
-          <div
-            v-else-if="stat"
-            class="flex items-center gap-3 py-3 px-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 min-w-[180px]"
-          >
-            <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-              <!-- Render default icons dynamically -->
-              <svg v-if="stat.icon === 'users'" class="w-5 h-5 text-white/95" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <svg v-else-if="stat.icon === 'briefcase'" class="w-5 h-5 text-white/95" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <svg v-else-if="stat.icon === 'check'" class="w-5 h-5 text-white/95" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <svg v-else class="w-5 h-5 text-white/95" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <p :class="['text-[10px] font-semibold uppercase tracking-wide', colorClasses.textTint]">{{ stat.title }}</p>
-              <p class="text-xl font-bold text-white font-mono leading-none mt-0.5">{{ stat.value }}</p>
-              <p v-if="stat.subtitle" :class="['text-[10px] mt-0.5', colorClasses.textTint]">{{ stat.subtitle }}</p>
-            </div>
-          </div>
         </slot>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useInitialProfile } from '@/src/composables/useInitialProfile';
+
+export interface UserProps {
+  fname?: string;
+  lname?: string;
+  fullname?: string;
+  profile?: string | null;
+  role?: string;
+  emp_id?: string;
+  empid?: string;
+}
+
+export interface BadgeItem {
+  label: string;
+  icon?: string;
+  type?: 'default' | 'amber' | string;
+}
+
+export interface HolidayProps {
+  title: string;
+  date: string;
+  month?: string;
+  monthname?: string;
+  day?: string | number;
+}
+
+export interface WelcomeBannerProps {
+  user?: UserProps | null;
+  portal?: 'employee' | 'manager' | 'hr' | 'timekeeping' | 'payroll' | 'admin' | string;
+  title?: string;
+  badges?: BadgeItem[];
+  holiday?: HolidayProps | null;
+}
+
+const props = withDefaults(defineProps<WelcomeBannerProps>(), {
+  user: null,
+  portal: 'employee',
+  title: '',
+  badges: () => [],
+  holiday: null
+});
 
 const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
-const props = defineProps({
-  portal: {
-    type: String,
-    default: 'employee',
-    validator: (v) => ['employee', 'manager', 'hr', 'timekeeping', 'payroll', 'admin'].includes(v)
-  },
-  user: {
-    type: Object,
-    default: () => ({})
-  },
-  title: {
-    type: String,
-    default: ''
-  },
-  defaultBadges: {
-    type: Array,
-    default: () => []
-  },
-  holiday: {
-    type: Object,
-    default: null
-  },
-  stat: {
-    type: Object,
-    default: null
-  }
-});
-
 const currentTime = ref('');
 const currentDate = ref('');
-let timer = null;
+let intervalId: ReturnType<typeof setInterval> | null = null;
 
-// Dynamic theme color selection
+// Portal color definitions
 const portalColor = computed(() => {
-  const map = {
+  const map: Record<string, string> = {
     employee: 'amber',
     manager: 'red',
     hr: 'emerald',
     timekeeping: 'blue',
     payroll: 'cyan',
-    admin: 'purple'
+    admin: 'slate'
   };
-  return map[props.portal] || 'amber';
+  return map[props.portal] || 'blue';
 });
 
-// Color configuration for gradients & borders
+// Gradient configurations matching professional modules
 const colorClasses = computed(() => {
-  const map = {
+  const map: Record<string, { bg: string; border: string; glow: string; textTint: string }> = {
     employee: {
       bg: 'bg-gradient-to-br from-amber-700 via-amber-600 to-orange-600',
       border: 'border-amber-500/20',
-      glow: 'bg-amber-400/10',
-      textTint: 'text-amber-100/75'
+      glow: 'bg-amber-500/20',
+      textTint: 'text-amber-100/90'
     },
     manager: {
       bg: 'bg-gradient-to-br from-red-700 via-red-600 to-rose-600',
       border: 'border-red-500/20',
-      glow: 'bg-red-400/10',
-      textTint: 'text-red-100/75'
+      glow: 'bg-rose-500/20',
+      textTint: 'text-red-100/90'
     },
     hr: {
       bg: 'bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600',
       border: 'border-emerald-500/20',
-      glow: 'bg-emerald-400/10',
-      textTint: 'text-emerald-100/75'
+      glow: 'bg-teal-500/20',
+      textTint: 'text-emerald-100/90'
     },
     timekeeping: {
       bg: 'bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-600',
       border: 'border-blue-500/20',
-      glow: 'bg-blue-400/10',
-      textTint: 'text-blue-100/75'
+      glow: 'bg-indigo-500/20',
+      textTint: 'text-blue-50/90'
     },
     payroll: {
       bg: 'bg-gradient-to-br from-cyan-700 via-cyan-600 to-teal-600',
       border: 'border-cyan-500/20',
-      glow: 'bg-cyan-400/10',
-      textTint: 'text-cyan-100/75'
+      glow: 'bg-teal-500/20',
+      textTint: 'text-cyan-100/90'
     },
     admin: {
       bg: 'bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950',
@@ -237,7 +229,7 @@ const timeGreeting = computed(() => {
 // Compute welcome title
 const computedTitle = computed(() => {
   if (props.title) return props.title;
-  const defaults = {
+  const defaults: Record<string, string> = {
     employee: `Welcome back, ${props.user?.fname || 'Employee'}!`,
     manager: `Welcome back, ${props.user?.fname || 'Manager'}!`,
     hr: `Welcome back, ${props.user?.fname || 'HR Officer'}!`,
@@ -248,6 +240,19 @@ const computedTitle = computed(() => {
   return defaults[props.portal] || `Welcome back!`;
 });
 
+// Portal fallback icon for avatar container
+const portalIconClass = computed(() => {
+  const map: Record<string, string> = {
+    timekeeping: 'mdi mdi-calendar-clock-outline',
+    payroll: 'mdi mdi-calculator-variant-outline',
+    employee: 'mdi mdi-account-outline',
+    manager: 'mdi mdi-account-tie-outline',
+    hr: 'mdi mdi-account-group-outline',
+    admin: 'mdi mdi-shield-account-outline',
+  };
+  return map[props.portal] || 'mdi mdi-calendar-clock-outline';
+});
+
 // Days until holiday countdown
 const daysUntilHoliday = computed(() => {
   if (!props.holiday || !props.holiday.date) return null;
@@ -255,8 +260,42 @@ const daysUntilHoliday = computed(() => {
   today.setHours(0, 0, 0, 0);
   const holidayDate = new Date(props.holiday.date);
   holidayDate.setHours(0, 0, 0, 0);
-  const diffTime = holidayDate - today;
+  const diffTime = holidayDate.getTime() - today.getTime();
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+});
+
+// Default badges fallback per portal
+const defaultBadges = computed<BadgeItem[]>(() => {
+  if (props.badges && props.badges.length > 0) return props.badges;
+
+  const map: Record<string, BadgeItem[]> = {
+    employee: [
+      { label: 'Regular Employee', icon: 'user' },
+      { label: 'Shift: 08:00 AM - 05:00 PM', icon: 'calendar' }
+    ],
+    manager: [
+      { label: 'Department Head', icon: 'users' },
+      { label: 'Pending Approvals: 3', icon: 'calendar', type: 'amber' }
+    ],
+    hr: [
+      { label: 'HR Administrator', icon: 'users' },
+      { label: 'Active Employees: 154', icon: 'user' }
+    ],
+    timekeeping: [
+      { label: 'Live Operation', icon: 'live' },
+      { label: 'Cutoff: Active', icon: 'calendar' }
+    ],
+    payroll: [
+      { label: 'Payroll Manager', icon: 'users' },
+      { label: 'Processing Mode', icon: 'live' }
+    ],
+    admin: [
+      { label: 'System Admin', icon: 'user' },
+      { label: 'System Health: 100%', icon: 'live' }
+    ]
+  };
+
+  return map[props.portal] || map.employee;
 });
 
 // Clock ticking
@@ -268,10 +307,10 @@ const updateClock = () => {
 
 onMounted(() => {
   updateClock();
-  timer = setInterval(updateClock, 1000);
+  intervalId = setInterval(updateClock, 1000);
 });
 
 onUnmounted(() => {
-  if (timer) clearInterval(timer);
+  if (intervalId) clearInterval(intervalId);
 });
 </script>

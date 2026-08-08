@@ -12,8 +12,10 @@ class GetDailyMonitoringDtrQuery extends Query
     public static function execute($params = [])
     {
         $empid = $params['empid'] ?? '';
-        $startDate = $params['from'] ?? ($params['startDate'] ?? '2026-06-16');
-        $endDate = $params['to'] ?? ($params['endDate'] ?? '2026-06-30');
+        $cutoff_period = \App\Queries\PayPeriod\HandlePayPeriodQuery::handlePeriod($params);
+
+        $startDate = $params['from'] ?? ($params['startDate'] ?? ($cutoff_period['period_start'] ?? date('Y-m-01')));
+        $endDate = $params['to'] ?? ($params['endDate'] ?? ($cutoff_period['period_end'] ?? date('Y-m-t')));
 
         $emp = AccountDetailVW::where('empid', $empid)->first();
         if (!$emp) {
@@ -92,6 +94,12 @@ class GetDailyMonitoringDtrQuery extends Query
         }
 
         return [
+            'period' => [
+                'id' => $cutoff_period['id'] ?? null,
+                'period_start' => $startDate,
+                'period_end' => $endDate,
+                'label' => $cutoff_period['label'] ?? '',
+            ],
             'data' => $logs,
             'summary' => [
                 'presentDays' => $totalDaysPresent,
