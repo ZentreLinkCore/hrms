@@ -1,5 +1,9 @@
 <template>
-  <div class="overflow-x-auto w-full scrollbar-thin">
+  <div
+    ref="tableContainer"
+    class="overflow-x-auto w-full scrollbar-thin cursor-grab active:cursor-grabbing select-none"
+    @mousedown="startDrag"
+  >
     <table class="w-full text-left border-collapse">
       <!-- Table Head -->
       <thead class="sticky top-0 z-10 border-b border-slate-200 dark:border-slate-700">
@@ -76,12 +80,12 @@
       <tbody class="divide-y divide-slate-100 dark:divide-slate-700 bg-white dark:bg-slate-800">
         <tr v-for="(entry, index) in props.timesheet.timesheets?.timesheet_records" :key="index"
           class="hover:bg-slate-50/50 dark:hover:bg-slate-700/30 transition-colors">
-          <!-- Date Column with modern teal calendar badge -->
+          <!-- Date Column with modern calendar badge -->
           <td class="p-3 text-center">
             <div
               class="inline-flex flex-col items-center bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-lg w-11 overflow-hidden shadow-sm">
               <div
-                class="bg-teal-600 dark:bg-teal-800 text-white dark:text-teal-100 text-[9px] font-black uppercase py-0.5 w-full text-center">
+                class="bg-amber-600 dark:bg-amber-700 text-white dark:text-amber-100 text-[9px] font-black uppercase py-0.5 w-full text-center">
                 {{ entry.monthstr }}
               </div>
               <div
@@ -103,7 +107,7 @@
             <div class="flex flex-col" v-if="entry.application.cs?.status && entry.application.cs?.status === 1">
               <s class="text-rose-500 dark:text-rose-450 text-[11px] font-semibold leading-none">{{ entry.shift }}</s>
               <span class="text-slate-800 dark:text-slate-200 text-xs font-bold mt-1 inline-flex items-center gap-1">
-                <i class="mdi mdi-arrow-right-thin text-teal-500"></i>
+                <i class="mdi mdi-arrow-right-thin text-amber-500"></i>
                 {{ entry.application.cs?.newshift_str }}
               </span>
             </div>
@@ -118,7 +122,7 @@
               }}</td>
             <td class="p-3 text-center text-xs font-semibold text-slate-800 dark:text-slate-200">{{ entry.timeout ?? '-'
               }}</td>
-            <td class="p-3 text-center text-xs font-bold text-teal-600 dark:text-teal-400">{{ entry.acthrs?.hrs ?? '-'
+            <td class="p-3 text-center text-xs font-bold text-amber-600 dark:text-amber-400">{{ entry.acthrs?.hrs ?? '-'
               }}</td>
             <td class="p-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">{{ entry.excess?.hrs ??
               '-' }}</td>
@@ -188,11 +192,9 @@
                 <div
                   class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold mt-1 space-y-0.5 text-left bg-slate-50 dark:bg-slate-900/60 p-1.5 rounded-lg border border-slate-100 dark:border-slate-700">
                   <div class="flex justify-between gap-1.5"><span class="text-slate-400">IN:</span> <span
-                      class="font-bold text-slate-800 dark:text-slate-200">{{ format(parse(entry.application.aa.stime,
-                        'HH:mm:ss', new Date()), 'hh:mm a') }}</span></div>
+                      class="font-bold text-slate-800 dark:text-slate-200">{{ formatAppTime(entry.application.aa.stime) }}</span></div>
                   <div class="flex justify-between gap-1.5"><span class="text-slate-400">OUT:</span> <span
-                      class="font-bold text-slate-800 dark:text-slate-200">{{ format(parse(entry.application.aa.etime,
-                        'HH:mm:ss', new Date()), 'hh:mm a') }}</span></div>
+                      class="font-bold text-slate-800 dark:text-slate-200">{{ formatAppTime(entry.application.aa.etime) }}</span></div>
                 </div>
               </div>
               <span v-else class="text-slate-300 dark:text-slate-600">-</span>
@@ -237,37 +239,29 @@
             class="p-3 text-right text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider bg-slate-100 dark:bg-slate-900">
             Total Summary:</td>
           <td class="p-3 text-center text-xs font-black text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.reghrs }}</td>
+            {{ timesheet.timesheets?.grandtotal?.reghrs ?? '-' }}</td>
           <td class="p-3 text-center text-xs font-bold text-slate-450 bg-slate-100 dark:bg-slate-900">-</td>
           <td class="p-3 text-center text-xs font-bold text-slate-450 bg-slate-100 dark:bg-slate-900">-</td>
           <td
-            class="p-3 text-center text-xs font-black text-teal-600 dark:text-teal-400 bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.acthrs }}</td>
+            class="p-3 text-center text-xs font-black text-amber-600 dark:text-amber-400 bg-slate-100 dark:bg-slate-900">
+            {{ timesheet.timesheets?.grandtotal?.acthrs ?? '-' }}</td>
           <td class="p-3 text-center text-xs font-black text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.excess }}</td>
+            {{ timesheet.timesheets?.grandtotal?.excess ?? '-' }}</td>
           <td
             class="p-3 text-center text-xs font-black text-rose-600 dark:text-rose-450 bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.late }}</td>
+            {{ timesheet.timesheets?.grandtotal?.late ?? '-' }}</td>
           <td
             class="p-3 text-center text-xs font-black text-amber-600 dark:text-amber-450 bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.ut }}</td>
+            {{ timesheet.timesheets?.grandtotal?.ut ?? '-' }}</td>
           <td class="p-3 text-center text-xs font-black text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.np }}</td>
+            {{ timesheet.timesheets?.grandtotal?.np ?? '-' }}</td>
           <td class="p-3 text-center text-xs font-black text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.npot }}</td>
+            {{ timesheet.timesheets?.grandtotal?.npot ?? '-' }}</td>
           <td
             class="p-3 text-center text-xs font-black text-purple-650 dark:text-purple-400 bg-slate-100 dark:bg-slate-900">
-            {{ timesheet.timesheets?.grandtotal.ot }}</td>
+            {{ timesheet.timesheets?.grandtotal?.ot ?? '-' }}</td>
           <td class="p-3 text-center text-xs font-black text-red-650 dark:text-red-400 bg-slate-100 dark:bg-slate-900">
-            {{
-              timesheet.timesheets?.grandtotal.absent }}</td>
+            {{ timesheet.timesheets?.grandtotal?.absent ?? '-' }}</td>
         </tr>
       </tfoot>
     </table>
@@ -275,6 +269,7 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { format, parse } from 'date-fns';
 
 const props = defineProps({
@@ -287,6 +282,45 @@ const props = defineProps({
     default: 1
   }
 });
+
+const tableContainer = ref(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function startDrag(e) {
+  if (!tableContainer.value) return;
+  isDragging = true;
+  startX = e.pageX - tableContainer.value.offsetLeft;
+  scrollLeft = tableContainer.value.scrollLeft;
+
+  const onMouseMove = (e) => {
+    if (!isDragging || !tableContainer.value) return;
+    e.preventDefault();
+    const x = e.pageX - tableContainer.value.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    tableContainer.value.scrollLeft = scrollLeft - walk;
+  };
+
+  const onMouseUp = () => {
+    isDragging = false;
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+  };
+
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+}
+
+function formatAppTime(timeStr) {
+  if (!timeStr) return '-';
+  try {
+    const time = parse(timeStr, 'HH:mm:ss', new Date());
+    return format(time, 'hh:mm a');
+  } catch {
+    return timeStr;
+  }
+}
 
 // Helper for mapping status codes to badge CSS
 function getStatusBadgeClass(status) {
@@ -319,3 +353,4 @@ function getAppBadgeClass(status) {
   }
 }
 </script>
+
