@@ -8,7 +8,7 @@
             </button>
             <button @click="submitApplication" :disabled="isSubmitDisabled"
                 class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-xl transition-all"
-                :class="isSubmitDisabled ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 active:scale-95'">
+                :class="isSubmitDisabled ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm shadow-amber-500/20 active:scale-95'">
                 <i class="mdi mdi-send text-sm leading-none"></i>Submit Application
             </button>
         </div>
@@ -18,7 +18,7 @@
                 <!-- Date range -->
                 <div>
                     <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-                        <i class="mdi mdi-calendar-range text-indigo-500"></i>Date Range
+                        <i class="mdi mdi-calendar-range text-amber-500"></i>Date Range
                     </h4>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -35,7 +35,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest flex items-center gap-2">
-                            <i class="mdi mdi-table text-indigo-500"></i>Trip Schedule
+                            <i class="mdi mdi-table text-amber-500"></i>Trip Schedule
                         </h4>
                         <div class="flex items-center gap-2">
                             <button @click="showGeneratedData = false; generated_events = []"
@@ -43,7 +43,7 @@
                                 <i class="mdi mdi-refresh text-sm leading-none"></i>Reset
                             </button>
                             <button @click="generateSchedule(selectedDate)"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm shadow-indigo-500/20 transition-all active:scale-95">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow-sm shadow-amber-500/20 transition-all active:scale-95">
                                 <span v-if="isSmallSpinner" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></span>
                                 <i v-else class="mdi mdi-cog text-sm leading-none"></i>
                                 {{ isSmallSpinner ? 'Generating...' : 'Generate' }}
@@ -51,11 +51,11 @@
                         </div>
                     </div>
                     <div v-if="showGeneratedData" class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                        <div class="grid grid-cols-4 bg-indigo-600 px-3 py-2 text-[9px] font-black uppercase tracking-widest text-white">
+                        <div class="grid grid-cols-4 bg-amber-600 px-3 py-2 text-[9px] font-black uppercase tracking-widest text-white">
                             <span>Date</span><span>Shift / Hours</span><span class="text-center">Period</span><span class="text-center">Time</span>
                         </div>
                         <div v-if="isSmallSpinner" class="flex items-center justify-center py-8">
-                            <div class="w-6 h-6 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                            <div class="w-6 h-6 border-2 border-amber-200 border-t-amber-600 rounded-full animate-spin"></div>
                         </div>
                         <div v-else class="divide-y divide-slate-100 dark:divide-slate-700/60 max-h-44 overflow-y-auto">
                             <div v-for="(obt, i) in generated_events" :key="i"
@@ -63,7 +63,7 @@
                                 <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">{{ obt.start }}</span>
                                 <div>
                                     <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">{{ obt.title }}</p>
-                                    <p class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">{{ obt.reghrs }}h</p>
+                                    <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400">{{ obt.reghrs }}h</p>
                                 </div>
                                 <c-select v-model="obt.period" :options="[{id:1,text:'Whole'},{id:2,text:'1st Half'},{id:3,text:'2nd Half'}]" placeholder="Period" @change="changePeriod(obt)" />
                                 <span class="text-center text-[10px] text-slate-500 dark:text-slate-400">{{ formatTime(obt.stime) }}–{{ formatTime(obt.ftime) }}</span>
@@ -80,7 +80,7 @@
                 <!-- OBT Type -->
                 <div>
                     <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-                        <i class="mdi mdi-briefcase-outline text-indigo-500"></i>Trip Type
+                        <i class="mdi mdi-briefcase-outline text-amber-500"></i>Trip Type
                     </h4>
                     <c-select v-model="generated_events.type"
                         :options="['Convention','Exhibitions','Meeting','Out of Town','Out of Country','Product Expo','Seminar','Training','Others']"
@@ -89,10 +89,10 @@
                 <!-- Remarks -->
                 <div>
                     <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-                        <i class="mdi mdi-text text-indigo-500"></i>Remarks
+                        <i class="mdi mdi-text text-amber-500"></i>Remarks
                     </h4>
                     <textarea v-model="generated_events.remarks" rows="3"
-                        class="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all resize-none"
+                        class="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all resize-none"
                         placeholder="Enter your remarks..."></textarea>
                 </div>
             </div>
@@ -158,8 +158,8 @@ const submitApplication = () => {
 </script>
 
 <style scoped>
-.scrollbar { scrollbar-width: thin; scrollbar-color: rgba(99,102,241,0.2) transparent; }
+.scrollbar { scrollbar-width: thin; scrollbar-color: rgba(217,119,6,0.2) transparent; }
 .scrollbar::-webkit-scrollbar { width: 4px; }
 .scrollbar::-webkit-scrollbar-track { background: transparent; }
-.scrollbar::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.2); border-radius: 10px; }
+.scrollbar::-webkit-scrollbar-thumb { background: rgba(217,119,6,0.2); border-radius: 10px; }
 </style>

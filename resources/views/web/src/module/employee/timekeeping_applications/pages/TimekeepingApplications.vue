@@ -7,7 +7,7 @@
             <nav class="mb-3" aria-label="Breadcrumb">
                 <ol class="flex items-center gap-2">
                     <li>
-                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-indigo-600 transition-colors">
+                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-amber-600 transition-colors">
                             <i class="mdi mdi-home text-base"></i>
                         </a>
                     </li>
@@ -38,7 +38,7 @@
                 </div>
                 <!-- Cutoff period badge -->
                 <div v-if="formattedPeriod"
-                    class="flex items-center gap-2.5 px-4 py-2.5 bg-indigo-600 dark:bg-indigo-700 text-white rounded-xl shadow-sm shadow-indigo-500/20 shrink-0">
+                    class="flex items-center gap-2.5 px-4 py-2.5 bg-amber-600 dark:bg-amber-700 text-white rounded-xl shadow-sm shadow-amber-500/20 shrink-0">
                     <i class="mdi mdi-calendar-clock text-base leading-none"></i>
                     <div>
                         <p class="text-[9px] font-bold uppercase tracking-wider opacity-80">Cutoff Period</p>
@@ -52,8 +52,8 @@
                 class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 py-4 px-5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
                 <div class="flex items-center gap-3">
                     <div
-                        class="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-file-document-multiple text-indigo-600 dark:text-indigo-400 text-xl"></i>
+                        class="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
+                        <i class="mdi mdi-file-document-multiple text-amber-600 dark:text-amber-400 text-xl"></i>
                     </div>
                     <div class="min-w-0">
                         <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight">
@@ -176,8 +176,8 @@
                     class="bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden">
                     <div class="flex items-center gap-2.5 px-4 py-3 border-b border-slate-100 dark:border-slate-700/60">
                         <div
-                            class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 flex items-center justify-center shrink-0">
-                            <i class="mdi mdi-file-check text-indigo-500 dark:text-indigo-400 text-sm"></i>
+                            class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
+                            <i class="mdi mdi-file-check text-amber-500 dark:text-amber-400 text-sm"></i>
                         </div>
                         <h3 class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
                             Applications Status
@@ -186,7 +186,7 @@
                     <div class="p-3 space-y-1.5">
                         <div v-for="(status, index) in scheduleData.appStatus" :key="index"
                             class="rounded-lg border overflow-hidden transition-all duration-200" :class="activeStatusAccordion === index
-                                ? 'border-indigo-200 dark:border-indigo-700/50 ring-1 ring-indigo-100 dark:ring-indigo-900/30'
+                                ? 'border-amber-200 dark:border-amber-700/50 ring-1 ring-amber-100 dark:ring-amber-900/30'
                                 : 'border-slate-100 dark:border-slate-700/50'">
                             <button
                                 class="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors text-left"
@@ -195,7 +195,7 @@
                                     {{ status.text }}
                                 </span>
                                 <i class="mdi mdi-chevron-right text-slate-400 text-base leading-none transition-transform duration-200"
-                                    :class="activeStatusAccordion === index ? 'rotate-90 text-indigo-500' : ''"></i>
+                                    :class="activeStatusAccordion === index ? 'rotate-90 text-amber-500' : ''"></i>
                             </button>
                             <div v-if="activeStatusAccordion === index"
                                 class="px-3 py-3 border-t border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/30 space-y-2 text-xs">
@@ -410,39 +410,25 @@ const executeViewApplication = async (info, tab, page, mode, appendData = false)
 };
 
 const loadSchedule = async () => {
-    const fallbackData = {
-        schedule: [{
-            id: '1', title: 'Morning Shift',
-            start: `${new Date().toISOString().split('T')[0]}T08:00:00`,
-            end: `${new Date().toISOString().split('T')[0]}T17:00:00`,
-            backgroundColor: '#6366f1'
-        }],
-        application: [], options: {},
-        cutoff_period: {
-            period_start: new Date().toISOString().split('T')[0],
-            period_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-            status: 1
-        },
-        holidays: [], app_stat: [], leaves: { data: [] }
-    };
     try {
         isLoading.value = true;
-        const response = await apiRequest.getShiftSchedule().catch(() => fallbackData);
+        const response = await apiRequest.getShiftSchedule();
         Object.assign(scheduleData, {
             applications: response.application || [],
             options: response.options || {},
-            cutoffPeriod: response.cutoff_period || fallbackData.cutoff_period,
+            cutoffPeriod: response.cutoff_period || {},
             holidays: response.holidays || [],
             appStatus: response.app_stat || [],
             leaveCredits: response.leaves || { data: [] },
             schedule: response.schedule || []
         });
         setEventSources([
-            { events: response.schedule || [], color: '#6366f1' },
+            { events: response.schedule || [], color: '#d97706' },
             { events: scheduleData.applications, color: '#10b981' }
         ]);
     } catch (error) {
         console.error('Error loading schedule:', error);
+        toast.error('Failed to load schedule data.');
     } finally {
         isLoading.value = false;
     }

@@ -5,7 +5,7 @@
         <!-- Skeleton: Section label -->
         <div class="space-y-3">
             <div class="flex items-center gap-2">
-                <div class="h-3 w-3 rounded bg-indigo-200 dark:bg-indigo-800/60 shrink-0"></div>
+                <div class="h-3 w-3 rounded bg-amber-200 dark:bg-amber-800/60 shrink-0"></div>
                 <div class="h-3 rounded-lg bg-slate-200 dark:bg-slate-700 w-24"></div>
             </div>
             <!-- Two-column date pickers -->
@@ -25,12 +25,12 @@
         <div class="space-y-3">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <div class="h-3 w-3 rounded bg-indigo-200 dark:bg-indigo-800/60 shrink-0"></div>
+                    <div class="h-3 w-3 rounded bg-amber-200 dark:bg-amber-800/60 shrink-0"></div>
                     <div class="h-3 rounded-lg bg-slate-200 dark:bg-slate-700 w-32"></div>
                 </div>
                 <div class="flex items-center gap-2">
                     <div class="h-7 w-16 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div>
-                    <div class="h-7 w-20 rounded-lg bg-indigo-100 dark:bg-indigo-900/40"></div>
+                    <div class="h-7 w-20 rounded-lg bg-amber-100 dark:bg-amber-900/40"></div>
                 </div>
             </div>
             <!-- Table placeholder -->
@@ -54,7 +54,7 @@
         <!-- Skeleton: Remarks -->
         <div class="space-y-2">
             <div class="flex items-center gap-2">
-                <div class="h-3 w-3 rounded bg-indigo-200 dark:bg-indigo-800/60 shrink-0"></div>
+                <div class="h-3 w-3 rounded bg-amber-200 dark:bg-amber-800/60 shrink-0"></div>
                 <div class="h-3 rounded-lg bg-slate-200 dark:bg-slate-700 w-16"></div>
             </div>
             <div class="h-20 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60"></div>

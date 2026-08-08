@@ -30,15 +30,6 @@ Route::get('/overtime', [OvertimeStatusController::class, 'index']);
 Route::get('/obtrip', [OBTripStatusController::class, 'index']);
 Route::get('/leaves', [LeaveStatusController::class, 'index']);
 
-Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
-Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
-
-Route::get('/logsheet', [LogsheetStatusController::class, 'index']);
-Route::get('/changeshift', [ChangeShiftStatusController::class, 'index']);
-Route::get('/overtime', [OvertimeStatusController::class, 'index']);
-Route::get('/obtrip', [OBTripStatusController::class, 'index']);
-Route::get('/leaves', [LeaveStatusController::class, 'index']);
-
 Route::post('/view_application', [TKApplicationController::class, 'view_application']);
 
 Route::post('/generate_schedule', [TKApplicationController::class, 'generate_schedule']);

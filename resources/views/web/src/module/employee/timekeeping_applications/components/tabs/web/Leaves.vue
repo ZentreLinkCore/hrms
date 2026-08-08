@@ -20,8 +20,8 @@
             </div>
         </div>
         <!-- Hint bar -->
-        <div class="px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 border-b border-indigo-100 dark:border-indigo-800/30 shrink-0">
-            <p class="text-xs text-indigo-700 dark:text-indigo-300 font-semibold flex items-center gap-1.5">
+        <div class="px-4 py-2 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-800/30 shrink-0">
+            <p class="text-xs text-amber-700 dark:text-amber-300 font-semibold flex items-center gap-1.5">
                 <i class="mdi mdi-information-outline text-sm shrink-0"></i>
                 Select a leave type to continue with your application.
             </p>
@@ -86,13 +86,13 @@
                 <!-- Leave type badge -->
                 <span v-if="leaveInfo.title"
                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold text-white shadow-sm"
-                    :style="{ backgroundColor: leaveInfo.color || '#6366f1' }">
+                    :style="{ backgroundColor: leaveInfo.color || '#d97706' }">
                     <i class="mdi mdi-calendar-minus text-sm leading-none"></i>
                     {{ leaveInfo.title }}
                 </span>
                 <button @click="submitApplication" :disabled="isSubmitDisabled"
                     class="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-xl transition-all"
-                    :class="isSubmitDisabled ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-500/20 active:scale-95'">
+                    :class="isSubmitDisabled ? 'bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm shadow-amber-500/20 active:scale-95'">
                     <i class="mdi mdi-send text-sm leading-none"></i>Submit
                 </button>
             </div>
@@ -104,7 +104,7 @@
                 <!-- Date range -->
                 <div>
                     <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-                        <i class="mdi mdi-calendar-range text-indigo-500"></i>Date Range
+                        <i class="mdi mdi-calendar-range text-amber-500"></i>Date Range
                     </h4>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -123,7 +123,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest flex items-center gap-2">
-                            <i class="mdi mdi-table text-indigo-500"></i>Leave Schedule
+                            <i class="mdi mdi-table text-amber-500"></i>Leave Schedule
                         </h4>
                         <div class="flex items-center gap-2">
                             <button @click="resetGeneratedData"
@@ -131,7 +131,7 @@
                                 <i class="mdi mdi-refresh text-sm leading-none"></i>Reset
                             </button>
                             <button @click="generateSchedule(selectedDate)" :disabled="isGenerating"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm shadow-indigo-500/20 transition-all active:scale-95 disabled:opacity-70">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-lg shadow-sm shadow-amber-500/20 transition-all active:scale-95 disabled:opacity-70">
                                 <span v-if="isGenerating" class="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></span>
                                 <i v-else class="mdi mdi-cog text-sm leading-none"></i>
                                 {{ isGenerating ? 'Generating...' : 'Generate' }}
@@ -140,18 +140,18 @@
                     </div>
                     <div v-if="showGeneratedData" class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
                         <div class="grid grid-cols-4 px-3 py-2 text-[9px] font-black uppercase tracking-widest text-white"
-                            :style="{ backgroundColor: leaveInfo.color || '#6366f1' }">
+                            :style="{ backgroundColor: leaveInfo.color || '#d97706' }">
                             <span>Date</span><span>Shift</span><span class="text-center">Days</span><span class="text-center">Period</span>
                         </div>
                         <div v-if="isSmallSpinner" class="flex items-center justify-center py-8">
-                            <div class="w-6 h-6 border-2 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                            <div class="w-6 h-6 border-2 border-amber-200 border-t-amber-600 rounded-full animate-spin"></div>
                         </div>
                         <div v-else class="divide-y divide-slate-100 dark:divide-slate-700/60 max-h-44 overflow-y-auto">
                             <div v-for="(leave, i) in generated_events" :key="i"
                                 class="grid grid-cols-4 items-center gap-2 px-3 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/30">
                                 <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">{{ leave.start }}</span>
                                 <span class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ leave.title }}</span>
-                                <span class="text-center text-xs font-black" :style="{ color: leaveInfo.color || '#6366f1' }">{{ leave.days }}d</span>
+                                <span class="text-center text-xs font-black" :style="{ color: leaveInfo.color || '#d97706' }">{{ leave.days }}d</span>
                                 <c-select v-model="leave.period" :options="[{id:1,text:'Whole'},{id:2,text:'1st Half'},{id:3,text:'2nd Half'}]"
                                     placeholder="Period" @change="changePeriod(leave)" />
                             </div>
@@ -167,24 +167,24 @@
                 <!-- Remarks -->
                 <div>
                     <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-                        <i class="mdi mdi-text text-indigo-500"></i>Remarks
+                        <i class="mdi mdi-text text-amber-500"></i>Remarks
                     </h4>
                     <textarea v-model="generated_events.remarks" rows="3"
-                        class="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all resize-none"
+                        class="w-full px-3.5 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all resize-none"
                         placeholder="Enter your remarks..."></textarea>
                 </div>
                 <!-- File upload -->
                 <div>
                     <h4 class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest mb-3 flex items-center gap-2">
-                        <i class="mdi mdi-paperclip text-indigo-500"></i>Supporting Document <span class="normal-case font-normal opacity-70">(optional)</span>
+                        <i class="mdi mdi-paperclip text-amber-500"></i>Supporting Document <span class="normal-case font-normal opacity-70">(optional)</span>
                     </h4>
                     <label
-                        class="flex items-center gap-4 px-4 py-4 bg-slate-50 dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:border-indigo-700 transition-all group">
-                        <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm group-hover:border-indigo-300 transition-colors shrink-0">
-                            <i class="mdi mdi-upload text-xl text-slate-400 dark:text-slate-500 group-hover:text-indigo-500 transition-colors"></i>
+                        class="flex items-center gap-4 px-4 py-4 bg-slate-50 dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer hover:border-amber-400 hover:bg-amber-50/50 dark:hover:border-amber-700 transition-all group">
+                        <div class="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm group-hover:border-amber-300 transition-colors shrink-0">
+                            <i class="mdi mdi-upload text-xl text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Click to upload</p>
+                            <p class="text-sm font-semibold text-slate-600 dark:text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Click to upload</p>
                             <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">PDF, JPG, PNG — max 10MB</p>
                         </div>
                         <input ref="fileInput" type="file" accept="image/*,application/pdf"
@@ -270,8 +270,8 @@ const submitApplication = () => {
 </script>
 
 <style scoped>
-.scrollbar { scrollbar-width: thin; scrollbar-color: rgba(99,102,241,0.2) transparent; }
+.scrollbar { scrollbar-width: thin; scrollbar-color: rgba(217,119,6,0.2) transparent; }
 .scrollbar::-webkit-scrollbar { width: 4px; }
 .scrollbar::-webkit-scrollbar-track { background: transparent; }
-.scrollbar::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.2); border-radius: 10px; }
+.scrollbar::-webkit-scrollbar-thumb { background: rgba(217,119,6,0.2); border-radius: 10px; }
 </style>

@@ -39,16 +39,16 @@
                     <!-- Cutoff period chip -->
                     <div v-if="period" class="hidden sm:block text-right">
                         <p class="text-[9px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Cutoff</p>
-                        <p class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 leading-tight">{{ period }}</p>
+                        <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400 leading-tight">{{ period }}</p>
                     </div>
 
                     <!-- Selected date chip -->
                     <div v-if="selectedDate?.startDate"
-                        class="px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl border border-indigo-100 dark:border-indigo-800/50">
-                        <p class="text-[9px] font-bold uppercase text-indigo-400 dark:text-indigo-500 tracking-wider leading-none mb-0.5">
+                        class="px-2.5 py-1.5 bg-amber-50 dark:bg-amber-900/30 rounded-xl border border-amber-100 dark:border-amber-800/50">
+                        <p class="text-[9px] font-bold uppercase text-amber-500 dark:text-amber-400 tracking-wider leading-none mb-0.5">
                             Date
                         </p>
-                        <p class="text-[10px] font-black text-indigo-700 dark:text-indigo-300 leading-tight whitespace-nowrap">
+                        <p class="text-[10px] font-black text-amber-700 dark:text-amber-300 leading-tight whitespace-nowrap">
                             {{ timekeepingApplicationStore.setFormattedDate(selectedDate.startDate) }}
                             <template
                                 v-if="selectedDate.endDate && selectedDate.endDate !== selectedDate.startDate">
@@ -73,8 +73,8 @@
                     <button v-for="item in navItems" :key="item.tab" @click="changeTab(item.tab, item.label)"
                         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl whitespace-nowrap text-xs font-semibold transition-all duration-150 shrink-0 border"
                         :class="tab === item.tab
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20'">
+                            ? 'bg-amber-600 text-white border-amber-600 shadow-sm shadow-amber-500/20'
+                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-300 dark:hover:border-amber-600 hover:bg-amber-50/50 dark:hover:bg-amber-900/20'">
                         <i class="text-sm leading-none shrink-0" :class="item.icon"></i>
                         {{ item.shortLabel }}
                     </button>
@@ -86,16 +86,16 @@
                 class="flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-700/60 shrink-0 bg-white dark:bg-slate-800 relative overflow-hidden">
                 <!-- Thin indeterminate progress bar while loading -->
                 <div v-if="isLoading"
-                    class="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-100 dark:bg-indigo-900/60 overflow-hidden">
-                    <div class="h-full bg-indigo-500 dark:bg-indigo-400 progress-bar"></div>
+                    class="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-100 dark:bg-amber-900/60 overflow-hidden">
+                    <div class="h-full bg-amber-500 dark:bg-amber-400 progress-bar"></div>
                 </div>
                 <div class="relative flex-1">
                     <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
                     <input v-model="listSearchQuery" type="search" :placeholder="`Search ${currentText}...`"
-                        class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none" />
+                        class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all outline-none" />
                 </div>
                 <button @click="$emit('add-new-request', tab)"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-indigo-500/20 transition-all active:scale-95 shrink-0">
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-amber-500/20 transition-all active:scale-95 shrink-0">
                     <i class="mdi mdi-plus text-base leading-none"></i>
                     <span class="hidden sm:inline">Add Request</span>
                     <span class="sm:hidden">Add</span>
@@ -163,7 +163,7 @@
                 <div class="flex items-center gap-1">
                     <button @click="$emit('page-changed', appView.current_page - 1)"
                         :disabled="appView.current_page === 1"
-                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs">
+                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-amber-600 dark:hover:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs">
                         <i class="mdi mdi-chevron-left leading-none"></i>
                     </button>
                     <span class="px-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
@@ -171,7 +171,7 @@
                     </span>
                     <button @click="$emit('page-changed', appView.current_page + 1)"
                         :disabled="appView.last_page === appView.current_page"
-                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-indigo-600 dark:hover:text-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs">
+                        class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-amber-600 dark:hover:text-amber-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs">
                         <i class="mdi mdi-chevron-right leading-none"></i>
                     </button>
                 </div>
