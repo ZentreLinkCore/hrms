@@ -1,29 +1,24 @@
 <template>
-  <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-sm rounded-xl p-5 transition-all duration-200">
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          Pending Applications by Category
-        </h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Breakdown of {{ queueCounts?.pending ?? 0 }} total pending employee applications awaiting timekeeping review
-        </p>
+  <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-sm rounded-2xl p-5 transition-all duration-200">
+    <!-- Card Header -->
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center gap-2">
+        <i class="mdi mdi-chart-bar text-xl text-blue-600 dark:text-blue-400"></i>
+        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">Pending Applications by Category</h2>
+        <span class="px-2 py-0.5 bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400 rounded-full text-[10px] font-black uppercase border border-amber-100 dark:border-amber-900/30">
+          {{ queueCounts?.pending ?? 0 }} Pending
+        </span>
       </div>
 
       <router-link :to="{ name: 'tk_timesheet_adjustment' }"
-        class="text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline flex items-center gap-1">
-        View Adjustments
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        class="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors">
+        <span>View Adjustments</span>
+        <i class="mdi mdi-arrow-right"></i>
       </router-link>
     </div>
 
     <!-- Category Progress Bars -->
-    <div class="space-y-3.5 mt-4">
+    <div class="space-y-3.5">
       <div v-for="cat in categoryList" :key="cat.key" class="space-y-1">
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2">
@@ -43,16 +38,16 @@
 
     <!-- Overview Stats Grid -->
     <div class="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-slate-100 dark:border-slate-700/60">
-      <div class="text-center p-2 rounded-lg bg-slate-50 dark:bg-slate-750/50">
-        <span class="text-[11px] text-slate-400 dark:text-slate-500 block">Total Requests</span>
+      <div class="text-center p-2 rounded-xl bg-slate-50 dark:bg-slate-750/50">
+        <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 block uppercase tracking-widest">Total</span>
         <span class="text-sm font-black text-slate-800 dark:text-slate-200">{{ queueCounts?.total ?? 0 }}</span>
       </div>
-      <div class="text-center p-2 rounded-lg bg-amber-50/60 dark:bg-amber-950/30">
-        <span class="text-[11px] text-amber-600 dark:text-amber-400 block">Pending Review</span>
+      <div class="text-center p-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/30">
+        <span class="text-[10px] font-black text-amber-600 dark:text-amber-400 block uppercase tracking-widest">Pending</span>
         <span class="text-sm font-black text-amber-700 dark:text-amber-300">{{ queueCounts?.pending ?? 0 }}</span>
       </div>
-      <div class="text-center p-2 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/30">
-        <span class="text-[11px] text-emerald-600 dark:text-emerald-400 block">Processed Cutoff</span>
+      <div class="text-center p-2 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30">
+        <span class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 block uppercase tracking-widest">Processed</span>
         <span class="text-sm font-black text-emerald-700 dark:text-emerald-300">{{ (queueCounts?.approved ?? 0) + (queueCounts?.rejected ?? 0) }}</span>
       </div>
     </div>
@@ -92,8 +87,8 @@ const categoryList = computed(() => {
       label: 'Overtime Requests',
       count: counts.overtime ?? 0,
       percentage: Math.round(((counts.overtime ?? 0) / totalPending) * 100) || 0,
-      dotColor: 'bg-purple-500',
-      barColor: 'bg-purple-500 dark:bg-purple-400'
+      dotColor: 'bg-indigo-500',
+      barColor: 'bg-indigo-500 dark:bg-indigo-400'
     },
     {
       key: 'change-shift',

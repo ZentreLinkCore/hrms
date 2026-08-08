@@ -1,4 +1,4 @@
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useDashboardApi } from '../api/dashboard.api';
 import type { DashboardSummary, ApprovalQueueItem } from '../types/types.dashboard';
 
@@ -25,6 +25,40 @@ export function useDashboard() {
   // Filters for approval queue
   const queueSearchQuery = ref<string>('');
   const queueCategoryFilter = ref<string>('all');
+
+  // Auto-polling handle for ongoing processing runs
+  let pollInterval: ReturnType<typeof setInterval> | null = null;
+
+  function stopPolling() {
+    if (pollInterval) {
+      clearInterval(pollInterval);
+      pollInterval = null;
+    }
+  }
+
+  function startPollingIfNeeded() {
+    stopPolling();
+    const pct = summary.value?.closing?.processedPct ?? 0;
+    const status = summary.value?.closing?.status ?? 'Open';
+
+    // If cutoff is open and incomplete (< 100%), poll every 3s to reflect live progress
+    if (status === 'Open' && pct < 100) {
+      pollInterval = setInterval(async () => {
+        try {
+          const data = extractObject<DashboardSummary>(await api.getSummary({ bust: 1 }));
+          if (data) {
+            summary.value = data;
+            lastUpdated.value = new Date();
+            if ((data.closing?.processedPct ?? 0) >= 100 || data.closing?.status === 'Locked') {
+              stopPolling();
+            }
+          }
+        } catch {
+          // silent error handling during background polling
+        }
+      }, 3000);
+    }
+  }
 
   // Computed data slices from summary envelope
   const period = computed(() => summary.value?.period ?? null);
@@ -63,7 +97,7 @@ export function useDashboard() {
   async function fetchSummary(params: Record<string, any> = {}): Promise<void> {
     isLoading.value = true;
     try {
-      const data = extractObject<DashboardSummary>(await api.getSummary(params));
+      const data = extractObject<DashboardSummary>(await api.getSummary({ bust: 1, ...params }));
       if (data) {
         summary.value = data;
       }
@@ -79,13 +113,19 @@ export function useDashboard() {
     isRefreshing.value = true;
     try {
       await fetchSummary(params);
+      startPollingIfNeeded();
     } finally {
       isRefreshing.value = false;
     }
   }
 
-  onMounted(() => {
-    fetchSummary();
+  onMounted(async () => {
+    await fetchSummary();
+    startPollingIfNeeded();
+  });
+
+  onUnmounted(() => {
+    stopPolling();
   });
 
   return {

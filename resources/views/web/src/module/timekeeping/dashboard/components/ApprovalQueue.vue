@@ -1,24 +1,20 @@
 <template>
-  <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-sm rounded-xl p-5 transition-all duration-200">
-    <!-- Header with search & category filters -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-      <div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          Pending Applications Queue
-        </h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Read-only summary of pending employee requests. Click view to act on the owning page.
-        </p>
+  <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-sm rounded-2xl p-5 transition-all duration-200">
+    <!-- Card Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center gap-2">
+        <i class="mdi mdi-file-clock-outline text-xl text-blue-600 dark:text-blue-400"></i>
+        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">Pending Applications Queue</h2>
       </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Read-only summary — click <span class="font-semibold">View Request</span> to act on the owning page.
+      </p>
 
-      <!-- Controls: Category Dropdown / Tabs + Search -->
+      <!-- Controls: Category Dropdown + Search -->
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="relative min-w-[140px]">
           <select v-model="selectedCategory"
-            class="w-full text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-750 text-slate-700 dark:text-slate-200 py-1.5 px-2.5 font-medium focus:ring-blue-500 focus:border-blue-500">
+            class="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-750 text-slate-700 dark:text-slate-200 py-1.5 px-2.5 font-medium focus:ring-blue-500 focus:border-blue-500">
             <option value="all">All Categories</option>
             <option value="logsheet">Missed Punch In</option>
             <option value="overtime">Overtime</option>
@@ -30,17 +26,15 @@
 
         <div class="relative">
           <input v-model="searchQueryModel" type="text" placeholder="Search applicant / ID…"
-            class="w-44 sm:w-52 text-xs rounded-lg border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-750 text-slate-800 dark:text-slate-200 placeholder-slate-400 py-1.5 pl-8 pr-2.5 focus:ring-blue-500 focus:border-blue-500" />
-          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+            class="w-44 sm:w-52 text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-750 text-slate-800 dark:text-slate-200 placeholder-slate-400 py-1.5 pl-8 pr-2.5 focus:ring-blue-500 focus:border-blue-500" />
+          <i class="mdi mdi-magnify text-slate-400 absolute left-2.5 top-1.5 text-base"></i>
         </div>
       </div>
     </div>
 
     <!-- Table Container with Mouse Drag-to-Scroll Support -->
     <div ref="scrollContainer"
-      class="overflow-x-auto cursor-grab active:cursor-grabbing select-none border border-slate-200/60 dark:border-slate-700/60 rounded-lg"
+      class="overflow-x-auto cursor-grab active:cursor-grabbing select-none border border-slate-200/60 dark:border-slate-700/60 rounded-2xl"
       @mousedown="startDrag" @mousemove="onMouseMove" @mouseup="stopDrag" @mouseleave="stopDrag">
       
       <table v-if="items.length > 0" class="w-full text-left border-collapse min-w-[700px]">
@@ -49,7 +43,7 @@
             <th class="py-2.5 px-3.5">Document #</th>
             <th class="py-2.5 px-3.5">Category</th>
             <th class="py-2.5 px-3.5">Employee</th>
-            <th class="py-2.5 px-3.5">Date & Remarks</th>
+            <th class="py-2.5 px-3.5">Date &amp; Remarks</th>
             <th class="py-2.5 px-3.5">Filed At</th>
             <th class="py-2.5 px-3.5 text-right">Action</th>
           </tr>
@@ -60,16 +54,14 @@
             <!-- Document # -->
             <td class="py-3 px-3.5 whitespace-nowrap">
               <span class="font-mono text-xs font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
+                <i class="mdi mdi-file-document-outline text-blue-500 shrink-0 text-base"></i>
                 {{ item.docNumber }}
               </span>
             </td>
 
             <!-- Category -->
             <td class="py-3 px-3.5 whitespace-nowrap">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold"
+              <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold"
                 :class="getCategoryBadgeClass(item.category)">
                 {{ item.categoryLabel }}
               </span>
@@ -78,12 +70,11 @@
             <!-- Employee -->
             <td class="py-3 px-3.5">
               <div class="flex items-center gap-2.5">
-                <!-- Initials Avatar Fallback -->
-                <div v-if="!item.profile"
+                <img v-if="hasCustomProfile(item.profile)" :src="getProfileImage(item.profile)" :alt="item.employeeName" class="w-7 h-7 rounded-full object-cover shrink-0" />
+                <div v-else
                   class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold text-[11px] flex items-center justify-center shrink-0 border border-blue-200 dark:border-blue-800">
                   {{ getInitials(item.employeeName) }}
                 </div>
-                <img v-else :src="item.profile" :alt="item.employeeName" class="w-7 h-7 rounded-full object-cover shrink-0" />
 
                 <div>
                   <span class="font-semibold text-slate-800 dark:text-slate-100 block">{{ item.employeeName }}</span>
@@ -110,11 +101,9 @@
             <!-- Action Deep-Link -->
             <td class="py-3 px-3.5 whitespace-nowrap text-right">
               <router-link :to="{ name: item.routeName || 'tk_timesheet_adjustment' }"
-                class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50">
+                class="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-blue-600 hover:text-blue-700 dark:text-blue-400 px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 transition-colors">
                 View Request
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
+                <i class="mdi mdi-arrow-right"></i>
               </router-link>
             </td>
           </tr>
@@ -133,6 +122,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { ApprovalQueueItem } from '../types/types.dashboard';
+import { useInitialProfile } from '@/src/composables/useInitialProfile';
 
 const props = defineProps<{
   items: ApprovalQueueItem[];
@@ -145,6 +135,8 @@ const emit = defineEmits<{
   (e: 'update:searchQuery', value: string): void;
 }>();
 
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
+
 const selectedCategory = computed({
   get: () => props.categoryFilter,
   set: (val: string) => emit('update:categoryFilter', val)
@@ -155,15 +147,10 @@ const searchQueryModel = computed({
   set: (val: string) => emit('update:searchQuery', val)
 });
 
-function getInitials(name: string): string {
-  if (!name) return 'EMP';
-  return name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-}
-
 function getCategoryBadgeClass(category: string): string {
   switch (category) {
     case 'overtime':
-      return 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800';
+      return 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800';
     case 'logsheet':
       return 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300 border border-blue-200 dark:border-blue-800';
     case 'change-shift':
@@ -177,7 +164,7 @@ function getCategoryBadgeClass(category: string): string {
   }
 }
 
-// Mouse Drag-to-Scroll implementation per Decision Playbook
+// Mouse Drag-to-Scroll (per UI Design Standards)
 const scrollContainer = ref<HTMLElement | null>(null);
 let isDragging = false;
 let startX = 0;

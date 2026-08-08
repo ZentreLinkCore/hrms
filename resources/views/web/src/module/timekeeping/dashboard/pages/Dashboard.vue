@@ -1,5 +1,5 @@
 <template>
-  <main class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+  <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
     <!-- Breadcrumb Navigation -->
     <nav aria-label="Breadcrumb" class="mb-3">
       <ol class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
@@ -34,23 +34,17 @@
             Last updated: {{ lastUpdatedLabel }}
           </span>
           <button
-            class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 disabled:opacity-50 shadow-sm"
+            class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 disabled:opacity-50 shadow-sm"
             :disabled="isRefreshing || isLoading" aria-label="Refresh dashboard data" @click="handleRefresh">
-            <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" :class="{ 'animate-spin': isRefreshing }" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            <i class="mdi mdi-refresh text-base text-blue-600 dark:text-blue-400" :class="{ 'animate-spin': isRefreshing }"></i>
             <span>{{ isRefreshing ? 'Refreshing…' : 'Refresh' }}</span>
           </button>
         </div>
       </div>
 
       <!-- Fallback Date Notice Banner (Rule 5 / Spec §2.5) -->
-      <div v-if="asOf?.isFallback" class="mt-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-300">
-        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
+      <div v-if="asOf?.isFallback" class="mt-3 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 flex items-center gap-2.5 text-xs text-amber-800 dark:text-amber-300">
+        <i class="mdi mdi-alert-outline text-base text-amber-600 dark:text-amber-400 shrink-0"></i>
         <span>
           <strong>Notice:</strong> Showing data for <strong>{{ asOf.date }}</strong> (latest available attendance log sheet).
         </span>
@@ -61,7 +55,7 @@
     <DashboardSkeleton v-if="isLoading && !summary" />
 
     <!-- Loaded Dashboard Content -->
-    <div v-else class="space-y-6">
+    <div v-else class="space-y-6 mt-0">
       <!-- Welcome Banner -->
       <section aria-labelledby="welcome-heading">
         <h2 id="welcome-heading" class="sr-only">Welcome</h2>
@@ -137,7 +131,7 @@
         </div>
       </div>
     </div>
-  </main>
+  </div>
 </template>
 
 <script setup lang="ts">

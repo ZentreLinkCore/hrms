@@ -36,18 +36,8 @@ class GetTimekeepingDashboardQuery extends Query
         $periodId   = $cutoff['id'] ?? null;
         $targetDate = $params['date'] ?? date('Y-m-d');
 
-        // ── 2. Cache key — keyed on (period_id, target_date) ──────────────
-        $cacheKey = 'tk_dashboard:' . ($periodId ?? 'none') . ':' . $targetDate;
-        $cacheSecs = 60;
-        $bustCache  = !empty($params['bust']);
-
-        if ($bustCache) {
-            Cache::forget($cacheKey);
-        }
-
-        return Cache::remember($cacheKey, $cacheSecs, function () use ($params, $cutoff, $periodId, $targetDate) {
-            return self::compose($params, $cutoff, $periodId, $targetDate);
-        });
+        // ── 2. Always compute live metrics (no stale caching) ──────────────
+        return self::compose($params, $cutoff, $periodId, $targetDate);
     }
 
     // ── Private composition method ─────────────────────────────────────────
@@ -231,8 +221,12 @@ class GetTimekeepingDashboardQuery extends Query
         $exceptionsRaw = GetExceptionsQuery::execute(['status' => 'Unresolved']);
         $resolutionStats = GetResolutionStatisticsQuery::execute();
 
+        $exceptionsArr = is_object($exceptionsRaw) && method_exists($exceptionsRaw, 'toArray')
+            ? $exceptionsRaw->toArray()
+            : (array)$exceptionsRaw;
+
         $alertItems = [];
-        foreach (array_slice((array)$exceptionsRaw, 0, 5) as $exc) {
+        foreach (array_slice($exceptionsArr, 0, 5) as $exc) {
             $alertItems[] = [
                 'id'           => $exc['id']         ?? null,
                 'empId'        => $exc['empid']      ?? '',
@@ -279,22 +273,35 @@ class GetTimekeepingDashboardQuery extends Query
 
         // ── 11. Recent activity (timekeeping modules, cap 8) ──────────────
         $logsResult = GetTransactionLogsQuery::execute([
-            'entries' => 8,
+            'entries' => 20,
             'sort'    => 'desc',
         ]);
 
-        $activityRows = $logsResult['data'] ?? (array)$logsResult;
+        $rawLogs = [];
+        if (isset($logsResult['translog'])) {
+            $translog = $logsResult['translog'];
+            if (is_object($translog) && method_exists($translog, 'items')) {
+                $rawLogs = $translog->items();
+            } elseif (is_array($translog)) {
+                $rawLogs = $translog['data'] ?? $translog;
+            }
+        } elseif (isset($logsResult['data'])) {
+            $rawLogs = $logsResult['data'];
+        }
+
         $timekeepingModules = [
             'Timesheet Processing', 'Timesheet Adjustment', 'Timesheet Closing',
             'Leave Records', 'Biometric Sync', 'Resolution Center', 'Duty Roster',
-            'Daily Monitoring', 'Holidays',
+            'Daily Monitoring', 'Holidays', 'Timekeeping', 'Timesheet', 'Attendance', 'Leave'
         ];
 
         $activity = [];
-        foreach ((array)$activityRows as $log) {
+        foreach ($rawLogs as $logItem) {
+            $log = is_object($logItem) ? (method_exists($logItem, 'toArray') ? $logItem->toArray() : (array)$logItem) : (array)$logItem;
             $module = $log['module'] ?? '';
-            if (!empty($timekeepingModules)) {
-                // Include all timekeeping-related modules only
+
+            // Filter for timekeeping-related modules if module is populated
+            if (!empty($module) && !empty($timekeepingModules)) {
                 $isTimekeeping = false;
                 foreach ($timekeepingModules as $tm) {
                     if (stripos($module, $tm) !== false) {
@@ -302,16 +309,26 @@ class GetTimekeepingDashboardQuery extends Query
                         break;
                     }
                 }
-                if (!$isTimekeeping && !empty($module)) continue;
+                // If not explicitly timekeeping module, skip unless we have fewer than 3 items
+                if (!$isTimekeeping && count($activity) >= 3) {
+                    continue;
+                }
+            }
+
+            $createdAtStr = '';
+            if (isset($log['created_at'])) {
+                $createdAtStr = is_string($log['created_at']) 
+                    ? $log['created_at'] 
+                    : (method_exists($log['created_at'], 'format') ? $log['created_at']->format('Y-m-d H:i:s') : (string)$log['created_at']);
             }
 
             $activity[] = [
                 'id'          => $log['id']          ?? null,
-                'module'      => $log['module']      ?? '',
-                'action'      => $log['action_type_str'] ?? ($log['action'] ?? ''),
-                'description' => $log['action']      ?? '',
+                'module'      => $log['module']      ?? 'Timekeeping',
+                'action'      => $log['action_type_str'] ?? 'Log',
+                'description' => $log['action']      ?? 'Timekeeping record updated',
                 'user'        => $log['createdby']   ?? 'System',
-                'createdAt'   => $log['created_at']  ?? '',
+                'createdAt'   => $createdAtStr,
             ];
 
             if (count($activity) >= 8) break;
@@ -334,11 +351,6 @@ class GetTimekeepingDashboardQuery extends Query
 
     /**
      * Build the 7-day week-strip roster.
-     *
-     * GetDutyRosterQuery returns per-employee rows; we aggregate to per-day per-shift counts here.
-     * Per spec §4.1 note: "if a shape is close-but-not-exact, extract the shared core into a
-     * reusable method on the existing query class" — this private aggregation belongs here since
-     * the dashboard is the only consumer of the aggregated day→shift-count shape.
      */
     private static function buildRosterStrip(Carbon $weekStart): array
     {
@@ -351,9 +363,8 @@ class GetTimekeepingDashboardQuery extends Query
             'entries'   => -1,   // no pagination — full set
         ]);
 
-        // GetDutyRosterQuery returns { employees: [...], dates: [...], ... }
-        $employees = $rosterResult['employees'] ?? [];
-        $dates     = $rosterResult['dates']     ?? [];
+        $employees  = $rosterResult['employees'] ?? [];
+        $rosterData = $rosterResult['roster']    ?? [];
 
         // Index holiday flags by date string
         $holidaysByDate = [];
@@ -365,7 +376,7 @@ class GetTimekeepingDashboardQuery extends Query
         }
 
         // Build day-indexed aggregation
-        $dayMap = []; // date => ['total' => 0, 'shifts' => ['ShiftName' => ['count' => 0, 'color' => '']]]
+        $dayMap = [];
         for ($i = 0; $i <= 6; $i++) {
             $d = $weekStart->copy()->addDays($i)->format('Y-m-d');
             $dayMap[$d] = ['total' => 0, 'shifts' => []];
@@ -373,13 +384,24 @@ class GetTimekeepingDashboardQuery extends Query
 
         // Walk per-employee assignment entries
         foreach ($employees as $emp) {
-            $assignments = $emp['shifts'] ?? ($emp['assignments'] ?? []);
-            foreach ($assignments as $assignment) {
-                $date      = $assignment['date']       ?? null;
-                $shiftName = $assignment['shift_name'] ?? ($assignment['shift'] ?? 'Unassigned');
-                $color     = $assignment['color']      ?? 'slate';
+            $empid = $emp['empid'] ?? ($emp['id'] ?? null);
+            if (!$empid || !isset($rosterData[$empid])) continue;
 
-                if (!$date || !isset($dayMap[$date])) continue;
+            $empSchedule = $rosterData[$empid];
+            foreach ($empSchedule as $date => $shiftDetails) {
+                if (!$date || !isset($dayMap[$date]) || empty($shiftDetails)) continue;
+
+                $shiftName = $shiftDetails['shiftName'] ?? 'Scheduled';
+                
+                // Color coding based on shift type
+                $color = 'blue';
+                if ($shiftName === 'On Leave') {
+                    $color = 'amber';
+                } elseif (stripos($shiftName, 'Rest') !== false || ($shiftDetails['shiftCode'] ?? '') === 'REST') {
+                    $color = 'emerald';
+                } elseif (stripos($shiftName, 'Night') !== false) {
+                    $color = 'indigo';
+                }
 
                 $dayMap[$date]['total']++;
                 if (!isset($dayMap[$date]['shifts'][$shiftName])) {

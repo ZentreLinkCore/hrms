@@ -169,7 +169,7 @@
             </div>
             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
               <div 
-                class="h-full rounded-full transition-all duration-300 bg-linear-to-r from-blue-600 to-indigo-600"
+                class="h-full rounded-full transition-all duration-300 bg-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600"
                 :style="{ width: `${(dept.present / dept.total) * 100}%` }"
               ></div>
             </div>

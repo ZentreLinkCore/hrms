@@ -174,7 +174,8 @@ class ProcessTimesheetsHandler extends Handler
             'db_queries'     => $queryCount,
             'db_time_ms'     => round($queryTimeMs),
         ]);
-        // ---------------------------------------------------------------------
+        // Invalidate dashboard cache for this pay period so progress bar reflects immediately
+        \Illuminate\Support\Facades\Cache::forget("tk_dashboard:{$periodId}:" . date('Y-m-d'));
 
         return true;
     }

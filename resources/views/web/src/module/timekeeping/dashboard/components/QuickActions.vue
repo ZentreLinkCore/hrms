@@ -1,101 +1,116 @@
 <template>
-  <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-sm rounded-xl p-5 transition-all duration-200">
-    <div class="mb-4">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-        <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-        Timekeeper Quick Actions
-      </h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-        Direct navigation hub to operational timekeeping pages
-      </p>
+  <div class="bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 shadow-sm rounded-2xl p-5 transition-all duration-200">
+    <!-- Card Header -->
+    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center gap-2">
+        <i class="mdi mdi-flash text-xl text-blue-600 dark:text-blue-400"></i>
+        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">Timekeeper Quick Actions</h2>
+      </div>
+      <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-750 px-2 py-0.5 rounded-full">
+        6 Hubs
+      </span>
     </div>
 
     <!-- Quick Actions Grid -->
-    <div class="grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- 1. Daily Monitoring -->
       <router-link :to="{ name: 'timekeeping_daily_monitoring' }"
-        class="group p-3 rounded-lg bg-slate-50/70 dark:bg-slate-750/60 border border-slate-200/50 dark:border-slate-700/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <span class="p-1.5 rounded-md bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </span>
+        class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <i class="mdi mdi-check-circle-outline text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Daily Monitoring</h3>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Attendance board</p>
+          </div>
         </div>
-        <span class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 block">Daily Monitoring</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 block">Attendance board</span>
+        <i class="mdi mdi-chevron-right text-base text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all"></i>
       </router-link>
 
+      <!-- 2. Timesheet Processing -->
       <router-link :to="{ name: 'timesheet_processing' }"
-        class="group p-3 rounded-lg bg-slate-50/70 dark:bg-slate-750/60 border border-slate-200/50 dark:border-slate-700/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <span class="p-1.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-          </span>
+        class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <i class="mdi mdi-calculator text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Timesheet Processing</h3>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Calculate hours</p>
+          </div>
         </div>
-        <span class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 block">Timesheet Processing</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 block">Calculate hours</span>
+        <i class="mdi mdi-chevron-right text-base text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all"></i>
       </router-link>
 
+      <!-- 3. Adjustments -->
       <router-link :to="{ name: 'tk_timesheet_adjustment' }"
-        class="group p-3 rounded-lg bg-slate-50/70 dark:bg-slate-750/60 border border-slate-200/50 dark:border-slate-700/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <span class="p-1.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-          </span>
-          <span v-if="pendingTotal > 0" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-300">
-            {{ pendingTotal }}
-          </span>
+        class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform relative">
+            <i class="mdi mdi-pencil-outline text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Adjustments</h3>
+              <span v-if="pendingTotal > 0" class="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900/50">
+                {{ pendingTotal }}
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Punch &amp; OT queue</p>
+          </div>
         </div>
-        <span class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 block">Adjustments</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 block">Punch & OT queue</span>
+        <i class="mdi mdi-chevron-right text-base text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all"></i>
       </router-link>
 
+      <!-- 4. Duty Roster -->
       <router-link :to="{ name: 'tk_applications_duty_roster' }"
-        class="group p-3 rounded-lg bg-slate-50/70 dark:bg-slate-750/60 border border-slate-200/50 dark:border-slate-700/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <span class="p-1.5 rounded-md bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </span>
+        class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-sky-400 dark:hover:border-sky-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <i class="mdi mdi-calendar-month-outline text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">Duty Roster</h3>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Shift schedules</p>
+          </div>
         </div>
-        <span class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 block">Duty Roster</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 block">Manage shift schedules</span>
+        <i class="mdi mdi-chevron-right text-base text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all"></i>
       </router-link>
 
+      <!-- 5. Resolution Center -->
       <router-link :to="{ name: 'resolution_center' }"
-        class="group p-3 rounded-lg bg-slate-50/70 dark:bg-slate-750/60 border border-slate-200/50 dark:border-slate-700/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <span class="p-1.5 rounded-md bg-red-100 dark:bg-red-900/60 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </span>
-          <span v-if="alertCount > 0" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-red-100 text-red-700 dark:bg-red-900/80 dark:text-red-300">
-            {{ alertCount }}
-          </span>
+        class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-rose-400 dark:hover:border-rose-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <i class="mdi mdi-alert-circle-outline text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">Resolution Center</h3>
+              <span v-if="alertCount > 0" class="text-[9px] font-black px-1.5 py-0.2 rounded-full bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-900/50">
+                {{ alertCount }}
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Resolve disputes</p>
+          </div>
         </div>
-        <span class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 block">Resolution Center</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 block">Resolve disputes</span>
+        <i class="mdi mdi-chevron-right text-base text-slate-400 group-hover:text-rose-600 dark:group-hover:text-rose-400 group-hover:translate-x-0.5 transition-all"></i>
       </router-link>
 
+      <!-- 6. Timesheet Closing -->
       <router-link :to="{ name: 'timesheet_closing' }"
-        class="group p-3 rounded-lg bg-slate-50/70 dark:bg-slate-750/60 border border-slate-200/50 dark:border-slate-700/60 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 hover:border-blue-300 dark:hover:border-blue-800 transition-all flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
-          <span class="p-1.5 rounded-md bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
-          </span>
+        class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+            <i class="mdi mdi-lock-outline text-xl"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Timesheet Closing</h3>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">Lock cutoff period</p>
+          </div>
         </div>
-        <span class="font-bold text-xs text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 block">Timesheet Closing</span>
-        <span class="text-[10px] text-slate-400 dark:text-slate-500 block">Lock cutoff period</span>
+        <i class="mdi mdi-chevron-right text-base text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all"></i>
       </router-link>
     </div>
   </div>
