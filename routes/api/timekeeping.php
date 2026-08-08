@@ -17,6 +17,7 @@ use App\Http\Controllers\tk\TimesheetAdjustmentController;
 use App\Http\Controllers\tk\FinalPayProcessingController;
 use App\Http\Controllers\tk\ApplicationsController;
 use App\Http\Controllers\tk\DailyMonitoringController;
+use App\Http\Controllers\tk\TimekeepingDashboardController;
 use App\Http\Controllers\global\GlobalController;
 
 /*
@@ -24,6 +25,9 @@ use App\Http\Controllers\global\GlobalController;
 | auth:sanctum group under the `timekeeping` prefix (URLs: /api/timekeeping/...).
 | Note: URL prefix is `timekeeping` while the controller namespace is `tk`.
 */
+
+// Timekeeping Dashboard
+Route::get('/dashboard/summary', [TimekeepingDashboardController::class, 'summary']);
 
 Route::get('/timesheet_details', [TimesheetController::class, 'index']);
 Route::get('/employees', [GlobalController::class, 'employees']);

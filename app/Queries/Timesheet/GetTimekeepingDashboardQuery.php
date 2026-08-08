@@ -1,0 +1,424 @@
+<?php
+
+namespace App\Queries\Timesheet;
+
+use App\Queries\Query;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
+use App\Queries\Holiday\GetHolidaysQuery;
+use App\Queries\TransactionLog\GetTransactionLogsQuery;
+use App\Queries\Shift\GetDutyRosterQuery;
+use App\Models\Holiday;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
+
+class GetTimekeepingDashboardQuery extends Query
+{
+    /**
+     * Compose the timekeeping dashboard summary from existing query classes.
+     * No new SQL — every metric is delegated to the owning query.
+     *
+     * Accepted params:
+     *   date       – target attendance date (default: today, MAX fallback when no logs)
+     *   idperiod   – navigate to a specific pay period
+     *   prev/next  – navigate prev/next pay period
+     *   bust       – when truthy, bypass the 60-second cache
+     */
+    public static function execute($params = [])
+    {
+        // ── 1. Resolve the active pay period ───────────────────────────────
+        $cutoff = HandlePayPeriodQuery::handlePeriod($params);
+
+        // handlePeriod may return a JsonResponse on 404 — guard against it.
+        if (!is_array($cutoff) || empty($cutoff['id'])) {
+            $cutoff = null;
+        }
+
+        $periodId   = $cutoff['id'] ?? null;
+        $targetDate = $params['date'] ?? date('Y-m-d');
+
+        // ── 2. Cache key — keyed on (period_id, target_date) ──────────────
+        $cacheKey = 'tk_dashboard:' . ($periodId ?? 'none') . ':' . $targetDate;
+        $cacheSecs = 60;
+        $bustCache  = !empty($params['bust']);
+
+        if ($bustCache) {
+            Cache::forget($cacheKey);
+        }
+
+        return Cache::remember($cacheKey, $cacheSecs, function () use ($params, $cutoff, $periodId, $targetDate) {
+            return self::compose($params, $cutoff, $periodId, $targetDate);
+        });
+    }
+
+    // ── Private composition method ─────────────────────────────────────────
+
+    private static function compose($params, $cutoff, $periodId, $targetDate)
+    {
+        // ── Period envelope ────────────────────────────────────────────────
+        $period = null;
+        if ($cutoff) {
+            $pStart = $cutoff['period_start'] ?? null;
+            $pEnd   = $cutoff['period_end']   ?? null;
+            $label  = '';
+            if ($pStart && $pEnd) {
+                $label = Carbon::parse($pStart)->format('M d') . ' – ' .
+                         Carbon::parse($pEnd)->format('M d, Y');
+            }
+            $period = [
+                'id'              => $cutoff['id'],
+                'periodStart'     => $pStart,
+                'periodEnd'       => $pEnd,
+                'label'           => $label,
+                'tkProcessStatus' => (int)($cutoff['tk_process_status'] ?? 0),
+            ];
+        }
+
+        // ── asOf: detect fallback date ─────────────────────────────────────
+        $asOfDate      = $targetDate;
+        $isFallback    = false;
+        $hasLogsToday  = \App\Models\Timesheet::where('date', $targetDate)->exists();
+        if (!$hasLogsToday) {
+            $maxDate = \App\Models\Timesheet::max('date');
+            if ($maxDate) {
+                $asOfDate   = is_string($maxDate) ? $maxDate : $maxDate->format('Y-m-d');
+                $isFallback = ($asOfDate !== $targetDate);
+            }
+        }
+
+        $asOf = [
+            'date'        => $asOfDate,
+            'isFallback'  => $isFallback,
+            'generatedAt' => now()->format('Y-m-d H:i:s'),
+        ];
+
+        // ── 3. Closing / processing status ────────────────────────────────
+        $lockResult = GetPeriodLockStatusQuery::execute($params);
+        $totalEmployees = $lockResult['totalEmployees']  ?? 0;
+        $processedCount = $lockResult['processedCount']  ?? 0;
+        $lockedCount    = $lockResult['lockedCount']     ?? 0;
+        $exceptionsCount= $lockResult['exceptionsCount'] ?? 0;
+        $processedPct   = $totalEmployees > 0
+            ? min(100, (int)round(($processedCount / $totalEmployees) * 100))
+            : 0;
+
+        $closing = [
+            'status'          => $lockResult['status'] ?? 'Open',
+            'totalEmployees'  => $totalEmployees,
+            'processedCount'  => $processedCount,
+            'lockedCount'     => $lockedCount,
+            'exceptionsCount' => $exceptionsCount,
+            'processedPct'    => $processedPct,
+        ];
+
+        // ── 4. Attendance KPI stats ────────────────────────────────────────
+        $monitoringResult = GetDailyMonitoringDashboardQuery::execute(['date' => $asOfDate]);
+        $stats = $monitoringResult['stats'] ?? [];
+
+        $attendance = [
+            'headcount'      => $stats['headcount']    ?? 0,
+            'present'        => $stats['present']      ?? 0,
+            'late'           => $stats['late']         ?? 0,
+            'absent'         => $stats['absent']       ?? 0,
+            'leave'          => $stats['leave']        ?? 0,
+            'underReview'    => $stats['underReview']  ?? 0,
+            'checkedInRate'  => $stats['checkedInRate'] ?? 0,
+        ];
+
+        // ── 5. Queue counts (all 5 categories) ────────────────────────────
+        $stats5 = GetTimesheetAdjustmentStatisticsQuery::execute([]);
+
+        $categoryTableMap = [
+            'logsheet'     => 'app_adjustment',
+            'change-shift' => 'app_shift',
+            'overtime'     => 'app_overtime',
+            'obt'          => 'app_obt',
+            'leaves'       => 'app_leave',
+        ];
+
+        $byCat = [];
+        foreach (array_keys($categoryTableMap) as $cat) {
+            $catStat = GetTimesheetAdjustmentStatisticsQuery::execute(['category' => $cat]);
+            $byCat[$cat] = $catStat['pending'] ?? 0;
+        }
+
+        $queueCounts = [
+            'total'      => $stats5['total']    ?? 0,
+            'pending'    => $stats5['pending']  ?? 0,
+            'approved'   => $stats5['approved'] ?? 0,
+            'rejected'   => $stats5['rejected'] ?? 0,
+            'byCategory' => $byCat,
+        ];
+
+        // ── 6. Approval Queue — top 10 pending across 5 categories ────────
+        $routeMap = [
+            'logsheet'     => 'tk_applications_logsheet',
+            'change-shift' => 'tk_applications_change_shift',
+            'overtime'     => 'tk_applications_overtime',
+            'obt'          => 'tk_applications_official_business_trip',
+            'leaves'       => 'tk_applications_leaves',
+        ];
+
+        $categoryLabelMap = [
+            'logsheet'     => 'Missed Punch In',
+            'change-shift' => 'Change Shift',
+            'overtime'     => 'Overtime',
+            'obt'          => 'Official Business',
+            'leaves'       => 'Leave Application',
+        ];
+
+        $allPending = [];
+        foreach (array_keys($categoryTableMap) as $cat) {
+            $catResult = GetTimesheetAdjustmentsQuery::execute([
+                'category' => $cat,
+                'status'   => 0,      // pending only
+                'per_page' => 5,
+                'page'     => 1,
+            ]);
+
+            $rows = $catResult['data'] ?? [];
+            foreach ($rows as $row) {
+                // Guard: only include genuinely pending records
+                if (($row['status'] ?? null) != 0) continue;
+
+                $allPending[] = [
+                    'id'            => $row['id']           ?? null,
+                    'category'      => $cat,
+                    'categoryLabel' => $categoryLabelMap[$cat] ?? ucfirst($cat),
+                    'docNumber'     => $row['docnumber']    ?? $row['doc_number']    ?? ('REQ-' . ($row['id'] ?? '')),
+                    'empId'         => $row['empid']        ?? ($row['employee']['empid'] ?? ''),
+                    'employeeName'  => $row['employee_name'] ?? ($row['employee']['fullname'] ?? ($row['fullname'] ?? '')),
+                    'position'      => $row['position']     ?? ($row['employee']['position'] ?? ''),
+                    'unit'          => $row['unit']         ?? ($row['employee']['unit'] ?? ''),
+                    'profile'       => $row['profile']      ?? ($row['employee']['profile'] ?? null),
+                    'date'          => $row['date']         ?? ($row['filed_date'] ?? ''),
+                    'remarks'       => $row['remarks']      ?? ($row['description'] ?? ''),
+                    'status'        => $row['status']       ?? 0,
+                    'filedAt'       => $row['created_at']   ?? ($row['filed_at'] ?? ''),
+                    'routeName'     => $routeMap[$cat],
+                ];
+            }
+        }
+
+        // Sort by filedAt descending, cap at 10
+        usort($allPending, fn($a, $b) => strcmp($b['filedAt'], $a['filedAt']));
+        $approvalQueue = array_slice($allPending, 0, 10);
+
+        // ── 7. Clocked-in panel — present employees (cap 8) ───────────────
+        $boardResult = GetDailyAttendanceBoardQuery::execute([
+            'date'   => $asOfDate,
+            'status' => 'Present',
+        ]);
+
+        $boardRows = $boardResult['data'] ?? [];
+        $clockedIn = array_slice(
+            array_map(fn($row) => [
+                'empId'    => $row['empid']    ?? '',
+                'fullname' => $row['fullname'] ?? '',
+                'position' => $row['position'] ?? '',
+                'unit'     => $row['unit']     ?? '',
+                'profile'  => $row['profile']  ?? null,
+                'shift'    => $row['shift']    ?? '',
+                'timein'   => $row['timein']   ?? '--:--',
+                'timeout'  => $row['timeout']  ?? '--:--',
+                'status'   => $row['status']   ?? 'Present',
+                'warning'  => $row['warning']  ?? null,
+            ], $boardRows),
+            0,
+            8
+        );
+
+        // ── 8. Urgent alerts ──────────────────────────────────────────────
+        $exceptionsRaw = GetExceptionsQuery::execute(['status' => 'Unresolved']);
+        $resolutionStats = GetResolutionStatisticsQuery::execute();
+
+        $alertItems = [];
+        foreach (array_slice((array)$exceptionsRaw, 0, 5) as $exc) {
+            $alertItems[] = [
+                'id'           => $exc['id']         ?? null,
+                'empId'        => $exc['empid']      ?? '',
+                'employeeName' => $exc['fullname']   ?? '',
+                'profile'      => null,               // not returned by GetExceptionsQuery
+                'issueType'    => $exc['issue_type'] ?? '',
+                'severity'     => $exc['severity']   ?? 'Low',
+                'createdAt'    => $exc['created_at'] ?? '',
+            ];
+        }
+
+        $alerts = [
+            'unresolvedExceptions' => $resolutionStats['unresolvedExceptions'] ?? 0,
+            'pendingDisputes'      => $resolutionStats['pendingDisputes']       ?? 0,
+            'slaRate'              => $resolutionStats['slaRate']               ?? 100.0,
+            'items'                => $alertItems,
+        ];
+
+        // ── 9. Roster week strip ──────────────────────────────────────────
+        $weekStart = Carbon::now()->startOfWeek(Carbon::MONDAY);
+        $roster    = self::buildRosterStrip($weekStart);
+
+        // ── 10. Upcoming holidays (next 30 days, cap 5) ───────────────────
+        $today         = Carbon::today();
+        $in30          = $today->copy()->addDays(30);
+        $allHolidays   = GetHolidaysQuery::execute([]);
+
+        $upcomingHolidays = [];
+        foreach ($allHolidays as $h) {
+            if (!isset($h['date'])) continue;
+            $hDate = Carbon::parse($h['date']);
+            if ($hDate->gte($today) && $hDate->lte($in30)) {
+                $upcomingHolidays[] = [
+                    'date'     => $h['date'],
+                    'name'     => $h['name'],
+                    'type'     => $h['type'] ?? 'Holiday',
+                    'daysAway' => (int)$today->diffInDays($hDate),
+                ];
+            }
+        }
+
+        usort($upcomingHolidays, fn($a, $b) => strcmp($a['date'], $b['date']));
+        $holidays = array_slice($upcomingHolidays, 0, 5);
+
+        // ── 11. Recent activity (timekeeping modules, cap 8) ──────────────
+        $logsResult = GetTransactionLogsQuery::execute([
+            'entries' => 8,
+            'sort'    => 'desc',
+        ]);
+
+        $activityRows = $logsResult['data'] ?? (array)$logsResult;
+        $timekeepingModules = [
+            'Timesheet Processing', 'Timesheet Adjustment', 'Timesheet Closing',
+            'Leave Records', 'Biometric Sync', 'Resolution Center', 'Duty Roster',
+            'Daily Monitoring', 'Holidays',
+        ];
+
+        $activity = [];
+        foreach ((array)$activityRows as $log) {
+            $module = $log['module'] ?? '';
+            if (!empty($timekeepingModules)) {
+                // Include all timekeeping-related modules only
+                $isTimekeeping = false;
+                foreach ($timekeepingModules as $tm) {
+                    if (stripos($module, $tm) !== false) {
+                        $isTimekeeping = true;
+                        break;
+                    }
+                }
+                if (!$isTimekeeping && !empty($module)) continue;
+            }
+
+            $activity[] = [
+                'id'          => $log['id']          ?? null,
+                'module'      => $log['module']      ?? '',
+                'action'      => $log['action_type_str'] ?? ($log['action'] ?? ''),
+                'description' => $log['action']      ?? '',
+                'user'        => $log['createdby']   ?? 'System',
+                'createdAt'   => $log['created_at']  ?? '',
+            ];
+
+            if (count($activity) >= 8) break;
+        }
+
+        return [
+            'period'        => $period,
+            'asOf'          => $asOf,
+            'closing'       => $closing,
+            'attendance'    => $attendance,
+            'queueCounts'   => $queueCounts,
+            'approvalQueue' => $approvalQueue,
+            'clockedIn'     => $clockedIn,
+            'alerts'        => $alerts,
+            'roster'        => $roster,
+            'holidays'      => $holidays,
+            'activity'      => $activity,
+        ];
+    }
+
+    /**
+     * Build the 7-day week-strip roster.
+     *
+     * GetDutyRosterQuery returns per-employee rows; we aggregate to per-day per-shift counts here.
+     * Per spec §4.1 note: "if a shape is close-but-not-exact, extract the shared core into a
+     * reusable method on the existing query class" — this private aggregation belongs here since
+     * the dashboard is the only consumer of the aggregated day→shift-count shape.
+     */
+    private static function buildRosterStrip(Carbon $weekStart): array
+    {
+        $weekEnd = $weekStart->copy()->addDays(6);
+
+        // Fetch raw per-employee assignments for the week
+        $rosterResult = GetDutyRosterQuery::execute([
+            'startDate' => $weekStart->format('Y-m-d'),
+            'endDate'   => $weekEnd->format('Y-m-d'),
+            'entries'   => -1,   // no pagination — full set
+        ]);
+
+        // GetDutyRosterQuery returns { employees: [...], dates: [...], ... }
+        $employees = $rosterResult['employees'] ?? [];
+        $dates     = $rosterResult['dates']     ?? [];
+
+        // Index holiday flags by date string
+        $holidaysByDate = [];
+        $allHolidays = GetHolidaysQuery::execute([]);
+        foreach ($allHolidays as $h) {
+            if (!empty($h['date'])) {
+                $holidaysByDate[$h['date']] = $h['name'] ?? 'Holiday';
+            }
+        }
+
+        // Build day-indexed aggregation
+        $dayMap = []; // date => ['total' => 0, 'shifts' => ['ShiftName' => ['count' => 0, 'color' => '']]]
+        for ($i = 0; $i <= 6; $i++) {
+            $d = $weekStart->copy()->addDays($i)->format('Y-m-d');
+            $dayMap[$d] = ['total' => 0, 'shifts' => []];
+        }
+
+        // Walk per-employee assignment entries
+        foreach ($employees as $emp) {
+            $assignments = $emp['shifts'] ?? ($emp['assignments'] ?? []);
+            foreach ($assignments as $assignment) {
+                $date      = $assignment['date']       ?? null;
+                $shiftName = $assignment['shift_name'] ?? ($assignment['shift'] ?? 'Unassigned');
+                $color     = $assignment['color']      ?? 'slate';
+
+                if (!$date || !isset($dayMap[$date])) continue;
+
+                $dayMap[$date]['total']++;
+                if (!isset($dayMap[$date]['shifts'][$shiftName])) {
+                    $dayMap[$date]['shifts'][$shiftName] = ['count' => 0, 'color' => $color];
+                }
+                $dayMap[$date]['shifts'][$shiftName]['count']++;
+            }
+        }
+
+        $days = [];
+        foreach ($dayMap as $date => $agg) {
+            $carbonDate = Carbon::parse($date);
+            $isHoliday  = isset($holidaysByDate[$date]);
+
+            $shifts = [];
+            foreach ($agg['shifts'] as $name => $data) {
+                $shifts[] = [
+                    'name'  => $name,
+                    'color' => $data['color'],
+                    'count' => $data['count'],
+                ];
+            }
+
+            // Sort shifts by count desc
+            usort($shifts, fn($a, $b) => $b['count'] - $a['count']);
+
+            $days[] = [
+                'date'        => $date,
+                'dayLabel'    => $carbonDate->format('D'),
+                'total'       => $agg['total'],
+                'shifts'      => $shifts,
+                'isHoliday'   => $isHoliday,
+                'holidayName' => $isHoliday ? $holidaysByDate[$date] : null,
+            ];
+        }
+
+        return [
+            'weekStart' => $weekStart->format('Y-m-d'),
+            'days'      => $days,
+        ];
+    }
+}

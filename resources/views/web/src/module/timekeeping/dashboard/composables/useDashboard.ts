@@ -1,37 +1,11 @@
 import { ref, onMounted, computed } from 'vue';
 import { useDashboardApi } from '../api/dashboard.api';
-import type {
-  DashboardMetrics,
-  ApprovalQueueItem,
-  ClockedInEmployee,
-  UrgentAlert,
-  TeamShift,
-  DashboardData,
-  GenericActionResponse
-} from '../types/types.dashboard';
-
-const MOCK_METRICS: DashboardMetrics = {
-  pendingShifts: 14,
-  attendanceAdjustments: 6,
-  unresolvedDiscrepancies: 3,
-  clockedIn: 4
-};
-
-const MOCK_FORMATTED_PERIOD = 'Jun 16 – Jun 30, 2026';
+import type { DashboardSummary, ApprovalQueueItem } from '../types/types.dashboard';
 
 function isHtmlResponse(value: unknown): boolean {
   if (typeof value !== 'string') return false;
   const trimmed = value.trimStart();
   return trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html');
-}
-
-function extractArray<T>(payload: unknown): T[] | null {
-  if (payload == null || isHtmlResponse(payload)) return null;
-  if (Array.isArray(payload)) return payload as T[];
-  if (typeof payload === 'object' && Array.isArray((payload as Record<string, unknown>).data)) {
-    return (payload as Record<string, unknown>).data as T[];
-  }
-  return null;
 }
 
 function extractObject<T>(payload: unknown): T | null {
@@ -41,162 +15,101 @@ function extractObject<T>(payload: unknown): T | null {
 }
 
 export function useDashboard() {
-  const apiRequest = useDashboardApi();
+  const api = useDashboardApi();
 
   const isLoading = ref<boolean>(false);
   const isRefreshing = ref<boolean>(false);
   const lastUpdated = ref<Date>(new Date());
-  const formattedPeriod = ref<string>(MOCK_FORMATTED_PERIOD);
+  const summary = ref<DashboardSummary | null>(null);
 
-  const metrics = ref<DashboardMetrics>({ ...MOCK_METRICS });
-  const approvalQueue = ref<ApprovalQueueItem[]>([]);
-  const clockedIn = ref<ClockedInEmployee[]>([]);
-  const alerts = ref<UrgentAlert[]>([]);
-  const shifts = ref<TeamShift[]>([]);
+  // Filters for approval queue
+  const queueSearchQuery = ref<string>('');
+  const queueCategoryFilter = ref<string>('all');
 
-  const selectedDate = ref<string>('2026-06-19');
-  const searchQuery = ref<string>('');
-  const selectedFilterType = ref<string>('all');
+  // Computed data slices from summary envelope
+  const period = computed(() => summary.value?.period ?? null);
+  const asOf = computed(() => summary.value?.asOf ?? null);
+  const closing = computed(() => summary.value?.closing ?? null);
+  const attendance = computed(() => summary.value?.attendance ?? null);
+  const queueCounts = computed(() => summary.value?.queueCounts ?? null);
+  const approvalQueue = computed(() => summary.value?.approvalQueue ?? []);
+  const clockedIn = computed(() => summary.value?.clockedIn ?? []);
+  const alerts = computed(() => summary.value?.alerts ?? null);
+  const roster = computed(() => summary.value?.roster ?? null);
+  const holidays = computed(() => summary.value?.holidays ?? []);
+  const activity = computed(() => summary.value?.activity ?? []);
 
-  const pendingTotal = computed<number>(() => approvalQueue.value.length);
+  const formattedPeriodLabel = computed(() => period.value?.label ?? 'Loading period…');
 
-  const queueBreakdown = computed(() => {
-    const list = Array.isArray(approvalQueue.value) ? approvalQueue.value : [];
-    return {
-      shiftSwaps: list.filter((i) => i.requestType?.includes('Shift Swap')).length,
-      adjustments: list.filter((i) => i.requestType === 'Missed Punch-In').length,
-      overtime: list.filter((i) => i.requestType === 'Overtime Request').length
-    };
-  });
-
-  const filteredQueue = computed<ApprovalQueueItem[]>(() => {
-    const list = Array.isArray(approvalQueue.value) ? approvalQueue.value : [];
+  const filteredApprovalQueue = computed<ApprovalQueueItem[]>(() => {
+    const list = approvalQueue.value;
     return list.filter((item) => {
       const matchesSearch =
-        !searchQuery.value ||
-        item.employeeName?.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-        item.employeeTitle?.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-        item.details?.toLowerCase().includes(searchQuery.value.toLowerCase());
-      const matchesType = selectedFilterType.value === 'all' || item.requestType === selectedFilterType.value;
-      return matchesSearch && matchesType;
+        !queueSearchQuery.value ||
+        item.employeeName?.toLowerCase().includes(queueSearchQuery.value.toLowerCase()) ||
+        item.empId?.toLowerCase().includes(queueSearchQuery.value.toLowerCase()) ||
+        item.docNumber?.toLowerCase().includes(queueSearchQuery.value.toLowerCase()) ||
+        item.remarks?.toLowerCase().includes(queueSearchQuery.value.toLowerCase());
+
+      const matchesCategory =
+        queueCategoryFilter.value === 'all' || item.category === queueCategoryFilter.value;
+
+      return matchesSearch && matchesCategory;
     });
   });
 
-  const enrichedMetrics = computed<DashboardMetrics>(() => ({
-    ...metrics.value,
-    clockedIn: Array.isArray(clockedIn.value) ? clockedIn.value.length : metrics.value.clockedIn
-  }));
+  const pendingTotal = computed(() => queueCounts.value?.pending ?? approvalQueue.value.length);
 
-  async function fetchDashboardData(): Promise<void> {
+  async function fetchSummary(params: Record<string, any> = {}): Promise<void> {
     isLoading.value = true;
     try {
-      const data = extractObject<DashboardData>(await apiRequest.getDashboardData());
-      if (!data) return;
-
-      if (data.metrics) {
-        metrics.value = { 
-          ...metrics.value, 
-          ...data.metrics 
-        };
+      const data = extractObject<DashboardSummary>(await api.getSummary(params));
+      if (data) {
+        summary.value = data;
       }
-      if (data.formattedPeriod) formattedPeriod.value = data.formattedPeriod;
-
-      const queue = extractArray<ApprovalQueueItem>(data.approvalQueue);
-      if (queue) approvalQueue.value = queue;
-
-      const active = extractArray<ClockedInEmployee>(data.clockedIn);
-      if (active) clockedIn.value = active;
-
-      const alertList = extractArray<UrgentAlert>(data.alerts);
-      if (alertList) alerts.value = alertList;
-
-      const shiftList = extractArray<TeamShift>(data.shifts);
-      if (shiftList) shifts.value = shiftList;
     } catch (error) {
-      console.error('Error loading dashboard data:', error);
+      console.error('[TimekeepingDashboard] Error loading summary data:', error);
     } finally {
       isLoading.value = false;
       lastUpdated.value = new Date();
     }
   }
 
-  async function refresh(): Promise<void> {
+  async function refresh(params: Record<string, any> = {}): Promise<void> {
     isRefreshing.value = true;
     try {
-      await fetchDashboardData();
+      await fetchSummary(params);
     } finally {
       isRefreshing.value = false;
     }
   }
 
-  async function approveRequest(id: number): Promise<GenericActionResponse> {
-    try {
-      const res = await apiRequest.approveRequest(id);
-      if (res?.success) {
-        const req = approvalQueue.value.find((r) => r.id === id);
-        if (req?.requestType === 'Shift Swap' || req?.requestType?.includes('Shift Swap')) {
-          metrics.value.pendingShifts = Math.max(0, metrics.value.pendingShifts - 1);
-        } else if (req?.requestType === 'Missed Punch-In') {
-          metrics.value.attendanceAdjustments = Math.max(0, metrics.value.attendanceAdjustments - 1);
-        }
-        approvalQueue.value = approvalQueue.value.filter((r) => r.id !== id);
-        return { success: true, employeeName: req?.employeeName };
-      }
-    } catch (error) {
-      console.error(error);
-    }
-    return { success: false };
-  }
-
-  async function rejectRequest(id: number): Promise<GenericActionResponse> {
-    try {
-      const res = await apiRequest.rejectRequest(id);
-      if (res?.success) {
-        const req = approvalQueue.value.find((r) => r.id === id);
-        if (req?.requestType === 'Shift Swap' || req?.requestType?.includes('Shift Swap')) {
-          metrics.value.pendingShifts = Math.max(0, metrics.value.pendingShifts - 1);
-        } else if (req?.requestType === 'Missed Punch-In') {
-          metrics.value.attendanceAdjustments = Math.max(0, metrics.value.attendanceAdjustments - 1);
-        }
-        approvalQueue.value = approvalQueue.value.filter((r) => r.id !== id);
-        return { success: true, employeeName: req?.employeeName };
-      }
-    } catch (error) {
-      console.error(error);
-    }
-    return { success: false };
-  }
-
-  function resolveAlert(id: number): void {
-    alerts.value = alerts.value.filter((a) => a.id !== id);
-    metrics.value.unresolvedDiscrepancies = Math.max(0, metrics.value.unresolvedDiscrepancies - 1);
-  }
-
   onMounted(() => {
-    fetchDashboardData();
+    fetchSummary();
   });
 
   return {
     isLoading,
     isRefreshing,
     lastUpdated,
-    formattedPeriod,
-    metrics,
-    enrichedMetrics,
+    summary,
+    period,
+    asOf,
+    closing,
+    attendance,
+    queueCounts,
     approvalQueue,
-    filteredQueue,
+    filteredApprovalQueue,
     pendingTotal,
-    queueBreakdown,
     clockedIn,
     alerts,
-    shifts,
-    selectedDate,
-    searchQuery,
-    selectedFilterType,
-    fetchDashboardData,
-    refresh,
-    approveRequest,
-    rejectRequest,
-    resolveAlert
+    roster,
+    holidays,
+    activity,
+    formattedPeriodLabel,
+    queueSearchQuery,
+    queueCategoryFilter,
+    fetchSummary,
+    refresh
   };
 }
