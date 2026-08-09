@@ -4,7 +4,7 @@
   A modern dropdown component for switching between different portals/dashboards in a SaaS HRMS application.
   
   Features:
-  - Color-coded portal icons (Employee: blue, Manager: purple, HR: indigo, Timekeeping: teal, Payroll: green, Admin: red)
+  - Color-coded portal icons (Employee: golden chestnut, Manager: red, HR: emerald, Timekeeping: blue, Payroll: cyan, Admin: see below)
   - Active portal highlighting with badge and left border indicator
   - Smooth dropdown animations with backdrop
   - Dark mode support
@@ -32,13 +32,13 @@
         <!-- Portal Access Button -->
         <button
             @click="toggleDropdown"
-            class="flex items-center cursor-pointer gap-2 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all duration-200 group border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
+            class="flex items-center cursor-pointer gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-all duration-200 group border border-transparent hover:border-slate-700/80"
             :aria-expanded="isOpen"
             aria-label="Switch Portal"
         >
             <!-- Grid Icon -->
             <svg
-                class="w-5 h-5 text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors"
+                class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -244,10 +244,10 @@ const portals = ref([
         description: "View personal dashboard and records",
         route: "/employee/dashboard",
         icon: 'bx bx-user',
-        bgColor: "bg-amber-100 dark:bg-amber-900/30",
-        iconColor: "text-amber-600 dark:text-amber-400",
+        bgColor: "bg-[#FBF0E3] dark:bg-[#CB793A]/20",
+        iconColor: "text-[#9C5A22] dark:text-[#E2A35A]",
         activeRing:
-            "ring-2 ring-amber-500 ring-offset-2 dark:ring-offset-slate-800",
+            "ring-2 ring-[#9C5A22] ring-offset-2 dark:ring-offset-slate-800",
     },
     {
         id: "manager",

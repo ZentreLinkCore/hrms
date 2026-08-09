@@ -210,6 +210,7 @@ const props = defineProps({
     leavesCredit: { type: Object, default: () => ({ data: [], from: 0, to: 0, total: 0, current_page: 1, last_page: 1 }) },
     leaveInfo: { type: Object, default: () => ({}) },
     disableDate: { type: Function, default: null },
+    initialReason: { type: String, default: '' },
 });
 const emit = defineEmits(['app-submitted', 'back-to-list', 'leave-selected', 'file-upload', 'page-changed']);
 
@@ -247,6 +248,7 @@ const generateSchedule = async (dateRange) => {
             leave.origstime = leave.stime;
             leave.origetime = leave.etime;
         });
+        if (props.initialReason && !generated_events.value.remarks) generated_events.value.remarks = props.initialReason;
         isSmallSpinner.value = false;
         isGenerating.value = false;
     }).catch(() => { isSmallSpinner.value = false; isGenerating.value = false; });

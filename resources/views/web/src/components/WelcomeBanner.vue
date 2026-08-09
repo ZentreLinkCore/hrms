@@ -165,7 +165,7 @@ let intervalId: ReturnType<typeof setInterval> | null = null;
 // Portal color definitions
 const portalColor = computed(() => {
   const map: Record<string, string> = {
-    employee: 'amber',
+    employee: 'orange',
     manager: 'red',
     hr: 'emerald',
     timekeeping: 'blue',
@@ -179,10 +179,12 @@ const portalColor = computed(() => {
 const colorClasses = computed(() => {
   const map: Record<string, { bg: string; border: string; glow: string; textTint: string }> = {
     employee: {
-      bg: 'bg-gradient-to-br from-amber-700 via-amber-600 to-orange-600',
-      border: 'border-amber-500/20',
-      glow: 'bg-amber-500/20',
-      textTint: 'text-amber-100/90'
+      /* Vivid Golden Chestnut — stays within the warm gold/chestnut family (no near-black
+         stops) so the banner actually reads as gold, not brown/espresso. */
+      bg: 'bg-gradient-to-br from-[#B5722F] via-[#CB793A] to-[#9C5A22]',
+      border: 'border-[#E2A35A]/40',
+      glow: 'bg-[#E2A35A]/25',
+      textTint: 'text-[#FFF3E4]/90'
     },
     manager: {
       bg: 'bg-gradient-to-br from-red-700 via-red-600 to-rose-600',

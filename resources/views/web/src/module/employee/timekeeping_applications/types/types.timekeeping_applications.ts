@@ -69,6 +69,21 @@ export interface TimekeepingCalendarEvent {
     };
 }
 
+export interface ApplicationTypeOption {
+    type: EmployeeApplicationType;
+    label: string;
+    description: string;
+    icon: string;
+    color: "yellow" | "blue" | "purple" | "pink" | "green";
+}
+
+export interface ApplicationDraft {
+    date: string | null;
+    type: EmployeeApplicationType | null;
+    reason: string;
+    attachment?: File | null;
+}
+
 export interface TimekeepingEventDetails {
     id?: string | number;
     docnumber?: string;

@@ -3,7 +3,7 @@
     <div class="flex items-center gap-2 lg:gap-3">
         <!-- Dark Mode Toggle -->
         <button @click="emit('toggle-dark')"
-            class="p-2 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            class="p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
             :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
             <span v-if="isDark" class="w-5 h-5 block" v-html="icons.sun"></span>
             <span v-else class="w-5 h-5 block" v-html="icons.moon"></span>
@@ -11,11 +11,11 @@
 
         <!-- Messages Quick Access -->
         <button @click="goToMessages"
-            class="relative p-2 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
             aria-label="Messages">
             <span class="w-5 h-5 block" v-html="icons.message"></span>
             <span v-if="messageUnreadCount > 0"
-                class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">
+                class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-slate-800">
                 {{ messageUnreadCount }}
             </span>
         </button>
@@ -23,11 +23,11 @@
         <!-- Notifications -->
         <div class="relative" ref="notificationsRef">
             <button @click="showNotifications = !showNotifications"
-                class="relative p-2 text-slate-600 dark:text-slate-300 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
                 :aria-expanded="showNotifications" aria-label="Notifications">
                 <span class="w-5 h-5 block" v-html="icons.bell"></span>
                 <span v-if="unreadCount > 0"
-                    class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white dark:ring-slate-900" />
+                    class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-slate-800" />
             </button>
 
             <!-- Notifications Dropdown -->
@@ -35,7 +35,7 @@
                 enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-150 ease-in"
                 leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
                 <div v-if="showNotifications"
-                    class="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    class="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
                     <div
                         class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
                         <div class="flex items-center justify-between">
@@ -80,12 +80,12 @@
         <PortalAccessSwitcher :portalList="user.portal_access" />
 
         <!-- Divider (hidden on mobile) -->
-        <div class="hidden sm:block w-px h-6 bg-slate-200 dark:bg-slate-700" />
+        <div class="hidden sm:block w-px h-6 bg-slate-700" />
 
         <!-- User Profile -->
         <div class="relative" ref="userMenuRef">
             <button @click="showUserMenu = !showUserMenu"
-                class="flex items-center gap-2 p-1 sm:p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors group"
+                class="flex items-center gap-2 p-1 sm:p-1.5 hover:bg-slate-700/60 rounded-lg transition-colors group cursor-pointer"
                 :aria-expanded="showUserMenu" aria-label="User menu">
                 <div class="relative">
                     <div v-if="hasCustomProfile(user.profile)"

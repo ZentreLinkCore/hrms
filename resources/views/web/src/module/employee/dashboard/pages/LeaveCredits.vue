@@ -24,7 +24,7 @@ const totalAvailable = () => {
 </script>
 
 <template>
-  <div class="card p-5 md:p-6 flex flex-col h-full">
+  <div class="card p-5 md:p-6 flex flex-col h-full border-t-2 border-t-[#CB793A]/50 dark:border-t-[#E2A35A]/40">
     <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700">
       <div>
         <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Leave Credits</h3>

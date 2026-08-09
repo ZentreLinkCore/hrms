@@ -7,7 +7,7 @@
 /* ============================================================
    HRMS Professional Color System
    Supports: Light Mode + Dark Mode + 5 Module Accent Colors
-   Modules: Employee (Blue) | HR (Green) | Payroll (Amber)
+   Modules: Employee (Golden Chestnut) | HR (Green) | Payroll (Amber)
             Admin (Purple) | Manager (Teal)
    ============================================================ */
 
@@ -38,11 +38,15 @@
      slate-700 = #1F2937 (dark borders)
      slate-900 = #0F172A (sidebar) */
 
-  /* ── Module Accent: Employee — Amber ── */
-  --color-module-employee:       #D97706;  /* Light accent */
-  --color-module-employee-dark:  #FBBF24;  /* Dark accent  */
-  --color-module-employee-bg:    #FFFBEB;  /* Light badge bg */
-  --color-module-employee-bg-dark: rgba(251, 191, 36, 0.15);
+  /* ── Module Accent: Employee — Golden Chestnut ── */
+  --color-module-employee:       #CB793A;  /* Light accent — icons/borders/decorative use */
+  --color-module-employee-dark:  #E2A35A;  /* Dark-mode accent — light enough for dark text on top */
+  --color-module-employee-bg:    #FBF0E3;  /* Light badge bg */
+  --color-module-employee-bg-dark: rgba(203, 121, 58, 0.15);
+  /* Deeper shade for LIGHT-mode text/white-on-fill contexts (nav-active bg, badge text, buttons).
+     #CB793A alone is ~3.3:1 against white and ~2.9:1 against --color-module-employee-bg —
+     both fail WCAG AA text contrast, unlike the other modules' more saturated bases. */
+  --color-module-employee-strong: #9C5A22;
 
   /* ── Module Accent: HR — Emerald ── */
   --color-module-hr:             #10B981;
@@ -239,15 +243,15 @@
     color: #ffffff;
   }
 
-  /* ── Active — Employee (Amber) ── */
+  /* ── Active — Employee (Golden Chestnut) ── */
   .nav-link-active-employee {
     @apply flex items-center gap-3 px-3 py-2.5 rounded-lg font-semibold shadow-sm;
-    background-color: #D97706;
+    background-color: #9C5A22; /* strong shade — keeps white text at ~5.4:1 contrast */
     color: #ffffff;
   }
   .dark .nav-link-active-employee {
-    background-color: #FBBF24;
-    color: #1e1d1a;
+    background-color: #E2A35A;
+    color: #1c1912;
   }
 
   /* ── Active — HR (Emerald) ── */
@@ -357,13 +361,13 @@
 
   /* ── Module Badge Utilities ── */
   .badge-employee {
-    background-color: #FFFBEB;
-    color: #D97706;
+    background-color: #FBF0E3;
+    color: #9C5A22; /* strong shade — ~4.8:1 against the light badge bg */
     @apply text-xs font-semibold px-2.5 py-0.5 rounded-full;
   }
   .dark .badge-employee {
-    background-color: rgba(251, 191, 36, 0.15);
-    color: #FCD34D;
+    background-color: rgba(203, 121, 58, 0.15);
+    color: #E2A35A;
   }
 
   .badge-hr {
@@ -438,8 +442,8 @@ html, body { height: 100%; overflow: hidden; }
   }
 
   /* ── Module text utilities ── */
-  .text-module-employee        { color: #D97706; }
-  .dark .text-module-employee  { color: #FBBF24; }
+  .text-module-employee        { color: #9C5A22; } /* strong shade for AA-safe text on light cards */
+  .dark .text-module-employee  { color: #E2A35A; }
   .text-module-hr              { color: #10B981; }
   .dark .text-module-hr        { color: #34D399; }
   .text-module-payroll         { color: #0891B2; }
