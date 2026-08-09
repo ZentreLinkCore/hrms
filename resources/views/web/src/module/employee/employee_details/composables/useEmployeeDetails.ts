@@ -217,7 +217,7 @@ export function useEmployeeDetails() {
         { field: 'mname', change_request: changeReqForm.mname },
         { field: 'mstatus', change_request: changeReqForm.mstatus },
         { field: 'contact_number', change_request: changeReqForm.contact_number },
-        { field: 'email_add', changeReqForm.email_add },
+        { field: 'email_add', change_request: changeReqForm.email_add },
         { field: 'dependents', change_request: JSON.stringify(changeReqForm.children) },
       ];
       formData.append('changes', JSON.stringify(changes));

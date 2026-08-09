@@ -25,6 +25,7 @@ class ApplicationStatusController extends Controller
         return response()->json([
             'message' => 'Application Status Endpoint',
             'data' => $app_status,
+            'payperiods' => HandlePayPeriodQuery::timesheet_periods(),
         ], 200);
     }
 }
