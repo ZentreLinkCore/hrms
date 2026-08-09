@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Queries\PayPeriod\HandlePayPeriodQuery;
 
 class LogsheetStatusController extends Controller
 {
@@ -40,6 +41,14 @@ class LogsheetStatusController extends Controller
             });
         }
 
+        $period = $request->input('period');
+        if ($period && $period !== 'all' && is_numeric($period)) {
+            $payPeriod = DB::table('payroll_period')->where('id', $period)->first();
+            if ($payPeriod && !empty($payPeriod->period_start) && !empty($payPeriod->period_end)) {
+                $query->whereBetween('date', [$payPeriod->period_start, $payPeriod->period_end]);
+            }
+        }
+
         $logsheetstat = $query->paginate($entries);
 
         foreach($logsheetstat as $logsheet) {
@@ -52,15 +61,15 @@ class LogsheetStatusController extends Controller
                 $account = DB::table('vw_accounts_details')->find($approver->approver);
 
                 return [
-                    'id'            => $approver->id,
-                    'order'         => $approver->order,
-                    'status'        => match ($approver->status) {
-                        0 => 'Pending',
+                    'id'            => $approver->id ?? $approver->approver ?? null,
+                    'order'         => $approver->order ?? 1,
+                    'status'        => match ((int)($approver->status ?? 0)) {
                         1 => 'Approved',
                         2 => 'Disapproved',
-                        3 => 'Canceled'
+                        3 => 'Canceled',
+                        default => 'Pending'
                     },
-                    'approver_id'   => $approver->approver,
+                    'approver_id'   => $approver->approver ?? null,
                     'approver_name' => $account->fullname ?? 'Unknown',
                     'date_approve'  => !empty($approver->date_approve)
                                         ? Carbon::parse($approver->date_approve)->format('Y-m-d')
@@ -76,6 +85,7 @@ class LogsheetStatusController extends Controller
             'logsheetstat' => $logsheetstat,
             'company' => $company,
             'accountname' => $accountname?->fullname ?? 'Unknown',
+            'payperiods' => HandlePayPeriodQuery::timesheet_periods(),
         ]);
     }
 }

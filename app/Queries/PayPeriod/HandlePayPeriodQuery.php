@@ -117,15 +117,31 @@ class HandlePayPeriodQuery extends Query
     }
 
     public static function timesheet_periods() {
-        return self::rawTimesheetPeriods()
-            ->map(function ($pp) {
-                $pStart = date('M j, Y', strtotime($pp->period_start));
-                $pEnd   = date('M j, Y', strtotime($pp->period_end));
-                return [
-                    'value' => (string)$pp->id,
-                    'label' => "{$pStart} - {$pEnd}",
-                ];
-            })
-            ->toArray();
+        try {
+            return self::rawTimesheetPeriods()
+                ->map(function ($pp) {
+                    $pStart = date('M j, Y', strtotime($pp->period_start));
+                    $pEnd   = date('M j, Y', strtotime($pp->period_end));
+                    return [
+                        'value' => (string)$pp->id,
+                        'label' => "{$pStart} - {$pEnd}",
+                    ];
+                })
+                ->toArray();
+        } catch (\Throwable $e) {
+            return PayPeriod::query()
+                ->orderByDesc('id')
+                ->limit(24)
+                ->get()
+                ->map(function ($pp) {
+                    $pStart = date('M j, Y', strtotime($pp->period_start ?? 'now'));
+                    $pEnd   = date('M j, Y', strtotime($pp->period_end ?? 'now'));
+                    return [
+                        'value' => (string)$pp->id,
+                        'label' => "{$pStart} - {$pEnd}",
+                    ];
+                })
+                ->toArray();
+        }
     }
 }
