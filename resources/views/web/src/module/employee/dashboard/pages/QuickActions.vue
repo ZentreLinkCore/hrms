@@ -93,7 +93,7 @@ const navigate = (path, query) => {
 </script>
 
 <template>
-  <div class="card h-full flex flex-col">
+  <div class="card h-full flex flex-col border-t-2 border-t-[#CB793A]/50 dark:border-t-[#E2A35A]/40">
     <div class="p-5 md:p-6 border-b border-slate-100 dark:border-slate-700">
       <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Quick Actions</h3>
       <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Common tasks at your fingertips</p>
@@ -108,8 +108,8 @@ const navigate = (path, query) => {
           :class="[
             'relative flex items-center gap-4 p-4 rounded-xl text-left transition-all duration-200 border group',
             action.primary
-              ? 'bg-gradient-to-r from-amber-600 to-amber-500 border-amber-500 text-white shadow-sm hover:shadow-md hover:from-amber-700 hover:to-amber-600'
-              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-200 dark:hover:border-amber-600 hover:bg-amber-50/30 dark:hover:bg-amber-900/20'
+              ? 'bg-gradient-to-r from-[#CB793A] to-[#B5722F] border-[#CB793A] text-white shadow-sm hover:shadow-md hover:from-[#B5722F] hover:to-[#9C5A22]'
+              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-[#E2A35A]/50 dark:hover:border-[#E2A35A]/60 hover:bg-[#FBF0E3]/40 dark:hover:bg-[#CB793A]/10'
           ]"
         >
           <div

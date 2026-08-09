@@ -9,6 +9,8 @@ export function useTimekeepingApplication() {
         ...refs,
         APP_TYPES: store.APP_TYPES,
         viewApplication: store.viewApplication,
+        openTypeSelectorModal: store.openTypeSelectorModal,
+        closeTypeSelectorModal: store.closeTypeSelectorModal,
         cancelApplication: store.cancelApplication,
         calculateHours: store.calculateHours,
         formatHours: store.formatHours,

@@ -95,7 +95,7 @@ const navigateTo = (path, query = null) => {
     <article
       v-for="card in kpiCards"
       :key="card.id"
-      class="card p-5 md:p-6 group cursor-pointer transition-all duration-200 hover:shadow-md hover:-translate-y-0.5"
+      class="card p-5 md:p-6 group cursor-pointer border-t-2 border-t-[#CB793A]/50 dark:border-t-[#E2A35A]/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#CB793A]/15 dark:hover:shadow-black/40 hover:border-[#CB793A]/60 dark:hover:border-[#E2A35A]/50"
       @click="navigateTo(card.path, card.query)"
     >
       <div class="flex items-start justify-between">

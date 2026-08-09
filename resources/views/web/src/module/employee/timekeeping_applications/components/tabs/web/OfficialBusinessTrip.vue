@@ -108,6 +108,7 @@ import FormSkeleton from '../../shared/FormSkeleton.vue';
 const props = defineProps({
     isLoading: { type: Boolean, default: false },
     selectedDate: { type: Object, default: () => ({}) },
+    initialReason: { type: String, default: '' },
 });
 const emit = defineEmits(['app-submitted', 'back-to-list']);
 
@@ -127,14 +128,15 @@ const generateSchedule = async (dateRange) => {
     apiRequest.generateSchedule({ type: 'obt', date: dateRange }).then((res) => {
         generated_events.value = res.generated_events;
         generated_events.value.forEach(o => { o.period = 1; o.origstime = o.stime; o.origftime = o.ftime; o.origreghrs = o.reghrs; });
+        if (props.initialReason && !generated_events.value.remarks) generated_events.value.remarks = props.initialReason;
         isSmallSpinner.value = false;
     });
 };
 
 const formatTime = (timeStr) => {
-    if (!timeStr) return '';
-    const parts = timeStr.split(':');
-    if (parts.length < 2) return timeStr;
+    if (!timeStr || timeStr === '0' || timeStr === 0) return '—';
+    const parts = String(timeStr).split(':');
+    if (parts.length < 2) return String(timeStr);
     const h = parseInt(parts[0], 10);
     const m = parts[1];
     const ampm = h >= 12 ? 'PM' : 'AM';
@@ -143,9 +145,21 @@ const formatTime = (timeStr) => {
 };
 
 const changePeriod = (data) => {
-    if (data.period == 2) { data.reghrs = data.origreghrs / 2; data.ftime = data.breakin; data.stime = data.origstime; }
-    else if (data.period == 3) { data.reghrs = data.origreghrs / 2; data.stime = data.breakout; data.ftime = data.origftime; }
-    else { data.reghrs = data.origreghrs; data.stime = data.origstime; data.ftime = data.origftime; }
+    const raw = typeof data.period === 'object' && data.period !== null ? (data.period.value ?? data.period.id) : data.period;
+    const p = Number(raw);
+    if (p === 2) {
+        data.reghrs = (data.origreghrs || 8) / 2;
+        data.ftime = data.breakin || data.origftime;
+        data.stime = data.origstime;
+    } else if (p === 3) {
+        data.reghrs = (data.origreghrs || 8) / 2;
+        data.stime = data.breakout || data.origstime;
+        data.ftime = data.origftime;
+    } else {
+        data.reghrs = data.origreghrs;
+        data.stime = data.origstime;
+        data.ftime = data.origftime;
+    }
 };
 
 const submitApplication = () => {

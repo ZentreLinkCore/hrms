@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { useToast } from "vue-toastification";
 import { useTimekeepingApplicationsApi } from "../api/timekeeping_applications.api";
 import type {
+    ApplicationDraft,
     ApplicationViewPage,
     EmployeeApplicationType,
     TimekeepingDateRange,
@@ -28,6 +29,8 @@ export const useTimekeepingApplicationsStore = defineStore("employeeTimekeepingA
 
     const currentTab = ref<EmployeeApplicationType>(APP_TYPES.CS);
     const showApplicationModal = ref(false);
+    const showTypeSelectorModal = ref(false);
+    const applicationDraft = ref<ApplicationDraft>({ date: null, type: null, reason: "", attachment: null });
     const showNewRequestForm = ref(false);
     const isLoading = ref(false);
     const isLoadingMore = ref(false);
@@ -209,6 +212,18 @@ export const useTimekeepingApplicationsStore = defineStore("employeeTimekeepingA
         return { success: true };
     }
 
+    // Date-Click Filing Flow — calendar date-click opens the type selector before the detailed form
+    function openTypeSelectorModal(dateStr: string) {
+        applicationDraft.value = { date: dateStr, type: null, reason: "", attachment: null };
+        selectedDate.value = { startDate: dateStr, endDate: dateStr };
+        showTypeSelectorModal.value = true;
+    }
+
+    function closeTypeSelectorModal() {
+        showTypeSelectorModal.value = false;
+        applicationDraft.value = { date: null, type: null, reason: "", attachment: null };
+    }
+
     function setAppSelected(app: any, tab: EmployeeApplicationType) {
         appDetails.value = true;
         showNewRequestForm.value = true;
@@ -230,6 +245,8 @@ export const useTimekeepingApplicationsStore = defineStore("employeeTimekeepingA
         APP_TYPES,
         currentTab,
         showApplicationModal,
+        showTypeSelectorModal,
+        applicationDraft,
         showNewRequestForm,
         isLoading,
         isLoadingMore,
@@ -244,6 +261,8 @@ export const useTimekeepingApplicationsStore = defineStore("employeeTimekeepingA
         availableLeaves,
         appleaves,
         viewApplication,
+        openTypeSelectorModal,
+        closeTypeSelectorModal,
         cancelApplication,
         calculateHours,
         formatHours,

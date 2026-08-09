@@ -39,7 +39,7 @@ const stripHtml = (html) => {
 </script>
 
 <template>
-  <div class="card flex flex-col h-full overflow-hidden">
+  <div class="card flex flex-col h-full overflow-hidden border-t-2 border-t-[#CB793A]/50 dark:border-t-[#E2A35A]/40">
     <div class="p-5 md:p-6 border-b border-slate-100 dark:border-slate-700">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

@@ -98,6 +98,7 @@ const toast = useToast();
 const props = defineProps({
     isLoading: { type: Boolean, default: false },
     selectedDate: { type: Object, default: () => ({}) },
+    initialReason: { type: String, default: '' },
 });
 const emit = defineEmits(['app-submitted', 'back-to-list']);
 
@@ -134,6 +135,7 @@ const generateSchedule = async (dateRange) => {
     isSmallSpinner.value = true;
     apiRequest.generateSchedule({ type: 'ot', date: dateRange }).then((res) => {
         generated_events.value = res.generated_events;
+        if (props.initialReason && !generated_events.value.remarks) generated_events.value.remarks = props.initialReason;
         isSmallSpinner.value = false;
     }).catch(() => { emit('back-to-list', 'ot'); isSmallSpinner.value = false; });
 };

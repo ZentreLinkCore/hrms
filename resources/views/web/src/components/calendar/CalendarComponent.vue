@@ -1,6 +1,6 @@
 <template>
     <div
-        class="relative w-full bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden">
+        class="relative w-full bg-white dark:bg-slate-800 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden">
 
         <!-- ── Loading Overlay ──────────────────────────── -->
         <Transition enter-active-class="transition-opacity duration-200"
@@ -179,6 +179,7 @@
                             <template v-if="isFilterActive('applications') && day.events.applications.length > 0">
                                 <div v-for="app in day.events.applications.slice(0, 2)" :key="app.id"
                                     @click.stop="handleAppClick(app)"
+                                    @contextmenu.prevent.stop="handleAppRightClick(app, $event)"
                                     class="px-2 py-0.5 rounded-lg text-[9px] font-bold border flex items-center justify-between cursor-pointer transition-all hover:scale-[1.02] active:scale-95"
                                     :class="getApplicationCellClass(app.extendedProps?.status)" :title="app.title">
                                     <div class="flex items-center gap-1 min-w-0">
@@ -511,7 +512,7 @@ const props = defineProps({
 })
 
 // ── Emits ─────────────────────────────────────────────
-const emit = defineEmits(['date-select', 'event-click', 'event-drop', 'event-resize', 'dates-set', 'prev', 'next', 'today', 'view-change'])
+const emit = defineEmits(['date-select', 'event-click', 'event-contextmenu', 'event-drop', 'event-resize', 'dates-set', 'prev', 'next', 'today', 'view-change'])
 
 // ── State ─────────────────────────────────────────────
 const currentDate = ref(new Date())
@@ -744,6 +745,23 @@ const handleAppClick = (app) => {
                 icon: app.extendedProps?.icon || ''
             }
         }
+    })
+}
+
+const handleAppRightClick = (app, jsEvent) => {
+    if (jsEvent) jsEvent.preventDefault();
+    emit('event-contextmenu', {
+        event: {
+            id: app.id, title: app.title, start: app.start, end: app.end,
+            extendedProps: {
+                id: app.extendedProps?.id || app.id,
+                type: app.extendedProps?.type || 'cs',
+                status: app.extendedProps?.status,
+                isApplication: true,
+                icon: app.extendedProps?.icon || ''
+            }
+        },
+        jsEvent
     })
 }
 const openAddRequestForSelectedDay = () => { if (selectedDay.value) handleDayClick(selectedDay.value) }
