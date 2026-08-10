@@ -3,138 +3,228 @@
 
         <!-- YTD Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-trending-up text-emerald-600 dark:text-emerald-400 text-xl"></i>
+            <!-- Gross Pay Card -->
+            <div class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 shadow-xs hover:shadow-md hover:scale-[1.01] transition-all duration-200 group">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-[#9C5A22] dark:text-[#E2A35A] flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                        <i class="mdi mdi-trending-up text-2xl"></i>
                     </div>
-                    <div>
-                        <p class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider">YTD Gross Pay</p>
-                        <p class="text-xl font-black text-slate-900 dark:text-white tabular-nums">₱ {{ fmt(ytd.gross) }}</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-minus-circle-outline text-rose-500 dark:text-rose-400 text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider">YTD Deductions</p>
-                        <p class="text-xl font-black text-slate-900 dark:text-white tabular-nums">₱ {{ fmt(ytd.deductions) }}</p>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider">YTD Gross Pay</p>
+                        <p class="text-2xl font-black text-slate-900 dark:text-white tabular-nums font-mono tracking-tight mt-0.5">
+                            ₱ {{ fmt(ytd.gross) }}
+                        </p>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl p-5 shadow-sm shadow-emerald-200 dark:shadow-emerald-900/30">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-cash-check text-white text-xl"></i>
+            <!-- Total Deductions Card -->
+            <div class="bg-white dark:bg-slate-800/90 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 shadow-xs hover:shadow-md hover:scale-[1.01] transition-all duration-200 group">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                        <i class="mdi mdi-minus-circle-outline text-2xl"></i>
                     </div>
-                    <div>
-                        <p class="text-[10px] font-bold uppercase text-emerald-100 tracking-wider">YTD Net Pay</p>
-                        <p class="text-xl font-black text-white tabular-nums">₱ {{ fmt(ytd.net) }}</p>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider">YTD Deductions</p>
+                        <p class="text-2xl font-black text-slate-900 dark:text-white tabular-nums font-mono tracking-tight mt-0.5">
+                            ₱ {{ fmt(ytd.deductions) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Net Pay Card (Golden Chestnut Hero Accent) -->
+            <div class="bg-gradient-to-br from-[#CB793A] via-[#B86829] to-[#9C5A22] rounded-2xl p-5 shadow-lg shadow-[#CB793A]/20 hover:scale-[1.01] transition-all duration-200 group relative overflow-hidden">
+                <!-- Background Glow Decor -->
+                <div class="absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+                <div class="flex items-center gap-4 relative z-10">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                        <i class="mdi mdi-cash-check text-2xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-black uppercase text-amber-100/90 tracking-wider">YTD Take-Home Net Pay</p>
+                        <p class="text-2xl font-black text-white tabular-nums font-mono tracking-tight mt-0.5">
+                            ₱ {{ fmt(ytd.net) }}
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Period List Table -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+        <!-- Table Loading Skeleton -->
+        <TableSkeleton v-if="isLoading" :columns="6" :rows="5" />
 
-            <!-- Table header -->
-            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
-                <h3 class="text-sm font-black text-slate-800 dark:text-white">Pay Periods — {{ selectedYear }}</h3>
-                <span class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider">
-                    {{ periods.length }} records
-                </span>
-            </div>
+        <!-- Period List Container -->
+        <div v-else class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
 
-            <!-- Column headers (desktop only) -->
-            <div class="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 border-b border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-900/20">
-                <div class="col-span-3 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Pay Period</div>
-                <div class="col-span-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Date Issued</div>
-                <div class="col-span-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 text-right">Gross</div>
-                <div class="col-span-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 text-right">Deductions</div>
-                <div class="col-span-2 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 text-right">Net Pay</div>
-                <div class="col-span-1"></div>
-            </div>
-
-            <!-- Period rows -->
-            <div class="divide-y divide-slate-50 dark:divide-slate-700/40">
-                <button v-for="period in periods" :key="period.id"
-                    @click="$emit('select', period)"
-                    class="w-full grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 px-5 py-4 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors text-left group items-center">
-
-                    <!-- Period label + coverage -->
-                    <div class="md:col-span-3 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-                            :class="period.status === 'released' ? 'bg-emerald-50 dark:bg-emerald-900/30' : 'bg-amber-50 dark:bg-amber-900/30'">
-                            <i class="mdi mdi-file-document-outline text-base leading-none"
-                                :class="period.status === 'released' ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"></i>
-                        </div>
-                        <div>
-                            <p class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ period.label }}</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">{{ period.coverage }}</p>
-                        </div>
+            <!-- Table Header Bar -->
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-900/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-[#CB793A]/10 text-[#9C5A22] dark:text-[#E2A35A] flex items-center justify-center shrink-0">
+                        <i class="mdi mdi-calendar-clock text-base"></i>
                     </div>
-
-                    <!-- Date issued -->
-                    <div class="md:col-span-2">
-                        <p class="md:hidden text-[10px] font-bold uppercase text-slate-400 tracking-wider mb-0.5">Date Issued</p>
-                        <p class="text-sm font-medium text-slate-600 dark:text-slate-300">{{ period.date_issued }}</p>
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900 dark:text-white tracking-wide uppercase">
+                            Pay Periods &bull; {{ selectedYear }}
+                        </h3>
+                        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                            Showing {{ periods.length }} statement {{ periods.length === 1 ? 'record' : 'records' }}
+                        </p>
                     </div>
-
-                    <!-- Gross -->
-                    <div class="md:col-span-2 md:text-right">
-                        <p class="md:hidden text-[10px] font-bold uppercase text-slate-400 tracking-wider mb-0.5">Gross Pay</p>
-                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200 tabular-nums">₱ {{ fmt(period.gross) }}</p>
-                    </div>
-
-                    <!-- Deductions -->
-                    <div class="md:col-span-2 md:text-right">
-                        <p class="md:hidden text-[10px] font-bold uppercase text-slate-400 tracking-wider mb-0.5">Deductions</p>
-                        <p class="text-sm font-semibold text-rose-500 dark:text-rose-400 tabular-nums">– ₱ {{ fmt(period.deductions) }}</p>
-                    </div>
-
-                    <!-- Net Pay (hero) -->
-                    <div class="md:col-span-2 md:text-right">
-                        <p class="md:hidden text-[10px] font-bold uppercase text-slate-400 tracking-wider mb-0.5">Net Pay</p>
-                        <p class="text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">₱ {{ fmt(period.net) }}</p>
-                    </div>
-
-                    <!-- Status + chevron -->
-                    <div class="md:col-span-1 flex items-center justify-end gap-2">
-                        <span class="inline-flex px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider"
-                            :class="period.status === 'released'
-                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'">
-                            {{ period.status }}
-                        </span>
-                        <i class="mdi mdi-chevron-right text-slate-400 dark:text-slate-600 text-base opacity-0 group-hover:opacity-100 transition-opacity"></i>
-                    </div>
-                </button>
-            </div>
-
-            <!-- Empty state -->
-            <div v-if="!periods.length" class="py-20 text-center">
-                <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center mx-auto mb-3 shadow-inner">
-                    <i class="mdi mdi-file-document-outline text-slate-400 dark:text-slate-500 text-2xl"></i>
                 </div>
-                <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No payslips available for {{ selectedYear }}</p>
+
+                <div v-if="periods.length > 0" class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                        <i class="mdi mdi-[#9C5A22] text-[#9C5A22]"></i>
+                        Click row for full breakdown
+                    </span>
+                </div>
+            </div>
+
+            <!-- Table Body with Drag-to-Scroll support -->
+            <div
+                ref="tableContainer"
+                @mousedown="startDrag"
+                class="overflow-x-auto select-none cursor-grab active:cursor-grabbing scrollbar"
+            >
+                <table v-if="periods.length > 0" class="w-full text-left border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                            <th class="py-3 px-6">Pay Period Coverage</th>
+                            <th class="py-3 px-4">Date Issued</th>
+                            <th class="py-3 px-4 text-right">Gross Earnings</th>
+                            <th class="py-3 px-4 text-right">Deductions</th>
+                            <th class="py-3 px-4 text-right">Net Take-Home</th>
+                            <th class="py-3 px-6 text-center">Status</th>
+                            <th class="py-3 px-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+                        <tr
+                            v-for="period in periods"
+                            :key="period.id"
+                            @click="$emit('select', period)"
+                            class="hover:bg-amber-500/5 dark:hover:bg-amber-500/10 transition-colors cursor-pointer group"
+                        >
+                            <!-- Period label + coverage -->
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 group-hover:bg-[#CB793A] group-hover:text-white transition-all flex items-center justify-center shrink-0 shadow-xs">
+                                        <i class="mdi mdi-file-document-outline text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#9C5A22] dark:group-hover:text-[#E2A35A] transition-colors">
+                                            {{ period.label }}
+                                        </p>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                            {{ period.coverage }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Date issued -->
+                            <td class="py-4 px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                                {{ period.date_issued }}
+                            </td>
+
+                            <!-- Gross Pay -->
+                            <td class="py-4 px-4 text-right text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums font-mono whitespace-nowrap">
+                                ₱ {{ fmt(period.gross) }}
+                            </td>
+
+                            <!-- Deductions -->
+                            <td class="py-4 px-4 text-right text-xs font-bold text-rose-600 dark:text-rose-400 tabular-nums font-mono whitespace-nowrap">
+                                – ₱ {{ fmt(period.deductions) }}
+                            </td>
+
+                            <!-- Net Pay -->
+                            <td class="py-4 px-4 text-right text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums font-mono whitespace-nowrap">
+                                ₱ {{ fmt(period.net) }}
+                            </td>
+
+                            <!-- Status Badge (Using Global StatusBadge component) -->
+                            <td class="py-4 px-6 text-center whitespace-nowrap">
+                                <StatusBadge :status="period.status" />
+                            </td>
+
+                            <!-- Action -->
+                            <td class="py-4 px-4 text-right whitespace-nowrap">
+                                <button
+                                    type="button"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-[#9C5A22] text-slate-700 dark:text-slate-200 group-hover:text-white text-xs font-bold transition-all shadow-2xs"
+                                >
+                                    <span>View Statement</span>
+                                    <i class="mdi mdi-chevron-right text-sm"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Global EmptyState Component -->
+                <EmptyState
+                    v-else
+                    title="No Payslip Records Found"
+                    :description="'There are no payslips matching your filter criteria for ' + selectedYear + '.'"
+                    icon="mdi mdi-file-document-remove-outline"
+                    subIcon="mdi mdi-filter-variant-remove"
+                    :showAction="true"
+                    actionText="Reset Filters"
+                    actionIcon="mdi mdi-refresh"
+                    @action="$emit('reset-filters')"
+                />
             </div>
         </div>
+
     </div>
 </template>
 
 <script setup>
+import { ref, onBeforeUnmount } from 'vue';
 import { fmt } from '../composables/usePayslip';
 
 defineProps({
-    periods:      { type: Array,  required: true },
-    ytd:          { type: Object, required: true },
-    selectedYear: { type: String, required: true },
+    periods:      { type: Array,   required: true },
+    ytd:          { type: Object,  required: true },
+    selectedYear: { type: String,  required: true },
+    isLoading:    { type: Boolean, default: false },
 });
-defineEmits(['select']);
+
+defineEmits(['select', 'reset-filters']);
+
+// Drag-to-scroll table functionality
+const tableContainer = ref(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+const startDrag = (e) => {
+    // Only trigger drag on main mouse click and if scrollable
+    if (e.button !== 0 || !tableContainer.value) return;
+    isDragging = true;
+    startX = e.pageX - tableContainer.value.offsetLeft;
+    scrollLeft = tableContainer.value.scrollLeft;
+    window.addEventListener('mousemove', onDrag);
+    window.addEventListener('mouseup', stopDrag);
+};
+
+const onDrag = (e) => {
+    if (!isDragging || !tableContainer.value) return;
+    e.preventDefault();
+    const x = e.pageX - tableContainer.value.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    tableContainer.value.scrollLeft = scrollLeft - walk;
+};
+
+const stopDrag = () => {
+    isDragging = false;
+    window.removeEventListener('mousemove', onDrag);
+    window.removeEventListener('mouseup', stopDrag);
+};
+
+onBeforeUnmount(() => {
+    stopDrag();
+});
 </script>
+

@@ -4,5 +4,11 @@ export { fmt, PAYSLIP_PERIODS } from '../utils/payslip.utils';
 
 export function usePayslip() {
     const store = usePayslipStore();
-    return { ...storeToRefs(store) };
+    const refs = storeToRefs(store);
+    return {
+        ...refs,
+        fetchPeriods: store.fetchPeriods,
+        resetFilters: store.resetFilters,
+    };
 }
+
