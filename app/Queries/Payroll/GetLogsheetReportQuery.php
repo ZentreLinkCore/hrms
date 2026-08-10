@@ -17,6 +17,7 @@ class GetLogsheetReportQuery extends Query
         $periodId      = $params['pay_period'] ?? ($params['idperiod'] ?? null);
         $dateFrom      = $params['date_from'] ?? ($params['from'] ?? null);
         $dateTo        = $params['date_to'] ?? ($params['to'] ?? null);
+        $idacct        = $params['idacct'] ?? null;
         $page          = (int)($params['page'] ?? 1);
         $empPage       = (int)($params['emp_page'] ?? 1);
         $perPage       = (int)($params['per_page'] ?? ($params['perPage'] ?? ($params['entries'] ?? 15)));
@@ -25,7 +26,7 @@ class GetLogsheetReportQuery extends Query
         }
 
         // ── Base Query Builder Helper for Logsheet Adjustments (app_adjustment) ──
-        $buildFilteredQuery = function () use ($search, $department, $status, $payrollStatus, $periodId, $dateFrom, $dateTo) {
+        $buildFilteredQuery = function () use ($search, $department, $status, $payrollStatus, $periodId, $dateFrom, $dateTo, $idacct) {
             $q = DB::table('app_adjustment AS apa')
                 ->leftJoin('vw_accounts_details AS wad', 'apa.idacct', '=', 'wad.id')
                 ->leftJoin('shift AS s', 'apa.idshift', '=', 's.id')
@@ -35,6 +36,10 @@ class GetLogsheetReportQuery extends Query
                     $join->on('apa.idacct', '=', 'ts.idacct')
                          ->on('apa.date', '=', 'ts.date');
                 });
+
+            if ($idacct) {
+                $q->where('apa.idacct', $idacct);
+            }
 
             if ($search) {
                 $q->where(function ($sq) use ($search) {
@@ -51,13 +56,15 @@ class GetLogsheetReportQuery extends Query
                 $q->where('wad.unit', $department);
             }
 
-            if ($status && $status !== 'all' && $status !== 'All Statuses') {
-                if ($status === 'Approved' || $status === '1') {
-                    $q->where('apa.status', 1);
-                } elseif ($status === 'Pending' || $status === '0') {
-                    $q->where('apa.status', 0);
-                } elseif ($status === 'Disapproved' || $status === 'Rejected' || $status === '2') {
-                    $q->where('apa.status', 2);
+            if ($status !== null && $status !== '' && $status !== 'all' && $status !== 'All Statuses') {
+                if ($status === 'Approved' || $status === '1' || $status === 1) {
+                    $q->where('apa.status', 1)->whereNull('apa.cancel_at');
+                } elseif ($status === 'Pending' || $status === '0' || $status === 0) {
+                    $q->where('apa.status', 0)->whereNull('apa.cancel_at');
+                } elseif ($status === 'Disapproved' || $status === 'Rejected' || $status === '2' || $status === 2) {
+                    $q->where('apa.status', 2)->whereNull('apa.cancel_at');
+                } elseif ($status === 'Cancelled' || $status === 'canceled') {
+                    $q->whereNotNull('apa.cancel_at');
                 }
             }
 
@@ -72,7 +79,15 @@ class GetLogsheetReportQuery extends Query
             }
 
             if ($periodId && $periodId !== 'all') {
-                $q->where('apa.idpayperiod', $periodId);
+                $payPeriod = DB::table('payroll_period')->where('id', $periodId)->first();
+                if ($payPeriod && !empty($payPeriod->period_start) && !empty($payPeriod->period_end)) {
+                    $q->where(function ($subQ) use ($periodId, $payPeriod) {
+                        $subQ->where('apa.idpayperiod', $periodId)
+                             ->orWhereBetween('apa.date', [$payPeriod->period_start, $payPeriod->period_end]);
+                    });
+                } else {
+                    $q->where('apa.idpayperiod', $periodId);
+                }
             }
 
             if ($dateFrom) {

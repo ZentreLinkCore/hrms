@@ -4,42 +4,48 @@
     <ApplicationReportHeader
       :title="config.title"
       :description="config.description"
-      iconClass="mdi-clock-edit-outline"
+      portalType="employee"
+      :iconClass="config.icon"
     />
 
     <!-- Overview Metric Cards -->
-    <ApplicationReportMetrics :metrics="metrics" />
+    <ApplicationReportMetrics
+      :metrics="metrics"
+      :metricLabels="config.metricLabels"
+      :type="config.type"
+    />
 
     <!-- Search & Filters -->
     <ApplicationReportFilters
       v-model:searchQuery="searchQuery"
       v-model:selectedStatus="selectedStatus"
-      v-model:selectedPeriod="selectedPeriod"
-      v-model:entriesPerPage="itemsPerPage"
+      v-model:selectedPeriod="selectedPayPeriod"
+      v-model:entriesPerPage="entriesPerPage"
       :payPeriods="payPeriods"
-      @print="printReport"
-      @export="exportReport"
+      module="employee"
     />
 
     <!-- Wide Data Table with Drag-to-Scroll -->
+    <TableSkeleton v-if="isLoading && records.length === 0" :columns="config.columns.length" :rows="itemsPerPage" />
     <ApplicationReportTable
+      v-else
       :columns="config.columns"
       :records="records"
       :currentPage="currentPage"
       :totalItems="totalItems"
-      :from="from"
-      :to="to"
-      :lastPage="lastPage"
+      :itemsPerPage="itemsPerPage"
       :isLoading="isLoading"
+      :type="config.type"
       @start-drag="startDrag"
       @view-details="viewRecordDetails"
       @page-changed="handlePageChange"
     />
 
-    <!-- Details Modal -->
+    <!-- Read-only Details Modal -->
     <ApplicationDetailsModal
       :isOpen="isDetailsModalOpen"
       :record="selectedRecord"
+      :type="config.type"
       @close="closeDetailsModal"
     />
   </div>
@@ -53,50 +59,33 @@ import {
   ApplicationReportTable,
   ApplicationDetailsModal,
   useApplicationReport,
-} from '../../shared';
+} from '@/src/module/timekeeping/applications/shared';
 
-const config = {
-  type: 'logsheet',
-  title: 'Log Sheet Status',
-  description: 'Tracks attendance adjustments, missed log corrections, and supervisor approval status.',
-  icon: 'mdi-clock-edit-outline',
-  apiEndpoint: 'api/employee/logsheet',
-  dataKey: 'logsheetstat',
-  columns: [
-    { key: 'docnumber', label: 'Doc #' },
-    { key: 'date', label: 'Log Date' },
-    { key: 'shiftname', label: 'Assigned Shift' },
-    { key: 'actuallogs', label: 'Corrected Log' },
-    { key: 'hrs', label: 'Hrs' },
-    { key: 'status', label: 'Status' },
-    { key: 'remarks', label: 'Reason / Remarks' },
-    { key: 'actions', label: 'Actions', align: 'right' as const },
-  ],
-};
+import { logsheetConfig } from '@/src/module/timekeeping/applications/pages/logsheet/config/logsheet.config';
+
 
 const {
+  config,
   isLoading,
   records,
-  payPeriods,
   metrics,
-  totalItems,
-  currentPage,
-  itemsPerPage,
-  from,
-  to,
-  lastPage,
+  departments,
+  payPeriods,
   searchQuery,
   selectedStatus,
-  selectedPeriod,
+  selectedDepartment,
+  selectedPayPeriod,
+  currentPage,
+  itemsPerPage,
+  entriesPerPage,
+  totalItems,
   isDetailsModalOpen,
   selectedRecord,
   handlePageChange,
   viewRecordDetails,
   closeDetailsModal,
   startDrag,
-  printReport,
-  exportReport,
-} = useApplicationReport(config);
+} = useApplicationReport(logsheetConfig, { module: 'employee' });
 </script>
 
 <style scoped></style>

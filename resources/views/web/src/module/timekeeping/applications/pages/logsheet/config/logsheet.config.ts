@@ -1,9 +1,15 @@
-import type { ReportConfig } from '../../shared/types/types.applications';
+import type { ReportConfig } from '@/src/module/timekeeping/applications/shared/types/types.applications';
 
 export const logsheetConfig: ReportConfig = {
   type: 'logsheet',
-  title: 'Logsheet Adjustment Report',
-  description: 'Auditable log of biometric time-log correction requests (missed/incorrect logs) and approvals.',
+  title: {
+    timekeeping: 'Logsheet Adjustment Report',
+    employee: 'Log Sheet Status',
+  },
+  description: {
+    timekeeping: 'Auditable log of biometric time-log correction requests (missed/incorrect logs) and approvals.',
+    employee: 'Track and monitor the status of your submitted biometric time-log adjustment and correction requests.',
+  },
   icon: 'mdi-clock-edit-outline',
   docPrefix: 'AA',
   columns: [

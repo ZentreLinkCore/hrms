@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useApplicationsApi } from '../api/applications.api';
 import type {
   ApplicationFilterParams,
@@ -9,8 +9,35 @@ import type {
 } from '../types/types.applications';
 import { debounce } from '@/src/utils/debounce';
 
-export function useApplicationReport(config: ReportConfig) {
+export function useApplicationReport(config: ReportConfig, options: { module?: string } = {}) {
   const api = useApplicationsApi();
+  const moduleType = ref(options.module || 'timekeeping');
+
+  // Filter out employee column when viewed from employee portal
+  const columns = computed(() => {
+    if (moduleType.value === 'employee') {
+      return config.columns.filter((c) => c.key !== 'employee');
+    }
+    return config.columns;
+  });
+
+  const computedConfig = computed(() => {
+    const portal = (moduleType.value === 'employee' ? 'employee' : 'timekeeping') as 'timekeeping' | 'employee';
+
+    const resolvePortalText = (val: any): string => {
+      if (typeof val === 'object' && val !== null) {
+        return val[portal] || val.timekeeping || '';
+      }
+      return typeof val === 'string' ? val : '';
+    };
+
+    return {
+      ...config,
+      title: resolvePortalText(config.title),
+      description: resolvePortalText(config.description),
+      columns: columns.value,
+    };
+  });
 
   const isLoading = ref(false);
   const records = ref<ApplicationRecord[]>([]);
@@ -37,6 +64,13 @@ export function useApplicationReport(config: ReportConfig) {
   const itemsPerPage = ref(10);
   const totalItems = ref(0);
 
+  const entriesPerPage = computed({
+    get: () => String(itemsPerPage.value),
+    set: (val: string) => {
+      itemsPerPage.value = Number(val);
+    },
+  });
+
   // Modal states
   const isDetailsModalOpen = ref(false);
   const selectedRecord = ref<ApplicationRecord | null>(null);
@@ -56,7 +90,7 @@ export function useApplicationReport(config: ReportConfig) {
     debouncedFetch();
   });
 
-  watch([selectedStatus, selectedDepartment, selectedPayPeriod, extraFilterValue], () => {
+  watch([selectedStatus, selectedDepartment, selectedPayPeriod, extraFilterValue, itemsPerPage], () => {
     currentPage.value = 1;
     fetchData();
   });
@@ -84,6 +118,7 @@ export function useApplicationReport(config: ReportConfig) {
         pay_period: selectedPayPeriod.value,
         page: currentPage.value,
         per_page: itemsPerPage.value,
+        module: moduleType.value,
       };
 
       if (config.extraFilterKey) {
@@ -167,7 +202,8 @@ export function useApplicationReport(config: ReportConfig) {
   });
 
   return {
-    config,
+    config: computedConfig,
+    columns,
     isLoading,
     records,
     metrics,
@@ -180,6 +216,7 @@ export function useApplicationReport(config: ReportConfig) {
     extraFilterValue,
     currentPage,
     itemsPerPage,
+    entriesPerPage,
     totalItems,
     isDetailsModalOpen,
     selectedRecord,

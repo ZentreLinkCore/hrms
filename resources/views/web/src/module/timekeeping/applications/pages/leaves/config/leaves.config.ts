@@ -1,9 +1,15 @@
-import type { ReportConfig } from '../../shared/types/types.applications';
+import type { ReportConfig } from '@/src/module/timekeeping/applications/shared/types/types.applications';
 
 export const leavesConfig: ReportConfig = {
   type: 'leaves',
-  title: 'Leave Applications Report',
-  description: 'Auditable log of leave filings, leave types, durations, and approval statuses across departments.',
+  title: {
+    timekeeping: 'Leave Applications Report',
+    employee: 'Leave Application Status',
+  },
+  description: {
+    timekeeping: 'Auditable log of leave filings, leave types, durations, and approval statuses across departments.',
+    employee: 'Track and monitor the status of your submitted annual, sick, and emergency leave applications.',
+  },
   icon: 'mdi-calendar-multiselect',
   docPrefix: 'LV',
   extraFilterKey: 'leave_type',

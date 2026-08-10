@@ -1,9 +1,15 @@
-import type { ReportConfig } from '../../shared/types/types.applications';
+import type { ReportConfig } from '@/src/module/timekeeping/applications/shared/types/types.applications';
 
 export const changeShiftConfig: ReportConfig = {
   type: 'change-shift',
-  title: 'Change Shift Applications Report',
-  description: 'Auditable log of employee shift change requests, original vs. new shift schedules, and manager approvals.',
+  title: {
+    timekeeping: 'Change Shift Applications Report',
+    employee: 'Change Shift Status',
+  },
+  description: {
+    timekeeping: 'Auditable log of employee shift change requests, original vs. new shift schedules, and manager approvals.',
+    employee: 'Track and monitor the approval progress of your submitted shift change schedule requests.',
+  },
   icon: 'mdi-calendar-sync-outline',
   docPrefix: 'CS',
   columns: [

@@ -1,9 +1,15 @@
-import type { ReportConfig } from '../../shared/types/types.applications';
+import type { ReportConfig } from '@/src/module/timekeeping/applications/shared/types/types.applications';
 
 export const overtimeConfig: ReportConfig = {
   type: 'overtime',
-  title: 'Overtime (OT) Applications Report',
-  description: 'Auditable log of overtime requests, planned vs. actual hours, ETO status, and supervisor approvals.',
+  title: {
+    timekeeping: 'Overtime (OT) Applications Report',
+    employee: 'Overtime Status',
+  },
+  description: {
+    timekeeping: 'Auditable log of overtime requests, planned vs. actual hours, ETO status, and supervisor approvals.',
+    employee: 'Track and monitor the status of your filed overtime claims, rendered hours, and approval stages.',
+  },
   icon: 'mdi-clock-fast',
   docPrefix: 'OT',
   extraFilterKey: 'eto_stat',

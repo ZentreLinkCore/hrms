@@ -1,9 +1,15 @@
-import type { ReportConfig } from '../../shared/types/types.applications';
+import type { ReportConfig } from '@/src/module/timekeeping/applications/shared/types/types.applications';
 
 export const cancelledConfig: ReportConfig = {
   type: 'cancelled',
-  title: 'Cancelled Applications Audit Report',
-  description: 'Auditable union log of all cancelled applications across leaves, logsheets, OBT, overtime, and shift changes.',
+  title: {
+    timekeeping: 'Cancelled Applications Audit Report',
+    employee: 'Cancelled Applications',
+  },
+  description: {
+    timekeeping: 'Auditable union log of all cancelled applications across leaves, logsheets, OBT, overtime, and shift changes.',
+    employee: 'View your cancelled timekeeping applications across all categories.',
+  },
   icon: 'mdi-cancel',
   docPrefix: 'CN',
   extraFilterKey: 'application_type',

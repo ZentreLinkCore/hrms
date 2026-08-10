@@ -13,6 +13,7 @@ class GetCancelledApplicationsQuery extends Query
         $department = $params['department'] ?? null;
         $periodId   = $params['pay_period'] ?? null;
         $category   = $params['extra_filter'] ?? ($params['application_type'] ?? null);
+        $idacct     = $params['idacct'] ?? null;
         $page       = (int)($params['page'] ?? 1);
         $perPage    = (int)($params['per_page'] ?? ($params['entries'] ?? 10));
         if ($perPage <= 0) {
@@ -38,7 +39,8 @@ class GetCancelledApplicationsQuery extends Query
                 DB::raw("'leaves' AS application_type"),
                 DB::raw("'Leave Filing' AS application_type_label"),
             ])
-            ->whereNotNull('a.cancel_at');
+            ->whereNotNull('a.cancel_at')
+            ->when($idacct, fn($q) => $q->where('a.idacct', $idacct));
 
         $logsheetQuery = DB::table('app_adjustment AS a')
             ->select([
@@ -58,7 +60,8 @@ class GetCancelledApplicationsQuery extends Query
                 DB::raw("'logsheet' AS application_type"),
                 DB::raw("'Logsheet Adjustment' AS application_type_label"),
             ])
-            ->whereNotNull('a.cancel_at');
+            ->whereNotNull('a.cancel_at')
+            ->when($idacct, fn($q) => $q->where('a.idacct', $idacct));
 
         $obtQuery = DB::table('app_obt AS a')
             ->select([
@@ -78,7 +81,8 @@ class GetCancelledApplicationsQuery extends Query
                 DB::raw("'obt' AS application_type"),
                 DB::raw("'Official Business Trip' AS application_type_label"),
             ])
-            ->whereNotNull('a.cancel_at');
+            ->whereNotNull('a.cancel_at')
+            ->when($idacct, fn($q) => $q->where('a.idacct', $idacct));
 
         $otQuery = DB::table('app_overtime AS a')
             ->select([
@@ -98,7 +102,8 @@ class GetCancelledApplicationsQuery extends Query
                 DB::raw("'overtime' AS application_type"),
                 DB::raw("'Overtime' AS application_type_label"),
             ])
-            ->whereNotNull('a.cancel_at');
+            ->whereNotNull('a.cancel_at')
+            ->when($idacct, fn($q) => $q->where('a.idacct', $idacct));
 
         $csQuery = DB::table('app_shift AS a')
             ->select([
@@ -118,7 +123,8 @@ class GetCancelledApplicationsQuery extends Query
                 DB::raw("'change-shift' AS application_type"),
                 DB::raw("'Change Shift' AS application_type_label"),
             ])
-            ->whereNotNull('a.cancel_at');
+            ->whereNotNull('a.cancel_at')
+            ->when($idacct, fn($q) => $q->where('a.idacct', $idacct));
 
         // Apply category filter if specific type requested
         if ($category && $category !== 'all') {
@@ -177,7 +183,15 @@ class GetCancelledApplicationsQuery extends Query
         }
 
         if ($periodId && $periodId !== 'all') {
-            $baseQuery->where('u.idpayperiod', $periodId);
+            $payPeriod = DB::table('payroll_period')->where('id', $periodId)->first();
+            if ($payPeriod && !empty($payPeriod->period_start) && !empty($payPeriod->period_end)) {
+                $baseQuery->where(function ($subQ) use ($periodId, $payPeriod) {
+                    $subQ->where('u.idpayperiod', $periodId)
+                         ->orWhereBetween('u.date', [$payPeriod->period_start, $payPeriod->period_end]);
+                });
+            } else {
+                $baseQuery->where('u.idpayperiod', $periodId);
+            }
         }
 
         $totalRecords = $baseQuery->count();

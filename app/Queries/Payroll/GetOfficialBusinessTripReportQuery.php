@@ -17,6 +17,7 @@ class GetOfficialBusinessTripReportQuery extends Query
         $periodId      = $params['pay_period'] ?? ($params['idperiod'] ?? null);
         $dateFrom      = $params['date_from'] ?? ($params['from'] ?? null);
         $dateTo        = $params['date_to'] ?? ($params['to'] ?? null);
+        $idacct        = $params['idacct'] ?? null;
         $page          = (int)($params['page'] ?? 1);
         $empPage       = (int)($params['emp_page'] ?? 1);
         $perPage       = (int)($params['per_page'] ?? ($params['perPage'] ?? ($params['entries'] ?? 15)));
@@ -25,12 +26,16 @@ class GetOfficialBusinessTripReportQuery extends Query
         }
 
         // ── Base Query Builder Helper for Official Business Trips (app_obt) ──────
-        $buildFilteredQuery = function () use ($search, $department, $status, $payrollStatus, $periodId, $dateFrom, $dateTo) {
+        $buildFilteredQuery = function () use ($search, $department, $status, $payrollStatus, $periodId, $dateFrom, $dateTo, $idacct) {
             $q = DB::table('app_obt AS aob')
                 ->leftJoin('vw_accounts_details AS wad', 'aob.idacct', '=', 'wad.id')
                 ->leftJoin('shift AS s', 'aob.idshift', '=', 's.id')
                 ->leftJoin('payroll_period AS pp', 'aob.idpayperiod', '=', 'pp.id')
                 ->leftJoin('vw_accounts_details AS approver_wad', 'aob.cancelby', '=', 'approver_wad.id');
+
+            if ($idacct) {
+                $q->where('aob.idacct', $idacct);
+            }
 
             if ($search) {
                 $q->where(function ($sq) use ($search) {
@@ -48,13 +53,15 @@ class GetOfficialBusinessTripReportQuery extends Query
                 $q->where('wad.unit', $department);
             }
 
-            if ($status && $status !== 'all' && $status !== 'All Statuses') {
-                if ($status === 'Approved' || $status === '1') {
-                    $q->where('aob.status', 1);
-                } elseif ($status === 'Pending' || $status === '0') {
-                    $q->where('aob.status', 0);
-                } elseif ($status === 'Disapproved' || $status === 'Rejected' || $status === '2') {
-                    $q->where('aob.status', 2);
+            if ($status !== null && $status !== '' && $status !== 'all' && $status !== 'All Statuses') {
+                if ($status === 'Approved' || $status === '1' || $status === 1) {
+                    $q->where('aob.status', 1)->whereNull('aob.cancel_at');
+                } elseif ($status === 'Pending' || $status === '0' || $status === 0) {
+                    $q->where('aob.status', 0)->whereNull('aob.cancel_at');
+                } elseif ($status === 'Disapproved' || $status === 'Rejected' || $status === '2' || $status === 2) {
+                    $q->where('aob.status', 2)->whereNull('aob.cancel_at');
+                } elseif ($status === 'Cancelled' || $status === 'canceled') {
+                    $q->whereNotNull('aob.cancel_at');
                 }
             }
 
@@ -69,7 +76,15 @@ class GetOfficialBusinessTripReportQuery extends Query
             }
 
             if ($periodId && $periodId !== 'all') {
-                $q->where('aob.idpayperiod', $periodId);
+                $payPeriod = DB::table('payroll_period')->where('id', $periodId)->first();
+                if ($payPeriod && !empty($payPeriod->period_start) && !empty($payPeriod->period_end)) {
+                    $q->where(function ($subQ) use ($periodId, $payPeriod) {
+                        $subQ->where('aob.idpayperiod', $periodId)
+                             ->orWhereBetween('aob.date', [$payPeriod->period_start, $payPeriod->period_end]);
+                    });
+                } else {
+                    $q->where('aob.idpayperiod', $periodId);
+                }
             }
 
             if ($dateFrom) {

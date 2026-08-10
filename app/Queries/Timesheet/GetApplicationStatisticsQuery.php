@@ -12,6 +12,7 @@ class GetApplicationStatisticsQuery extends Query
         $search     = $params['search'] ?? null;
         $department = $params['department'] ?? null;
         $periodId   = $params['pay_period'] ?? null;
+        $idacct     = $params['idacct'] ?? null;
 
         $tableMap = [
             'leaves'       => 'app_leave',
@@ -24,15 +25,16 @@ class GetApplicationStatisticsQuery extends Query
         if ($type === 'cancelled') {
             // Count breakdown across categories for cancelled page
             $unionQuery = DB::table('app_leave')->select('id', DB::raw("'leaves' as cat"))->whereNotNull('cancel_at')
-                ->unionAll(DB::table('app_adjustment')->select('id', DB::raw("'logsheet' as cat"))->whereNotNull('cancel_at'))
-                ->unionAll(DB::table('app_obt')->select('id', DB::raw("'obt' as cat"))->whereNotNull('cancel_at'))
-                ->unionAll(DB::table('app_overtime')->select('id', DB::raw("'overtime' as cat"))->whereNotNull('cancel_at'))
-                ->unionAll(DB::table('app_shift')->select('id', DB::raw("'change-shift' as cat"))->whereNotNull('cancel_at'));
+                ->when($idacct, fn($q) => $q->where('idacct', $idacct))
+                ->unionAll(DB::table('app_adjustment')->select('id', DB::raw("'logsheet' as cat"))->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct)))
+                ->unionAll(DB::table('app_obt')->select('id', DB::raw("'obt' as cat"))->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct)))
+                ->unionAll(DB::table('app_overtime')->select('id', DB::raw("'overtime' as cat"))->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct)))
+                ->unionAll(DB::table('app_shift')->select('id', DB::raw("'change-shift' as cat"))->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct)));
 
             $total = DB::table(DB::raw("({$unionQuery->toSql()}) AS u"))->mergeBindings($unionQuery)->count();
-            $leaves = DB::table('app_leave')->whereNotNull('cancel_at')->count();
-            $logsheet = DB::table('app_adjustment')->whereNotNull('cancel_at')->count();
-            $overtime = DB::table('app_overtime')->whereNotNull('cancel_at')->count();
+            $leaves = DB::table('app_leave')->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct))->count();
+            $logsheet = DB::table('app_adjustment')->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct))->count();
+            $overtime = DB::table('app_overtime')->whereNotNull('cancel_at')->when($idacct, fn($q) => $q->where('idacct', $idacct))->count();
 
             return [
                 'total'       => $total,
@@ -45,9 +47,13 @@ class GetApplicationStatisticsQuery extends Query
 
         $table = $tableMap[$type] ?? 'app_leave';
 
-        $buildBaseQuery = function () use ($table, $search, $department, $periodId) {
+        $buildBaseQuery = function () use ($table, $search, $department, $periodId, $idacct) {
             $q = DB::table("{$table} AS a")
                 ->leftJoin('vw_accounts_details AS wad', 'a.idacct', '=', 'wad.id');
+
+            if ($idacct) {
+                $q->where('a.idacct', $idacct);
+            }
 
             if ($search) {
                 $q->where(function ($sq) use ($search) {
@@ -64,7 +70,15 @@ class GetApplicationStatisticsQuery extends Query
             }
 
             if ($periodId && $periodId !== 'all') {
-                $q->where('a.idpayperiod', $periodId);
+                $payPeriod = DB::table('payroll_period')->where('id', $periodId)->first();
+                if ($payPeriod && !empty($payPeriod->period_start) && !empty($payPeriod->period_end)) {
+                    $q->where(function ($subQ) use ($periodId, $payPeriod) {
+                        $subQ->where('a.idpayperiod', $periodId)
+                             ->orWhereBetween('a.date', [$payPeriod->period_start, $payPeriod->period_end]);
+                    });
+                } else {
+                    $q->where('a.idpayperiod', $periodId);
+                }
             }
 
             return $q;

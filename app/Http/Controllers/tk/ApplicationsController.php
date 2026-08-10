@@ -15,6 +15,7 @@ use App\Queries\Timesheet\GetApplicationStatisticsQuery;
 use App\Queries\Timesheet\GetCancelledApplicationsQuery;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class ApplicationsController extends Controller
@@ -44,6 +45,11 @@ class ApplicationsController extends Controller
             $queryClass = self::TYPE_MAP[$type];
             $params = $request->all();
 
+            // When scoped to employee portal, only detect the logged-in employee's filed applications
+            if ($request->input('module') === 'employee' || $request->is('api/employee/*')) {
+                $params['idacct'] = Auth::id();
+            }
+
             $result = $queryClass::execute($params);
 
             // Normalize payload structure if coming from payroll query wrappers
@@ -72,7 +78,12 @@ class ApplicationsController extends Controller
                 return response()->json(['message' => 'Unknown application type'], 404);
             }
 
-            $metrics = GetApplicationStatisticsQuery::execute($type, $request->all());
+            $params = $request->all();
+            if ($request->input('module') === 'employee' || $request->is('api/employee/*')) {
+                $params['idacct'] = Auth::id();
+            }
+
+            $metrics = GetApplicationStatisticsQuery::execute($type, $params);
             return response()->json($metrics);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

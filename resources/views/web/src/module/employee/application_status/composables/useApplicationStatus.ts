@@ -1,13 +1,8 @@
-import { ref, computed, onMounted } from 'vue';
-import { useApplicationStatusApi, ApplicationStatusItem } from '../api/application_status.api';
+import { ref, computed } from 'vue';
 
 export function useApplicationStatus() {
-  const api = useApplicationStatusApi();
-  const isLoading = ref(false);
   const activeCategory = ref('all');
   const searchQuery = ref('');
-  const statusItems = ref<ApplicationStatusItem[]>([]);
-  const totalItems = ref(0);
 
   const categories = [
     { id: 'all', label: 'All Statuses', icon: 'mdi-view-grid-outline' },
@@ -94,33 +89,12 @@ export function useApplicationStatus() {
     });
   });
 
-  async function fetchStatus(params: Record<string, any> = {}) {
-    isLoading.value = true;
-    try {
-      const res = await api.getApplicationStatus(params);
-      statusItems.value = res.data || [];
-      totalItems.value = res.total || 0;
-    } catch (err) {
-      console.error('Failed to load application status:', err);
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  onMounted(() => {
-    fetchStatus();
-  });
-
   return {
-    isLoading,
     activeCategory,
     searchQuery,
     categories,
     statusModules,
     filteredModules,
     getCategoryCount,
-    statusItems,
-    totalItems,
-    fetchStatus,
   };
 }

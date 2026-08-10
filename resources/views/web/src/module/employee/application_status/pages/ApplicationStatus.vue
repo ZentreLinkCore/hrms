@@ -1,10 +1,5 @@
 <template>
   <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
-    <!-- LoadingState while fetching -->
-    <Teleport to="body">
-      <LoadingState :isVisible="isLoading" message="Loading Application Status Portal..." />
-    </Teleport>
-
     <!-- Header Banner -->
     <HeaderBanner
       portal="employee"
@@ -270,7 +265,6 @@ const breadcrumbs = [
 ];
 
 const {
-  isLoading,
   activeCategory,
   searchQuery,
   categories,

@@ -1,9 +1,15 @@
-import type { ReportConfig } from '../../shared/types/types.applications';
+import type { ReportConfig } from '@/src/module/timekeeping/applications/shared/types/types.applications';
 
 export const obtConfig: ReportConfig = {
   type: 'obt',
-  title: 'Official Business Trip (OBT) Report',
-  description: 'Auditable log of field trips, client site visits, supplier audits, and official business trip approvals.',
+  title: {
+    timekeeping: 'Official Business Trip (OBT) Report',
+    employee: 'Official Business Trip Status',
+  },
+  description: {
+    timekeeping: 'Auditable log of field trips, client site visits, supplier audits, and official business trip approvals.',
+    employee: 'Track and monitor the progress of your official business trip and travel authorization requests.',
+  },
   icon: 'mdi-briefcase-outline',
   docPrefix: 'OB',
   extraFilterKey: 'obt_type',

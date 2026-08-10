@@ -10,21 +10,24 @@ class GetApplicationDetailQuery extends Query
     public static function execute($type, $id)
     {
         $tableMap = [
-            'leaves'       => 'app_leave',
-            'logsheet'     => 'app_adjustment',
-            'obt'          => 'app_obt',
-            'overtime'     => 'app_overtime',
-            'change-shift' => 'app_shift',
+            'leaves'                 => 'app_leave',
+            'logsheet'               => 'app_adjustment',
+            'obt'                    => 'app_obt',
+            'official_business_trip' => 'app_obt',
+            'overtime'               => 'app_overtime',
+            'change-shift'           => 'app_shift',
+            'change_shift'           => 'app_shift',
+            'changeshift'            => 'app_shift',
         ];
 
         // If type is cancelled, find which table it belongs to or query directly
         $table = $tableMap[$type] ?? null;
 
-        if (!$table && $type === 'cancelled') {
+        if (!$table && ($type === 'cancelled' || $type === 'cancelled_applications')) {
             // Find from any of the 5 tables
-            foreach ($tableMap as $t) {
-                $row = DB::table("{$t} AS a")->where('a.id', $id)->first();
-                if ($row) {
+            foreach (['app_leave', 'app_adjustment', 'app_obt', 'app_overtime', 'app_shift'] as $t) {
+                $checkRow = DB::table("{$t} AS a")->where('a.id', $id)->first();
+                if ($checkRow) {
                     $table = $t;
                     break;
                 }
@@ -34,58 +37,79 @@ class GetApplicationDetailQuery extends Query
             }
         }
 
-        $row = DB::table("{$table} AS a")
+        if (!$table) {
+            $table = 'app_leave';
+        }
+
+        $query = DB::table("{$table} AS a")
             ->leftJoin('vw_accounts_details AS wad', 'a.idacct', '=', 'wad.id')
             ->leftJoin('vw_accounts_details AS cwad', 'a.cancelby', '=', 'cwad.id')
-            ->leftJoin('payroll_period AS pp', 'a.idpayperiod', '=', 'pp.id')
-            ->leftJoin('shift AS s', 'a.idshift', '=', 's.id')
-            ->where('a.id', $id)
-            ->select([
-                'a.*',
-                'wad.empid',
-                'wad.fullname',
-                'wad.unit',
-                'wad.position',
-                'cwad.fullname AS canceller_name',
-                'pp.period AS payperiod_name',
-                's.type AS shift_name',
-                's.code AS shift_code',
-                's.stime AS shift_stime',
-                's.ftime AS shift_ftime',
-            ])
-            ->first();
+            ->leftJoin('payroll_period AS pp', 'a.idpayperiod', '=', 'pp.id');
+
+        if ($table === 'app_shift') {
+            $query->leftJoin('shift AS old_s', 'a.oldshiftid', '=', 'old_s.id')
+                  ->leftJoin('shift AS new_s', 'a.newshiftid', '=', 'new_s.id')
+                  ->select([
+                      'a.*',
+                      'wad.empid',
+                      'wad.fullname',
+                      'wad.unit',
+                      'wad.position',
+                      'cwad.fullname AS canceller_name',
+                      'pp.period AS payperiod_name',
+                      'old_s.type AS old_shift_name',
+                      'old_s.code AS old_shift_code',
+                      'old_s.stime AS old_shift_stime',
+                      'old_s.ftime AS old_shift_ftime',
+                      'new_s.type AS new_shift_name',
+                      'new_s.code AS new_shift_code',
+                      'new_s.stime AS new_shift_stime',
+                      'new_s.ftime AS new_shift_ftime',
+                  ]);
+        } elseif ($table === 'app_leave') {
+            $query->leftJoin('leaves AS l', 'a.idleave', '=', 'l.id')
+                  ->select([
+                      'a.*',
+                      'wad.empid',
+                      'wad.fullname',
+                      'wad.unit',
+                      'wad.position',
+                      'cwad.fullname AS canceller_name',
+                      'pp.period AS payperiod_name',
+                      'l.type AS leave_name',
+                      'l.alias AS leave_alias',
+                      'l.color AS leave_color',
+                  ]);
+        } else {
+            // app_adjustment, app_overtime, app_obt
+            $query->leftJoin('shift AS s', 'a.idshift', '=', 's.id')
+                  ->select([
+                      'a.*',
+                      'wad.empid',
+                      'wad.fullname',
+                      'wad.unit',
+                      'wad.position',
+                      'cwad.fullname AS canceller_name',
+                      'pp.period AS payperiod_name',
+                      's.type AS shift_name',
+                      's.code AS shift_code',
+                      's.stime AS shift_stime',
+                      's.ftime AS shift_ftime',
+                  ]);
+        }
+
+        $row = $query->where('a.id', $id)->first();
 
         if (!$row) {
             return null;
         }
 
-        // Leave type join if leaves
-        if ($table === 'app_leave' && !empty($row->idleave)) {
-            $leave = DB::table('leaves')->where('id', $row->idleave)->first();
-            if ($leave) {
-                $row->leave_name = $leave->type ?? 'Leave';
-                $row->leave_alias = $leave->alias ?? 'LV';
-                $row->leave_color = $leave->color ?? '#3B82F6';
-            }
-        }
-
-        // Old shift and new shift join if change shift
         if ($table === 'app_shift') {
-            if (!empty($row->oldshiftid)) {
-                $oldShift = DB::table('shift')->where('id', $row->oldshiftid)->first();
-                if ($oldShift) {
-                    $row->old_shift_name = $oldShift->type;
-                    $row->old_shift_code = $oldShift->code;
-                    $row->old_shift_time = ($oldShift->stime && $oldShift->ftime) ? (date('h:i A', strtotime($oldShift->stime)) . ' - ' . date('h:i A', strtotime($oldShift->ftime))) : '—';
-                }
+            if (!empty($row->old_shift_stime) && !empty($row->old_shift_ftime)) {
+                $row->old_shift_time = date('h:i A', strtotime($row->old_shift_stime)) . ' - ' . date('h:i A', strtotime($row->old_shift_ftime));
             }
-            if (!empty($row->newshiftid)) {
-                $newShift = DB::table('shift')->where('id', $row->newshiftid)->first();
-                if ($newShift) {
-                    $row->new_shift_name = $newShift->type;
-                    $row->new_shift_code = $newShift->code;
-                    $row->new_shift_time = ($newShift->stime && $newShift->ftime) ? (date('h:i A', strtotime($newShift->stime)) . ' - ' . date('h:i A', strtotime($newShift->ftime))) : '—';
-                }
+            if (!empty($row->new_shift_stime) && !empty($row->new_shift_ftime)) {
+                $row->new_shift_time = date('h:i A', strtotime($row->new_shift_stime)) . ' - ' . date('h:i A', strtotime($row->new_shift_ftime));
             }
         }
 

@@ -18,14 +18,10 @@
     <ApplicationReportFilters
       v-model:searchQuery="searchQuery"
       v-model:selectedStatus="selectedStatus"
-      v-model:selectedDepartment="selectedDepartment"
-      v-model:selectedPayPeriod="selectedPayPeriod"
-      v-model:extraFilterValue="extraFilterValue"
-      :departments="departments"
+      v-model:selectedPeriod="selectedPayPeriod"
+      v-model:entriesPerPage="entriesPerPage"
       :payPeriods="payPeriods"
-      :extraFilterLabel="config.extraFilterLabel"
-      :extraFilterOptions="config.extraFilterOptions"
-      :type="config.type"
+      module="timekeeping"
     />
 
     <!-- Wide Data Table with Drag-to-Scroll -->
@@ -79,6 +75,7 @@ const {
   extraFilterValue,
   currentPage,
   itemsPerPage,
+  entriesPerPage,
   totalItems,
   isDetailsModalOpen,
   selectedRecord,

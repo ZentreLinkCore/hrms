@@ -21,16 +21,21 @@ class GetLeaveUsageReportQuery extends Query
         $periodId   = $params['pay_period'] ?? null;
         $dateFrom   = $params['date_from'] ?? null;
         $dateTo     = $params['date_to'] ?? null;
+        $idacct     = $params['idacct'] ?? null;
         $page       = (int)($params['page'] ?? 1);
         $empPage    = (int)($params['emp_page'] ?? 1);
         $perPage    = (int)($params['per_page'] ?? 15);
 
         // Helper Closure to build scoped/filtered app_leave query
-        $buildFilteredQuery = function() use ($search, $department, $leaveType, $status, $periodId, $dateFrom, $dateTo) {
+        $buildFilteredQuery = function() use ($search, $department, $leaveType, $status, $periodId, $dateFrom, $dateTo, $idacct) {
             $q = AppLeave::from('app_leave AS al')
                 ->leftJoin('vw_accounts_details AS wad', 'al.idacct', '=', 'wad.id')
                 ->leftJoin('leaves AS l', 'al.idleave', '=', 'l.id')
                 ->leftJoin('payroll_period AS pp', 'al.idpayperiod', '=', 'pp.id');
+
+            if ($idacct) {
+                $q->where('al.idacct', $idacct);
+            }
 
             if ($search) {
                 $q->where(function ($sq) use ($search) {
@@ -53,15 +58,15 @@ class GetLeaveUsageReportQuery extends Query
                 });
             }
 
-            if ($status && $status !== 'all' && $status !== 'All Statuses') {
+            if ($status !== null && $status !== '' && $status !== 'all' && $status !== 'All Statuses') {
                 if ($status === 'Processed' || $status === 'Processed in Payroll') {
                     $q->where('pp.pay_process_status', 1);
-                } elseif ($status === 'Pending' || $status === 'Pending Processing' || $status === '0') {
-                    $q->where('al.status', 0);
-                } elseif ($status === 'Approved' || $status === '1') {
-                    $q->where('al.status', 1);
-                } elseif ($status === 'Rejected' || $status === 'Disapproved' || $status === '2') {
-                    $q->where('al.status', 2);
+                } elseif ($status === 'Pending' || $status === 'Pending Processing' || $status === '0' || $status === 0) {
+                    $q->where('al.status', 0)->whereNull('al.cancel_at');
+                } elseif ($status === 'Approved' || $status === '1' || $status === 1) {
+                    $q->where('al.status', 1)->whereNull('al.cancel_at');
+                } elseif ($status === 'Rejected' || $status === 'Disapproved' || $status === '2' || $status === 2) {
+                    $q->where('al.status', 2)->whereNull('al.cancel_at');
                 } elseif ($status === 'Paid') {
                     $q->where('l.paid', 1);
                 } elseif ($status === 'Unpaid') {
@@ -70,7 +75,15 @@ class GetLeaveUsageReportQuery extends Query
             }
 
             if ($periodId && $periodId !== 'all') {
-                $q->where('al.idpayperiod', $periodId);
+                $payPeriod = DB::table('payroll_period')->where('id', $periodId)->first();
+                if ($payPeriod && !empty($payPeriod->period_start) && !empty($payPeriod->period_end)) {
+                    $q->where(function ($subQ) use ($periodId, $payPeriod) {
+                        $subQ->where('al.idpayperiod', $periodId)
+                             ->orWhereBetween('al.date', [$payPeriod->period_start, $payPeriod->period_end]);
+                    });
+                } else {
+                    $q->where('al.idpayperiod', $periodId);
+                }
             }
 
             if ($dateFrom) {

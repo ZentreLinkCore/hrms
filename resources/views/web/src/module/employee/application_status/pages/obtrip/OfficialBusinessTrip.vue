@@ -4,42 +4,48 @@
     <ApplicationReportHeader
       :title="config.title"
       :description="config.description"
-      iconClass="mdi-briefcase-outline"
+      portalType="employee"
+      :iconClass="config.icon"
     />
 
     <!-- Overview Metric Cards -->
-    <ApplicationReportMetrics :metrics="metrics" />
+    <ApplicationReportMetrics
+      :metrics="metrics"
+      :metricLabels="config.metricLabels"
+      :type="config.type"
+    />
 
     <!-- Search & Filters -->
     <ApplicationReportFilters
       v-model:searchQuery="searchQuery"
       v-model:selectedStatus="selectedStatus"
-      v-model:selectedPeriod="selectedPeriod"
-      v-model:entriesPerPage="itemsPerPage"
+      v-model:selectedPeriod="selectedPayPeriod"
+      v-model:entriesPerPage="entriesPerPage"
       :payPeriods="payPeriods"
-      @print="printReport"
-      @export="exportReport"
+      module="employee"
     />
 
     <!-- Wide Data Table with Drag-to-Scroll -->
+    <TableSkeleton v-if="isLoading && records.length === 0" :columns="config.columns.length" :rows="itemsPerPage" />
     <ApplicationReportTable
+      v-else
       :columns="config.columns"
       :records="records"
       :currentPage="currentPage"
       :totalItems="totalItems"
-      :from="from"
-      :to="to"
-      :lastPage="lastPage"
+      :itemsPerPage="itemsPerPage"
       :isLoading="isLoading"
+      :type="config.type"
       @start-drag="startDrag"
       @view-details="viewRecordDetails"
       @page-changed="handlePageChange"
     />
 
-    <!-- Details Modal -->
+    <!-- Read-only Details Modal -->
     <ApplicationDetailsModal
       :isOpen="isDetailsModalOpen"
       :record="selectedRecord"
+      :type="config.type"
       @close="closeDetailsModal"
     />
   </div>
@@ -53,50 +59,34 @@ import {
   ApplicationReportTable,
   ApplicationDetailsModal,
   useApplicationReport,
-} from '../../shared';
+} from '@/src/module/timekeeping/applications/shared';
 
-const config = {
-  type: 'obt',
-  title: 'Official Business Trip Status',
-  description: 'Current state of business trip requests, field duty, and travel approvals.',
-  icon: 'mdi-briefcase-outline',
-  apiEndpoint: 'api/employee/obtrip',
-  dataKey: 'obtstat',
-  columns: [
-    { key: 'docnumber', label: 'Doc #' },
-    { key: 'date', label: 'Trip Date' },
-    { key: 'obt_type', label: 'OBT Type' },
-    { key: 'time_range', label: 'Time Window' },
-    { key: 'hrs', label: 'Hrs' },
-    { key: 'status', label: 'Status' },
-    { key: 'remarks', label: 'Purpose / Destination' },
-    { key: 'actions', label: 'Actions', align: 'right' as const },
-  ],
-};
+import { obtConfig } from '@/src/module/timekeeping/applications/pages/official_business_trip/config/obt.config';
 
 const {
+  config,
   isLoading,
   records,
-  payPeriods,
   metrics,
-  totalItems,
-  currentPage,
-  itemsPerPage,
-  from,
-  to,
-  lastPage,
+  departments,
+  payPeriods,
   searchQuery,
   selectedStatus,
-  selectedPeriod,
+  selectedDepartment,
+  selectedPayPeriod,
+  currentPage,
+  itemsPerPage,
+  entriesPerPage,
+  totalItems,
   isDetailsModalOpen,
   selectedRecord,
   handlePageChange,
   viewRecordDetails,
   closeDetailsModal,
   startDrag,
-  printReport,
-  exportReport,
-} = useApplicationReport(config);
+} = useApplicationReport(obtConfig, { module: 'employee' });
 </script>
+
+<style scoped></style>
 
 <style scoped></style>

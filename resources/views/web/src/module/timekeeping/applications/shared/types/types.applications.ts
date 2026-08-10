@@ -96,10 +96,12 @@ export interface FilterOption {
   label: string;
 }
 
+export type PortalText = string | { timekeeping: string; employee: string };
+
 export interface ReportConfig {
   type: ReportType;
-  title: string;
-  description: string;
+  title: PortalText;
+  description: PortalText;
   icon: string;
   docPrefix: string;
   columns: ColumnConfig[];
