@@ -17,7 +17,7 @@ export const PAYSLIP_PERIODS: PayslipPeriod[] = [
     {
         id: "2026-06", year: "2026", label: "June 2026",
         coverage: "June 1 – June 30, 2026", date_issued: "June 30, 2026",
-        gross: 39000, deductions: 7540, net: 31460, status: "released",
+        gross: 39000, deductions: 7540, net: 31460, status: "pending",
         earnings: [
             { label: "Basic Salary", amount: 35000 },
             { label: "Rice Allowance", amount: 2000 },
@@ -30,7 +30,7 @@ export const PAYSLIP_PERIODS: PayslipPeriod[] = [
     {
         id: "2026-05", year: "2026", label: "May 2026",
         coverage: "May 1 – May 31, 2026", date_issued: "May 31, 2026",
-        gross: 39000, deductions: 7540, net: 31460, status: "released",
+        gross: 39000, deductions: 7540, net: 31460, status: "processing",
         earnings: [
             { label: "Basic Salary", amount: 35000 },
             { label: "Rice Allowance", amount: 2000 },

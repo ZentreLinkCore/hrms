@@ -7,23 +7,27 @@ import { PAYSLIP_PERIODS } from "../utils/payslip.utils";
 export const usePayslipStore = defineStore("employeePayslip", () => {
     const api = useEmployeePayslipApi();
     const selectedYear = ref("2026");
+    const selectedPayPeriod = ref("");
     const searchQuery = ref("");
-    const statusFilter = ref("all");
     const periods = ref<PayslipPeriod[]>([]);
     const isLoading = ref(false);
 
-    const yearOptions = [
+    const yearOptions = ref([
         { value: "2026", label: "Year 2026" },
         { value: "2025", label: "Year 2025" },
         { value: "2024", label: "Year 2024" },
-    ];
+    ]);
 
-    const statusOptions = [
-        { value: "all", label: "All Statuses" },
-        { value: "released", label: "Released" },
-        { value: "pending", label: "Pending" },
-        { value: "processing", label: "Processing" },
-    ];
+    const payPeriodOptions = computed(() => {
+        const opts = [{ value: "", label: "All Pay Periods" }];
+        periods.value.forEach(p => {
+            opts.push({
+                value: p.id,
+                label: p.label,
+            });
+        });
+        return opts;
+    });
 
     async function fetchPeriods() {
         isLoading.value = true;
@@ -43,13 +47,16 @@ export const usePayslipStore = defineStore("employeePayslip", () => {
         }
     }
 
-    watch(selectedYear, fetchPeriods, { immediate: true });
+    watch(selectedYear, () => {
+        selectedPayPeriod.value = "";
+        fetchPeriods();
+    }, { immediate: true });
 
     const filteredPeriods = computed(() => {
         let result = periods.value;
 
-        if (statusFilter.value && statusFilter.value !== "all") {
-            result = result.filter(p => (p.status || "").toLowerCase() === statusFilter.value.toLowerCase());
+        if (selectedPayPeriod.value) {
+            result = result.filter(p => p.id === selectedPayPeriod.value);
         }
 
         if (searchQuery.value.trim()) {
@@ -75,15 +82,15 @@ export const usePayslipStore = defineStore("employeePayslip", () => {
 
     function resetFilters() {
         searchQuery.value = "";
-        statusFilter.value = "all";
+        selectedPayPeriod.value = "";
     }
 
     return {
         selectedYear,
+        selectedPayPeriod,
         searchQuery,
-        statusFilter,
         yearOptions,
-        statusOptions,
+        payPeriodOptions,
         periods,
         filteredPeriods,
         ytd,
