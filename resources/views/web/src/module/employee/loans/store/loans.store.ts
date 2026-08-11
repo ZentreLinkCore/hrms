@@ -10,6 +10,8 @@ export const useLoansStore = defineStore("employeeLoans", () => {
     const toast = useToast();
 
     const loans = ref<LoanRecord[]>([]);
+    const dbLoanTypes = ref<{ id: number; code: string; name: string; type: number }[]>([]);
+    const dbPayPeriods = ref<{ id: number; value: string; label: string }[]>([]);
     const searchInput = ref("");
     const searchQuery = ref("");
     const selectedStatus = ref("");
@@ -53,7 +55,10 @@ export const useLoansStore = defineStore("employeeLoans", () => {
         const amount = Number(formData.value.amount_requested) || 0;
         const tenure = Number(formData.value.tenure) || 0;
         const type = formData.value.loan_type;
-        const rate = INTEREST_RATES[type] || 0;
+        
+        // Match rate from DB transactiontype.rate column
+        const dbType = dbLoanTypes.value.find((lt: any) => lt.name === type);
+        const rate = dbType && typeof (dbType as any).rate === "number" ? (dbType as any).rate : (INTEREST_RATES[type] || 0.02);
 
         if (amount <= 0 || tenure <= 0) {
             return {
@@ -88,6 +93,12 @@ export const useLoansStore = defineStore("employeeLoans", () => {
         try {
             const response = await apiRequest.getLoans();
             loans.value = response.data || [];
+            if (response.loan_types && response.loan_types.length > 0) {
+                dbLoanTypes.value = response.loan_types;
+            }
+            if (response.open_pay_periods && response.open_pay_periods.length > 0) {
+                dbPayPeriods.value = response.open_pay_periods;
+            }
         } catch (error) {
             console.error("Failed to load loans:", error);
             toast?.add({ severity: "error", summary: "Load Error", detail: "Unable to retrieve loan history.", life: 3000 });
@@ -175,12 +186,7 @@ export const useLoansStore = defineStore("employeeLoans", () => {
         } else if (step === 2) {
             if (!data.tenure) errors.tenure = "Please select tenure.";
             if (!data.start_date) {
-                errors.start_date = "Repayment start date is required.";
-            } else {
-                const selected = new Date(data.start_date);
-                const today = new Date();
-                today.setHours(0, 0, 0, 0);
-                if (selected < today) errors.start_date = "Start date cannot be in the past.";
+                errors.start_date = "Please select a start pay period.";
             }
         } else if (step === 3) {
             if (!data.agree_to_terms) errors.agree_to_terms = "You must agree to the Terms & Conditions to proceed.";
@@ -300,6 +306,8 @@ export const useLoansStore = defineStore("employeeLoans", () => {
 
     return {
         loans,
+        dbLoanTypes,
+        dbPayPeriods,
         searchInput,
         searchQuery,
         selectedStatus,

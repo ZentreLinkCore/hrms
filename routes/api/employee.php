@@ -7,6 +7,7 @@ use App\Http\Controllers\employee\ProfileController;
 use App\Http\Controllers\employee\MessagesController;
 use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\EmployeePayslipController;
+use App\Http\Controllers\employee\EmployeeLoansController;
 
 /*
 | Employee portal routes — loaded from routes/api.php inside the
@@ -58,3 +59,8 @@ Route::prefix('messages')->group(function() {
 // Payslips
 Route::get('/payslips', [EmployeePayslipController::class, 'index']);
 Route::get('/payslip/detail', [EmployeePayslipController::class, 'payslipDetail']);
+
+// Company Loans
+Route::get('/loans', [EmployeeLoansController::class, 'index']);
+Route::post('/loans', [EmployeeLoansController::class, 'store']);
+
