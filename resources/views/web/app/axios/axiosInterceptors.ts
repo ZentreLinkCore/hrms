@@ -1,6 +1,5 @@
 import type { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
 import router from '@/app/routes';
-import { decryptData } from '@/app/security/useCrypto';
 import http from './axiosInstance';
 import axiosApiErrors from './axiosApiErrors';
 
@@ -11,17 +10,10 @@ declare global {
     }
 }
 
-// Request interceptor — attach Bearer token; strip Content-Type for FormData
+// Request interceptor — auth rides on the httpOnly session cookie (withCredentials);
+// this just strips Content-Type for FormData so the browser can set the boundary.
 http.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        const encryptedAccess = localStorage.getItem('access');
-        const accessData = encryptedAccess ? decryptData(encryptedAccess) : null;
-
-        if (accessData?.token) {
-            config.headers.Authorization = `Bearer ${accessData.token}`;
-        }
-
-        // Let the browser set Content-Type for FormData (includes the boundary)
         if (config.data instanceof FormData) {
             delete config.headers['Content-Type'];
         }

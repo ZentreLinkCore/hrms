@@ -20,6 +20,18 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (\Throwable $e, $request) {
+            // AuthenticationException doesn't implement HttpExceptionInterface,
+            // so without this it would fall into the generic 500 handler below
+            // and mask a plain "not logged in" as an unexpected server error.
+            if ($e instanceof \Illuminate\Auth\AuthenticationException) {
+                if ($request->expectsJson() || $request->is('api/*')) {
+                    return response()->json([
+                        'status' => 401,
+                        'message' => 'Unauthenticated.',
+                    ], 401);
+                }
+            }
+
             // Determine if it is a database connection or setup issue
             $isDatabaseError = false;
             if ($e instanceof \Illuminate\Database\QueryException || $e instanceof \PDOException) {

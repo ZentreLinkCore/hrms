@@ -76,7 +76,6 @@
 import { ref, onMounted } from "vue"
 import { ShieldAlert, Home } from "lucide-vue-next"
 import { useAuthStore } from '@/app/store'
-import { encryptData, decryptData } from '@/app/security/useCrypto'
 
 const store = useAuthStore();
 
@@ -108,16 +107,10 @@ onMounted(async () => {
   // authorization sync
   try {
     const res = await store.fetchUser();
-    const encryptedAccess = localStorage.getItem('access');
-    const getAccess = encryptedAccess ? decryptData(encryptedAccess) : null;
     user.value = res;
 
-    if ((res && getAccess) && (res.access_type_id !== getAccess.role)) {
-      const access = {
-        token: getAccess.token,
-        role: res.access_type_id,
-      };
-      localStorage.setItem("access", encryptData(access));
+    if (res && res.access_type_id !== store.role) {
+      store.setRole(res.access_type_id);
     }
   } catch (err) {
     console.error("Failed to execute authorization checks:", err);

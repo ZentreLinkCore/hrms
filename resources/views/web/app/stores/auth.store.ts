@@ -4,7 +4,6 @@ import { authService } from '../services/auth.service';
 import type { AuthResponse, LoginPayload, RegisterPayload } from '../services/auth.service';
 import { useAccountStore } from './account.store';
 import router from '@/app/routes';
-import { decryptData, encryptData } from '@/app/security/useCrypto';
 import { clearCache } from '@/app/cache';
 import axiosInstance from '@/app/axios/axiosInstance';
 
@@ -23,9 +22,14 @@ export interface AuthUser {
     [key: string]: unknown;
 }
 
-export interface AccessPayload {
-    token: string;
+// Non-secret hint used only to drive synchronous UI/route-guard decisions.
+// It carries no credential — actual authorization is enforced server-side on
+// every request via the httpOnly session cookie. A stale/forged hint just
+// means the next real API call 401s and the existing unauthorized handler
+// clears it and redirects.
+export interface AuthHint {
     role: number;
+    loggedIn: boolean;
 }
 
 export interface PortalAccess {
@@ -34,37 +38,50 @@ export interface PortalAccess {
     [key: string]: unknown;
 }
 
-// ─── Initial state from encrypted localStorage ───────────────────────────────
-const encryptedAccess = localStorage.getItem('access');
-const accessData: AccessPayload | null = encryptedAccess
-    ? decryptData(encryptedAccess)
-    : null;
+// ─── Initial state from the non-secret auth hint ─────────────────────────────
+function readAuthHint(): AuthHint | null {
+    const stored = localStorage.getItem('auth_hint');
+    if (!stored) return null;
+    try {
+        return JSON.parse(stored) as AuthHint;
+    } catch {
+        return null;
+    }
+}
+
+function writeAuthHint(hint: AuthHint | null) {
+    if (hint) {
+        localStorage.setItem('auth_hint', JSON.stringify(hint));
+    } else {
+        localStorage.removeItem('auth_hint');
+    }
+}
+
+const hintData = readAuthHint();
 
 export const useAuthStore = defineStore('auth', () => {
     // ── State ──────────────────────────────────────────────────────────────
-    const token = ref<string | null>(accessData?.token || null);
     const user = ref<AuthUser | null>(null);
     const email = ref<string | null>(localStorage.getItem('user_email'));
     const name = ref<string | null>(localStorage.getItem('user_name'));
-    const role = ref<number | null>(accessData?.role ?? null);
+    const role = ref<number | null>(hintData?.role ?? null);
     const isLoading = ref(false);
     const error = ref<string | null>(null);
-    
+
     // Web Portal State Aliases/Properties
     const authUser = user; // Aliased to point to the exact same Ref instance
-    const isLoggedin = ref<boolean>(!!token.value);
+    const isLoggedin = ref<boolean>(!!hintData?.loggedIn);
     const isRole = ref<number>(role.value ?? 0);
     const checkAccess = ref<number | PortalAccess>(0);
 
     console.log('[Auth Store] Initialized Web Auth Store', {
-        hasToken: !!token.value,
         role: role.value,
         isLoggedin: isLoggedin.value
     });
 
     // ── Getters ────────────────────────────────────────────────────────────
     // Mobile Getters
-    const isAuthenticated = computed(() => !!token.value);
+    const isAuthenticated = computed(() => isLoggedin.value);
     const userName = computed(() => name.value || user.value?.name || user.value?.fullname || '');
     const userEmail = computed(() => email.value || user.value?.email || '');
 
@@ -76,8 +93,8 @@ export const useAuthStore = defineStore('auth', () => {
 
     // ── Helper state synchronization ────────────────────────────────────────
     function syncStates() {
-        isLoggedin.value = !!token.value;
         isRole.value = Number(role.value ?? 0);
+        writeAuthHint(isLoggedin.value ? { role: isRole.value, loggedIn: true } : null);
     }
 
     // ── Actions ────────────────────────────────────────────────────────────
@@ -100,8 +117,8 @@ export const useAuthStore = defineStore('auth', () => {
             }
 
             const response: AuthResponse = await authService.login(payload);
-            
-            token.value = response.token;
+
+            isLoggedin.value = true;
             email.value = response.email;
             name.value = response.name || null;
             role.value = response.role;
@@ -110,13 +127,6 @@ export const useAuthStore = defineStore('auth', () => {
             // Store user details in localStorage
             if (response.email) localStorage.setItem('user_email', response.email);
             if (response.name) localStorage.setItem('user_name', response.name);
-
-            // Save encrypted web payload to support existing Axios instance token loader
-            const access: AccessPayload = {
-                token: response.token,
-                role: response.role,
-            };
-            localStorage.setItem('access', encryptData(access));
 
             console.log('[Auth Store] Login successful, redirecting based on role...');
             
@@ -172,8 +182,8 @@ export const useAuthStore = defineStore('auth', () => {
             }
 
             const response: AuthResponse = await authService.register(payload);
-            
-            token.value = response.token;
+
+            isLoggedin.value = true;
             email.value = response.email;
             name.value = response.name || null;
             role.value = response.role;
@@ -181,12 +191,6 @@ export const useAuthStore = defineStore('auth', () => {
 
             if (response.email) localStorage.setItem('user_email', response.email);
             if (response.name) localStorage.setItem('user_name', response.name);
-
-            const access: AccessPayload = {
-                token: response.token,
-                role: response.role,
-            };
-            localStorage.setItem('access', encryptData(access));
 
             console.log('[Auth Store] Registration successful');
             router.push({ name: 'employee_dashboard' });
@@ -221,7 +225,7 @@ export const useAuthStore = defineStore('auth', () => {
             error.value = err.message || 'Logout failed';
         } finally {
             // Clear both web and mobile states
-            token.value = null;
+            isLoggedin.value = false;
             user.value = null;
             email.value = null;
             name.value = null;
@@ -229,7 +233,6 @@ export const useAuthStore = defineStore('auth', () => {
             checkAccess.value = 0;
             syncStates();
 
-            localStorage.removeItem('access');
             localStorage.removeItem('session_verified');
             localStorage.removeItem('user_email');
             localStorage.removeItem('user_name');
@@ -286,25 +289,15 @@ export const useAuthStore = defineStore('auth', () => {
         return res.data;
     }
 
-    function setToken(newToken: string | null) {
-        token.value = newToken;
-        authService.setToken(newToken);
-        
-        // Keep access key synced
-        if (newToken) {
-            const access: AccessPayload = {
-                token: newToken,
-                role: role.value ?? 0,
-            };
-            localStorage.setItem('access', encryptData(access));
-        } else {
-            localStorage.removeItem('access');
-        }
+    // Correct the role hint if it drifts from the server's record (e.g. role
+    // changed by an admin mid-session) without a full re-login.
+    function setRole(newRole: number) {
+        role.value = newRole;
         syncStates();
     }
 
     async function clearAuth() {
-        token.value = null;
+        isLoggedin.value = false;
         user.value = null;
         email.value = null;
         name.value = null;
@@ -313,9 +306,6 @@ export const useAuthStore = defineStore('auth', () => {
         checkAccess.value = 0;
         syncStates();
 
-        localStorage.removeItem('access');
-        authService.setToken(null);
-        
         // Clear account store
         try {
             const accountStore = useAccountStore();
@@ -323,7 +313,7 @@ export const useAuthStore = defineStore('auth', () => {
         } catch (err) {
             console.error('Failed to clear account store:', err);
         }
-        
+
         // Dispatch logout event
         if (typeof window !== 'undefined') {
             window.dispatchEvent(new CustomEvent('auth:logout'));
@@ -331,9 +321,10 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     function initAuth() {
-        const storedToken = authService.getToken();
-        if (storedToken) {
-            token.value = storedToken;
+        const hint = readAuthHint();
+        if (hint?.loggedIn) {
+            isLoggedin.value = true;
+            role.value = hint.role;
             email.value = localStorage.getItem('user_email');
             name.value = localStorage.getItem('user_name');
             syncStates();
@@ -378,7 +369,6 @@ export const useAuthStore = defineStore('auth', () => {
 
     return {
         // State
-        token,
         user,
         email,
         name,
@@ -411,7 +401,7 @@ export const useAuthStore = defineStore('auth', () => {
         fetchAccount,
         fetchUser,
         portalAccess,
-        setToken,
+        setRole,
         clearAuth,
         initAuth,
     };

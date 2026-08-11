@@ -107,7 +107,7 @@ async function performLogout() {
     stopInactivityTimer();
     
     // Clear all authentication data
-    localStorage.removeItem("access");
+    localStorage.removeItem("auth_hint");
     
     // Clear application cache
     clearCache();

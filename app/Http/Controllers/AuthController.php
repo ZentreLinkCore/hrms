@@ -6,6 +6,7 @@ use App\Models\AccountJob;
 use App\Models\Account;
 use App\Models\UserBiometricDevice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -53,6 +54,14 @@ class AuthController extends Controller
 
             $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
+            // Establish a browser session for stateful (cookie-based) frontends.
+            // Non-stateful callers (e.g. the native mobile app) get no session
+            // middleware at all, so $request->session() would throw for them.
+            if ($request->hasSession()) {
+                Auth::guard('web')->login($account);
+                $request->session()->regenerate();
+            }
+
             return response()->json([
                 'status' => 200,
                 'email' => $account->email,
@@ -84,6 +93,14 @@ class AuthController extends Controller
             }else{
                 $token = $account->createToken($account->email.'_Token')->plainTextToken;
 
+                // Establish a browser session for stateful (cookie-based) frontends.
+                // Non-stateful callers (e.g. the native mobile app) get no session
+                // middleware at all, so $request->session() would throw for them.
+                if ($request->hasSession()) {
+                    Auth::guard('web')->login($account);
+                    $request->session()->regenerate();
+                }
+
                 // Check if user has registered biometric device
                 $hasBiometric = UserBiometricDevice::where('user_id', $account->id)
                     ->where('is_active', true)
@@ -102,7 +119,19 @@ class AuthController extends Controller
     }
     
     public function logout(Request $request) {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            $token->delete();
+        }
+
+        if (Auth::guard('web')->check()) {
+            Auth::guard('web')->logout();
+        }
+
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return response()->json([
             'status' => 200,

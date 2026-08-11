@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\BiometricAuthLog;
 use App\Models\UserBiometricDevice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -191,6 +192,14 @@ class BiometricController extends Controller
         // Create auth token
         $token = $account->createToken($account->email . '_BiometricToken')->plainTextToken;
 
+        // Establish a browser session for stateful (cookie-based) frontends.
+        // Non-stateful callers (e.g. the native mobile app) get no session
+        // middleware at all, so $request->session() would throw for them.
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($account);
+            $request->session()->regenerate();
+        }
+
         return response()->json([
             'status' => 200,
             'message' => 'Biometric authentication successful',
@@ -331,6 +340,14 @@ class BiometricController extends Controller
 
         // Create auth token
         $token = $account->createToken($account->email . '_BiometricToken')->plainTextToken;
+
+        // Establish a browser session for stateful (cookie-based) frontends.
+        // Non-stateful callers (e.g. the native mobile app) get no session
+        // middleware at all, so $request->session() would throw for them.
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($account);
+            $request->session()->regenerate();
+        }
 
         return response()->json([
             'status' => 200,

@@ -72,7 +72,7 @@ import { ref, onMounted } from "vue"
 import { ServerCrash, LogOut } from "lucide-vue-next"
 
 const reloadPage = () => {
-  localStorage.removeItem("access");
+  localStorage.removeItem("auth_hint");
   window.location.href = '/login';
 };
 

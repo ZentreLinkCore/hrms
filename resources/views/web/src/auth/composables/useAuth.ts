@@ -19,7 +19,6 @@ export function useAuth() {
   // Computed state from store
   const isAuthenticated = computed(() => authStore.isAuthenticated);
   const user = computed(() => authStore.user);
-  const token = computed(() => authStore.token);
 
   /**
    * Login with email and password
@@ -79,7 +78,7 @@ export function useAuth() {
    * Check if user session is valid
    */
   async function checkSession() {
-    if (!authStore.token) {
+    if (!authStore.isLoggedin) {
       return false;
     }
 
@@ -115,7 +114,6 @@ export function useAuth() {
     error,
     isAuthenticated,
     user,
-    token,
 
     // Methods
     login,

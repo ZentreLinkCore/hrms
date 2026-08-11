@@ -27,26 +27,14 @@ class AuthService {
      * Login with email/password
      */
     async login(payload: LoginPayload): Promise<AuthResponse> {
-        const response = await http.post<AuthResponse>('api/login', payload);
-
-        if (response.token) {
-            http.setToken(response.token);
-        }
-
-        return response;
+        return http.post<AuthResponse>('api/login', payload);
     }
 
     /**
      * Register new account
      */
     async register(payload: RegisterPayload): Promise<AuthResponse> {
-        const response = await http.post<AuthResponse>('api/register', payload);
-
-        if (response.token) {
-            http.setToken(response.token);
-        }
-
-        return response;
+        return http.post<AuthResponse>('api/register', payload);
     }
 
     /**
@@ -56,7 +44,6 @@ class AuthService {
         try {
             await http.post('api/logout');
         } finally {
-            http.setToken(null);
             localStorage.removeItem('session_verified');
             localStorage.removeItem('user_email');
             localStorage.removeItem('user_name');
@@ -68,27 +55,6 @@ class AuthService {
      */
     async getAccount(): Promise<any> {
         return http.get('api/account');
-    }
-
-    /**
-     * Check if user is authenticated
-     */
-    isAuthenticated(): boolean {
-        return !!http.getToken();
-    }
-
-    /**
-     * Set auth token (for restoring session)
-     */
-    setToken(token: string | null) {
-        http.setToken(token);
-    }
-
-    /**
-     * Get auth token
-     */
-    getToken(): string | null {
-        return http.getToken();
     }
 }
 

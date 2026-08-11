@@ -12,25 +12,13 @@ export function getEcho(): Echo {
     const broadcaster = import.meta.env.VITE_BROADCAST_CONNECTION ?? 'reverb';
 
     const echoConfig: any = {
-        // Attach Bearer token from localStorage for channel authorization
+        // Channel authorization rides on the httpOnly session cookie —
+        // window.http already sends credentials, so no manual auth header needed.
         authorizer: (channel: { name: string }) => ({
             authorize: (socketId: string, callback: (error: boolean, data: any) => void) => {
-                const access = (() => {
-                    try {
-                        const raw = localStorage.getItem('access');
-                        if (!raw) return null;
-                        // eslint-disable-next-line no-undef
-                        return (window as any).__decryptAccess ? (window as any).__decryptAccess(raw) : JSON.parse(atob(raw));
-                    } catch { return null; }
-                })();
-
-                const token = access?.token ?? null;
-
                 (window as any).http.post('/api/broadcasting/auth', {
                     socket_id: socketId,
                     channel_name: channel.name,
-                }, {
-                    headers: token ? { Authorization: `Bearer ${token}` } : {},
                 }).then((res: any) => {
                     callback(false, res.data);
                 }).catch((err: any) => {
