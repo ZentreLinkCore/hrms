@@ -202,6 +202,33 @@ class ProcessPayrollHandler extends Handler
             }
         }
 
+        // Pre-fetch active master employee allowances (from employee_allowances & employee_allowance_periods)
+        $masterAllowancesByAcct = collect();
+        $allTransactionTypes = collect();
+        if (Schema::hasTable('transactiontype')) {
+            $allTransactionTypes = DB::table('transactiontype')->where('status', 1)->get();
+        }
+
+        if (Schema::hasTable('employee_allowances')) {
+            $masterAllowancesByAcct = DB::table('employee_allowances as ea')
+                ->leftJoin('allowance_types as at', 'at.id', '=', 'ea.allowance_type_id')
+                ->leftJoin('employee_allowance_periods as eap', 'eap.employee_allowance_id', '=', 'ea.id')
+                ->whereIn('ea.idacct', $employeeIds)
+                ->where('ea.status', true)
+                ->groupBy('ea.id', 'ea.idacct', 'at.name', 'at.code', 'ea.method', 'ea.amount')
+                ->select([
+                    'ea.id',
+                    'ea.idacct',
+                    'at.name as type_name',
+                    'at.code as type_code',
+                    'ea.method',
+                    'ea.amount',
+                    DB::raw("GROUP_CONCAT(eap.period_code SEPARATOR ',') as period_codes"),
+                ])
+                ->get()
+                ->groupBy('idacct');
+        }
+
         // Always check if separate retro cycle has ALREADY been processed for this current period
         $separateRetroCurrentPeriod = DB::table('payroll_run_detail as prd')
             ->join('payroll_run as pr', 'pr.id', '=', 'prd.idpayrun')
@@ -297,7 +324,7 @@ class ProcessPayrollHandler extends Handler
             $payPeriod, $createdBy, $params,
             $applyRetro, $salaryHistoriesByAcct, $periodStart, $periodEnd,
             $compensatedByAcct, $separateRetroByAcct, $separateRetroCurrentPeriod, $priorRegularByAcct, $priorMonthStatutoryByAcct,
-            $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes,
+            $specialEntriesByAcct, $specialTransTypeNames, $specialTransTypeCodes, $masterAllowancesByAcct, $allTransactionTypes,
             $otRegMult, $otRdMult, $otShMult, $otShrdMult, $otLhMult, $otLhrdMult, $otLshMult, $otLshrdMult,
             $paygroupPeriods, $employeePaygroupId,
             &$processed, &$skippedNoTimesheet, &$skippedNoAccountJob, &$empTimings,
@@ -545,6 +572,76 @@ class ProcessPayrollHandler extends Handler
                         ];
                     }
                 }
+
+                // 7b. Master Employee Allowances (from employee_allowances & employee_allowance_periods)
+                $empMasterAllowances = $masterAllowancesByAcct->get($employee->id, collect());
+                $currentPeriodType = (int) ($payPeriod->period_type ?? 1); // 1 = 1H (1st Half), 2 = 2H (2nd Half)
+
+                if ($empMasterAllowances->isNotEmpty()) {
+                    foreach ($empMasterAllowances as $mAllow) {
+                        // Check cutoff period restrictions if specified (1H / 2H)
+                        if (!empty($mAllow->period_codes)) {
+                            $allowedPeriods = array_map('intval', explode(',', $mAllow->period_codes));
+                            if (!in_array($currentPeriodType, $allowedPeriods, true)) {
+                                continue; // Skip if this allowance does not apply to current cutoff
+                            }
+                        }
+
+                        $allowAmt = (float) $mAllow->amount;
+                        if ($allowAmt <= 0) {
+                            continue;
+                        }
+
+                        $adjustments += $allowAmt;
+
+                        // Dynamic matching of allowance code/name to transactiontype records in memory
+                        $matchedTt = null;
+                        if ($allTransactionTypes->isNotEmpty()) {
+                            $codeUpper = strtoupper(trim($mAllow->type_code ?? ''));
+                            $nameUpper = strtoupper(trim($mAllow->type_name ?? ''));
+
+                            $aliases = [
+                                'TRANSPORTATION' => 'TRANS-ALLOW',
+                                'MEAL'           => 'MEAL-ALLOW',
+                                'RICE'           => 'RICE-ALLOW',
+                                'CLOTHING'       => 'CLOTH-ALLOW',
+                                'COMMUNICATION'  => 'COLA',
+                            ];
+                            $targetCode = $aliases[$codeUpper] ?? $codeUpper;
+
+                            $matchedTt = $allTransactionTypes->first(fn($tt) => strtoupper($tt->code) === $targetCode);
+                            if (!$matchedTt) {
+                                $matchedTt = $allTransactionTypes->first(function ($tt) use ($nameUpper, $codeUpper) {
+                                    $ttName = strtoupper($tt->desc);
+                                    $ttCode = strtoupper($tt->code);
+                                    return ($nameUpper && str_contains($ttName, $nameUpper)) || ($codeUpper && str_contains($ttCode, $codeUpper));
+                                });
+                            }
+                        }
+
+                        $idTransType   = $matchedTt ? (int) $matchedTt->id : null;
+                        $isTaxable     = $matchedTt ? ((int) $matchedTt->istax === 1) : false;
+                        $transTypeName = $matchedTt ? $matchedTt->desc : ($mAllow->type_name ?: 'Allowance');
+                        $transTypeCode = $matchedTt ? $matchedTt->code : ($mAllow->type_code ?: 'ALLOWANCE');
+
+                        if ($isTaxable) {
+                            $taxable_adjustments += $allowAmt;
+                        }
+
+                        $special_items_breakdown[] = [
+                            'id'            => 'ea_' . $mAllow->id,
+                            'idtranstype'   => $idTransType,
+                            'description'   => $transTypeName,
+                            'kind'          => 'earning',
+                            'source'        => 'master_allowance',
+                            'amount'        => $allowAmt,
+                            'taxable'       => $isTaxable,
+                            'transtype_name' => $transTypeName,
+                            'transtype_key'  => 'si_' . preg_replace('/[^a-z0-9_]/', '_', strtolower($transTypeCode)),
+                        ];
+                    }
+                }
+
                 $adjustments = round($adjustments, 2);
                 $taxable_adjustments = round($taxable_adjustments, 2);
                 $special_deductions = round($special_deductions, 2);
