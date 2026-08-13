@@ -8,6 +8,7 @@ use App\Http\Controllers\employee\MessagesController;
 use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\EmployeePayslipController;
 use App\Http\Controllers\employee\EmployeeLoansController;
+use App\Http\Controllers\employee\CompensationBenefitsController;
 
 /*
 | Employee portal routes — loaded from routes/api.php inside the
@@ -64,3 +65,7 @@ Route::get('/payslip/detail', [EmployeePayslipController::class, 'payslipDetail'
 Route::get('/loans', [EmployeeLoansController::class, 'index']);
 Route::post('/loans', [EmployeeLoansController::class, 'store']);
 
+// Compensation & Benefits
+Route::get('/compensation-benefits', [CompensationBenefitsController::class, 'index']);
+Route::get('/compensation-benefits/claims', [CompensationBenefitsController::class, 'getClaims']);
+Route::post('/compensation-benefits/claims', [CompensationBenefitsController::class, 'submitClaim']);
