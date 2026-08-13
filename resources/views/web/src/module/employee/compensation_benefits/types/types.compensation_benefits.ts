@@ -13,6 +13,7 @@ export interface CompensationProfile {
     salary: Record<string, number>;
     allowances: any[];
     contributions: any;
+    benefits: any[];
     hmo: any;
     insurance: any;
 }
