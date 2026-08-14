@@ -49,7 +49,7 @@
         <!-- Author Profile Banner -->
         <div class="flex items-center justify-between gap-4 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-150 dark:border-slate-800/60 mb-5">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 font-extrabold text-indigo-650 dark:text-indigo-400">
+            <div class="w-10 h-10 rounded-full bg-module-employee/10 dark:bg-module-employee/20 flex items-center justify-center shrink-0 border border-module-employee/20 dark:border-module-employee/30 font-black text-module-employee-strong dark:text-module-employee-dark">
               {{ announcement.author.name.charAt(0) }}
             </div>
             <div class="leading-tight">
@@ -87,7 +87,7 @@
             <div 
               v-for="file in announcement.attachments" 
               :key="file.name"
-              class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm transition-all hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600"
+              class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm transition-all hover:shadow-md hover:border-module-employee/30 dark:hover:border-module-employee-dark/30"
             >
               <div class="flex items-center gap-2.5 min-w-0">
                 <!-- File Icon based on extension -->
@@ -107,7 +107,7 @@
               <!-- Download Button -->
               <a 
                 :href="file.url" 
-                class="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-indigo-650 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 flex items-center justify-center transition-colors cursor-pointer border border-transparent dark:border-slate-700"
+                class="w-7 h-7 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-module-employee-strong dark:hover:text-module-employee-dark hover:bg-module-employee/10 dark:hover:bg-module-employee/20 flex items-center justify-center transition-colors cursor-pointer border border-transparent dark:border-slate-700"
                 title="Download Attachment"
                 @click.stop
               >
@@ -161,11 +161,11 @@ const categoryClass = computed(() => {
   } else if (c === "Benefits") {
     return "bg-emerald-500/10 text-emerald-650 dark:text-emerald-400";
   } else if (c === "Company Policy") {
-    return "bg-indigo-500/10 text-indigo-650 dark:text-indigo-400";
+    return "bg-module-employee/10 text-module-employee-strong dark:text-module-employee-dark";
   } else if (c === "Events") {
     return "bg-orange-500/10 text-orange-655 dark:text-orange-400";
   }
-  return "bg-slate-100 dark:bg-slate-700/60 text-slate-650 dark:text-slate-300";
+  return "bg-blue-500/10 text-blue-650 dark:text-blue-400";
 });
 
 // Importance badge styles
