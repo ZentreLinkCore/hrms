@@ -10,6 +10,7 @@ use App\Http\Controllers\employee\EmployeePayslipController;
 use App\Http\Controllers\employee\EmployeeLoansController;
 use App\Http\Controllers\employee\CompensationBenefitsController;
 use App\Http\Controllers\employee\EmployeeYearToDateController;
+use App\Http\Controllers\employee\AnnouncementController;
 
 /*
 | Employee portal routes — loaded from routes/api.php inside the
@@ -73,3 +74,11 @@ Route::post('/compensation-benefits/claims', [CompensationBenefitsController::cl
 
 // Year to Date (YTD)
 Route::get('/year-to-date', [EmployeeYearToDateController::class, 'index']);
+
+// Announcements
+Route::prefix('announcements')->group(function () {
+    Route::get('/', [AnnouncementController::class, 'index']);
+    // mark-all-read must be declared before /{id}/read to avoid parameter clash
+    Route::post('/mark-all-read', [AnnouncementController::class, 'markAllAsRead']);
+    Route::post('/{id}/read', [AnnouncementController::class, 'markAsRead']);
+});

@@ -2,7 +2,7 @@
   <!-- GRID VIEW -->
   <div 
     v-if="viewMode === 'grid'"
-    class="group relative flex flex-col justify-between p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-1 cursor-pointer overflow-hidden"
+    class="group relative flex flex-col justify-between p-5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-module-employee/40 dark:hover:border-module-employee-dark/40 cursor-pointer overflow-hidden"
     @click="$emit('click')"
   >
     <!-- Card Border Highlight for Critical Importance -->
@@ -49,7 +49,7 @@
           <!-- Unread Dot Indicator -->
           <span 
             v-if="!announcement.read" 
-            class="w-2 h-2 rounded-full bg-indigo-650 dark:bg-indigo-400 block" 
+            class="w-2 h-2 rounded-full bg-module-employee dark:bg-module-employee-dark block shadow-xs" 
             title="Unread"
           ></span>
         </div>
@@ -57,10 +57,10 @@
 
       <!-- Title & Summary -->
       <div>
-        <h3 class="text-xs font-black text-slate-800 dark:text-white line-clamp-2 leading-snug group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition-colors">
+        <h3 class="text-xs font-black text-slate-800 dark:text-white line-clamp-2 leading-snug group-hover:text-module-employee-strong dark:group-hover:text-module-employee-dark transition-colors">
           {{ announcement.title }}
         </h3>
-        <p class="text-[11px] font-bold text-slate-450 dark:text-slate-450 line-clamp-3 mt-2 leading-relaxed">
+        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 line-clamp-3 mt-2 leading-relaxed">
           {{ announcement.summary }}
         </p>
       </div>
@@ -70,14 +70,14 @@
     <div class="mt-5 pt-3.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-3">
       <!-- Author info -->
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-750 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 overflow-hidden">
-          <span v-if="!announcement.author.avatar" class="font-extrabold text-xs text-indigo-650 dark:text-indigo-400">
+        <div class="w-8 h-8 rounded-full bg-module-employee/10 dark:bg-module-employee/20 flex items-center justify-center shrink-0 border border-module-employee/20 dark:border-module-employee/30 overflow-hidden">
+          <span v-if="!announcement.author.avatar" class="font-black text-xs text-module-employee-strong dark:text-module-employee-dark">
             {{ announcement.author.name.charAt(0) }}
           </span>
           <img v-else :src="announcement.author.avatar" alt="Avatar" class="w-full h-full object-cover">
         </div>
         <div class="min-w-0 leading-tight">
-          <p class="text-[10px] font-bold text-slate-700 dark:text-slate-350 truncate">
+          <p class="text-[10px] font-bold text-slate-700 dark:text-slate-300 truncate">
             {{ announcement.author.name }}
           </p>
           <p class="text-[9px] text-slate-400 dark:text-slate-500 truncate">
@@ -90,12 +90,13 @@
       <div class="shrink-0 flex items-center gap-2 text-right">
         <span 
           v-if="announcement.attachments && announcement.attachments.length > 0"
-          class="text-slate-400"
-          :title="`${announcement.attachments.length} attachments`"
+          class="text-slate-400 flex items-center gap-0.5 text-xs"
+          :title="`${announcement.attachments.length} attachment(s)`"
         >
           <i class="mdi mdi-paperclip text-sm"></i>
+          <span class="text-[10px] font-bold">{{ announcement.attachments.length }}</span>
         </span>
-        <span class="text-[9px] font-bold text-slate-400 dark:text-slate-550">
+        <span class="text-[9px] font-bold text-slate-400 dark:text-slate-500">
           {{ formatDate(announcement.published_at) }}
         </span>
       </div>
@@ -105,7 +106,7 @@
   <!-- LIST VIEW (Dense Horizontal Row) -->
   <div 
     v-else
-    class="group relative flex flex-col md:flex-row md:items-center justify-between p-4 bg-white dark:bg-slate-800 border-b border-slate-150/80 dark:border-slate-700/80 hover:bg-slate-50/30 dark:hover:bg-slate-750/30 transition-colors cursor-pointer"
+    class="group relative flex flex-col md:flex-row md:items-center justify-between p-4 bg-white dark:bg-slate-800 border-b border-slate-150/80 dark:border-slate-700/80 hover:bg-module-employee/5 dark:hover:bg-module-employee/10 transition-colors cursor-pointer"
     @click="$emit('click')"
   >
     <!-- Border highlight for critical item in List View -->
@@ -120,7 +121,7 @@
       <div class="pt-1.5 shrink-0 flex flex-col items-center gap-1.5">
         <span 
           class="w-2.5 h-2.5 rounded-full"
-          :class="!announcement.read ? 'bg-indigo-650 dark:bg-indigo-400' : 'bg-transparent border border-slate-200 dark:border-slate-700'"
+          :class="!announcement.read ? 'bg-module-employee dark:bg-module-employee-dark shadow-xs' : 'bg-transparent border border-slate-200 dark:border-slate-700'"
         ></span>
         <i v-if="announcement.pinned" class="mdi mdi-pin text-amber-600 dark:text-amber-400 text-xs rotate-45" title="Pinned"></i>
       </div>
@@ -141,15 +142,15 @@
             {{ announcement.importance }}
           </span>
 
-          <span class="text-[9px] font-semibold text-slate-400 dark:text-slate-550 ml-1">
+          <span class="text-[9px] font-semibold text-slate-400 dark:text-slate-500 ml-1">
             {{ formatDate(announcement.published_at) }}
           </span>
         </div>
 
-        <h3 class="text-xs font-black text-slate-800 dark:text-white line-clamp-1 leading-snug group-hover:text-indigo-650 dark:group-hover:text-indigo-400 transition-colors">
+        <h3 class="text-xs font-black text-slate-800 dark:text-white line-clamp-1 leading-snug group-hover:text-module-employee-strong dark:group-hover:text-module-employee-dark transition-colors">
           {{ announcement.title }}
         </h3>
-        <p class="text-[11px] font-bold text-slate-450 dark:text-slate-450 line-clamp-1 mt-0.5 leading-relaxed">
+        <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5 leading-relaxed">
           {{ announcement.summary }}
         </p>
       </div>
@@ -169,14 +170,14 @@
 
       <!-- Publisher user card -->
       <div class="flex items-center gap-2 shrink-0 text-left w-36">
-        <div class="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-750 flex items-center justify-center shrink-0 border border-slate-200 dark:border-slate-700 overflow-hidden">
-          <span v-if="!announcement.author.avatar" class="font-extrabold text-[10px] text-indigo-650 dark:text-indigo-400">
+        <div class="w-7 h-7 rounded-full bg-module-employee/10 dark:bg-module-employee/20 flex items-center justify-center shrink-0 border border-module-employee/20 dark:border-module-employee/30 overflow-hidden">
+          <span v-if="!announcement.author.avatar" class="font-black text-[10px] text-module-employee-strong dark:text-module-employee-dark">
             {{ announcement.author.name.charAt(0) }}
           </span>
           <img v-else :src="announcement.author.avatar" alt="Avatar" class="w-full h-full object-cover">
         </div>
         <div class="min-w-0 leading-tight">
-          <p class="text-[10px] font-bold text-slate-700 dark:text-slate-350 truncate">
+          <p class="text-[10px] font-bold text-slate-700 dark:text-slate-300 truncate">
             {{ announcement.author.name }}
           </p>
           <p class="text-[8px] text-slate-400 dark:text-slate-500 truncate">
@@ -212,11 +213,11 @@ const categoryClass = computed(() => {
   } else if (c === "Benefits") {
     return "bg-emerald-500/10 text-emerald-650 dark:text-emerald-400";
   } else if (c === "Company Policy") {
-    return "bg-indigo-500/10 text-indigo-650 dark:text-indigo-400";
+    return "bg-[#CB793A]/10 text-[#9C5A22] dark:text-[#E2A35A]";
   } else if (c === "Events") {
     return "bg-orange-500/10 text-orange-655 dark:text-orange-400";
   }
-  return "bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300";
+  return "bg-blue-500/10 text-blue-650 dark:text-blue-400";
 });
 
 // Importance badge styles
@@ -227,7 +228,7 @@ const importanceClass = computed(() => {
   } else if (imp === "High") {
     return "bg-amber-500/10 text-amber-650 dark:text-amber-400 font-extrabold";
   }
-  return "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium";
+  return "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold";
 });
 
 // Format publication date
