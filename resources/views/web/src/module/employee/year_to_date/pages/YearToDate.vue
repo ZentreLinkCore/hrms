@@ -1,117 +1,132 @@
 <template>
-  <div class="flex-1 flex flex-col relative h-full min-h-0 bg-slate-50/40 dark:bg-slate-900/10">
+  <div class="flex-1 flex flex-col relative h-full min-h-0 bg-slate-50/50 dark:bg-slate-950/50">
     <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 gap-6 overflow-y-auto">
 
-      <!-- Loading indicator -->
-      <LoadingState :isVisible="isLoading" message="Retrieving year-to-date summary..." :absolute="true" />
+      <!-- Loading State Indicator -->
+      <LoadingState :isVisible="isLoading && !hasLoaded" message="Retrieving year-to-date summary..." :absolute="true" />
 
-      <!-- Breadcrumb -->
-      <nav class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-        <span class="font-medium">Employee</span>
-        <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
-        <span class="font-medium">Compensation</span>
-        <i class="mdi mdi-chevron-right text-xs text-slate-400"></i>
-        <span class="font-semibold text-slate-900 dark:text-white">Year to Date</span>
-      </nav>
+      <!-- Global HeaderBanner Component -->
+      <HeaderBanner
+        portal="employee"
+        :breadcrumbs="[
+          { label: 'Compensation' },
+          { label: 'Year to Date' }
+        ]"
+        title="Year to Date (YTD) Summary"
+        description="Review your annual cumulative earnings, tax withholdings, statutory contributions, and net take-home pay progression."
+        icon-class="mdi-calendar-clock-outline"
+      />
 
-      <!-- Dashboard Title Toolbar -->
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div>
-          <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Year to Date (YTD)
-          </h1>
-          <p class="text-slate-550 dark:text-slate-400 text-sm font-medium mt-0.5">
-            View your cumulative earnings, tax withholdings, contributions, and Net pay trend.
-          </p>
+      <!-- Controls & Filter Toolbar -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-4 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <!-- Left Side: Year Selector & Scope Info -->
+        <div class="flex items-center gap-3 w-full md:w-auto">
+          <div class="w-36">
+            <CSelect
+              v-model="selectedYear"
+              :options="yearOptions"
+              placeholder="Select Year"
+              :searchable="false"
+              :clearable="false"
+            />
+          </div>
+
+          <button
+            type="button"
+            @click="loadYtdData(selectedYear)"
+            :disabled="isLoading"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 hover:bg-[#CB793A]/10 hover:text-[#9C5A22] dark:hover:text-[#E2A35A] transition-all shrink-0 cursor-pointer disabled:opacity-50"
+            title="Refresh Summary"
+          >
+            <i :class="['mdi mdi-refresh text-lg', { 'animate-spin': isLoading }]"></i>
+          </button>
         </div>
 
-        <!-- Controls Toolbar -->
-        <div class="flex flex-wrap items-center gap-3">
+        <!-- Right Side: Export and Print Actions -->
+        <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+          <!-- Excel Export -->
+          <button 
+            @click="exportToExcel"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-[#9C5A22] dark:hover:text-[#E2A35A] hover:bg-slate-50 dark:hover:bg-slate-700/40 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-xs hover:shadow-sm transition-all cursor-pointer"
+          >
+            <i class="mdi mdi-file-excel-outline text-base text-emerald-600 dark:text-emerald-500"></i>
+            <span>Export Excel</span>
+          </button>
 
-          <!-- Year Selector dropdown -->
-          <div class="flex items-center gap-2 shrink-0">
-            <label class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Year:</label>
-            <div class="relative">
-              <select v-model="selectedYear"
-                class="pl-3 pr-8 py-2 text-xs font-extrabold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none appearance-none cursor-pointer text-slate-700 dark:text-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 shadow-sm transition-all">
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-              </select>
-              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
-                <i class="mdi mdi-chevron-down text-base"></i>
-              </div>
-            </div>
-          </div>
+          <!-- PDF Export -->
+          <button 
+            @click="exportToPDF"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-[#9C5A22] dark:hover:text-[#E2A35A] hover:bg-slate-50 dark:hover:bg-slate-700/40 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-xs hover:shadow-sm transition-all cursor-pointer"
+          >
+            <i class="mdi mdi-file-pdf-box text-base text-rose-500"></i>
+            <span>Export PDF</span>
+          </button>
 
-          <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
-
-          <!-- Export & Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Excel button -->
-            <button @click="exportToExcel"
-              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer">
-              <i class="mdi mdi-file-excel-outline text-base text-emerald-600 dark:text-emerald-500"></i>
-              <span>Excel</span>
-            </button>
-
-            <!-- PDF button -->
-            <button @click="exportToPDF"
-              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer">
-              <i class="mdi mdi-file-pdf-box text-base text-rose-500"></i>
-              <span>PDF</span>
-            </button>
-
-            <!-- Print button -->
-            <button @click="printTable"
-              class="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-indigo-650 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer">
-              <i class="mdi mdi-printer text-base text-indigo-500"></i>
-              <span>Print</span>
-            </button>
-          </div>
-
+          <!-- Print Table -->
+          <button 
+            @click="printTable"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:text-[#9C5A22] dark:hover:text-[#E2A35A] hover:bg-slate-50 dark:hover:bg-slate-700/40 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-xs shadow-xs hover:shadow-sm transition-all cursor-pointer"
+          >
+            <i class="mdi mdi-printer text-base text-[#CB793A]"></i>
+            <span>Print</span>
+          </button>
         </div>
       </div>
 
-      <!-- Main YTD Dashboard Content (v-if check to make sure content loads correctly) -->
-      <template v-if="!isLoading || ytdData.monthly.length > 0">
+      <!-- Main YTD Dashboard Content -->
+      <div class="flex flex-col gap-6">
 
-        <!-- YTD summary metric cards -->
+        <!-- 1. YTD Summary Metric Cards -->
         <YtdSummaryCards :summary="ytdData.summary" />
 
-        <!-- MoM trend chart -->
+        <!-- 2. Month-over-Month Progression Trend Chart -->
         <YtdChart :monthlyData="ytdData.monthly" />
 
-        <!-- Breakdown details -->
-        <YtdBreakdown :earnings="ytdData.earningsBreakdown" :deductions="ytdData.deductionsBreakdown" />
+        <!-- 3. Earnings & Deductions Distribution Breakdown -->
+        <YtdBreakdown 
+          :earnings="ytdData.earningsBreakdown" 
+          :deductions="ytdData.deductionsBreakdown" 
+        />
 
-        <!-- Detailed tabular monthly view -->
-        <YtdMonthlyTable :records="filteredMonthlyData" v-model:searchQuery="searchQuery" :sortBy="sortBy"
-          :sortDesc="sortDesc" @toggle-sort="toggleSort" />
+        <!-- 4. Detailed Tabular Pay Period View with Drag-to-Scroll -->
+        <YtdMonthlyTable 
+          :records="filteredMonthlyData" 
+          v-model:searchQuery="searchQuery" 
+          :sortBy="sortBy"
+          :sortDesc="sortDesc" 
+          @toggle-sort="toggleSort" 
+        />
 
-      </template>
+      </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useYearToDate } from '../composables/useYearToDate';
 import YtdSummaryCards from '../components/YtdSummaryCards.vue';
 import YtdChart from '../components/YtdChart.vue';
 import YtdBreakdown from '../components/YtdBreakdown.vue';
 import YtdMonthlyTable from '../components/YtdMonthlyTable.vue';
-
-// Import existing global components
+import HeaderBanner from '@/src/components/HeaderBanner.vue';
 import LoadingState from "@/src/components/LoadingState.vue";
 
 const {
   selectedYear,
+  yearOptions,
   isLoading,
+  hasLoaded,
   searchQuery,
   sortBy,
   sortDesc,
   ytdData,
   filteredMonthlyData,
   toggleSort,
+  loadYtdData,
   printTable,
   exportToExcel,
   exportToPDF
@@ -120,37 +135,20 @@ const {
 
 <style scoped>
 @media print {
-
-  /* Hide headers, breadcrumbs, inputs, filters, charts, and buttons during print */
   nav,
   button,
-  select,
-  label,
-  .h-px,
-  .mdi-magnify,
   input,
-  .xl\:flex-row,
-  #ytdMonthlyTable td:last-child,
-  #ytdMonthlyTable th:last-child {
+  .no-print {
     display: none !important;
   }
 
   body,
   .flex-1,
-  .page-content,
   #ytdMonthlyTable {
     background: white !important;
     color: black !important;
     padding: 0 !important;
     margin: 0 !important;
-  }
-
-  #ytdMonthlyTable {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    border: 1px solid #000;
   }
 }
 </style>

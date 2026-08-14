@@ -9,6 +9,7 @@ use App\Http\Controllers\employee\ApplicationStatusController;
 use App\Http\Controllers\employee\EmployeePayslipController;
 use App\Http\Controllers\employee\EmployeeLoansController;
 use App\Http\Controllers\employee\CompensationBenefitsController;
+use App\Http\Controllers\employee\EmployeeYearToDateController;
 
 /*
 | Employee portal routes — loaded from routes/api.php inside the
@@ -69,3 +70,6 @@ Route::post('/loans', [EmployeeLoansController::class, 'store']);
 Route::get('/compensation-benefits', [CompensationBenefitsController::class, 'index']);
 Route::get('/compensation-benefits/claims', [CompensationBenefitsController::class, 'getClaims']);
 Route::post('/compensation-benefits/claims', [CompensationBenefitsController::class, 'submitClaim']);
+
+// Year to Date (YTD)
+Route::get('/year-to-date', [EmployeeYearToDateController::class, 'index']);
