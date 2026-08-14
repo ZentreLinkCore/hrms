@@ -11,18 +11,28 @@ export const useYearToDateStore = defineStore("employeeYearToDate", () => {
     const api = useYearToDateApi();
 
     const selectedYear = ref("2026");
+    const yearOptions = ref([
+        { label: "2026", value: "2026" },
+        { label: "2025", value: "2025" },
+        { label: "2024", value: "2024" },
+        { label: "2023", value: "2023" },
+    ]);
+
     const isLoading = ref(false);
     const searchQuery = ref("");
     const sortBy = ref<YtdSortField>("monthIndex");
     const sortDesc = ref(false);
     const hasLoaded = ref(false);
-    const ytdData = ref<YtdData>(createEmptyYtdData());
+    const ytdData = ref<YtdData>(createEmptyYtdData("2026"));
 
     const filteredMonthlyData = computed(() =>
         filterAndSortMonthlyData(ytdData.value.monthly, searchQuery.value, sortBy.value, sortDesc.value)
     );
 
-    async function loadYtdData() {
+    async function loadYtdData(targetYear?: string) {
+        if (targetYear) {
+            selectedYear.value = targetYear;
+        }
         isLoading.value = true;
         try {
             ytdData.value = await api.getYtdData(selectedYear.value);
@@ -44,6 +54,12 @@ export const useYearToDateStore = defineStore("employeeYearToDate", () => {
         sortDesc.value = false;
     }
 
+    function resetFilters() {
+        searchQuery.value = "";
+        sortBy.value = "monthIndex";
+        sortDesc.value = false;
+    }
+
     function printTable() {
         window.print();
     }
@@ -56,7 +72,7 @@ export const useYearToDateStore = defineStore("employeeYearToDate", () => {
         }
 
         const workbook = XLSX.utils.table_to_book(table, { sheet: "YTD Monthly Details" });
-        XLSX.writeFile(workbook, `YTD_Monthly_Details_${selectedYear.value}.xlsx`);
+        XLSX.writeFile(workbook, `YTD_Summary_${selectedYear.value}.xlsx`);
     }
 
     function exportToPDF() {
@@ -76,9 +92,9 @@ export const useYearToDateStore = defineStore("employeeYearToDate", () => {
                 const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
                 pdf.setFontSize(16);
-                pdf.text(`Year to Date Monthly Details - ${selectedYear.value}`, 20, 30);
+                pdf.text(`Year to Date Summary & Breakdown - ${selectedYear.value}`, 20, 30);
                 pdf.addImage(imgData, "PNG", 20, 45, imgWidth, imgHeight);
-                pdf.save(`YTD_Monthly_Details_${selectedYear.value}.pdf`);
+                pdf.save(`YTD_Summary_${selectedYear.value}.pdf`);
             })
             .catch((error) => {
                 console.error("Error generating PDF:", error);
@@ -90,6 +106,7 @@ export const useYearToDateStore = defineStore("employeeYearToDate", () => {
 
     return {
         selectedYear,
+        yearOptions,
         isLoading,
         searchQuery,
         sortBy,
@@ -99,6 +116,7 @@ export const useYearToDateStore = defineStore("employeeYearToDate", () => {
         filteredMonthlyData,
         loadYtdData,
         toggleSort,
+        resetFilters,
         printTable,
         exportToExcel,
         exportToPDF,
