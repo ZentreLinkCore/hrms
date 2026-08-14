@@ -34,3 +34,5 @@ app.js
 /.claude
 # PDF conversion scratch (one-time tool, not for production)
 /scratch_pdf_convert
+
+AGENTS.md
