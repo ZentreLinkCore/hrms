@@ -1,86 +1,72 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
         <!-- Toast Notification -->
         <Toast />
 
         <!-- Loading State Overlay -->
-        <LoadingState :is-visible="isLoading" message="Loading report..." />
+        <LoadingState :is-visible="isLoading" message="Loading resigned employees report..." />
 
-        <!-- Back Navigation & Breadcrumbs -->
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <nav aria-label="Breadcrumb">
-                <ol class="flex items-center gap-2 text-sm">
-                    <li>
-                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
-                            <i class="mdi mdi-home text-base"></i>
-                        </a>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <router-link to="/hr/masterfile-report" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]">Masterfile Reports</router-link>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Resigned Employees</span>
-                    </li>
-                </ol>
-            </nav>
-
-            <button @click="goBack"
-                class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group">
-                <i class="fa fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
-                Back to Reports
-            </button>
-        </div>
-
-        <!-- Header Card -->
-        <div class="relative overflow-hidden rounded-2xl border border-slate-200/65 bg-gradient-to-r from-slate-900 to-slate-800 p-6 md:p-8 shadow-lg dark:border-slate-700 mb-6">
-            <!-- Decorative Background Glows -->
-            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/10 blur-3xl"></div>
-            <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl"></div>
-
-            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-1">
-                <div class="flex items-center gap-5">
-                    <!-- Icon Container -->
-                    <div class="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/80 border border-slate-700/50 shadow-inner">
-                        <img class="h-10 w-10 object-contain" src="/public/assets/images/illustrations/hr_resigned_emp.webp" alt="Resigned Employees" />
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-black text-white tracking-tight">
-                            Resigned <span class="text-teal-400">Employees</span>
-                        </h1>
-                        <p class="mt-2 text-sm text-slate-400 max-w-3xl leading-relaxed">
-                            A report including resignation logs, original hired dates, separation dates, and departments of former employees.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Global Portal Header Banner -->
+        <HeaderBanner
+            portal="hr"
+            title="Resigned Employees Report"
+            description="Historical audit register logging separated personnel, original onboarding hire dates, effective separation dates, and departments."
+            icon-class="mdi-account-arrow-right-outline"
+            :breadcrumbs="breadcrumbs"
+        >
+            <template #actions>
+                <router-link
+                    to="/hr/masterfile-report"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer"
+                >
+                    <i class="mdi mdi-arrow-left text-sm"></i>
+                    <span>All Reports</span>
+                </router-link>
+            </template>
+        </HeaderBanner>
 
         <!-- Filter Bar & Actions Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm mb-6 p-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <!-- Left: Show entries & Sort -->
-                <div class="flex flex-wrap items-center gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm p-3 md:p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Left: Search, Entries & Sort -->
+                <div class="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+                    <!-- Search Input -->
+                    <form @submit.prevent="filterEmpResignee(searchQuery, 'search')" class="relative flex-1 min-w-[220px] max-w-sm sm:w-72">
+                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></i>
+                        <input
+                            v-model="searchQuery"
+                            type="search"
+                            placeholder="Search name, ID, position, unit, reason..."
+                            class="w-full h-9.5 pl-8.5 pr-7.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-2xs"
+                            @input="onSearchInput" />
+                        <button
+                            v-if="searchQuery"
+                            type="button"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                            @click="clearSearch">
+                            <i class="mdi mdi-close-circle text-sm"></i>
+                        </button>
+                    </form>
+
                     <!-- Entries Selector -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Show</span>
-                        <select v-model="entriesPerPage" @change="filterEmpResigned(entriesPerPage, 'entries')" 
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
-                            <option value="10">10 Entries</option>
-                            <option value="20">20 Entries</option>
-                            <option value="30">30 Entries</option>
-                            <option value="50">50 Entries</option>
-                            <option value="100">100 Entries</option>
-                            <option value="500">500 Entries</option>
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Show</span>
+                        <select :value="entriesPerPage" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+                            @change="filterEmpResignee($event.target.value, 'entries')">
+                            <option value="10">10 Rows</option>
+                            <option value="20">20 Rows</option>
+                            <option value="30">30 Rows</option>
+                            <option value="50">50 Rows</option>
+                            <option value="100">100 Rows</option>
+                            <option value="500">500 Rows</option>
                         </select>
                     </div>
 
                     <!-- Sort -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sort</span>
-                        <select v-model="sortDirection" @change="filterEmpResigned(sortDirection, 'sort')" 
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <i class="mdi mdi-sort-alphabetical-variant text-slate-400 dark:text-slate-500 text-sm"></i>
+                        <select :value="sortDirection" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                            @change="filterEmpResignee($event.target.value, 'sort')">
                             <option value="">Relevance</option>
                             <option value="ASC">Name (A-Z)</option>
                             <option value="DESC">Name (Z-A)</option>
@@ -88,124 +74,152 @@
                     </div>
                 </div>
 
-                <!-- Right: Search, Print & Export -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
-                    <!-- Search Input -->
-                    <form @submit.prevent="filterEmpResigned(searchQuery, 'search')" class="relative flex-1 sm:w-80 lg:w-96">
-                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
-                        <input v-model="searchQuery" type="search" placeholder="Search report..."
-                            class="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all duration-200 shadow-sm" />
-                    </form>
+                <!-- Right: Print & Export Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-2xs"
+                        @click="printContent('printTable')">
+                        <i class="mdi mdi-printer text-slate-500 dark:text-slate-400 text-sm"></i>
+                        <span>Print</span>
+                    </button>
 
-                    <!-- Action Buttons -->
-                    <div class="flex items-center gap-2">
-                        <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                                type="button" @click="printContent('printTable')">
-                            <i class="fas fa-print text-slate-400"></i>
-                            <span>Print</span>
-                        </button>
-                        <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                                type="button" @click="exportResignedEmp">
-                            <i class="fas fa-file-excel text-emerald-600 dark:text-emerald-500"></i>
-                            <span>Export</span>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-200/80 transition-all cursor-pointer shadow-2xs"
+                        @click="exportResigned">
+                        <i class="mdi mdi-file-excel text-emerald-600 text-sm"></i>
+                        <span>Export</span>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Report Table Card -->
-        <div class="overflow-x-auto scrollbar-thin border border-slate-200/60 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
-            <table class="w-full border-collapse text-left text-xs">
-                <thead>
-                    <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50">
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">EmpID</th>
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Employee Name</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Job Level</th>
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Position</th>
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Classification</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Hire Date</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Separation Date</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
-                    <tr v-for="emp in resigned.data" :key="emp.id"
-                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
-                        <td class="px-6 py-4 font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{{ emp.empid }}</td>
-                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">{{ emp.fullname }}</td>
-                        <td class="px-6 py-4 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.joblvl || '-' }}</td>
-                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">{{ emp.position || '-' }}</td>
-                        <td class="px-6 py-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.unit || '-' }}</td>
-                        <td class="px-6 py-4 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.hire_date || '-' }}</td>
-                        <td class="px-6 py-4 text-center text-rose-600 dark:text-rose-400 font-semibold whitespace-nowrap">{{ emp.separation_date || '-' }}</td>
-                    </tr>
-                    <tr v-if="!resigned.data || resigned.data.length === 0">
-                        <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
-                            <div class="flex flex-col items-center justify-center gap-2">
-                                <i class="fas fa-users-slash text-2xl text-slate-300 dark:text-slate-600"></i>
-                                <span>No employees found matching the filters.</span>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <!-- Report Table with Drag-to-Scroll -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div
+                ref="tableContainer"
+                class="overflow-x-auto cursor-grab active:cursor-grabbing select-none scrollbar-thin"
+                @mousedown="startDrag"
+            >
+                <table class="w-full text-left text-xs border-collapse min-w-[950px]">
+                    <thead>
+                        <tr class="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-700/80 text-[10px] font-black text-slate-400 dark:text-slate-400 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 sticky left-0 z-10 bg-slate-50 dark:bg-slate-900">Emp ID</th>
+                            <th class="py-3.5 px-4">Employee Name</th>
+                            <th class="py-3.5 px-4">Classification / Unit</th>
+                            <th class="py-3.5 px-3 text-center">Hire Date</th>
+                            <th class="py-3.5 px-3 text-center">Separation Date</th>
+                            <th class="py-3.5 px-3 text-center">Tenure</th>
+                            <th class="py-3.5 px-4 text-center">Separation Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        <tr
+                            v-for="emp in resignee.data"
+                            :key="emp.id"
+                            class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors group"
+                        >
+                            <!-- Emp ID (Sticky) -->
+                            <td class="py-3 px-4 sticky left-0 z-1 bg-white dark:bg-slate-800 group-hover:bg-slate-50/70 dark:group-hover:bg-slate-700/30 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-600">
+                                    {{ emp.empid }}
+                                </span>
+                            </td>
+
+                            <!-- Employee Name -->
+                            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                {{ emp.fullname }}
+                            </td>
+
+                            <!-- Classification / Unit -->
+                            <td class="py-3 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap font-medium">
+                                {{ emp.unit || '-' }}
+                            </td>
+
+                            <!-- Hire Date -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                {{ emp.hire_date || '-' }}
+                            </td>
+
+                            <!-- Separation Date (Rose Accent) -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                                {{ emp.separation_date || '-' }}
+                            </td>
+
+                            <!-- Tenure -->
+                            <td class="py-3 px-3 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded text-[10px]">
+                                    {{ emp.years_of_service ?? 0 }} yrs
+                                </span>
+                            </td>
+
+                            <!-- Status Badge -->
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                    {{ emp.status_name || 'Resigned' }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr v-if="!resignee.data || resignee.data.length === 0">
+                            <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i class="mdi mdi-account-search-outline text-3xl text-slate-300 dark:text-slate-600"></i>
+                                    <span class="font-semibold">No resigned employees found matching the filters.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Pagination Controls -->
-        <div v-if="resigned.data && resigned.data.length > 0" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
-                Showing <span class="text-slate-900 dark:text-white">{{ resigned.from || 0 }}-{{ resigned.to || 0 }}</span> of <span class="text-slate-900 dark:text-white">{{ resigned.total || 0 }}</span> entries
-            </div>
-            <div class="flex justify-center sm:justify-end">
-                <center-pagination
-                    :data="{ 
-                        from: resigned.from ?? 0, 
-                        to: resigned.to ?? 0, 
-                        total: resigned.total ?? 0
-                    }"
-                    :currentPage="resigned.current_page ?? 0" 
-                    :totalPages="resigned.last_page ?? 0" 
-                    :limit="3"
-                    @page-changed="changePage">
-                </center-pagination>
-            </div>
-        </div>
+        <Pagination
+            v-if="resignee.data && resignee.data.length > 0"
+            :data="resignee"
+            :current-page="resignee.current_page ?? 1"
+            :total-pages="resignee.last_page ?? 1"
+            :is-loading="isLoading"
+            @page-changed="changePage"
+        />
 
         <!-- Hidden container optimized for Print / Export / PDF -->
         <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+            <div style="font-family: Arial, sans-serif; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 12px;">
+                <p style="text-align: center; font-size: 18px; font-weight: bold; margin: 0;">
                     Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
                 </p>
-                <p style="text-align: center; font-size: 16px; margin-top: -21px;">
-                    Mandaue City Cebu
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    Resigned Employees
+                <p style="text-align: center; font-size: 12px; color: #555; margin: 2px 0 0 0;">
+                    Mandaue City, Cebu
                 </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <p style="font-weight: bold; font-size: 14px; text-align: center; margin: 10px 0 0 0; text-transform: uppercase;">
+                    Resigned Employees Report
+                </p>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px;">
                 <thead>
-                    <tr>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">EmpID</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Employee Name</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Job Level</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Position</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Classification</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Hire Date</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Separation Date</th>
+                    <tr style="background-color: #f1f5f9;">
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">EmpID</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Employee Name</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Classification</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Hire Date</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Separation Date</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Years Service</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="emp in resigned.data" :key="emp.id">
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.fullname }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.joblvl }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.position }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.unit }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.hire_date }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.separation_date }}</td>
+                    <tr v-for="emp in resignee.data" :key="emp.id">
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.empid }}</td>
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.fullname }}</td>
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.unit }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.hire_date }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.separation_date }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.years_of_service }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.status_name }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -215,50 +229,114 @@
 
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
-import { useRouter } from "vue-router";
+import Toast from "primevue/toast";
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
 import LoadingState from "@/src/components/LoadingState.vue";
-import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import Pagination from "@/src/components/Pagination.vue";
 
-const router = useRouter();
+const breadcrumbs = [
+    { label: "HR Access", to: "/hr/dashboard" },
+    { label: "Masterfile Reports", to: "/hr/masterfile-report" },
+    { label: "Resigned Employees" },
+];
 
 const isLoading = ref(false);
-const resigned = ref({ data: [] });
+const resignee = ref({ data: [] });
 
-const goBack = () => {
-    router.back();
+const tableContainer = ref(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function startDrag(e) {
+    if (!tableContainer.value) return;
+    if (e.target.closest("select") || e.target.closest("input") || e.target.closest("button") || e.target.closest("a")) return;
+    isDragging = true;
+    startX = e.pageX - tableContainer.value.offsetLeft;
+    scrollLeft = tableContainer.value.scrollLeft;
+
+    const onMouseMove = (moveEvent) => {
+        if (!isDragging || !tableContainer.value) return;
+        moveEvent.preventDefault();
+        const x = moveEvent.pageX - tableContainer.value.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        tableContainer.value.scrollLeft = scrollLeft - walk;
+    };
+
+    const onMouseUp = () => {
+        isDragging = false;
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+}
+
+const printContent = inject('printContent', (id) => window.print());
+
+const { proxy } = getCurrentInstance() || {};
+const exportResigned = () => {
+    if (proxy?.$exportTable) {
+        proxy.$exportTable("printTable", "Resigned Employees.xlsx", "resigned");
+    }
 };
 
-const printContent = inject('printContent');
-
-const { proxy } = getCurrentInstance();
-const exportResignedEmp = () => proxy.$exportTable("printTable", "Resigned Employees.xlsx", "resigned");
-
-async function getResigned(params = {}) {
+async function getResignee(params = {}) {
     isLoading.value = true;
-    
-    await http.get("api/hr/masterFileReports/resignee", { params }).then((res) => {
-        resigned.value = res.data.resigned;
+    try {
+        const res = await http.get("api/hr/masterFileReports/resignee", { params });
+        resignee.value = res.data.resignee ?? { data: [] };
+    } catch (err) {
+        console.error("Error fetching resigned report:", err);
+    } finally {
         isLoading.value = false;
-    })
+    }
 }
 
 const entriesPerPage = ref('10');
 const searchQuery = ref('');
 const sortDirection = ref('');
-const filterResigned = ref({});
+const filterResignee = ref({});
+let debounceTimer = null;
+
+function onSearchInput() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        filterEmpResignee(searchQuery.value, 'search');
+    }, 350);
+}
+
+function clearSearch() {
+    searchQuery.value = '';
+    filterEmpResignee('', 'search');
+}
 
 async function changePage(page) {
-    let filterValue = filterResigned.value;
-    await getResigned({ page, ...filterValue });
+    let filterValue = filterResignee.value;
+    await getResignee({ page, ...filterValue });
 }
 
-const filterEmpResigned = async (filter, type) => {
-    filterResigned.value[type] = filter;
-    let filterValue = filterResigned.value;
-    await getResigned({ ...filterValue });
+const filterEmpResignee = async (filter, type) => {
+    filterResignee.value[type] = filter;
+    if (type === 'entries') entriesPerPage.value = filter;
+    if (type === 'sort') sortDirection.value = filter;
+    let filterValue = filterResignee.value;
+    await getResignee({ ...filterValue, page: 1 });
 }
 
-onMounted(async () => {
-    getResigned();
+onMounted(() => {
+    getResignee();
 });
 </script>
+
+<style scoped>
+.print-only {
+    display: none;
+}
+@media print {
+    .print-only {
+        display: block !important;
+    }
+}
+</style>
