@@ -1,86 +1,72 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
         <!-- Toast Notification -->
         <Toast />
 
         <!-- Loading State Overlay -->
-        <LoadingState :is-visible="isLoading" message="Loading report..." />
+        <LoadingState :is-visible="isLoading" message="Loading awards report..." />
 
-        <!-- Back Navigation & Breadcrumbs -->
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <nav aria-label="Breadcrumb">
-                <ol class="flex items-center gap-2 text-sm">
-                    <li>
-                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
-                            <i class="mdi mdi-home text-base"></i>
-                        </a>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <router-link to="/hr/employment-record" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]">Employment Records</router-link>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Awards</span>
-                    </li>
-                </ol>
-            </nav>
-
-            <button @click="goBack"
-                class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group">
-                <i class="fa fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
-                Back to Reports
-            </button>
-        </div>
-
-        <!-- Header Card -->
-        <div class="relative overflow-hidden rounded-2xl border border-slate-200/65 bg-gradient-to-r from-slate-900 to-slate-800 p-6 md:p-8 shadow-lg dark:border-slate-700 mb-6">
-            <!-- Decorative Background Glows -->
-            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/10 blur-3xl"></div>
-            <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl"></div>
-
-            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-1">
-                <div class="flex items-center gap-5">
-                    <!-- Icon Container -->
-                    <div class="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/80 border border-slate-700/50 shadow-inner">
-                        <img class="h-10 w-10 object-contain" src="/public/assets/images/illustrations/hr_awards.webp" alt="Awards" />
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-black text-white tracking-tight">
-                            Employee <span class="text-teal-400">Awards</span>
-                        </h1>
-                        <p class="mt-2 text-sm text-slate-400 max-w-3xl leading-relaxed">
-                            Recognize and honor individuals for outstanding performance, contributions, or achievements within an organization.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Global Portal Header Banner -->
+        <HeaderBanner
+            portal="hr"
+            title="Employee Awards Report"
+            description="Directory report recording individual and departmental awards, achievements, employee honors, and milestone recognitions."
+            icon-class="mdi-trophy-award"
+            :breadcrumbs="breadcrumbs"
+        >
+            <template #actions>
+                <router-link
+                    to="/hr/employment-record"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer"
+                >
+                    <i class="mdi mdi-arrow-left text-sm"></i>
+                    <span>All Records</span>
+                </router-link>
+            </template>
+        </HeaderBanner>
 
         <!-- Filter Bar & Actions Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm mb-6 p-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <!-- Left: Show entries & Sort -->
-                <div class="flex flex-wrap items-center gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm p-3 md:p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Left: Search, Entries & Sort -->
+                <div class="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+                    <!-- Search Input -->
+                    <form @submit.prevent="filterEmpAwards(filter.search, 'search')" class="relative flex-1 min-w-[220px] max-w-sm sm:w-72">
+                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></i>
+                        <input
+                            v-model="filter.search"
+                            type="search"
+                            placeholder="Search name, ID, award title, date..."
+                            class="w-full h-9.5 pl-8.5 pr-7.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-2xs"
+                            @input="onSearchInput" />
+                        <button
+                            v-if="filter.search"
+                            type="button"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                            @click="clearSearch">
+                            <i class="mdi mdi-close-circle text-sm"></i>
+                        </button>
+                    </form>
+
                     <!-- Entries Selector -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Show</span>
-                        <select v-model="entriesPerPage" @change="filterEmpAwards(entriesPerPage, 'entries')" 
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
-                            <option value="10">10 Entries</option>
-                            <option value="20">20 Entries</option>
-                            <option value="30">30 Entries</option>
-                            <option value="50">50 Entries</option>
-                            <option value="100">100 Entries</option>
-                            <option value="500">500 Entries</option>
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Show</span>
+                        <select :value="entriesPerPage" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+                            @change="filterEmpAwards($event.target.value, 'entries')">
+                            <option value="10">10 Rows</option>
+                            <option value="20">20 Rows</option>
+                            <option value="30">30 Rows</option>
+                            <option value="50">50 Rows</option>
+                            <option value="100">100 Rows</option>
+                            <option value="500">500 Rows</option>
                         </select>
                     </div>
 
                     <!-- Sort -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sort</span>
-                        <select v-model="filter.sort" @change="filterEmpAwards(filter.sort, 'sort')" 
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <i class="mdi mdi-sort-alphabetical-variant text-slate-400 dark:text-slate-500 text-sm"></i>
+                        <select :value="filter.sort" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                            @change="filterEmpAwards($event.target.value, 'sort')">
                             <option value="">Relevance</option>
                             <option value="ASC">Name (A-Z)</option>
                             <option value="DESC">Name (Z-A)</option>
@@ -88,196 +74,219 @@
                     </div>
                 </div>
 
-                <!-- Right: Search, Grid Toggle, Print & Export -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
-                    <!-- Search Input -->
-                    <form @submit.prevent="filterEmpAwards(filter.search, 'search')" class="relative flex-1 sm:w-80 lg:w-96">
-                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
-                        <input v-model="filter.search" type="search" placeholder="Search report..."
-                            class="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all duration-200 shadow-sm" />
-                    </form>
-
-                    <!-- Actions -->
-                    <div class="flex items-center gap-2">
-                        <!-- View Toggle -->
-                        <button @click="toggleGridView" 
-                                class="inline-flex items-center justify-center p-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-all shadow-inner cursor-pointer"
-                                :title="isGridViewVisible ? 'Switch to Grid View' : 'Switch to List View'">
-                            <i :class="[isGridViewVisible ? 'mdi mdi-view-grid-outline' : 'mdi mdi-format-list-bulleted', 'text-lg leading-none']"></i>
+                <!-- Right: View Toggle, Print & Export -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- View Toggle -->
+                    <div class="h-9.5 inline-flex items-center bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl p-0.5 shadow-2xs">
+                        <button
+                            type="button"
+                            :class="[
+                                'h-8 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1',
+                                isGridViewVisible ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                            ]"
+                            @click="isGridViewVisible = true">
+                            <i class="mdi mdi-view-grid-outline text-sm"></i>
+                            <span class="hidden sm:inline">Grid</span>
                         </button>
-
-                        <div class="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1"></div>
-
-                        <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                                type="button" @click="printContent('printTable')">
-                            <i class="fas fa-print text-slate-400"></i>
-                            <span>Print</span>
-                        </button>
-                        <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                                type="button" @click="exportAwards">
-                            <i class="fas fa-file-excel text-emerald-600 dark:text-emerald-500"></i>
-                            <span>Export</span>
+                        <button
+                            type="button"
+                            :class="[
+                                'h-8 px-2.5 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1',
+                                !isGridViewVisible ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
+                            ]"
+                            @click="isGridViewVisible = false">
+                            <i class="mdi mdi-format-list-bulleted text-sm"></i>
+                            <span class="hidden sm:inline">Table</span>
                         </button>
                     </div>
+
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-2xs"
+                        @click="printContent('printTable')">
+                        <i class="mdi mdi-printer text-slate-500 dark:text-slate-400 text-sm"></i>
+                        <span>Print</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-200/80 transition-all cursor-pointer shadow-2xs"
+                        @click="exportAwards">
+                        <i class="mdi mdi-file-excel text-emerald-600 text-sm"></i>
+                        <span>Export</span>
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Render Card Grid View -->
-        <div v-if="!isGridViewVisible" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div v-for="emp in awards.data" :key="emp.id"
-                 class="card p-5 flex flex-col justify-between hover:border-teal-500/35 transition-all duration-300">
+        <div v-if="isGridViewVisible" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div
+                v-for="emp in award.data"
+                :key="emp.id"
+                class="rounded-2xl border border-slate-200/70 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+            >
                 <div>
-                    <!-- Profile Header -->
-                    <div class="flex items-center gap-4 mb-4">
-                        <div class="h-12 w-12 rounded-xl ring-2 ring-slate-100 dark:ring-slate-700 shadow-sm overflow-hidden">
-                            <img class="w-full h-full object-cover" 
-                                 :src="emp.profile ? (emp.profile.startsWith('http') || emp.profile.startsWith('/') ? emp.profile : `/assets/images/profile/${emp.profile}`) : '/assets/images/profile/default.webp'" 
-                                 alt="Profile" />
+                    <!-- Employee Profile Header -->
+                    <div class="flex items-center gap-3.5 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+                        <div class="h-11 w-11 rounded-xl ring-2 ring-slate-100 dark:ring-slate-700 shadow-xs overflow-hidden shrink-0">
+                            <img
+                                class="w-full h-full object-cover"
+                                :src="emp.profile ? (emp.profile.startsWith('http') || emp.profile.startsWith('/') ? emp.profile : `/assets/images/profile/${emp.profile}`) : '/assets/images/profile/default.webp'"
+                                alt="Profile"
+                            />
                         </div>
-                        <div>
-                            <h4 class="text-xs font-black text-slate-400 uppercase tracking-wider" v-html="highlightMatch(emp.empid)"></h4>
-                            <h3 class="text-sm font-black text-slate-900 dark:text-white" v-html="highlightMatch(emp.fullname)"></h3>
+                        <div class="min-w-0">
+                            <span class="inline-flex items-center font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60 px-1.5 py-0.5 rounded border border-slate-200/60 dark:border-slate-600">
+                                {{ emp.empid }}
+                            </span>
+                            <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
+                                {{ emp.fullname }}
+                            </h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                {{ emp.position || emp.unit || 'Employee' }}
+                            </p>
                         </div>
-                        <span :class="[
-                            'ml-auto inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border',
-                            emp.status === 1 ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800/30' :
-                            emp.status === 3 ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-800/30' :
-                            'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200'
-                        ]">
-                            {{ getStatusLabel(emp.status) }}
-                        </span>
                     </div>
 
-                    <!-- Inner Table List of Awards -->
-                    <div class="border border-slate-100 dark:border-slate-700/60 rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-900/30">
-                        <table class="w-full text-left text-[11px] border-collapse">
-                            <thead>
-                                <tr class="bg-slate-100/60 dark:bg-slate-800/40 border-b border-slate-200/50 dark:border-slate-700/50 text-[9px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-wider">
-                                    <th class="px-3 py-2">Award Title</th>
-                                    <th class="px-3 py-2 text-center">Date</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/30 text-slate-700 dark:text-slate-300">
-                                <tr v-for="awd in emp.emp_awards" :key="awd.title">
-                                    <td class="px-3 py-2.5">
-                                        <div class="font-bold text-slate-900 dark:text-white" v-html="highlightMatch(awd.title)"></div>
-                                    </td>
-                                    <td class="px-3 py-2.5 text-center font-mono text-[10px]" v-html="highlightMatch(awd.date || '-')"></td>
-                                </tr>
-                                <tr v-if="!emp.emp_awards || emp.emp_awards.length === 0">
-                                    <td colspan="2" class="px-3 py-4 text-center text-slate-400">No records listed</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <!-- Awards Details List -->
+                    <div class="mt-4 space-y-2.5">
+                        <div
+                            v-for="(awd, aIdx) in emp.emp_awards"
+                            :key="aIdx"
+                            class="rounded-xl bg-slate-50 dark:bg-slate-900/60 p-3 border border-slate-200/60 dark:border-slate-700/60 text-xs"
+                        >
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider text-[10px] inline-flex items-center gap-1">
+                                    <i class="mdi mdi-trophy text-amber-500"></i>
+                                    Award Recognition
+                                </span>
+                                <span class="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                                    {{ awd.date || '-' }}
+                                </span>
+                            </div>
+                            <p class="font-semibold text-slate-900 dark:text-white mt-1">
+                                {{ awd.title || '-' }}
+                            </p>
+                        </div>
+
+                        <div v-if="!emp.emp_awards || emp.emp_awards.length === 0" class="text-center py-4 text-xs text-slate-400">
+                            No award records attached.
+                        </div>
                     </div>
                 </div>
             </div>
+
+            <div v-if="!award.data || award.data.length === 0" class="col-span-full py-12 text-center text-sm text-slate-500">
+                <i class="mdi mdi-trophy-award text-3xl text-slate-300 dark:text-slate-600 block mb-2"></i>
+                No employee awards found.
+            </div>
         </div>
 
-        <!-- Render List (Table) View -->
-        <div v-else class="overflow-x-auto scrollbar-thin border border-slate-200/60 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
-            <table class="w-full border-collapse text-left text-xs">
-                <thead>
-                    <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50 text-slate-400 dark:text-slate-500 uppercase tracking-wider font-black">
-                        <th class="px-6 py-3 whitespace-nowrap">EmpID</th>
-                        <th class="px-6 py-3 whitespace-nowrap">Employee Name</th>
-                        <th class="px-6 py-3 whitespace-nowrap">Awards</th>
-                        <th class="px-6 py-3 text-center whitespace-nowrap">Date</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50 text-slate-700 dark:text-slate-300">
-                    <tr v-for="emp in awards.data" :key="emp.id"
-                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
-                        <td class="px-6 py-4 font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{{ emp.empid }}</td>
-                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">{{ emp.fullname }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap leading-relaxed font-semibold">
-                            <div v-for="awd in emp.emp_awards" :key="awd.title">
-                                {{ awd.title || '-' }}
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-center font-mono text-[11px] leading-relaxed whitespace-nowrap">
-                            <div v-for="awd in emp.emp_awards" :key="awd.title">
-                                {{ awd.date || '-' }}
-                            </div>
-                        </td>
-                    </tr>
-                    <tr v-if="!awards.data || awards.data.length === 0">
-                        <td colspan="4" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
-                            <div class="flex flex-col items-center justify-center gap-2">
-                                <i class="fas fa-users-slash text-2xl text-slate-300 dark:text-slate-600"></i>
-                                <span>No employees found matching the filters.</span>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <!-- Render Table View (with drag-to-scroll) -->
+        <div v-else class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div
+                ref="tableContainer"
+                class="overflow-x-auto cursor-grab active:cursor-grabbing select-none scrollbar-thin"
+                @mousedown="startDrag"
+            >
+                <table class="w-full text-left text-xs border-collapse min-w-[950px]">
+                    <thead>
+                        <tr class="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-700/80 text-[10px] font-black text-slate-400 dark:text-slate-400 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 sticky left-0 z-10 bg-slate-50 dark:bg-slate-900">Emp ID</th>
+                            <th class="py-3.5 px-4">Employee Name</th>
+                            <th class="py-3.5 px-6">Award Title / Recognition</th>
+                            <th class="py-3.5 px-4 text-center">Date Received</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        <template v-for="emp in award.data" :key="emp.id">
+                            <tr
+                                v-for="(awd, aIdx) in (emp.emp_awards && emp.emp_awards.length > 0 ? emp.emp_awards : [{}])"
+                                :key="`${emp.id}-${aIdx}`"
+                                class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors group"
+                            >
+                                <!-- Emp ID (Sticky) -->
+                                <td class="py-3 px-4 sticky left-0 z-1 bg-white dark:bg-slate-800 group-hover:bg-slate-50/70 dark:group-hover:bg-slate-700/30 whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-600">
+                                        {{ emp.empid }}
+                                    </span>
+                                </td>
+
+                                <!-- Employee Name -->
+                                <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                    {{ emp.fullname }}
+                                </td>
+
+                                <!-- Award Title -->
+                                <td class="py-3 px-6 text-slate-800 dark:text-slate-200 font-medium">
+                                    <span class="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+                                        <i class="mdi mdi-trophy text-amber-500 text-sm"></i>
+                                        {{ awd.title || '-' }}
+                                    </span>
+                                </td>
+
+                                <!-- Date -->
+                                <td class="py-3 px-4 text-center font-mono text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                    {{ awd.date || '-' }}
+                                </td>
+                            </tr>
+                        </template>
+
+                        <tr v-if="!award.data || award.data.length === 0">
+                            <td colspan="4" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i class="mdi mdi-trophy-award text-3xl text-slate-300 dark:text-slate-600"></i>
+                                    <span class="font-semibold">No employee awards found matching filters.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Pagination Controls -->
-        <div v-if="awards.data && awards.data.length > 0" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
-                Showing <span class="text-slate-900 dark:text-white">{{ awards.from || 0 }}-{{ awards.to || 0 }}</span> of <span class="text-slate-900 dark:text-white">{{ awards.total || 0 }}</span> entries
-            </div>
-            <div class="flex justify-center sm:justify-end">
-                <center-pagination
-                    :data="{ 
-                        from: awards.from ?? 0, 
-                        to: awards.to ?? 0, 
-                        total: awards.total ?? 0
-                    }"
-                    :currentPage="awards.current_page ?? 0" 
-                    :totalPages="awards.last_page ?? 0" 
-                    :limit="3"
-                    :isLoading="isLoading"
-                    @page-changed="changePage">
-                </center-pagination>
-            </div>
-        </div>
+        <Pagination
+            v-if="award.data && award.data.length > 0"
+            :data="award"
+            :current-page="award.current_page ?? 1"
+            :total-pages="award.last_page ?? 1"
+            :is-loading="isLoading"
+            @page-changed="changePage"
+        />
 
-        <!-- For Print / Export / PDF -->
+        <!-- Hidden container optimized for Print / Export / PDF -->
         <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+            <div style="font-family: Arial, sans-serif; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 12px;">
+                <p style="text-align: center; font-size: 18px; font-weight: bold; margin: 0;">
                     Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
                 </p>
-                <p style="text-align: center; font-size: 16px;  margin-top: -21px;">
-                    Mandaue City Cebu
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    Awards Report
+                <p style="text-align: center; font-size: 12px; color: #555; margin: 2px 0 0 0;">
+                    Mandaue City, Cebu
                 </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <p style="font-weight: bold; font-size: 14px; text-align: center; margin: 10px 0 0 0; text-transform: uppercase;">
+                    Employee Awards Report
+                </p>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px;">
                 <thead>
-                    <tr>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 50px;">EmpID</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 150px;">Employee Name</th>
-                        <th style="padding: 3px; text-align: center;border: 1px solid black; width: 100px;" colspan="2">Awards</th>
+                    <tr style="background-color: #f1f5f9;">
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">EmpID</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Employee Name</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Award Title</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Date Received</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="aw in awards.data" :key="aw.id">
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ aw.empid }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">{{ aw.fullname }}</td>
-                        <td style="padding: 3px; text-align: center;border: 1px solid black;">
-                            <div>
-                                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px;">
-                                    <tbody>
-                                        <tr>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Awards</td>
-                                            <td style="padding: 3px; font-weight: 900; text-decoration: underline; text-align: center;">Date</td>
-                                        </tr>
-                                        <tr v-for="eaw in aw.emp_awards" :key="eaw.title" style="padding-bottom: 10px;">
-                                            <td style="padding: 3px; text-align: left;">{{ eaw.title }}</td>
-                                            <td style="padding: 3px; text-align: left;">{{ eaw.date }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </td>
-                    </tr>
+                    <template v-for="emp in award.data" :key="emp.id">
+                        <tr v-for="(awd, aIdx) in (emp.emp_awards && emp.emp_awards.length > 0 ? emp.emp_awards : [{}])" :key="`${emp.id}-${aIdx}`">
+                            <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.empid }}</td>
+                            <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.fullname }}</td>
+                            <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ awd.title }}</td>
+                            <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ awd.date }}</td>
+                        </tr>
+                    </template>
                 </tbody>
             </table>
         </div>
@@ -286,92 +295,115 @@
 
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
-import { useRouter } from "vue-router";
+import Toast from "primevue/toast";
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
 import LoadingState from "@/src/components/LoadingState.vue";
-import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import Pagination from "@/src/components/Pagination.vue";
 
-const router = useRouter();
-
-defineProps({
-    type: { type: String, default: null }
-});
+const breadcrumbs = [
+    { label: "HR Access", to: "/hr/dashboard" },
+    { label: "Employment Records", to: "/hr/employment-record" },
+    { label: "Awards" },
+];
 
 const isLoading = ref(false);
-const awards = ref({data:[]});
+const isGridViewVisible = ref(false);
+const award = ref({ data: [] });
 
 const filter = ref({
-    entries: 10,
-    sort: "",
-    search: "",
-})
+    search: '',
+    sort: '',
+    entries: 10
+});
+const entriesPerPage = ref('10');
 
-const goBack = () => {
-    router.back();
+const tableContainer = ref(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function startDrag(e) {
+    if (!tableContainer.value) return;
+    if (e.target.closest("select") || e.target.closest("input") || e.target.closest("button") || e.target.closest("a")) return;
+    isDragging = true;
+    startX = e.pageX - tableContainer.value.offsetLeft;
+    scrollLeft = tableContainer.value.scrollLeft;
+
+    const onMouseMove = (moveEvent) => {
+        if (!isDragging || !tableContainer.value) return;
+        moveEvent.preventDefault();
+        const x = moveEvent.pageX - tableContainer.value.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        tableContainer.value.scrollLeft = scrollLeft - walk;
+    };
+
+    const onMouseUp = () => {
+        isDragging = false;
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+}
+
+const printContent = inject('printContent', (id) => window.print());
+
+const { proxy } = getCurrentInstance() || {};
+const exportAwards = () => {
+    if (proxy?.$exportTable) {
+        proxy.$exportTable("printTable", "Employee Awards.xlsx", "awards");
+    }
 };
-
-const printContent = inject('printContent');
-
-const { proxy } = getCurrentInstance();
-const exportAwards = () => proxy.$exportTable("printTable", "Employee Awards.xlsx", "awards");
 
 async function getAwards(params = {}) {
     isLoading.value = true;
-    
-    await http.get("api/hr/awards", { params }).then((res) => {
-        awards.value = res.data.award;
+    try {
+        const res = await http.get("api/hr/awards", { params });
+        award.value = res.data.award ?? { data: [] };
+    } catch (err) {
+        console.error("Error fetching awards report:", err);
+    } finally {
         isLoading.value = false;
-    })
+    }
 }
 
-const entriesPerPage = ref('10');
-const filterAwards = ref({});
+let debounceTimer = null;
+
+function onSearchInput() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        filterEmpAwards(filter.value.search, 'search');
+    }, 350);
+}
+
+function clearSearch() {
+    filter.value.search = '';
+    filterEmpAwards('', 'search');
+}
 
 async function changePage(page) {
-    let filterValue = filterAwards.value;
-    await getAwards({ page, ...filterValue });
+    await getAwards({ page, ...filter.value });
 }
 
-const filterEmpAwards = async (filterVal, type) => {
-    filterAwards.value[type] = filterVal;
-    if (type === 'search') filter.value.search = filterVal;
-    if (type === 'sort') filter.value.sort = filterVal;
-    let filterValue = filterAwards.value;
-    await getAwards({ ...filterValue });
+const filterEmpAwards = async (filterValue, type) => {
+    filter.value[type] = filterValue;
+    if (type === 'entries') entriesPerPage.value = filterValue;
+    await getAwards({ ...filter.value, page: 1 });
 }
 
-const isGridViewVisible = ref(true);
-
-function toggleGridView() {
-    isGridViewVisible.value = !isGridViewVisible.value;
-    localStorage.setItem('isGridView', isGridViewVisible.value);
-}
-
-function highlightMatch(text) {
-    const search = filter.value.search;
-    if (!search) return text;
-
-    const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-    const pattern = new RegExp(`(${escapedSearch})`, 'gi');
-    return text?.toString().replace(pattern, '<mark>$1</mark>') || '';
-}
-
-function getStatusLabel(status) {
-    if (status === 1) return 'Active';
-    if (status === 3) return 'Resigned';
-    return 'Inactive';
-}
-function getStatusClass(status) {
-    if (status === 1) return 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20';
-    if (status === 3) return 'border-rose-500/30 text-rose-600 dark:text-rose-400 bg-rose-50/50 dark:bg-rose-950/20';
-    return 'border-slate-500/30 text-slate-600 bg-slate-50';
-}
-
-onMounted(async () => {
+onMounted(() => {
     getAwards();
-
-    const isGridView = localStorage.getItem('isGridView');
-    if (isGridView) {
-        isGridViewVisible.value = isGridView === 'true';
-    }
 });
 </script>
+
+<style scoped>
+.print-only {
+    display: none;
+}
+@media print {
+    .print-only {
+        display: block !important;
+    }
+}
+</style>
