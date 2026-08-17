@@ -23,6 +23,7 @@ use App\Http\Controllers\hr\OrgStructureController;
 use App\Http\Controllers\hr\IncidentReportController;
 use App\Http\Controllers\hr\DeviceManagementController;
 use App\Http\Controllers\hr\EmployeeSeparationController;
+use App\Http\Controllers\hr\EmpMovementController;
 
 /*
 | HR portal routes — loaded from routes/api.php inside the
@@ -84,6 +85,7 @@ Route::get('/licenses', [LicensesController::class, 'index']);
 Route::get('/trainings', [TrainingsController::class, 'index']);
 Route::get('/disciplinaryAction', [DisciplinaryActionController::class, 'index']);
 Route::get('/awards', [AwardsController::class, 'index']);
+Route::get('/empMovement', [EmpMovementController::class, 'index']);
 
 // Company Profile
 Route::get('/companyProfile', [CompanyProfileController::class, 'index']);

@@ -1,187 +1,344 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
-        <!-- Back Navigation & Breadcrumbs -->
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <nav aria-label="Breadcrumb">
-                <ol class="flex items-center gap-2 text-sm">
-                    <li>
-                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
-                            <i class="mdi mdi-home text-base"></i>
-                        </a>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <router-link to="/hr/employment-record" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]">Employment Records</router-link>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Employee Movement</span>
-                    </li>
-                </ol>
-            </nav>
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
+        <!-- Toast Notification -->
+        <Toast />
 
-            <button @click="goBack"
-                class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group">
-                <i class="fa fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
-                Back to Reports
-            </button>
-        </div>
+        <!-- Loading State Overlay -->
+        <LoadingState :is-visible="isLoading" message="Loading employee movement report..." />
 
-        <!-- Header Card -->
-        <div class="relative overflow-hidden rounded-2xl border border-slate-200/65 bg-gradient-to-r from-slate-900 to-slate-800 p-6 md:p-8 shadow-lg dark:border-slate-700 mb-6">
-            <!-- Decorative Background Glows -->
-            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/10 blur-3xl"></div>
-            <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl"></div>
-
-            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-1">
-                <div class="flex items-center gap-5">
-                    <!-- Icon Container -->
-                    <div class="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/80 border border-slate-700/50 shadow-inner">
-                        <img class="h-10 w-10 object-contain" src="/public/assets/images/illustrations/hr_employee_movement.webp" alt="Employee Movement" />
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-black text-white tracking-tight">
-                            Employee <span class="text-teal-400">Movement</span>
-                        </h1>
-                        <p class="mt-2 text-sm text-slate-400 max-w-3xl leading-relaxed">
-                            Track and analyze internal transfers, promotions, demotions, and role modifications across different organizational units.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Global Portal Header Banner -->
+        <HeaderBanner
+            portal="hr"
+            title="Employee Movement Report"
+            description="Track and audit internal employee transfers, department assignments, job positions, promotion records, and tenure milestones."
+            icon-class="mdi-transfer"
+            :breadcrumbs="breadcrumbs"
+        >
+            <template #actions>
+                <router-link
+                    to="/hr/employment-record"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer"
+                >
+                    <i class="mdi mdi-arrow-left text-sm"></i>
+                    <span>All Records</span>
+                </router-link>
+            </template>
+        </HeaderBanner>
 
         <!-- Filter Bar & Actions Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm mb-6 p-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <!-- Left: Show entries & Sort -->
-                <div class="flex flex-wrap items-center gap-4">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Show</span>
-                        <select v-model="entriesPerPage"
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
-                            <option value="10">10 Entries</option>
-                            <option value="20">20 Entries</option>
-                            <option value="30">30 Entries</option>
-                            <option value="50">50 Entries</option>
-                            <option value="all">All Entries</option>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm p-3 md:p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Left: Search, Entries & Sort -->
+                <div class="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+                    <!-- Search Input -->
+                    <form @submit.prevent="filterEmpMovement(filter.search, 'search')" class="relative flex-1 min-w-[220px] max-w-sm sm:w-72">
+                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></i>
+                        <input
+                            v-model="filter.search"
+                            type="search"
+                            placeholder="Search name, ID, position, unit, level..."
+                            class="w-full h-9.5 pl-8.5 pr-7.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-2xs"
+                            @input="onSearchInput" />
+                        <button
+                            v-if="filter.search"
+                            type="button"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                            @click="clearSearch">
+                            <i class="mdi mdi-close-circle text-sm"></i>
+                        </button>
+                    </form>
+
+                    <!-- Entries Selector -->
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Show</span>
+                        <select :value="entriesPerPage" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+                            @change="filterEmpMovement($event.target.value, 'entries')">
+                            <option value="10">10 Rows</option>
+                            <option value="20">20 Rows</option>
+                            <option value="30">30 Rows</option>
+                            <option value="50">50 Rows</option>
+                            <option value="100">100 Rows</option>
+                            <option value="500">500 Rows</option>
+                        </select>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <i class="mdi mdi-sort-alphabetical-variant text-slate-400 dark:text-slate-500 text-sm"></i>
+                        <select :value="filter.sort" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                            @change="filterEmpMovement($event.target.value, 'sort')">
+                            <option value="">Relevance</option>
+                            <option value="ASC">Name (A-Z)</option>
+                            <option value="DESC">Name (Z-A)</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Right: Print & Export Buttons -->
-                <div class="flex items-center gap-2 justify-end">
-                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                            type="button" @click="printTable">
-                        <i class="fas fa-print text-slate-400"></i>
+                <!-- Right: Print & Export Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-2xs"
+                        @click="printContent('printTable')">
+                        <i class="mdi mdi-printer text-slate-500 dark:text-slate-400 text-sm"></i>
                         <span>Print</span>
                     </button>
-                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                            type="button" @click="exportTable">
-                        <i class="fas fa-file-excel text-emerald-600 dark:text-emerald-500"></i>
+
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-200/80 transition-all cursor-pointer shadow-2xs"
+                        @click="exportEmpMovement">
+                        <i class="mdi mdi-file-excel text-emerald-600 text-sm"></i>
                         <span>Export</span>
-                    </button>
-                    <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                            type="button" @click="exportToPDF">
-                        <i class="fas fa-file-pdf text-rose-600 dark:text-rose-500"></i>
-                        <span>PDF</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Report Table Card -->
-        <div class="overflow-x-auto scrollbar-thin border border-slate-200/60 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
-            <table class="w-full border-collapse text-left text-xs" id="empMovementTable">
+        <!-- Report Table with Drag-to-Scroll -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div
+                ref="tableContainer"
+                class="overflow-x-auto cursor-grab active:cursor-grabbing select-none scrollbar-thin"
+                @mousedown="startDrag"
+            >
+                <table class="w-full text-left text-xs border-collapse min-w-[950px]">
+                    <thead>
+                        <tr class="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-700/80 text-[10px] font-black text-slate-400 dark:text-slate-400 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 sticky left-0 z-10 bg-slate-50 dark:bg-slate-900">Emp ID</th>
+                            <th class="py-3.5 px-4">Employee Name</th>
+                            <th class="py-3.5 px-3 text-center">Job Level</th>
+                            <th class="py-3.5 px-4">Current Department</th>
+                            <th class="py-3.5 px-4">Current Position</th>
+                            <th class="py-3.5 px-3 text-center">Hire Date</th>
+                            <th class="py-3.5 px-3 text-center">Tenure</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        <tr
+                            v-for="emp in empmovement.data"
+                            :key="emp.id"
+                            class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors group"
+                        >
+                            <!-- Emp ID (Sticky) -->
+                            <td class="py-3 px-4 sticky left-0 z-1 bg-white dark:bg-slate-800 group-hover:bg-slate-50/70 dark:group-hover:bg-slate-700/30 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-600">
+                                    {{ emp.empid }}
+                                </span>
+                            </td>
+
+                            <!-- Employee Name -->
+                            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                {{ emp.fullname }}
+                            </td>
+
+                            <!-- Job Level -->
+                            <td class="py-3 px-3 text-center whitespace-nowrap">
+                                <span v-if="emp.joblvl" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                                    {{ emp.joblvl }}
+                                </span>
+                                <span v-else class="text-slate-400">-</span>
+                            </td>
+
+                            <!-- Unit -->
+                            <td class="py-3 px-4 text-slate-700 dark:text-slate-300 whitespace-nowrap font-medium">
+                                {{ emp.unit || '-' }}
+                            </td>
+
+                            <!-- Position -->
+                            <td class="py-3 px-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 px-2 py-0.5 rounded-md border border-cyan-200/60 dark:border-cyan-800/40 font-semibold text-[11px]">
+                                    {{ emp.position || '-' }}
+                                </span>
+                            </td>
+
+                            <!-- Hire Date -->
+                            <td class="py-3 px-3 text-center font-mono text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                {{ emp.hire_date || '-' }}
+                            </td>
+
+                            <!-- Tenure -->
+                            <td class="py-3 px-3 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded text-[10px]">
+                                    {{ emp.years_of_service ?? 0 }} yrs
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr v-if="!empmovement.data || empmovement.data.length === 0">
+                            <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i class="mdi mdi-transfer text-3xl text-slate-300 dark:text-slate-600"></i>
+                                    <span class="font-semibold">No employee movement records found matching filters.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination Controls -->
+        <Pagination
+            v-if="empmovement.data && empmovement.data.length > 0"
+            :data="empmovement"
+            :current-page="empmovement.current_page ?? 1"
+            :total-pages="empmovement.last_page ?? 1"
+            :is-loading="isLoading"
+            @page-changed="changePage"
+        />
+
+        <!-- Hidden container optimized for Print / Export / PDF -->
+        <div id="printTable" class="print-only">
+            <div style="font-family: Arial, sans-serif; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 12px;">
+                <p style="text-align: center; font-size: 18px; font-weight: bold; margin: 0;">
+                    Start Up Builder Software Solutions Inc.
+                </p>
+                <p style="text-align: center; font-size: 12px; color: #555; margin: 2px 0 0 0;">
+                    Mandaue City, Cebu
+                </p>
+                <p style="font-weight: bold; font-size: 14px; text-align: center; margin: 10px 0 0 0; text-transform: uppercase;">
+                    Employee Movement Report
+                </p>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11px;">
                 <thead>
-                    <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50 text-slate-400 dark:text-slate-500 uppercase tracking-wider font-black">
-                        <th class="px-6 py-3 whitespace-nowrap">EmpID</th>
-                        <th class="px-6 py-3 whitespace-nowrap">Employee Name</th>
-                        <th class="px-6 py-3 whitespace-nowrap">Employment Movement Details</th>
+                    <tr style="background-color: #f1f5f9;">
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">EmpID</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Employee Name</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Job Level</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Department</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: left;">Position</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Hire Date</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 5px; text-align: center;">Tenure</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50 text-slate-700 dark:text-slate-300">
-                    <tr v-for="i in 10" :key="i"
-                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
-                        <td class="px-6 py-4 font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">0001</td>
-                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">Test, Admin D.</td>
-                        <td class="px-6 py-4 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 border border-teal-100 dark:border-teal-800/40">
-                                Position: from Supervisor to Manager
-                            </span>
-                        </td>
+                <tbody>
+                    <tr v-for="emp in empmovement.data" :key="emp.id">
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.empid }}</td>
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.fullname }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.joblvl }}</td>
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.unit }}</td>
+                        <td style="padding: 5px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.position }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.hire_date }}</td>
+                        <td style="padding: 5px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.years_of_service }} yrs</td>
                     </tr>
                 </tbody>
             </table>
-        </div>
-
-        <!-- Pagination (Mock) -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
-                Showing <span class="text-slate-900 dark:text-white">1-10</span> of <span class="text-slate-900 dark:text-white">57</span> entries
-            </div>
-            <div class="flex justify-center sm:justify-end">
-                <nav class="flex items-center -space-x-px">
-                    <button class="px-3 py-1.5 rounded-l-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold" disabled>
-                        <i class="mdi mdi-chevron-left"></i>
-                    </button>
-                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-teal-600 text-white text-xs font-bold">1</button>
-                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">2</button>
-                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">3</button>
-                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">4</button>
-                    <button class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">5</button>
-                    <button class="px-3 py-1.5 rounded-r-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold">
-                        <i class="mdi mdi-chevron-right"></i>
-                    </button>
-                </nav>
-            </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
-import { useRouter } from "vue-router";
+import { onMounted, ref, inject, getCurrentInstance } from "vue";
+import Toast from "primevue/toast";
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
+import LoadingState from "@/src/components/LoadingState.vue";
+import Pagination from "@/src/components/Pagination.vue";
 
-const router = useRouter();
+const breadcrumbs = [
+    { label: "HR Access", to: "/hr/dashboard" },
+    { label: "Employment Records", to: "/hr/employment-record" },
+    { label: "Employee Movement" },
+];
 
-const goBack = () => {
-    router.back();
-};
+const isLoading = ref(false);
+const empmovement = ref({ data: [] });
 
+const filter = ref({
+    search: '',
+    sort: '',
+    entries: 10
+});
 const entriesPerPage = ref('10');
 
-const printTable = () => {
-    window.print();
-};
+const tableContainer = ref(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
 
-const exportTable = () => {
-    const table = document.getElementById("empMovementTable");
+function startDrag(e) {
+    if (!tableContainer.value) return;
+    if (e.target.closest("select") || e.target.closest("input") || e.target.closest("button") || e.target.closest("a")) return;
+    isDragging = true;
+    startX = e.pageX - tableContainer.value.offsetLeft;
+    scrollLeft = tableContainer.value.scrollLeft;
 
-    if (table) {
-        const workbook = XLSX.utils.table_to_book(table, { sheet: "Employment Movement" });
-        XLSX.writeFile(workbook, "employment_movement.xlsx");
-    } else {
-        console.error("Table element not found!");
+    const onMouseMove = (moveEvent) => {
+        if (!isDragging || !tableContainer.value) return;
+        moveEvent.preventDefault();
+        const x = moveEvent.pageX - tableContainer.value.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        tableContainer.value.scrollLeft = scrollLeft - walk;
+    };
+
+    const onMouseUp = () => {
+        isDragging = false;
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+}
+
+const printContent = inject('printContent', (id) => window.print());
+
+const { proxy } = getCurrentInstance() || {};
+const exportEmpMovement = () => {
+    if (proxy?.$exportTable) {
+        proxy.$exportTable("printTable", "Employee Movement.xlsx", "movement");
     }
 };
 
-const exportToPDF = () => {
-    const table = document.getElementById("empMovementTable");
+async function getEmployeeMovement(params = {}) {
+    isLoading.value = true;
+    try {
+        const res = await http.get("api/hr/empMovement", { params });
+        empmovement.value = res.data.empmovement ?? { data: [] };
+    } catch (err) {
+        console.error("Error fetching employee movement report:", err);
+    } finally {
+        isLoading.value = false;
+    }
+}
 
-    html2canvas(table).then(canvas => {
-        const imgData = canvas.toDataURL("image/png");
+let debounceTimer = null;
 
-        const pdf = new jsPDF('p', 'pt', 'a4');
-        const pageWidth = pdf.internal.pageSize.getWidth();
-        const imgWidth = pageWidth;
-        const imgHeight = (canvas.height * pageWidth) / canvas.width;
+function onSearchInput() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        filterEmpMovement(filter.value.search, 'search');
+    }, 350);
+}
 
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-        pdf.save("employment_movement.pdf");
-    });
-};
+function clearSearch() {
+    filter.value.search = '';
+    filterEmpMovement('', 'search');
+}
+
+async function changePage(page) {
+    await getEmployeeMovement({ page, ...filter.value });
+}
+
+const filterEmpMovement = async (filterValue, type) => {
+    filter.value[type] = filterValue;
+    if (type === 'entries') entriesPerPage.value = filterValue;
+    await getEmployeeMovement({ ...filter.value, page: 1 });
+}
+
+onMounted(() => {
+    getEmployeeMovement();
+});
 </script>
+
+<style scoped>
+.print-only {
+    display: none;
+}
+@media print {
+    .print-only {
+        display: block !important;
+    }
+}
+</style>
