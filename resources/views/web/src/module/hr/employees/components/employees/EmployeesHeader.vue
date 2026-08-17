@@ -1,59 +1,56 @@
 <template>
-    <header class="mb-8">
-        <div class="flex flex-col gap-6">
-            <!-- Title Row -->
-            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                <div class="space-y-1">
-                    <h1 class="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                        Employee Directory
-                    </h1>
-                    <p class="text-slate-500 dark:text-slate-400 max-w-xl text-sm font-medium">
-                        View and manage all team members across your organization. Track status, departments, and performance.
-                    </p>
-                </div>
+    <header class="mb-6 space-y-6">
+        <HeaderBanner
+            portal="hr"
+            title="Employee Directory"
+            description="View and manage all team members across your organization. Track status, departments, and employment details."
+            icon-class="mdi-account-group-outline"
+            :breadcrumbs="breadcrumbs"
+        >
+            <template #actions>
+                <slot name="actions" />
+            </template>
+        </HeaderBanner>
 
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <i class="mdi mdi-account-group text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xl font-black text-slate-900 dark:text-white leading-none">{{ totalEmployees }}</p>
+                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider truncate mt-1.5">Total Employees</p>
+                </div>
             </div>
 
-            <!-- Stats Row -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 py-4 px-5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm relative">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-account-group text-teal-600 dark:text-teal-400 text-xl"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ totalEmployees }}</p>
-                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">Total</p>
-                    </div>
+            <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+                <div class="w-10 h-10 rounded-xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                    <i class="mdi mdi-check-decagram text-xl"></i>
                 </div>
-
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-check-circle text-emerald-600 dark:text-emerald-400 text-xl"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ statsData.active }}</p>
-                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">Active</p>
-                    </div>
+                <div class="min-w-0">
+                    <p class="text-xl font-black text-slate-900 dark:text-white leading-none">{{ statsData.active }}</p>
+                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider truncate mt-1.5">Active</p>
                 </div>
+            </div>
 
-                <div class="flex items-center gap-3 border-t border-slate-100 dark:border-slate-700 pt-4 md:border-t-0 md:pt-0">
-                    <div class="w-10 h-10 rounded-lg bg-purple-50 dark:bg-purple-900/40 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-domain text-purple-600 dark:text-purple-400 text-xl"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ statsData.departments }}</p>
-                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">Units</p>
-                    </div>
+            <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <i class="mdi mdi-domain text-xl"></i>
                 </div>
+                <div class="min-w-0">
+                    <p class="text-xl font-black text-slate-900 dark:text-white leading-none">{{ statsData.departments }}</p>
+                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider truncate mt-1.5">Units / Depts</p>
+                </div>
+            </div>
 
-                <div class="flex items-center gap-3 border-t border-slate-100 dark:border-slate-700 pt-4 md:border-t-0 md:pt-0">
-                    <div class="w-10 h-10 rounded-lg bg-orange-50 dark:bg-orange-900/40 flex items-center justify-center shrink-0">
-                        <i class="mdi mdi-account-plus text-orange-600 dark:text-orange-400 text-xl"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight truncate">{{ statsData.newThisMonth }}</p>
-                        <p class="text-[9px] md:text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider truncate">New Hires</p>
-                    </div>
+            <div class="flex items-center gap-3.5 p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-sm transition-all duration-200 hover:shadow-md">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="mdi mdi-account-plus text-xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xl font-black text-slate-900 dark:text-white leading-none">{{ statsData.newThisMonth }}</p>
+                    <p class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider truncate mt-1.5">New Hires (Month)</p>
                 </div>
             </div>
         </div>
@@ -61,20 +58,30 @@
 </template>
 
 <script setup>
-const emit = defineEmits(['update:toggle', 'add-employee', 'open-filter']);
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
 
 const props = defineProps({
     totalEmployees: {
         type: Number,
-        required: true
+        default: 0
     },
     isGridViewVisible: {
         type: Boolean,
-        default: true
+        default: false
     },
     statsData: {
         type: Object,
-        required: true
+        default: () => ({
+            active: 0,
+            departments: 0,
+            newThisMonth: 0
+        })
     }
 });
+
+const breadcrumbs = [
+    { label: "HR Access" },
+    { label: "Employee Records" },
+    { label: "Employee Directory" },
+];
 </script>
