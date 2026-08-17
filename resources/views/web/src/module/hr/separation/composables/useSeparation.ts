@@ -37,7 +37,7 @@ export function useSeparation() {
     const activeSeparation = ref<SeparationItem | null>(null);
 
     const inputClass =
-        "w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-sm";
+        "w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-2xs";
 
     async function getSeparations(params: Record<string, any> = {}) {
         isLoading.value = true;
@@ -159,7 +159,7 @@ export function useSeparation() {
             html: `Approving sets <b>${row.fullname}</b> as separated (effective ${row.effective_date}) and starts clearance.`,
             icon: "question",
             showCancelButton: true,
-            confirmButtonColor: "#0d9488",
+            confirmButtonColor: "#059669",
             cancelButtonColor: "#64748b",
             confirmButtonText: "Approve",
             cancelButtonText: "Cancel",
