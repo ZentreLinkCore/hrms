@@ -3,113 +3,135 @@
 namespace App\Http\Controllers\hr;
 
 use App\Http\Controllers\Controller;
-use App\Models\EmployeeMasterlist;
+use App\Queries\MasterFileReport\GetMasterFileReportQuery;
+use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class MasterFileReportController extends Controller
 {
-    private function getEmployeeData(Request $request, array $fields, string $responseKey, int $status = 1){
-        $sort = $request->input('sort', 'asc');
-        $search = $request->input('search');
-        $entries = $request->input('entries', 10);
+    /**
+     * Hired Dates Report
+     *
+     * GET api/hr/masterFileReports/hireDate
+     *
+     * Params: sort (ASC|DESC), search (string), entries (int), page (int)
+     * Response: { hiredate: PaginatedResult }
+     */
+    public function hireDate(Request $request)
+    {
+        try {
+            $hiredate = GetMasterFileReportQuery::getHireDate($request->all());
 
-        $query = DB::table('vw_accounts_details')
-            ->leftJoin('joblvl', 'vw_accounts_details.idlvl', '=', 'joblvl.id')
-            ->leftJoin('units', 'vw_accounts_details.unit_id', '=', 'units.id')
-            ->leftJoin('positions', 'vw_accounts_details.pos_id', '=', 'positions.id')
-            ->leftJoin('vw_accounts_details as head_name', 'units.idhead', '=', 'head_name.id')
-            ->where('vw_accounts_details.id', '!=', 1)
-            ->select($fields)
-            ->orderBy('vw_accounts_details.fullname', $sort);
-
-        if ($status !== null) {
-            $query->where('vw_accounts_details.status', $status);
+            return response()->json([
+                'hiredate' => $hiredate,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
         }
+    }
 
-        if ($search) {
-            $query->where(function ($q) use ($search, $fields) {
-                foreach ($fields as $field) {
-                    // remove aliases for search fields
-                    $cleanField = explode(' as ', $field)[0];
-                    $q->orWhere($cleanField, 'like', "%{$search}%");
-                }
-            });
+    /**
+     * Birthday Report
+     *
+     * GET api/hr/masterFileReports/birthDate
+     *
+     * Params: sort (ASC|DESC), search (string), entries (int), page (int)
+     * Response: { birthdate: PaginatedResult }
+     */
+    public function birthDate(Request $request)
+    {
+        try {
+            $birthdate = GetMasterFileReportQuery::getBirthDate($request->all());
+
+            return response()->json([
+                'birthdate' => $birthdate,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
         }
-
-        return response()->json([
-            $responseKey => $query->paginate($entries),
-        ]);
     }
 
-    public function hireDate(Request $request){
-        return $this->getEmployeeData($request, [
-            'vw_accounts_details.empid',
-            'vw_accounts_details.fullname',
-            'joblvl.type as joblvl',
-            'units.name as unit',
-            'positions.name as position',
-            'vw_accounts_details.hire_date'
-        ], 'hiredate');
+    /**
+     * Contacts Report
+     *
+     * GET api/hr/masterFileReports/contacts
+     *
+     * Params: sort (ASC|DESC), search (string), entries (int), page (int)
+     * Response: { contacts: PaginatedResult }
+     */
+    public function empContacts(Request $request)
+    {
+        try {
+            $contacts = GetMasterFileReportQuery::getContacts($request->all());
+
+            return response()->json([
+                'contacts' => $contacts,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
     }
 
-    public function birthDate(Request $request){
-        return $this->getEmployeeData($request, [
-            'vw_accounts_details.empid',
-            'vw_accounts_details.fullname',
-            'joblvl.type as joblvl',
-            'units.name as unit',
-            'positions.name as position',
-            'vw_accounts_details.bdate'
-        ], 'birthdate');
+    /**
+     * Classifications / Business Units Report
+     *
+     * GET api/hr/masterFileReports/bUnits
+     *
+     * Params: sort (ASC|DESC), search (string), entries (int), page (int)
+     * Response: { classification: PaginatedResult }
+     */
+    public function empClassifications(Request $request)
+    {
+        try {
+            $classification = GetMasterFileReportQuery::getClassifications($request->all());
+
+            return response()->json([
+                'classification' => $classification,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
     }
 
-    public function empContacts(Request $request){
-        return $this->getEmployeeData($request, [
-            'vw_accounts_details.empid',
-            'vw_accounts_details.fullname',
-            'joblvl.type as joblvl',
-            'units.name as unit',
-            'positions.name as position',
-            'vw_accounts_details.address',
-            'vw_accounts_details.contact_number',
-            'vw_accounts_details.email'
-        ], 'contacts');
+    /**
+     * Compensation & Benefits Report
+     *
+     * GET api/hr/masterFileReports/compBenefits
+     *
+     * Params: sort (ASC|DESC), search (string), entries (int), page (int)
+     * Response: { compbenefits: PaginatedResult }
+     */
+    public function empCompBen(Request $request)
+    {
+        try {
+            $compbenefits = GetMasterFileReportQuery::getCompensationBenefits($request->all());
+
+            return response()->json([
+                'compbenefits' => $compbenefits,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
     }
 
-    public function empClassifications(Request $request){
-        return $this->getEmployeeData($request, [
-            'vw_accounts_details.empid',
-            'vw_accounts_details.fullname',
-            'joblvl.type as joblvl',
-            'units.name as unit',
-            'positions.name as position',
-            'head_name.fullname as head_name'
-        ], 'bunits');
-    }
+    /**
+     * Resigned Employees Report
+     *
+     * GET api/hr/masterFileReports/resignee
+     *
+     * Params: sort (ASC|DESC), search (string), entries (int), page (int)
+     * Response: { resignee: PaginatedResult }
+     */
+    public function resignedEmp(Request $request)
+    {
+        try {
+            $resignee = GetMasterFileReportQuery::getResignedEmployees($request->all());
 
-    public function empCompBen(Request $request){
-        return $this->getEmployeeData($request, [
-            'vw_accounts_details.empid',
-            'vw_accounts_details.fullname',
-            'joblvl.type as joblvl',
-            'units.name as unit',
-            'positions.name as position',
-            'vw_accounts_details.hire_date',
-            'vw_accounts_details.regular_date',
-            'vw_accounts_details.salary'
-        ], 'compben');
-    }
-
-    public function resignedEmp(Request $request){
-        return $this->getEmployeeData($request, [
-            'vw_accounts_details.empid',
-            'vw_accounts_details.fullname',
-            'joblvl.type as joblvl',
-            'units.name as unit',
-            'positions.name as position',
-            'vw_accounts_details.hire_date',
-            'vw_accounts_details.separation_date'
-        ], 'resigned', 3);
+            return response()->json([
+                'resignee' => $resignee,
+            ]);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
     }
 }

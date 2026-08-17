@@ -1,86 +1,72 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
         <!-- Toast Notification -->
         <Toast />
 
         <!-- Loading State Overlay -->
-        <LoadingState :is-visible="isLoading" message="Loading report..." />
+        <LoadingState :is-visible="isLoading" message="Loading compensation & benefits report..." />
 
-        <!-- Back Navigation & Breadcrumbs -->
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <nav aria-label="Breadcrumb">
-                <ol class="flex items-center gap-2 text-sm">
-                    <li>
-                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
-                            <i class="mdi mdi-home text-base"></i>
-                        </a>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <router-link to="/hr/masterfile-report" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]">Masterfile Reports</router-link>
-                    </li>
-                    <li class="text-slate-300 dark:text-slate-600">/</li>
-                    <li>
-                        <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Compensation & Benefits</span>
-                    </li>
-                </ol>
-            </nav>
-
-            <button @click="goBack"
-                class="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group">
-                <i class="fa fa-arrow-left transition-transform group-hover:-translate-x-1"></i>
-                Back to Reports
-            </button>
-        </div>
-
-        <!-- Header Card -->
-        <div class="relative overflow-hidden rounded-2xl border border-slate-200/65 bg-gradient-to-r from-slate-900 to-slate-800 p-6 md:p-8 shadow-lg dark:border-slate-700 mb-6">
-            <!-- Decorative Background Glows -->
-            <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-teal-500/10 blur-3xl"></div>
-            <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl"></div>
-
-            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6 z-1">
-                <div class="flex items-center gap-5">
-                    <!-- Icon Container -->
-                    <div class="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-800/80 border border-slate-700/50 shadow-inner">
-                        <img class="h-10 w-10 object-contain" src="/public/assets/images/illustrations/hr_comp_benefits.webp" alt="Compensation & Benefits" />
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-black text-white tracking-tight">
-                            Compensation & <span class="text-teal-400">Benefits Report</span>
-                        </h1>
-                        <p class="mt-2 text-sm text-slate-400 max-w-3xl leading-relaxed">
-                            Refer to the total rewards provided to employees for their work, including salary, allowances, and annual gross income estimates.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <!-- Global Portal Header Banner -->
+        <HeaderBanner
+            portal="hr"
+            title="Compensation &amp; Benefits Report"
+            description="Masterfile report detailing base salaries, compensation schedules, and statutory government registration numbers (SSS, PhilHealth, HDMF, TIN, Bank Account)."
+            icon-class="mdi-cash-multiple"
+            :breadcrumbs="breadcrumbs"
+        >
+            <template #actions>
+                <router-link
+                    to="/hr/masterfile-report"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border border-white/20 transition-all cursor-pointer"
+                >
+                    <i class="mdi mdi-arrow-left text-sm"></i>
+                    <span>All Reports</span>
+                </router-link>
+            </template>
+        </HeaderBanner>
 
         <!-- Filter Bar & Actions Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm mb-6 p-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <!-- Left: Show entries & Sort -->
-                <div class="flex flex-wrap items-center gap-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm p-3 md:p-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <!-- Left: Search, Entries & Sort -->
+                <div class="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+                    <!-- Search Input -->
+                    <form @submit.prevent="filterEmpCompBen(searchQuery, 'search')" class="relative flex-1 min-w-[220px] max-w-sm sm:w-72">
+                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></i>
+                        <input
+                            v-model="searchQuery"
+                            type="search"
+                            placeholder="Search name, ID, position, unit, salary..."
+                            class="w-full h-9.5 pl-8.5 pr-7.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-2xs"
+                            @input="onSearchInput" />
+                        <button
+                            v-if="searchQuery"
+                            type="button"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                            @click="clearSearch">
+                            <i class="mdi mdi-close-circle text-sm"></i>
+                        </button>
+                    </form>
+
                     <!-- Entries Selector -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Show</span>
-                        <select v-model="entriesPerPage" @change="filterEmpCompBen(entriesPerPage, 'entries')" 
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
-                            <option value="10">10 Entries</option>
-                            <option value="20">20 Entries</option>
-                            <option value="30">30 Entries</option>
-                            <option value="50">50 Entries</option>
-                            <option value="100">100 Entries</option>
-                            <option value="500">500 Entries</option>
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">Show</span>
+                        <select :value="entriesPerPage" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+                            @change="filterEmpCompBen($event.target.value, 'entries')">
+                            <option value="10">10 Rows</option>
+                            <option value="20">20 Rows</option>
+                            <option value="30">30 Rows</option>
+                            <option value="50">50 Rows</option>
+                            <option value="100">100 Rows</option>
+                            <option value="500">500 Rows</option>
                         </select>
                     </div>
 
                     <!-- Sort -->
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sort</span>
-                        <select v-model="sortDirection" @change="filterEmpCompBen(sortDirection, 'sort')" 
-                                class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer">
+                    <div class="h-9.5 flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl px-2.5 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs shrink-0">
+                        <i class="mdi mdi-sort-alphabetical-variant text-slate-400 dark:text-slate-500 text-sm"></i>
+                        <select :value="sortDirection" class="bg-transparent text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
+                            @change="filterEmpCompBen($event.target.value, 'sort')">
                             <option value="">Relevance</option>
                             <option value="ASC">Name (A-Z)</option>
                             <option value="DESC">Name (Z-A)</option>
@@ -88,142 +74,194 @@
                     </div>
                 </div>
 
-                <!-- Right: Search, Print & Export -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
-                    <!-- Search Input -->
-                    <form @submit.prevent="filterEmpCompBen(searchQuery, 'search')" class="relative flex-1 sm:w-80 lg:w-96">
-                        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
-                        <input v-model="searchQuery" type="search" placeholder="Search report..."
-                            class="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-xs text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all duration-200 shadow-sm" />
-                    </form>
+                <!-- Right: Print & Export Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer shadow-2xs"
+                        @click="printContent('printTable')">
+                        <i class="mdi mdi-printer text-slate-500 dark:text-slate-400 text-sm"></i>
+                        <span>Print</span>
+                    </button>
 
-                    <!-- Action Buttons -->
-                    <div class="flex items-center gap-2">
-                        <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                                type="button" @click="printContent('printTable')">
-                            <i class="fas fa-print text-slate-400"></i>
-                            <span>Print</span>
-                        </button>
-                        <button class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm cursor-pointer"
-                                type="button" @click="exportCompBen">
-                            <i class="fas fa-file-excel text-emerald-600 dark:text-emerald-500"></i>
-                            <span>Export</span>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        class="h-9.5 inline-flex items-center justify-center gap-1.5 px-3.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 hover:border-emerald-200/80 transition-all cursor-pointer shadow-2xs"
+                        @click="exportCompBen">
+                        <i class="mdi mdi-file-excel text-emerald-600 text-sm"></i>
+                        <span>Export</span>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Report Table Card -->
-        <div class="overflow-x-auto scrollbar-thin border border-slate-200/60 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 shadow-sm">
-            <table class="w-full border-collapse text-left text-xs">
-                <thead>
-                    <tr class="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700/50">
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">EmpID</th>
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Employee Name</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Job Level</th>
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Position</th>
-                        <th class="px-6 py-3 font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Classification</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Hire Date</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Regular Date</th>
-                        <th class="px-6 py-3 text-right font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Salary</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Allowances</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Monthly Comp</th>
-                        <th class="px-6 py-3 text-center font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider whitespace-nowrap">Annual Gross</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
-                    <tr v-for="emp in compben.data" :key="emp.id"
-                        class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors">
-                        <td class="px-6 py-4 font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{{ emp.empid }}</td>
-                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">{{ emp.fullname }}</td>
-                        <td class="px-6 py-4 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.joblvl || '-' }}</td>
-                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white whitespace-nowrap">{{ emp.position || '-' }}</td>
-                        <td class="px-6 py-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.unit || '-' }}</td>
-                        <td class="px-6 py-4 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.hire_date || '-' }}</td>
-                        <td class="px-6 py-4 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{{ emp.regular_date || '-' }}</td>
-                        <td class="px-6 py-4 text-right font-semibold text-slate-900 dark:text-white font-mono whitespace-nowrap">
-                            {{ emp.salary ? new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(emp.salary) : '0.00' }}
-                        </td>
-                        <td class="px-6 py-4 text-center text-slate-400 dark:text-slate-500 whitespace-nowrap">-</td>
-                        <td class="px-6 py-4 text-center text-slate-400 dark:text-slate-500 whitespace-nowrap">-</td>
-                        <td class="px-6 py-4 text-center text-slate-400 dark:text-slate-500 whitespace-nowrap">-</td>
-                    </tr>
-                    <tr v-if="!compben.data || compben.data.length === 0">
-                        <td colspan="11" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
-                            <div class="flex flex-col items-center justify-center gap-2">
-                                <i class="fas fa-users-slash text-2xl text-slate-300 dark:text-slate-600"></i>
-                                <span>No employees found matching the filters.</span>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <!-- Report Table with Drag-to-Scroll -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div
+                ref="tableContainer"
+                class="overflow-x-auto cursor-grab active:cursor-grabbing select-none scrollbar-thin"
+                @mousedown="startDrag"
+            >
+                <table class="w-full text-left text-xs border-collapse min-w-[1200px]">
+                    <thead>
+                        <tr class="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-700/80 text-[10px] font-black text-slate-400 dark:text-slate-400 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 sticky left-0 z-10 bg-slate-50 dark:bg-slate-900">Emp ID</th>
+                            <th class="py-3.5 px-4">Employee Name</th>
+                            <th class="py-3.5 px-3 text-center">Job Level</th>
+                            <th class="py-3.5 px-4">Position</th>
+                            <th class="py-3.5 px-4">Classification</th>
+                            <th class="py-3.5 px-3 text-center">Hire Date</th>
+                            <th class="py-3.5 px-3 text-center">Regular Date</th>
+                            <th class="py-3.5 px-4 text-right">Monthly Base Salary</th>
+                            <th class="py-3.5 px-3 text-center">SSS No.</th>
+                            <th class="py-3.5 px-3 text-center">PhilHealth No.</th>
+                            <th class="py-3.5 px-3 text-center">Pag-IBIG No.</th>
+                            <th class="py-3.5 px-3 text-center">TIN No.</th>
+                            <th class="py-3.5 px-3 text-center">Bank Account</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                        <tr
+                            v-for="emp in compben.data"
+                            :key="emp.id"
+                            class="hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition-colors group"
+                        >
+                            <!-- Emp ID (Sticky) -->
+                            <td class="py-3 px-4 sticky left-0 z-1 bg-white dark:bg-slate-800 group-hover:bg-slate-50/70 dark:group-hover:bg-slate-700/30 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-600">
+                                    {{ emp.empid }}
+                                </span>
+                            </td>
+
+                            <!-- Employee Name -->
+                            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                                {{ emp.fullname }}
+                            </td>
+
+                            <!-- Job Level -->
+                            <td class="py-3 px-3 text-center whitespace-nowrap">
+                                <span v-if="emp.joblvl" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                                    {{ emp.joblvl }}
+                                </span>
+                                <span v-else class="text-slate-400">-</span>
+                            </td>
+
+                            <!-- Position -->
+                            <td class="py-3 px-4 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                                {{ emp.position || '-' }}
+                            </td>
+
+                            <!-- Classification -->
+                            <td class="py-3 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap font-medium">
+                                {{ emp.unit || '-' }}
+                            </td>
+
+                            <!-- Hire Date -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                {{ emp.hire_date || '-' }}
+                            </td>
+
+                            <!-- Regular Date -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                {{ emp.regular_date || '-' }}
+                            </td>
+
+                            <!-- Monthly Salary (Monospace Currency) -->
+                            <td class="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs whitespace-nowrap">
+                                ₱{{ formatCurrency(emp.salary) }}
+                            </td>
+
+                            <!-- SSS No. (Statutory Monospace) -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                {{ emp.sss_no || '-' }}
+                            </td>
+
+                            <!-- PhilHealth No. (Statutory Monospace) -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                {{ emp.philhealth_no || '-' }}
+                            </td>
+
+                            <!-- Pag-IBIG No. (Statutory Monospace) -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                {{ emp.hdmf_no || '-' }}
+                            </td>
+
+                            <!-- TIN No. (Statutory Monospace) -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                {{ emp.tin_no || '-' }}
+                            </td>
+
+                            <!-- Bank Account (Statutory Monospace) -->
+                            <td class="py-3 px-3 text-center font-mono text-[11px] font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                {{ emp.bank_acc_no || '-' }}
+                            </td>
+                        </tr>
+
+                        <tr v-if="!compben.data || compben.data.length === 0">
+                            <td colspan="13" class="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i class="mdi mdi-account-search-outline text-3xl text-slate-300 dark:text-slate-600"></i>
+                                    <span class="font-semibold">No compensation records found matching the filters.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- Pagination Controls -->
-        <div v-if="compben.data && compben.data.length > 0" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 text-center sm:text-left">
-                Showing <span class="text-slate-900 dark:text-white">{{ compben.from || 0 }}-{{ compben.to || 0 }}</span> of <span class="text-slate-900 dark:text-white">{{ compben.total || 0 }}</span> entries
-            </div>
-            <div class="flex justify-center sm:justify-end">
-                <center-pagination
-                    :data="{ 
-                        from: compben.from ?? 0, 
-                        to: compben.to ?? 0, 
-                        total: compben.total ?? 0
-                    }"
-                    :currentPage="compben.current_page ?? 0" 
-                    :totalPages="compben.last_page ?? 0" 
-                    :limit="3"
-                    @page-changed="changePage">
-                </center-pagination>
-            </div>
-        </div>
+        <Pagination
+            v-if="compben.data && compben.data.length > 0"
+            :data="compben"
+            :current-page="compben.current_page ?? 1"
+            :total-pages="compben.last_page ?? 1"
+            :is-loading="isLoading"
+            @page-changed="changePage"
+        />
 
         <!-- Hidden container optimized for Print / Export / PDF -->
         <div id="printTable" class="print-only">
-            <div style="font-family: Verdana, Geneva, Tahoma, sans-serif; border-bottom: 2px solid black;">
-                <p style="text-align: center; font-size: 20px; text-decoration: underline; font-weight: 600;">
+            <div style="font-family: Arial, sans-serif; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 12px;">
+                <p style="text-align: center; font-size: 18px; font-weight: bold; margin: 0;">
                     Start Up Builder Software Solutions Inc.
-                    <span style="font-size: 11px; font-weight: bold; text-align: left; text-decoration: none;"></span><br>
                 </p>
-                <p style="text-align: center; font-size: 16px; margin-top: -21px;">
-                    Mandaue City Cebu
-                </p><br>
-                <p style="font-weight: 600; font-size: 16px;">
-                    Employee's Compensation and Benefits
+                <p style="text-align: center; font-size: 12px; color: #555; margin: 2px 0 0 0;">
+                    Mandaue City, Cebu
                 </p>
-            </div><br>
-            <table style="border-collapse: collapse; font-family: Verdana, Geneva, Tahoma, sans-serif; font-size: 11px;">
+                <p style="font-weight: bold; font-size: 14px; text-align: center; margin: 10px 0 0 0; text-transform: uppercase;">
+                    Employee Compensation &amp; Benefits Report
+                </p>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10px;">
                 <thead>
-                    <tr>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">EmpID</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Employee Name</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Job Level</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Position</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Classification</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Hire Date</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Regular Date</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Salary</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Allowances</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Monthly Compensation</th>
-                        <th style="text-align: center;border: 1px solid black; padding: 5px;">Annual Gross Income</th>
+                    <tr style="background-color: #f1f5f9;">
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: left;">EmpID</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: left;">Employee Name</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: center;">Job Level</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: left;">Position</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: left;">Classification</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: right;">Base Salary</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: center;">SSS No.</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: center;">PhilHealth</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: center;">Pag-IBIG</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: center;">TIN</th>
+                        <th style="border: 1px solid #cbd5e1; padding: 4px; text-align: center;">Bank Account</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="emp in compben.data" :key="emp.id">
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.empid }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.fullname }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.joblvl }}</td>
-                        <td style="padding: 5px; text-align: left;border: 1px solid black;">{{ emp.position }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.unit }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.hire_date }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ emp.regular_date }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;">{{ new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(emp.salary) }}</td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;"></td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;"></td>
-                        <td style="padding: 5px; text-align: center;border: 1px solid black;"></td>
+                        <td style="padding: 4px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.empid }}</td>
+                        <td style="padding: 4px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.fullname }}</td>
+                        <td style="padding: 4px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.joblvl }}</td>
+                        <td style="padding: 4px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.position }}</td>
+                        <td style="padding: 4px; text-align: left; border: 1px solid #cbd5e1;">{{ emp.unit }}</td>
+                        <td style="padding: 4px; text-align: right; border: 1px solid #cbd5e1;">{{ formatCurrency(emp.salary) }}</td>
+                        <td style="padding: 4px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.sss_no }}</td>
+                        <td style="padding: 4px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.philhealth_no }}</td>
+                        <td style="padding: 4px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.hdmf_no }}</td>
+                        <td style="padding: 4px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.tin_no }}</td>
+                        <td style="padding: 4px; text-align: center; border: 1px solid #cbd5e1;">{{ emp.bank_acc_no }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -233,50 +271,119 @@
 
 <script setup>
 import { onMounted, ref, inject, getCurrentInstance } from "vue";
-import { useRouter } from "vue-router";
+import Toast from "primevue/toast";
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
 import LoadingState from "@/src/components/LoadingState.vue";
-import CenterPagination from "@/src/components/custom/CenterPaginationComponent.vue";
+import Pagination from "@/src/components/Pagination.vue";
 
-const router = useRouter();
+const breadcrumbs = [
+    { label: "HR Access", to: "/hr/dashboard" },
+    { label: "Masterfile Reports", to: "/hr/masterfile-report" },
+    { label: "Compensation & Benefits" },
+];
 
 const isLoading = ref(false);
 const compben = ref({ data: [] });
 
-const goBack = () => {
-    router.back();
+const tableContainer = ref(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function startDrag(e) {
+    if (!tableContainer.value) return;
+    if (e.target.closest("select") || e.target.closest("input") || e.target.closest("button") || e.target.closest("a")) return;
+    isDragging = true;
+    startX = e.pageX - tableContainer.value.offsetLeft;
+    scrollLeft = tableContainer.value.scrollLeft;
+
+    const onMouseMove = (moveEvent) => {
+        if (!isDragging || !tableContainer.value) return;
+        moveEvent.preventDefault();
+        const x = moveEvent.pageX - tableContainer.value.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        tableContainer.value.scrollLeft = scrollLeft - walk;
+    };
+
+    const onMouseUp = () => {
+        isDragging = false;
+        window.removeEventListener("mousemove", onMouseMove);
+        window.removeEventListener("mouseup", onMouseUp);
+    };
+
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+}
+
+const printContent = inject('printContent', (id) => window.print());
+
+const { proxy } = getCurrentInstance() || {};
+const exportCompBen = () => {
+    if (proxy?.$exportTable) {
+        proxy.$exportTable("printTable", "Employee Compensation Benefits.xlsx", "compensation");
+    }
 };
 
-const printContent = inject('printContent');
+function formatCurrency(amount) {
+    if (!amount) return "0.00";
+    return Number(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
-const { proxy } = getCurrentInstance();
-const exportCompBen = () => proxy.$exportTable("printTable", "Employee Compensation and Benefits.xlsx", "comp_ben");
-
-async function getCompBen(params = {}) {
+async function getCompBenefits(params = {}) {
     isLoading.value = true;
-    
-    await http.get("api/hr/masterFileReports/compBenefits", { params }).then((res) => {
-        compben.value = res.data.compben;
+    try {
+        const res = await http.get("api/hr/masterFileReports/compBenefits", { params });
+        compben.value = res.data.compbenefits ?? { data: [] }; // key: compbenefits (matches controller)
+    } catch (err) {
+        console.error("Error fetching compensation benefits report:", err);
+    } finally {
         isLoading.value = false;
-    })
+    }
 }
 
 const entriesPerPage = ref('10');
 const searchQuery = ref('');
 const sortDirection = ref('');
 const filterCompBen = ref({});
+let debounceTimer = null;
+
+function onSearchInput() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+        filterEmpCompBen(searchQuery.value, 'search');
+    }, 350);
+}
+
+function clearSearch() {
+    searchQuery.value = '';
+    filterEmpCompBen('', 'search');
+}
 
 async function changePage(page) {
     let filterValue = filterCompBen.value;
-    await getCompBen({ page, ...filterValue });
+    await getCompBenefits({ page, ...filterValue });
 }
 
 const filterEmpCompBen = async (filter, type) => {
     filterCompBen.value[type] = filter;
+    if (type === 'entries') entriesPerPage.value = filter;
+    if (type === 'sort') sortDirection.value = filter;
     let filterValue = filterCompBen.value;
-    await getCompBen({ ...filterValue });
+    await getCompBenefits({ ...filterValue, page: 1 });
 }
 
-onMounted(async () => {
-    getCompBen();
+onMounted(() => {
+    getCompBenefits();
 });
 </script>
+
+<style scoped>
+.print-only {
+    display: none;
+}
+@media print {
+    .print-only {
+        display: block !important;
+    }
+}
+</style>
