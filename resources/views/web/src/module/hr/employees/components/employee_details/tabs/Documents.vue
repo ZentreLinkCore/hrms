@@ -1,156 +1,168 @@
 <template>
-    <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 dark:border-slate-700/50">
-            <h2 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center">
-                    <i class="fa fa-file-alt text-rose-600 dark:text-rose-400"></i>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 dark:border-slate-700/60">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <i class="mdi mdi-file-document-multiple-outline text-lg"></i>
                 </div>
-                Documents
+                Employee Documents
             </h2>
 
-            <button @click="isUploadModalVisible = true"
-                class="inline-flex cursor-pointer items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-colors shadow-sm">
-                <i class="far fa-plus w-4 h-4"></i>
-                Upload
+            <button
+                type="button"
+                @click="isUploadModalVisible = true"
+                class="inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-sm active:scale-95"
+            >
+                <i class="mdi mdi-upload text-sm"></i>
+                Upload File
             </button>
         </div>
 
         <div class="space-y-3">
-            <div v-for="doc in documents" :key="doc.id"
-                class="flex items-center gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-cyan-300 dark:hover:border-cyan-700 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-all group cursor-pointer">
+            <div
+                v-for="doc in documents"
+                :key="doc.id"
+                class="flex items-center gap-4 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-all group cursor-pointer"
+            >
                 <div
-                    class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
-                    :class="getFileIconDetails(doc.filename).bgClass">
-                    <i class="text-2xl" :class="[getFileIconDetails(doc.filename).icon, getFileIconDetails(doc.filename).iconClass]"></i>
+                    class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                    :class="getFileIconDetails(doc.filename).bgClass"
+                >
+                    <i class="text-xl" :class="[getFileIconDetails(doc.filename).icon, getFileIconDetails(doc.filename).iconClass]"></i>
                 </div>
 
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">{{ doc.doc_type }}</p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ doc.doc_type || 'Document' }}</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate mt-0.5">
                         {{ doc.filename }} • {{ formatDate(doc.created_at) }}
                     </p>
                 </div>
 
-                <span
-                    class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400">
-                    {{ doc.doc_type }}
+                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400">
+                    {{ doc.doc_type || 'File' }}
                 </span>
 
                 <div class="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                    <button @click.stop="downloadFile(doc)"
-                        class="p-2 text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-900/30 rounded-lg transition-colors"
-                        title="Download Document">
-                        <i class="fa fa-download"></i>
+                    <button
+                        type="button"
+                        @click.stop="downloadFile(doc)"
+                        class="p-2 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                        title="Download Document"
+                    >
+                        <i class="mdi mdi-download text-base"></i>
                     </button>
-                    <button @click.stop="viewFile(doc)"
-                        class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-                        title="View Document">
-                        <i class="fa fa-eye"></i>
+                    <button
+                        type="button"
+                        @click.stop="viewFile(doc)"
+                        class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                        title="View Document"
+                    >
+                        <i class="mdi mdi-eye-outline text-base"></i>
                     </button>
-                    <button @click.stop="deleteDoc(doc)"
+                    <button
+                        type="button"
+                        @click.stop="deleteDoc(doc)"
                         class="p-2 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors"
-                        title="Delete Document">
-                        <i class="fa fa-trash"></i>
+                        title="Delete Document"
+                    >
+                        <i class="mdi mdi-trash-can-outline text-base"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Empty State -->
-            <div v-if="documents.length === 0" class="flex flex-col items-center justify-center py-12 text-slate-400">
-                <div class="w-16 h-16 rounded-full bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center mb-4">
-                    <i class="fa fa-folder-open text-2xl opacity-20"></i>
-                </div>
-                <p class="text-sm font-medium">No documents found</p>
-                <p class="text-xs opacity-60">Upload files to get started</p>
+            <div v-if="documents.length === 0" class="py-8">
+                <EmptyState
+                    icon="mdi mdi-folder-open-outline"
+                    title="No Documents Uploaded"
+                    description="Upload scanned contracts, identification records, or certificates for this employee."
+                />
             </div>
         </div>
 
         <!-- Pagination -->
-        <div v-if="currentAttachments?.last_page > 1" class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700/50 mt-4">
-            <p class="text-xs text-slate-500">
-                Showing {{ currentAttachments.from }} to {{ currentAttachments.to }} of {{ currentAttachments.total }} documents
-            </p>
-            <div class="flex gap-2">
-                <button 
-                    @click="goToPage(currentAttachments.current_page - 1)"
-                    :disabled="currentAttachments.current_page === 1"
-                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 disabled:opacity-50 disabled:pointer-events-none transition-colors">
-                    Previous
-                </button>
-                <button 
-                    @click="goToPage(currentAttachments.current_page + 1)"
-                    :disabled="currentAttachments.current_page === currentAttachments.last_page"
-                    class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 disabled:opacity-50 disabled:pointer-events-none transition-colors">
-                    Next
+        <div v-if="currentAttachments && currentAttachments.last_page > 1" class="pt-4 border-t border-slate-100 dark:border-slate-700/60 mt-4">
+            <Pagination
+                :data="currentAttachments"
+                :current-page="currentAttachments.current_page || 1"
+                :total-pages="currentAttachments.last_page || 1"
+                @page-changed="goToPage"
+            />
+        </div>
+
+        <!-- Upload Modal -->
+        <AttachmentModal
+            v-model:show="isUploadModalVisible"
+            :data="uploadForm"
+            :is-uploading="isUploading"
+            :upload-progress="uploadProgress"
+            @upload="saveUpload"
+        />
+
+        <!-- Preview Modal -->
+        <Modal v-model:show="isPreviewModalVisible" dialogClass="max-w-4xl transition-all duration-300 ease-in-out">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/50">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i :class="[getFileIconDetails(activeDoc?.filename).icon, getFileIconDetails(activeDoc?.filename).iconClass]"></i>
+                    {{ activeDoc?.doc_type || 'Document Preview' }}
+                </h3>
+                <button type="button" @click="isPreviewModalVisible = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="mdi mdi-close text-lg"></i>
                 </button>
             </div>
-        </div>
-    </div>
 
-    <!-- Upload Modal -->
-    <AttachmentModal 
-        v-model:show="isUploadModalVisible"
-        :data="uploadForm"
-        :is-uploading="isUploading"
-        :upload-progress="uploadProgress"
-        @upload="saveUpload"
-    />
+            <div class="p-6 bg-slate-50 dark:bg-slate-900 flex items-center justify-center min-h-[380px]">
+                <template v-if="activeDoc">
+                    <!-- PDF Preview -->
+                    <iframe
+                        v-if="getFileExtension(activeDoc.filename) === 'pdf'"
+                        :src="'/attachments/' + activeDoc.filename"
+                        class="w-full h-[75vh] border-0 rounded-xl bg-white shadow-xs"
+                    ></iframe>
 
-    <!-- Preview Modal -->
-    <Modal v-model:show="isPreviewModalVisible" dialogClass="max-w-4xl transition-all duration-300 ease-in-out">
-        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <i :class="[getFileIconDetails(activeDoc?.filename).icon, getFileIconDetails(activeDoc?.filename).iconClass]"></i>
-                {{ activeDoc?.doc_type }}
-            </h3>
-            <button type="button" @click="isPreviewModalVisible = false" class="text-slate-400 hover:text-slate-600 transition-colors">
-                <i class="fa fa-times"></i>
-            </button>
-        </div>
-
-        <div class="p-6 bg-slate-50 dark:bg-slate-900 flex items-center justify-center min-h-[400px]">
-            <template v-if="activeDoc">
-                <!-- PDF Preview -->
-                <iframe v-if="getFileExtension(activeDoc.filename) === 'pdf'" 
-                    :src="'/attachments/' + activeDoc.filename" 
-                    class="w-full h-[75vh] border-0 rounded-2xl bg-white shadow-inner">
-                </iframe>
-
-                <!-- Image Preview -->
-                <div v-else-if="['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(getFileExtension(activeDoc.filename))" 
-                    class="max-w-full max-h-[75vh] overflow-auto flex items-center justify-center p-2">
-                    <img :src="'/attachments/' + activeDoc.filename" 
-                        class="max-w-full max-h-[70vh] object-contain rounded-xl shadow-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950" 
-                        alt="Document Preview" />
-                </div>
-
-                <!-- Fallback / Unsupported Preview -->
-                <div v-else class="flex flex-col items-center justify-center py-10 text-center">
-                    <div class="w-16 h-16 rounded-2xl bg-cyan-50 dark:bg-cyan-950 flex items-center justify-center mb-4 border border-cyan-100 dark:border-cyan-900/50">
-                        <i class="text-2xl" :class="[getFileIconDetails(activeDoc.filename).icon, getFileIconDetails(activeDoc.filename).iconClass]"></i>
+                    <!-- Image Preview -->
+                    <div
+                        v-else-if="['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(getFileExtension(activeDoc.filename))"
+                        class="max-w-full max-h-[75vh] overflow-auto flex items-center justify-center p-2"
+                    >
+                        <img
+                            :src="'/attachments/' + activeDoc.filename"
+                            class="max-w-full max-h-[70vh] object-contain rounded-xl shadow-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
+                            alt="Document Preview"
+                        />
                     </div>
-                    <p class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">Preview not supported for this format</p>
-                    <p class="text-xs text-slate-400 dark:text-slate-500 max-w-sm mb-6 leading-relaxed">
-                        To view this document, please download and open it using an appropriate viewer on your device.
-                    </p>
-                    <button @click="downloadFile(activeDoc)" 
-                        class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-cyan-600/20">
-                        Download File
-                    </button>
-                </div>
-            </template>
-        </div>
-    </Modal>
+
+                    <!-- Fallback -->
+                    <div v-else class="flex flex-col items-center justify-center py-10 text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center mb-4 border border-emerald-100 dark:border-emerald-900/50">
+                            <i class="text-2xl" :class="[getFileIconDetails(activeDoc.filename).icon, getFileIconDetails(activeDoc.filename).iconClass]"></i>
+                        </div>
+                        <p class="text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">Preview not supported for this format</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 max-w-sm mb-6 leading-relaxed">
+                            To view this document, please download and open it using an appropriate viewer.
+                        </p>
+                        <button
+                            type="button"
+                            @click="downloadFile(activeDoc)"
+                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+                        >
+                            Download File
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </Modal>
+    </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useToast } from 'vue-toastification';
-import { useEmployeesApi } from '../../../api/employees.api';
-import { useEmployeesDetails } from '../../../composables/useEmployeesDetails';
-import { confirmAlert } from '@/src/utils/confirmAlert';
+import { ref, computed } from "vue";
+import { useToast } from "vue-toastification";
+import { useEmployeesApi } from "../../../api/employees.api";
+import { useEmployeesDetails } from "../../../composables/useEmployeesDetails";
+import { confirmAlert } from "@/src/utils/confirmAlert";
 import AttachmentModal from "../modals/AttachmentModal.vue";
-import Modal from '@/src/components/Modal.vue';
+import Modal from "@/src/components/Modal.vue";
 
 const props = defineProps({
     data: {
@@ -159,13 +171,12 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['success']);
+const emit = defineEmits(["success"]);
 
 const toast = useToast();
 const apiRequest = useEmployeesApi();
 const { changePage } = useEmployeesDetails();
 
-// Document State & Pagination Overrides
 const localAttachments = ref(null);
 
 const currentAttachments = computed(() => {
@@ -178,7 +189,7 @@ const documents = computed(() => {
 
 const goToPage = async (page) => {
     try {
-        const response = await changePage(page, 'attachment', props.data.employee.id);
+        const response = await changePage(page, "attachment", props.data.employee?.id);
         localAttachments.value = response;
     } catch (err) {
         console.error("Pagination error:", err);
@@ -186,13 +197,12 @@ const goToPage = async (page) => {
     }
 };
 
-// Document Upload State
 const isUploadModalVisible = ref(false);
 const isUploading = ref(false);
 const uploadProgress = ref(0);
 const uploadForm = ref({
     file: null,
-    doctype: ''
+    doctype: ""
 });
 
 const saveUpload = async () => {
@@ -202,10 +212,10 @@ const saveUpload = async () => {
     }
 
     const formData = new FormData();
-    formData.append('id', props.data.employee.id);
-    formData.append('empid', props.data.employee.empid);
-    formData.append('doctype', uploadForm.value.doctype);
-    formData.append('file', uploadForm.value.file);
+    formData.append("id", props.data.employee?.id);
+    formData.append("empid", props.data.employee?.empid);
+    formData.append("doctype", uploadForm.value.doctype);
+    formData.append("file", uploadForm.value.file);
 
     isUploading.value = true;
     uploadProgress.value = 30;
@@ -213,18 +223,16 @@ const saveUpload = async () => {
     try {
         const res = await apiRequest.uploadAttachment(formData);
         uploadProgress.value = 100;
-        toast.success(res.message || 'Document uploaded successfully');
-        
-        // Reset form
-        uploadForm.value = { file: null, doctype: '' };
+        toast.success(res.message || "Document uploaded successfully");
+
+        uploadForm.value = { file: null, doctype: "" };
         isUploadModalVisible.value = false;
-        
-        // Refresh documents list
+
         await goToPage(1);
-        emit('success');
+        emit("success");
     } catch (err) {
         console.error("Upload error:", err);
-        toast.error(err?.response?.data?.message || err?.message || 'Failed to upload document');
+        toast.error(err?.response?.data?.message || err?.message || "Failed to upload document");
     } finally {
         isUploading.value = false;
         uploadProgress.value = 0;
@@ -233,31 +241,29 @@ const saveUpload = async () => {
 
 const deleteDoc = async (doc) => {
     const isConfirmed = await confirmAlert({
-        type: 'danger',
-        title: 'Delete Document',
+        type: "danger",
+        title: "Delete Document",
         message: `Are you sure you want to delete the document <b>${doc.doc_type}</b>? This action cannot be undone.`,
-        confirmText: 'Yes, delete it!',
-        cancelText: 'Cancel'
+        confirmText: "Yes, delete it!",
+        cancelText: "Cancel"
     });
 
     if (isConfirmed) {
         try {
             const res = await apiRequest.deleteAttachment(doc.id);
-            toast.success(res.message || 'Document deleted successfully');
-            
-            // Refresh documents list
+            toast.success(res.message || "Document deleted successfully");
             await goToPage(currentAttachments.value?.current_page || 1);
-            emit('success');
+            emit("success");
         } catch (err) {
             console.error("Delete error:", err);
-            toast.error(err?.response?.data?.message || err?.message || 'Failed to delete document');
+            toast.error(err?.response?.data?.message || err?.message || "Failed to delete document");
         }
     }
 };
 
 const downloadFile = (doc) => {
-    const link = document.createElement('a');
-    link.href = '/attachments/' + doc.filename;
+    const link = document.createElement("a");
+    link.href = "/attachments/" + doc.filename;
     link.download = doc.filename;
     link.click();
 };
@@ -271,57 +277,56 @@ const viewFile = (doc) => {
 };
 
 const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
+    if (!dateString) return "N/A";
+    return new Date(dateString).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
     });
 };
 
 const getFileExtension = (filename) => {
-    if (!filename) return '';
-    return filename.split('.').pop().toLowerCase();
+    if (!filename) return "";
+    return filename.split(".").pop().toLowerCase();
 };
 
 const getFileIconDetails = (filename) => {
     const ext = getFileExtension(filename);
     switch (ext) {
-        case 'pdf':
+        case "pdf":
             return {
-                icon: 'fa fa-file-pdf',
-                bgClass: 'bg-rose-100 dark:bg-rose-900/10 border border-rose-200/50 dark:border-rose-800/30',
-                iconClass: 'text-rose-600 dark:text-rose-400'
+                icon: "mdi mdi-file-pdf-box",
+                bgClass: "bg-rose-100 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400",
+                iconClass: "text-rose-600 dark:text-rose-400"
             };
-        case 'doc':
-        case 'docx':
+        case "doc":
+        case "docx":
             return {
-                icon: 'fa fa-file-word',
-                bgClass: 'bg-blue-100 dark:bg-blue-900/10 border border-blue-200/50 dark:border-blue-800/30',
-                iconClass: 'text-blue-600 dark:text-blue-400'
+                icon: "mdi mdi-file-word-box",
+                bgClass: "bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400",
+                iconClass: "text-blue-600 dark:text-blue-400"
             };
-        case 'xls':
-        case 'xlsx':
+        case "xls":
+        case "xlsx":
             return {
-                icon: 'fa fa-file-excel',
-                bgClass: 'bg-emerald-100 dark:bg-emerald-900/10 border border-emerald-200/50 dark:border-emerald-800/30',
-                iconClass: 'text-emerald-600 dark:text-emerald-400'
+                icon: "mdi mdi-file-excel-box",
+                bgClass: "bg-emerald-100 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400",
+                iconClass: "text-emerald-600 dark:text-emerald-400"
             };
-        case 'png':
-        case 'jpg':
-        case 'jpeg':
-        case 'gif':
-        case 'webp':
+        case "png":
+        case "jpg":
+        case "jpeg":
+        case "webp":
             return {
-                icon: 'fa fa-file-image',
-                bgClass: 'bg-violet-100 dark:bg-violet-900/10 border border-violet-200/50 dark:border-violet-800/30',
-                iconClass: 'text-violet-600 dark:text-violet-400'
+                icon: "mdi mdi-file-image",
+                bgClass: "bg-violet-100 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400",
+                iconClass: "text-violet-600 dark:text-violet-400"
             };
         default:
             return {
-                icon: 'fa fa-file-alt',
-                bgClass: 'bg-slate-100 dark:bg-slate-900/10 border border-slate-200/50 dark:border-slate-800/30',
-                iconClass: 'text-slate-600 dark:text-slate-400'
+                icon: "mdi mdi-file-document-outline",
+                bgClass: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400",
+                iconClass: "text-slate-600 dark:text-slate-400"
             };
     }
 };
