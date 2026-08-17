@@ -70,21 +70,14 @@ class HandlePayPeriodQuery extends Query
         }
 
         if (!$payperiod) {
-            // Priority 1: Oldest open period where tk_process_status = 0 (unprocessed / unlocked)
-            $payperiod = PayPeriod::where('tk_process_status', 0)
-                ->orderBy('id', 'asc')
-                ->first();
-        }
-
-        if (!$payperiod) {
-            // Priority 2: Oldest period where status = 0
+            // Priority 1: Oldest open period where status = 0
             $payperiod = PayPeriod::where('status', 0)
                 ->orderBy('id', 'asc')
                 ->first();
         }
 
         if (!$payperiod) {
-            // Priority 3: Fallback to latest period overall
+            // Priority 2: Fallback to latest period overall
             $payperiod = PayPeriod::orderBy('id', 'desc')->first();
         }
 

@@ -573,11 +573,12 @@ class GetEmployeeDashboardQuery extends Query
      */
     protected static function buildLatestPayslip(int $idacct): array
     {
-        // 1. Try to fetch the latest processed payroll run detail
+        // 1. Try to fetch the latest released payroll run detail
         $latestDetail = PayrollRunDetail::query()
             ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
             ->join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
             ->where('payroll_run_detail.idacct', $idacct)
+            ->whereNotNull('payroll_run_detail.released_at')
             ->select(
                 'payroll_run_detail.*',
                 'payroll_period.period_start',
@@ -588,16 +589,34 @@ class GetEmployeeDashboardQuery extends Query
             ->orderBy('payroll_period.period_start', 'desc')
             ->first();
 
+        // If no released payslip, check if there's any processed run detail
+        if (!$latestDetail) {
+            $latestDetail = PayrollRunDetail::query()
+                ->join('payroll_run', 'payroll_run_detail.idpayrun', '=', 'payroll_run.id')
+                ->join('payroll_period', 'payroll_run.idpayperiod', '=', 'payroll_period.id')
+                ->where('payroll_run_detail.idacct', $idacct)
+                ->where('payroll_period.pay_process_status', 1)
+                ->select(
+                    'payroll_run_detail.*',
+                    'payroll_period.period_start',
+                    'payroll_period.period_end',
+                    'payroll_period.paydate',
+                    'payroll_period.status as period_status'
+                )
+                ->orderBy('payroll_period.period_start', 'desc')
+                ->first();
+        }
+
         if ($latestDetail) {
             $start = new DateTime($latestDetail->period_start);
             $end = new DateTime($latestDetail->period_end);
             $payPeriod = $start->format('M d') . ' - ' . $end->format('M d, Y');
 
             $grossPay = (float) ($latestDetail->gross_pay ?? 0);
-            $deductions = (float) ($latestDetail->total_deductions ?? ($latestDetail->tax ?? 0) + ($latestDetail->sss ?? 0) + ($latestDetail->philhealth ?? 0) + ($latestDetail->pagibig ?? 0));
+            $deductions = (float) ($latestDetail->total_deductions ?? (($latestDetail->withholding_tax ?? 0) + ($latestDetail->sss ?? 0) + ($latestDetail->philhealth ?? 0) + ($latestDetail->pagibig ?? 0)));
             $netPay = (float) ($latestDetail->net_pay ?? ($grossPay - $deductions));
             $basicSalary = (float) ($latestDetail->basic_pay ?? round($grossPay * 0.85, 2));
-            $allowances = (float) ($latestDetail->allowance ?? round($grossPay - $basicSalary, 2));
+            $allowances = (float) ($latestDetail->adjustments ?? max(0, round($grossPay - $basicSalary, 2)));
 
             return [
                 'id'           => (int) $latestDetail->id,
@@ -608,7 +627,7 @@ class GetEmployeeDashboardQuery extends Query
                 'net_pay'      => round($netPay, 2),
                 'basic_salary' => round($basicSalary, 2),
                 'allowances'   => round($allowances, 2),
-                'status'       => 'Processed',
+                'status'       => !empty($latestDetail->released_at) ? 'Processed' : 'Draft',
             ];
         }
 
@@ -621,12 +640,27 @@ class GetEmployeeDashboardQuery extends Query
         $netPay = round($basicSalary + $allowances - $deductions, 2);
         $grossPay = round($basicSalary + $allowances, 2);
 
-        $cutoff = self::buildCutoffPeriod();
+        // For payslip fallback, use the latest processed/closed period (e.g. Mar 01 - Mar 15 if status = 1)
+        $latestClosedPeriod = PayPeriod::where('status', 1)
+            ->orWhere('pay_process_status', 1)
+            ->orderBy('period_start', 'desc')
+            ->first();
+
+        if ($latestClosedPeriod) {
+            $start = new DateTime($latestClosedPeriod->period_start);
+            $end = new DateTime($latestClosedPeriod->period_end);
+            $formattedPeriod = $start->format('M d') . ' - ' . $end->format('M d, Y');
+            $paydate = $latestClosedPeriod->paydate ? date('M d, Y', strtotime($latestClosedPeriod->paydate)) : date('M 20, Y');
+        } else {
+            $cutoff = self::buildCutoffPeriod();
+            $formattedPeriod = $cutoff['formatted'];
+            $paydate = $cutoff['paydate'] ? date('M d, Y', strtotime($cutoff['paydate'])) : date('M 20, Y');
+        }
 
         return [
             'id'           => null,
-            'pay_period'   => $cutoff['formatted'],
-            'paydate'      => $cutoff['paydate'] ? date('M d, Y', strtotime($cutoff['paydate'])) : date('M 20, Y'),
+            'pay_period'   => $formattedPeriod,
+            'paydate'      => $paydate,
             'gross_pay'    => $grossPay,
             'deductions'   => $deductions,
             'net_pay'      => $netPay,
@@ -645,18 +679,31 @@ class GetEmployeeDashboardQuery extends Query
 
         try {
             $ytdData = GetEmployeeYearToDateQuery::execute(['idacct' => $idacct, 'year' => $currentYear]);
-            $totals = $ytdData['annual_totals'] ?? [];
+            $totals = $ytdData['summary'] ?? $ytdData['annual_totals'] ?? [];
+
+            $gross = (float) ($totals['gross'] ?? $totals['total_gross_income'] ?? 0);
+            $nonTaxable = (float) ($totals['nonTaxable'] ?? $totals['non_taxable_earnings'] ?? 0);
+            $taxable = max(0, round($gross - $nonTaxable, 2));
+            $taxWithheld = (float) ($totals['taxes'] ?? $totals['total_tax_withheld'] ?? 0);
+            $sss = (float) ($totals['sss'] ?? $totals['sss_ytd'] ?? 0);
+            $philhealth = (float) ($totals['philhealth'] ?? $totals['philhealth_ytd'] ?? 0);
+            $pagibig = (float) ($totals['pagibig'] ?? $totals['pagibig_ytd'] ?? 0);
+
+            // Est. 13th Month Accrual = YTD basic salary earned / 12 (or paid 13th month if greater)
+            $basicPay = (float) ($totals['basicPay'] ?? 0);
+            $thirteenthMonthPaid = (float) ($totals['thirteenthMonth'] ?? 0);
+            $thirteenthMonthAccrued = $thirteenthMonthPaid > 0 ? $thirteenthMonthPaid : round($basicPay / 12, 2);
 
             return [
                 'year'                     => $currentYear,
-                'gross_earnings'           => (float) ($totals['total_gross_income'] ?? 0),
-                'taxable_income'           => (float) ($totals['taxable_income'] ?? 0),
-                'non_taxable_earnings'     => (float) ($totals['non_taxable_earnings'] ?? 0),
-                'total_tax_withheld'       => (float) ($totals['total_tax_withheld'] ?? 0),
-                'sss_ytd'                  => (float) ($totals['sss_ytd'] ?? 0),
-                'philhealth_ytd'           => (float) ($totals['philhealth_ytd'] ?? 0),
-                'pagibig_ytd'              => (float) ($totals['pagibig_ytd'] ?? 0),
-                'thirteenth_month_accrued' => (float) ($totals['thirteenth_month_accrued'] ?? 0),
+                'gross_earnings'           => $gross,
+                'taxable_income'           => $taxable,
+                'non_taxable_earnings'     => $nonTaxable,
+                'total_tax_withheld'       => $taxWithheld,
+                'sss_ytd'                  => $sss,
+                'philhealth_ytd'           => $philhealth,
+                'pagibig_ytd'              => $pagibig,
+                'thirteenth_month_accrued' => $thirteenthMonthAccrued,
             ];
         } catch (Exception $e) {
             // Fallback estimation
