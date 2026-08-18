@@ -18,6 +18,22 @@ export default defineConfig({
         hmr: {
             host: process.env.VITE_HMR_HOST || 'localhost',
         },
+        // The page is served from a custom domain (see HRMS_DOMAIN in the root
+        // .env), but the dev server answers on a different port -- a different
+        // origin. Vite 7 blocks both halves of that by default: it rejects Host
+        // headers it does not recognise, and its CORS policy trusts only
+        // localhost origins. Both lists stay permissive for localhost so
+        // http://localhost:8000 keeps working alongside the domain.
+        allowedHosts: [process.env.VITE_APP_DOMAIN, 'localhost', '127.0.0.1'].filter(Boolean),
+        cors: {
+            origin: [
+                /^https?:\/\/localhost(:\d+)?$/,
+                /^https?:\/\/127\.0\.0\.1(:\d+)?$/,
+                ...(process.env.VITE_APP_DOMAIN
+                    ? [new RegExp('^https?://' + process.env.VITE_APP_DOMAIN.replace(/\./g, '\\.') + '(:\\d+)?$')]
+                    : []),
+            ],
+        },
         watch: {
             // Windows bind mounts deliver no inotify events into the container,
             // so HMR never fires without polling. docker-compose.yml sets
