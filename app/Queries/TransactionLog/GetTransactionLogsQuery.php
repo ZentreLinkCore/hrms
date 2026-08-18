@@ -44,7 +44,9 @@ class GetTransactionLogsQuery extends Query
             'translog.updated_at',
             DB::raw("DATE_FORMAT(translog.created_at, '%Y-%m-%d') as date"),
             DB::raw("DATE_FORMAT(translog.created_at, '%H:%i:%s') as time"),
-            DB::raw("COALESCE(NULLIF(TRIM(CONCAT(COALESCE(accounts.fname, ''), ' ', COALESCE(accounts.lname, ''))), ''), accounts.email, 'System') as createdby")
+            DB::raw("COALESCE(NULLIF(TRIM(CONCAT(COALESCE(accounts.fname, ''), ' ', COALESCE(accounts.lname, ''))), ''), accounts.email, 'System') as createdby"),
+            'accounts.pic as profile',
+            'accounts.pic'
         )->leftJoin('accounts', 'translog.createdby', '=', 'accounts.id');
 
         // Apply search keyword filter

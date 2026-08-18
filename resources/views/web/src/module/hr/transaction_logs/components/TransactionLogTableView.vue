@@ -22,12 +22,27 @@
                         <!-- Performed By (First) -->
                         <td class="px-6 py-4 text-left whitespace-nowrap">
                             <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center text-xs shrink-0 border border-slate-200/40 dark:border-slate-600">
-                                    {{ getInitials(row.createdby) }}
+                                <div class="relative flex-shrink-0">
+                                    <div
+                                        v-if="hasCustomProfile(row.profile || row.pic || row.avatar)"
+                                        class="w-8 h-8 rounded-full ring-2 ring-white dark:ring-slate-700 shadow-2xs overflow-hidden"
+                                    >
+                                        <img
+                                            class="w-full h-full object-cover"
+                                            :src="getProfileImage(row.profile || row.pic || row.avatar)"
+                                            :alt="row.createdby || 'Profile'"
+                                        />
+                                    </div>
+                                    <div
+                                        v-else
+                                        class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs"
+                                    >
+                                        {{ getInitials(row.createdby) || 'SY' }}
+                                    </div>
                                 </div>
                                 <div class="text-left min-w-0">
                                     <p class="font-bold text-slate-800 dark:text-slate-200 leading-tight truncate">{{ row.createdby || 'System' }}</p>
-                                    <p class="text-[9px] font-black uppercase text-slate-400 tracking-wider mt-0.5">HR Officer</p>
+                                    <p class="text-[9px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mt-0.5">HR Officer</p>
                                 </div>
                             </div>
                         </td>
@@ -72,6 +87,7 @@
 </template>
 
 <script setup>
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import { actionTypeClass, actionTypeLabel, moduleBadgeClass } from '../utils/transaction_logs.utils';
 
 defineProps({
@@ -81,6 +97,8 @@ defineProps({
 });
 
 defineEmits(["select"]);
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const badgeClass = actionTypeClass;
 const actionLabel = actionTypeLabel;
@@ -92,11 +110,5 @@ const actionIcon = (type) => {
     if (t === 1) return 'mdi mdi-pencil-outline';
     if (t === 2) return 'mdi mdi-delete-outline';
     return 'mdi mdi-information-outline';
-};
-
-const getInitials = (name) => {
-    if (!name) return "SYS";
-    const parts = name.split(" ");
-    return parts.map(p => p[0]).slice(0, 2).join("").toUpperCase();
 };
 </script>
