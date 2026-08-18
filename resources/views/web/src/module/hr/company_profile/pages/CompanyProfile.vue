@@ -1,30 +1,48 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
+        <!-- Toast Notification Container -->
+        <Toast />
+
+        <!-- Global Loading State Overlay -->
         <LoadingState :is-visible="isLoading" message="Loading company profile..." />
 
-        <main class="flex-1" :class="{ 'pointer-events-none': isLoading }">
-            <div
-                class="max-w-[1600px] mx-auto w-full space-y-6"
-                :style="{ opacity: isLoading ? 0.4 : 1, transition: 'opacity 0.2s ease' }"
-            >
-            <CompanyProfileHeader :can-edit="canEdit" :stats="summaryStats" @toggle-edit="toggleEdit" />
+        <!-- Top Breadcrumbs Navigation -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <router-link to="/hr/dashboard" class="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1">
+                <i class="mdi mdi-home text-sm"></i>
+                <span>HR Access</span>
+            </router-link>
+            <span class="text-slate-300 dark:text-slate-600">/</span>
+            <span>Organizational Data</span>
+            <span class="text-slate-300 dark:text-slate-600">/</span>
+            <span class="text-slate-800 dark:text-slate-200 font-bold">Company Profile</span>
+        </nav>
 
+        <main class="flex-1 space-y-6" :class="{ 'pointer-events-none opacity-50': isLoading }">
+            <!-- Hero Identity Banner & Logo Upload -->
             <CompanyProfileHero
                 :profile-image="profileImage"
                 :company-name="data.companyname"
+                :trade-name="data.trade_name"
                 :industry="data.indname"
                 :company-type="data.unittype_desc"
                 :company-size="data.size"
+                :city="data.addr_city"
+                :province="data.addr_prov"
+                :tin="data.idbir"
                 :is-uploading="isUploading"
                 :is-editing-profile="isEditingProfile"
                 :is-saved-attachement="isSavedAttachement"
+                :can-edit="canEdit"
+                @toggle-edit="toggleEdit"
                 @file-change="handleFileChange"
                 @save-profile="saveProfile"
             />
 
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                <!-- Sidebar -->
-                <div class="xl:col-span-4">
+            <!-- 12-Column Responsive Body Layout -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+                <!-- Sidebar: Core Identity (4 Cols) - Sticky on Scroll -->
+                <div class="xl:col-span-4 xl:sticky xl:top-6 z-20">
                     <CompanyProfileSidebar
                         :data="data"
                         :edit="edit"
@@ -35,16 +53,23 @@
                     />
                 </div>
 
-                <!-- Main content -->
+                <!-- Main Content: Tabs (8 Cols) -->
                 <div class="xl:col-span-8 space-y-5">
-                    <CompanyProfileTabNav :active-tab="currentTab" @change="changeTab" />
+                    <!-- Tab Navigation -->
+                    <CompanyProfileTabNav
+                        :active-tab="currentTab"
+                        :handbook-count="attachmentList.length"
+                        @change="changeTab"
+                    />
 
+                    <!-- Tab Views -->
                     <transition
                         enter-active-class="transition duration-200 ease-out"
                         enter-from-class="opacity-0 translate-y-2"
                         enter-to-class="opacity-100 translate-y-0"
                         mode="out-in"
                     >
+                        <!-- Contact & Government Records -->
                         <ContactGovTab
                             v-if="currentTab === 'contact_gov'"
                             key="contact_gov"
@@ -64,6 +89,7 @@
                             @format-pagibig="formatInputPagIbig"
                         />
 
+                        <!-- Physical Location Address -->
                         <AddressTab
                             v-else-if="currentTab === 'address'"
                             key="address"
@@ -73,8 +99,16 @@
                             :input-class="inputClass"
                         />
 
-                        <MissionVisionTab v-else-if="currentTab === 'mission_vision'" key="mission_vision" :data="data" />
+                        <!-- Mission & Vision -->
+                        <MissionVisionTab
+                            v-else-if="currentTab === 'mission_vision'"
+                            key="mission_vision"
+                            :data="data"
+                            :edit="edit"
+                            :can-edit="canEdit"
+                        />
 
+                        <!-- Employee Handbook Documents -->
                         <HandbookTab
                             v-else-if="currentTab === 'emp_handbook'"
                             key="emp_handbook"
@@ -96,37 +130,39 @@
                         />
                     </transition>
 
-                    <!-- Save bar -->
+                    <!-- Sticky Save Bar (Rendered in Edit Mode) -->
                     <div
                         v-if="canEdit"
-                        class="sticky bottom-4 flex items-center justify-end gap-3 p-4 rounded-xl bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200 dark:border-slate-700 shadow-lg"
+                        class="sticky bottom-4 flex items-center justify-end gap-3 p-4 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700 shadow-xl z-30"
                     >
                         <button
+                            type="button"
+                            class="h-9 px-4 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all cursor-pointer"
                             @click="cancelEdit"
-                            class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 transition-all"
                         >
                             Cancel
                         </button>
                         <button
+                            type="button"
+                            class="h-9 inline-flex items-center gap-1.5 px-5 text-xs font-bold rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xs transition-all active:scale-98 cursor-pointer"
                             @click="handleSubmit"
-                            class="px-5 py-2 text-sm font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-sm shadow-teal-500/20 transition-all active:scale-95"
                         >
-                            Save Changes
+                            <i class="mdi mdi-content-save-outline text-sm"></i>
+                            <span>Save Profile Changes</span>
                         </button>
                     </div>
                 </div>
-            </div>
             </div>
         </main>
     </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
+import Toast from "primevue/toast";
 import LoadingState from "@/src/components/LoadingState.vue";
 import { useCompanyProfile } from "../composables/useCompanyProfile";
 
-import CompanyProfileHeader from "../components/CompanyProfileHeader.vue";
 import CompanyProfileHero from "../components/CompanyProfileHero.vue";
 import CompanyProfileSidebar from "../components/CompanyProfileSidebar.vue";
 import CompanyProfileTabNav from "../components/CompanyProfileTabNav.vue";

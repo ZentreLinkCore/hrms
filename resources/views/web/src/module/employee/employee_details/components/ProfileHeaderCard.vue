@@ -47,35 +47,37 @@
 
       <!-- Employee Identity Summary -->
       <div class="text-center sm:text-left">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {{ user.fullname || 'Employee Name' }}
-          </h1>
-          <span
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold self-center sm:self-auto"
-            :class="user.status === 1 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'"
-          >
-            <span class="w-1.5 h-1.5 rounded-full mr-1.5" :class="user.status === 1 ? 'bg-emerald-500' : 'bg-rose-500'"></span>
-            {{ user.status_name || 'Active' }}
-          </span>
-        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+          {{ user.fullname || 'Employee Name' }}
+        </h1>
 
-        <p class="text-slate-600 dark:text-slate-300 font-medium mt-1">
-          {{ user.position || 'Position' }} &bull; <span class="text-slate-500 dark:text-slate-400">{{ user.classification || 'Department' }}</span>
+        <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 mt-1">
+          {{ user.position || 'Position Not Assigned' }} &bull; <span class="text-slate-500 dark:text-slate-400 font-semibold">{{ user.classification || 'Department' }}</span>
         </p>
 
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-3 text-xs text-slate-500 dark:text-slate-400 font-medium">
-          <span class="flex items-center gap-1">
-            <i class="mdi mdi-card-account-details-outline text-amber-500 text-sm"></i>
-            ID: <strong class="text-slate-700 dark:text-slate-300 font-mono">{{ user.empid || 'N/A' }}</strong>
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-1.5 mt-2.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <!-- Employment Status Badge -->
+          <span
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 shadow-2xs"
+            :class="user.status === 1 || user.status_name === 'Active'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60'
+              : 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60'"
+          >
+            <span class="w-1.5 h-1.5 rounded-full" :class="user.status === 1 || user.status_name === 'Active' ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
+            {{ user.status_name || (user.status === 1 ? 'Active' : 'Inactive') }}
           </span>
-          <span class="flex items-center gap-1">
-            <i class="mdi mdi-email-outline text-amber-500 text-sm"></i>
-            {{ user.email || 'N/A' }}
+
+          <span class="flex items-center gap-1 font-mono text-[11px]">
+            <i class="mdi mdi-card-account-details-outline text-amber-600 dark:text-amber-400 text-sm"></i>
+            ID: <strong class="text-slate-700 dark:text-slate-300">{{ user.empid || 'N/A' }}</strong>
           </span>
-          <span class="flex items-center gap-1">
-            <i class="mdi mdi-map-marker-outline text-amber-500 text-sm"></i>
-            {{ user.site_info?.name || 'Main Office' }}
+          <span v-if="user.email" class="flex items-center gap-1">
+            <i class="mdi mdi-email-outline text-amber-600 dark:text-amber-400 text-sm"></i>
+            {{ user.email }}
+          </span>
+          <span v-if="user.site_info?.name" class="flex items-center gap-1">
+            <i class="mdi mdi-map-marker-outline text-amber-600 dark:text-amber-400 text-sm"></i>
+            {{ user.site_info.name }}
           </span>
         </div>
       </div>
