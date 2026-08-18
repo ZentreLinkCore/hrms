@@ -1,74 +1,81 @@
 <template>
-    <header class="mb-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+    <header class="space-y-6">
+        <!-- Top Breadcrumbs and Back Button Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
             <nav aria-label="Breadcrumb">
-                <ol class="flex items-center gap-2 text-sm">
+                <ol class="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                     <li>
-                        <a href="#" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
-                            <i class="mdi mdi-home text-base"></i>
-                        </a>
+                        <router-link to="/hr/dashboard" class="hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1">
+                            <i class="mdi mdi-home-outline text-sm"></i>
+                            <span>HR Portal</span>
+                        </router-link>
                     </li>
                     <li class="text-slate-300 dark:text-slate-600">/</li>
                     <li>
-                        <span class="text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider text-[10px]">HR</span>
+                        <span class="text-slate-400 dark:text-slate-500 uppercase tracking-wider text-[10px] font-bold">Leave & Attendance</span>
                     </li>
                     <li class="text-slate-300 dark:text-slate-600">/</li>
                     <li>
-                        <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Sick Leave Monitoring</span>
+                        <span class="text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider text-[10px]">Sick Leave Monitoring</span>
                     </li>
                 </ol>
             </nav>
             <button
                 type="button"
-                class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group"
+                class="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors group cursor-pointer"
                 @click="$emit('back')"
             >
                 <i class="mdi mdi-arrow-left transition-transform group-hover:-translate-x-1"></i>
-                Back
+                <span>Back to Dashboard</span>
             </button>
         </div>
 
-        <div class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-gradient-to-r from-teal-700 via-teal-800 to-slate-800 p-6 md:p-8 shadow-sm">
-            <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.08%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2V36h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E')] opacity-50"></div>
-            <div class="relative flex items-center gap-5">
-                <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center shrink-0">
-                    <i class="mdi mdi-hospital-box-outline text-3xl text-white"></i>
-                </div>
-                <div>
-                    <h1 class="text-2xl md:text-3xl font-black text-white tracking-tight">Sick Leave Monitoring</h1>
-                    <p class="mt-1 text-sm text-teal-50/90 max-w-2xl">
-                        Track applications, approvals, and active sick leaves across your organization.
-                    </p>
-                </div>
-            </div>
-        </div>
+        <!-- Global Header Banner (HR Portal Emerald Gradient) -->
+        <HeaderBanner
+            portal="hr"
+            title="Sick Leave Monitoring"
+            description="Track medical absences, physician certifications, pending multi-step approval workflows, and active health-related leaves across the organization."
+            icon="mdi-hospital-box-outline"
+        />
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mt-6">
-            <div class="flex items-center gap-3 p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
-                <div class="w-10 h-10 rounded-lg bg-amber-50 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
-                    <i class="mdi mdi-clock-outline text-amber-600 text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-xl font-black text-slate-900 dark:text-white">{{ stats.total_pending }}</p>
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pending Applications</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-3 p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 flex items-center justify-center shrink-0">
-                    <i class="mdi mdi-calendar-check text-emerald-600 text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-xl font-black text-slate-900 dark:text-white">{{ stats.total_approved_this_month }}</p>
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Approved This Month</p>
+        <!-- Metric KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Pending Applications -->
+            <div class="group relative p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700/80 shadow-2xs hover:shadow-md transition-all">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-900/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                        <i class="mdi mdi-clock-alert-outline text-2xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ stats.total_pending ?? 0 }}</p>
+                        <p class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mt-0.5 truncate">Pending Applications</p>
+                    </div>
                 </div>
             </div>
-            <div class="flex items-center gap-3 p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700 shadow-sm">
-                <div class="w-10 h-10 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center shrink-0">
-                    <i class="mdi mdi-account-heart-outline text-teal-600 text-xl"></i>
+
+            <!-- Approved This Month -->
+            <div class="group relative p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700/80 shadow-2xs hover:shadow-md transition-all">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                        <i class="mdi mdi-calendar-check-outline text-2xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ stats.total_approved_this_month ?? 0 }}</p>
+                        <p class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mt-0.5 truncate">Approved This Month</p>
+                    </div>
                 </div>
-                <div>
-                    <p class="text-xl font-black text-slate-900 dark:text-white">{{ stats.total_today }}</p>
-                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">On Sick Leave Today</p>
+            </div>
+
+            <!-- On Sick Leave Today -->
+            <div class="group relative p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/70 dark:border-slate-700/80 shadow-2xs hover:shadow-md transition-all">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-900/40 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                        <i class="mdi mdi-account-heart-outline text-2xl"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ stats.total_today ?? 0 }}</p>
+                        <p class="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider mt-0.5 truncate">On Sick Leave Today</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -76,8 +83,17 @@
 </template>
 
 <script setup>
+import HeaderBanner from "@/src/components/HeaderBanner.vue";
+
 defineProps({
-    stats: { type: Object, required: true },
+    stats: {
+        type: Object,
+        default: () => ({
+            total_pending: 0,
+            total_approved_this_month: 0,
+            total_today: 0,
+        }),
+    },
 });
 
 defineEmits(["back"]);
