@@ -37,10 +37,7 @@
                         class="group hover:bg-emerald-50/40 dark:hover:bg-emerald-950/15 transition-colors duration-150"
                     >
                         <!-- Job Level -->
-                        <td
-                            class="pl-6 pr-4 py-4 whitespace-nowrap align-top border-l-[3px] transition-colors duration-200"
-                            :class="row.status === 1 ? 'border-l-emerald-500' : 'border-l-rose-400'"
-                        >
+                        <td class="pl-6 pr-4 py-4 whitespace-nowrap align-top">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-9.5 h-9.5 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-xs shadow-emerald-600/25 shrink-0">
                                     <i class="mdi mdi-layers-outline text-white text-base"></i>

@@ -1,7 +1,7 @@
 <template>
     <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
         <Toast />
-        <LoadingState :is-visible="isLoading" message="Loading positions..." />
+        <LoadingState :is-visible="isLoading" message="Loading job positions..." />
 
         <main class="flex-1" :class="{ 'pointer-events-none': isLoading }">
             <div
@@ -28,22 +28,20 @@
                     :to="positions.to ?? 0"
                     :total="positions.total ?? 0"
                     @edit="openEditModal"
-                    @delete="deleteRowType"
+                    @delete="promptDelete"
                 />
 
-                <PositionsPagination
-                    :from="positions.from ?? 0"
-                    :to="positions.to ?? 0"
-                    :total="positions.total ?? 0"
+                <Pagination
+                    :data="positions"
                     :current-page="positions.current_page ?? 1"
                     :total-pages="positions.last_page ?? 1"
-                    :page-numbers="pageNumbers"
                     :is-loading="isLoading"
-                    @page-change="changePage"
+                    @page-changed="changePage"
                 />
             </div>
         </main>
 
+        <!-- Position Form Modal (Create) -->
         <PositionFormModal
             v-model:show="isCreateModalOpen"
             mode="create"
@@ -55,6 +53,7 @@
             @submit="addPosition"
         />
 
+        <!-- Position Form Modal (Edit) -->
         <PositionFormModal
             v-model:show="isEditModalOpen"
             mode="edit"
@@ -66,6 +65,7 @@
             @submit="updatePosition"
         />
 
+        <!-- Upload Modal -->
         <PositionUploadModal
             v-model:show="isUploadModalOpen"
             :has-file="!!selectedFile"
@@ -76,6 +76,7 @@
             @download-template="exportTemplate"
         />
 
+        <!-- Preview Modal -->
         <PositionPreviewModal
             v-model:show="isPreviewModalOpen"
             :file-type="fileType"
@@ -83,6 +84,18 @@
             :csv-headers="csvHeaders"
             :csv-data="csvData"
             @close="closePreviewModal"
+        />
+
+        <!-- Delete Confirmation Alert -->
+        <ConfirmAlert
+            :show="isDeleteModalOpen"
+            type="danger"
+            title="Delete Position"
+            message="Are you sure you want to delete this position? This action cannot be undone."
+            confirm-text="Yes, Delete"
+            cancel-text="Cancel"
+            @update:show="isDeleteModalOpen = $event"
+            @confirm="confirmDelete"
         />
 
         <!-- Hidden: export template sheets -->
@@ -150,12 +163,13 @@
 
 <script setup>
 import LoadingState from "@/src/components/LoadingState.vue";
+import Pagination from "@/src/components/Pagination.vue";
+import ConfirmAlert from "@/src/components/ConfirmAlert.vue";
 import { usePositions } from "../composables/usePositions";
 
 import PositionsHeader from "../components/PositionsHeader.vue";
 import PositionsToolbar from "../components/PositionsToolbar.vue";
 import PositionsTable from "../components/PositionsTable.vue";
-import PositionsPagination from "../components/PositionsPagination.vue";
 import PositionFormModal from "../components/PositionFormModal.vue";
 import PositionUploadModal from "../components/PositionUploadModal.vue";
 import PositionPreviewModal from "../components/PositionPreviewModal.vue";
@@ -169,13 +183,13 @@ const {
     add,
     edit,
     stats,
-    pageNumbers,
     inputClass,
     statusOptions,
     isCreateModalOpen,
     isEditModalOpen,
     isUploadModalOpen,
     isPreviewModalOpen,
+    isDeleteModalOpen,
     selectedFile,
     filePreview,
     fileType,
@@ -192,9 +206,10 @@ const {
     openUploadModal,
     closeUploadModal,
     closePreviewModal,
+    promptDelete,
+    confirmDelete,
     addPosition,
     updatePosition,
-    deleteRowType,
     exportPosition,
     exportTemplate,
     handleFileChange,

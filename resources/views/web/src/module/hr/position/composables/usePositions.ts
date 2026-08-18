@@ -34,6 +34,8 @@ export function usePositions() {
     const isEditModalOpen = ref<boolean>(false);
     const isUploadModalOpen = ref<boolean>(false);
     const isPreviewModalOpen = ref<boolean>(false);
+    const isDeleteModalOpen = ref<boolean>(false);
+    const deletingId = ref<string | number | null>(null);
 
     const fileInput = ref<HTMLInputElement | null>(null);
     const selectedFile = ref<File | null>(null);
@@ -43,7 +45,7 @@ export function usePositions() {
     const csvData = ref<any[]>([]);
 
     const inputClass =
-        "w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 transition-all shadow-sm";
+        "w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-xs";
 
     const statusOptions = [
         { id: 1, text: "Active" },
@@ -209,23 +211,31 @@ export function usePositions() {
         }
     };
 
-    const deleteRowType = async (id: string | number) => {
-        const result = await Swal.fire({
-            title: "Are you sure",
-            text: "You want to delete this Position?",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!",
-            cancelButtonText: "Cancel",
-        });
+    const promptDelete = (id: string | number) => {
+        deletingId.value = id;
+        isDeleteModalOpen.value = true;
+    };
 
-        if (result.isConfirmed) {
-            await api.deletePosition(id);
+    const confirmDelete = async () => {
+        if (!deletingId.value) return;
+        try {
+            await api.deletePosition(deletingId.value);
+            isDeleteModalOpen.value = false;
+            deletingId.value = null;
+            toast.add({
+                severity: "success",
+                summary: "Success",
+                detail: "Position Deleted Successfully",
+                life: 3000,
+            });
             await getPosition();
-            showAlert("success", "Deleted!", "Position Deleted Successfully");
+        } catch (error: any) {
+            showAlert("warning", "Warning!", error?.original?.response?.data?.message ?? "Delete failed");
         }
+    };
+
+    const deleteRowType = async (id: string | number) => {
+        promptDelete(id);
     };
 
     const handleFileChange = (event: any) => {
@@ -402,6 +412,7 @@ export function usePositions() {
         isEditModalOpen,
         isUploadModalOpen,
         isPreviewModalOpen,
+        isDeleteModalOpen,
         fileInput,
         selectedFile,
         filePreview,
@@ -420,6 +431,8 @@ export function usePositions() {
         openUploadModal,
         closeUploadModal,
         closePreviewModal,
+        promptDelete,
+        confirmDelete,
         addPosition,
         updatePosition,
         deleteRowType,

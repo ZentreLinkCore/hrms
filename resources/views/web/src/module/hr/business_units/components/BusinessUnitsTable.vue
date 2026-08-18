@@ -42,10 +42,7 @@
                         class="group hover:bg-emerald-50/40 dark:hover:bg-emerald-950/15 transition-colors duration-150"
                     >
                         <!-- Classification Name + Link to Approver Matrix -->
-                        <td
-                            class="pl-6 pr-4 py-3.5 whitespace-nowrap border-l-[3px] transition-colors duration-200"
-                            :class="row.status === 1 ? 'border-l-emerald-500' : 'border-l-rose-400'"
-                        >
+                        <td class="pl-6 pr-4 py-3.5 whitespace-nowrap">
                             <router-link
                                 :to="'/hr/business-units/approver-matrix?classification=' + encodeURIComponent(row.name)"
                                 class="inline-flex items-center gap-3 group/link"
