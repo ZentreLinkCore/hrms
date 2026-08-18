@@ -1,31 +1,37 @@
 <template>
     <div>
-        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
             {{ label }}
         </label>
 
-        <p
+        <!-- View Mode: Clean uniform height container matching edit inputs -->
+        <div
             v-if="!editable"
-            class="text-sm font-medium text-slate-800 dark:text-slate-200 py-2.5 px-3 bg-slate-50 dark:bg-slate-900/60 rounded-lg min-h-[42px] flex items-center"
+            class="w-full h-9.5 px-3 bg-slate-50/80 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-700/70 rounded-xl text-xs font-medium text-slate-800 dark:text-slate-200 flex items-center overflow-hidden"
         >
             <slot name="display">
-                {{ displayValue || "N/A" }}
+                <span v-if="displayValue" class="truncate">{{ displayValue }}</span>
+                <span v-else class="text-slate-400 dark:text-slate-500 italic text-[11px]">Not provided</span>
             </slot>
-        </p>
+        </div>
 
+        <!-- Edit Mode: Slot for input/select components -->
         <div v-else>
             <slot />
         </div>
 
-        <span v-if="error" class="text-xs text-rose-500 mt-1 block">{{ error }}</span>
+        <span v-if="error" class="text-[11px] font-semibold text-rose-500 mt-1 flex items-center gap-1">
+            <i class="mdi mdi-alert-circle-outline text-xs"></i>
+            <span>{{ error }}</span>
+        </span>
     </div>
 </template>
 
-<script setup>
-defineProps({
-    label: { type: String, required: true },
-    editable: { type: Boolean, default: false },
-    displayValue: { type: [String, Number], default: "" },
-    error: { type: String, default: "" },
-});
+<script setup lang="ts">
+defineProps<{
+    label: string;
+    editable?: boolean;
+    displayValue?: string | number;
+    error?: string;
+}>();
 </script>

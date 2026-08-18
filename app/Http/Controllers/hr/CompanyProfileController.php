@@ -10,6 +10,7 @@ use App\Models\CompanyAttachment;
 use App\Models\TransLog;
 use App\Queries\Company\GetEmployerDetailsQuery;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Exception;
 
@@ -26,7 +27,8 @@ class CompanyProfileController extends Controller
     public function index(Request $request)
     {
         $query = DB::table('company')
-                ->select('id', 'unittype', 'employername', 'rdo', 'companyname', 'profile', 'cnumber',
+                ->select('id', 'unittype', 'employername', 'signatory_position', 'signatory_pos_id',
+                        'trade_name', 'rdo', 'companyname', 'profile', 'cnumber',
                         'fnumber', 'email', 'idtype', 'idind', 'idsize', 'website', 'idbir',
                         'idsss', 'idibig', 'idhealth', 'addr_bldg', 'addr_street', 'addr_brgy',
                         'addr_city', 'addr_prov', 'addr_code', 'mission', 'vision')
@@ -110,7 +112,19 @@ class CompanyProfileController extends Controller
         ]);
 
         try {
-            $company = UpdateEmployerDetailsHandler::execute($validated, auth()->id());
+            $company = UpdateEmployerDetailsHandler::execute($validated, Auth::id());
+
+            // Resolve display labels (same as index()) so the frontend
+            // can refresh its reactive data without a second fetch.
+            $filter = HandleGlobal::getFilterCompanyIndustry();
+            if (isset($company->idind)) {
+                $index = array_search($company->idind, array_column($filter, 'id'));
+                if ($index !== false) {
+                    $company->indname = $filter[$index]['text'];
+                }
+            }
+            $company->unittype_desc = Company::UNIT_TYPES[$company->unittype] ?? 'Unknown';
+            $company->size          = Company::COMPANY_SIZES[$company->idsize]  ?? 'Unknown';
 
             return response()->json([
                 'success' => true,

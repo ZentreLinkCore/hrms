@@ -1,28 +1,48 @@
 <template>
-    <aside
-        class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 md:p-6 space-y-5"
-    >
-        <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-700">
-            <div class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center">
-                <i class="mdi mdi-card-account-details-outline text-teal-600 dark:text-teal-400"></i>
+    <aside class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 md:p-6 space-y-5">
+        <!-- Sidebar Header -->
+        <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/60">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center">
+                <i class="mdi mdi-card-account-details-outline text-emerald-600 dark:text-emerald-400 text-base"></i>
             </div>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Core Identity</h3>
+            <div>
+                <h3 class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                    Core Identity &amp; Setup
+                </h3>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                    Primary legal entity parameters
+                </p>
+            </div>
         </div>
 
-        <FormField label="Company Name" :editable="canEdit" :display-value="data.companyname" :error="errors.companyname">
+        <FormField label="Registered Company Name" :editable="canEdit" :display-value="data.companyname" :error="errors?.companyname">
             <input
                 v-if="canEdit"
-                :class="inputClass"
                 v-model="edit.companyname"
-                placeholder="Enter company name"
+                :class="inputClass"
+                placeholder="Enter registered entity name"
             />
         </FormField>
 
-        <FormField label="Industry" :editable="canEdit" :display-value="data.indname" :error="errors.idind">
-            <CSelect v-if="canEdit" v-model="edit.idind" :options="filterOptions.industry" placeholder="Select industry" />
+        <FormField label="Business Trade Name" :editable="canEdit" :display-value="data.trade_name" :error="errors?.trade_name">
+            <input
+                v-if="canEdit"
+                v-model="edit.trade_name"
+                :class="inputClass"
+                placeholder="Enter trade name / DBA"
+            />
         </FormField>
 
-        <FormField label="Company Type" :editable="canEdit" :display-value="data.unittype_desc" :error="errors.unittype">
+        <FormField label="Industry Classification" :editable="canEdit" :display-value="data.indname" :error="errors?.idind">
+            <CSelect
+                v-if="canEdit"
+                v-model="edit.idind"
+                :options="filterOptions?.industry ?? []"
+                placeholder="Select industry classification"
+            />
+        </FormField>
+
+        <FormField label="Company / Entity Type" :editable="canEdit" :display-value="data.unittype_desc" :error="errors?.unittype">
             <CSelect
                 v-if="canEdit"
                 v-model="edit.unittype"
@@ -31,37 +51,38 @@
                     { value: 2, label: 'Private' },
                     { value: 3, label: 'Non-Profit' },
                 ]"
-                placeholder="Select company type"
+                placeholder="Select organizational type"
             />
         </FormField>
 
-        <FormField label="Company Size" :editable="canEdit" :display-value="data.size" :error="errors.idsize">
+        <FormField label="Workforce Scale" :editable="canEdit" :display-value="data.size" :error="errors?.idsize">
             <CSelect
                 v-if="canEdit"
                 v-model="edit.idsize"
                 :options="[
-                    { value: 1, label: '1-49' },
-                    { value: 2, label: '50-99' },
-                    { value: 3, label: '100-299' },
-                    { value: 4, label: '200-399' },
-                    { value: 5, label: '400-499' },
-                    { value: 6, label: '500-599' },
+                    { value: 1, label: '1 - 49 Employees' },
+                    { value: 2, label: '50 - 99 Employees' },
+                    { value: 3, label: '100 - 299 Employees' },
+                    { value: 4, label: '200 - 399 Employees' },
+                    { value: 5, label: '400 - 499 Employees' },
+                    { value: 6, label: '500 - 599 Employees' },
                 ]"
-                placeholder="Select company size"
+                placeholder="Select organization scale"
             />
         </FormField>
     </aside>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import FormField from "./FormField.vue";
+import CSelect from "@/src/components/select/CSelect.vue";
 
-defineProps({
-    data: { type: Object, required: true },
-    edit: { type: Object, required: true },
-    errors: { type: Object, default: () => ({}) },
-    canEdit: { type: Boolean, default: false },
-    filterOptions: { type: Object, default: () => ({ industry: [] }) },
-    inputClass: { type: String, required: true },
-});
+defineProps<{
+    data: Record<string, any>;
+    edit: Record<string, any>;
+    errors?: Record<string, string>;
+    canEdit?: boolean;
+    filterOptions?: { industry?: Array<{ id: number | string; text: string }> };
+    inputClass: string;
+}>();
 </script>

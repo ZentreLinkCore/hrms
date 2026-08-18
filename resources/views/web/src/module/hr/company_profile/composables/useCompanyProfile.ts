@@ -41,7 +41,7 @@ export function useCompanyProfile() {
     let objectUrl: string | null = null;
 
     const inputClass =
-        'w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-sm';
+        'w-full h-9.5 px-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all outline-none shadow-2xs';
 
     const showAlert = (icon: string, title: string, text: string): void => {
         Swal.fire({
@@ -206,9 +206,14 @@ export function useCompanyProfile() {
             return objectUrl;
         }
 
-        return edit.value.profile
-            ? `/assets/images/profile/${edit.value.profile}`
-            : '/assets/images/profile/company_revised.webp';
+        if (edit.value.profile) {
+            if (edit.value.profile.startsWith('http') || edit.value.profile.startsWith('/')) {
+                return edit.value.profile;
+            }
+            return `/assets/images/profile/${edit.value.profile}`;
+        }
+
+        return '/assets/images/profile/default.webp';
     });
 
     const handleFileChange = (event: Event): void => {
@@ -265,8 +270,12 @@ export function useCompanyProfile() {
         try {
             const res = await api.updateCompanyProfile(edit.value);
             if (res.success) {
-                data.value = { ...edit.value };
-                originalData.value = { ...edit.value };
+                // Use the enriched server response (includes indname, unittype_desc, size)
+                // so hero chips and sidebar display labels are immediately correct.
+                const updated = res.company ?? edit.value;
+                data.value = { ...updated };
+                originalData.value = { ...updated };
+                edit.value = { ...updated };
                 canEdit.value = false;
                 showAlert('success', 'Success', res.message);
             } else {
@@ -306,7 +315,7 @@ export function useCompanyProfile() {
         fileInput.value = event.target as HTMLInputElement;
     };
 
-    const uploadAttachment = async (_event: Event, item: CompanyAttachmentItem): Promise<void> => {
+    const uploadAttachment = async (item: CompanyAttachmentItem): Promise<void> => {
         const file = fileInput.value?.files?.[0];
         if (!file) {
             showAlert('error', 'Upload Failed', 'Please choose a file first.');
