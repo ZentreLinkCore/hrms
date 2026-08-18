@@ -1,7 +1,7 @@
 <template>
     <div
         v-if="total > 0"
-        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-1"
+        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-3"
     >
         <p class="text-xs text-slate-500 dark:text-slate-400">
             Showing
@@ -17,7 +17,7 @@
             <button
                 type="button"
                 :disabled="currentPage <= 1 || isLoading"
-                class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-sky-300 dark:hover:border-sky-700 disabled:opacity-35 disabled:pointer-events-none transition-all"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-700 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer shadow-2xs"
                 @click="$emit('page-change', currentPage - 1)"
             >
                 <i class="mdi mdi-chevron-left text-lg"></i>
@@ -29,10 +29,10 @@
                 type="button"
                 :disabled="isLoading"
                 :class="[
-                    'inline-flex items-center justify-center min-w-[2.25rem] h-9 px-2.5 rounded-xl text-sm font-bold transition-all',
+                    'inline-flex items-center justify-center min-w-[2rem] h-8 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs',
                     currentPage === page
-                        ? 'bg-gradient-to-r from-sky-500 to-cyan-600 text-white shadow-md shadow-sky-500/30 border border-transparent'
-                        : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-sky-300 dark:hover:border-sky-700',
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-xs shadow-emerald-600/25 border border-transparent'
+                        : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-700',
                 ]"
                 @click="$emit('page-change', page)"
             >
@@ -42,7 +42,7 @@
             <button
                 type="button"
                 :disabled="currentPage >= totalPages || isLoading"
-                class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-sky-300 dark:hover:border-sky-700 disabled:opacity-35 disabled:pointer-events-none transition-all"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-700 disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer shadow-2xs"
                 @click="$emit('page-change', currentPage + 1)"
             >
                 <i class="mdi mdi-chevron-right text-lg"></i>
