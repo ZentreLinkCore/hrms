@@ -41,7 +41,7 @@ export function useBusinessUnits() {
     const isEditModalOpen = ref<boolean>(false);
 
     const inputClass =
-        "w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-sm";
+        "w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/15 transition-all outline-none shadow-2xs";
 
     const statusOptions = [
         { id: 1, text: "Active" },

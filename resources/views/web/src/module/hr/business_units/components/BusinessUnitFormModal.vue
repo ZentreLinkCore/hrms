@@ -5,24 +5,32 @@
             @submit.prevent="$emit('submit')"
         >
             <!-- Header -->
-            <div class="border-b border-slate-100 dark:border-slate-800/80 px-5 py-4 flex items-center justify-between shrink-0">
+            <div class="border-b border-slate-100 dark:border-slate-800 px-6 py-4.5 flex items-center justify-between shrink-0 bg-slate-50/50 dark:bg-slate-900/40">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-lg bg-teal-50 dark:bg-teal-900/40 flex items-center justify-center shadow-sm">
-                        <i :class="['mdi', mode === 'create' ? 'mdi-domain-plus' : 'mdi-pencil-outline', 'text-teal-600 dark:text-teal-400', 'text-lg']"></i>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-emerald-950/60 dark:to-teal-900/40 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center shadow-2xs">
+                        <i :class="['mdi', mode === 'create' ? 'mdi-domain-plus' : 'mdi-pencil-outline', 'text-emerald-600 dark:text-emerald-400 text-xl']"></i>
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-slate-900 dark:text-white leading-none">
+                        <h2 class="text-base font-black text-slate-900 dark:text-white tracking-tight">
                             {{ mode === "create" ? "Create Business Unit" : "Update Business Unit" }}
                         </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            {{ mode === "create" ? "Add a new organizational unit or branch" : "Modify existing unit details and assignment" }}
+                        </p>
                     </div>
                 </div>
-                <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border-0" @click="$emit('close')" aria-label="Close">
+                <button
+                    type="button"
+                    class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all border-0 cursor-pointer"
+                    @click="$emit('close')"
+                    aria-label="Close"
+                >
                     <i class="mdi mdi-close text-xl"></i>
                 </button>
             </div>
 
             <!-- Body -->
-            <div class="p-5 md:p-6 overflow-y-auto flex-1 text-left">
+            <div class="p-6 overflow-y-auto flex-1 text-left">
                 <BusinessUnitFormFields
                     :form="form"
                     :options="options"
@@ -32,20 +40,20 @@
             </div>
 
             <!-- Footer -->
-            <div class="border-t border-slate-100 dark:border-slate-800/80 px-5 py-4 flex items-center justify-end gap-2 shrink-0 bg-slate-50/50 dark:bg-slate-900/10">
+            <div class="border-t border-slate-100 dark:border-slate-800 px-6 py-4 flex items-center justify-end gap-2.5 shrink-0 bg-slate-50/60 dark:bg-slate-900/30">
                 <button
                     type="button"
-                    class="px-4 py-2 text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+                    class="px-4.5 py-2 text-xs font-bold rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-all cursor-pointer"
                     @click="$emit('close')"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-1.5 px-5 py-2 text-sm font-bold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-all active:scale-95"
+                    class="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-sm shadow-emerald-600/25 transition-all cursor-pointer active:scale-98"
                 >
-                    <i class="mdi mdi-content-save-outline"></i>
-                    {{ mode === "create" ? "Save Unit" : "Update Unit" }}
+                    <i class="mdi mdi-content-save-outline text-base"></i>
+                    <span>{{ mode === "create" ? "Save Unit" : "Update Unit" }}</span>
                 </button>
             </div>
         </form>
@@ -67,3 +75,4 @@ defineProps({
 
 defineEmits(["close", "submit"]);
 </script>
+
