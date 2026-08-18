@@ -34,8 +34,23 @@
             <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/20 dark:bg-slate-900/10 flex items-center justify-between gap-3 mt-auto">
                 <div class="flex items-center gap-2 min-w-0">
                     <!-- User Avatar -->
-                    <div :class="['w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] uppercase shrink-0 shadow-sm border border-white/20', avatarColor(row.createdby)]">
-                        {{ initials(row.createdby) }}
+                    <div class="relative shrink-0">
+                        <div
+                            v-if="hasCustomProfile(row.profile || row.pic || row.avatar || row.createdby_profile)"
+                            class="w-7 h-7 rounded-full ring-2 ring-white dark:ring-slate-700 shadow-2xs overflow-hidden"
+                        >
+                            <img
+                                class="w-full h-full object-cover"
+                                :src="getProfileImage(row.profile || row.pic || row.avatar || row.createdby_profile)"
+                                :alt="row.createdby || 'Profile'"
+                            />
+                        </div>
+                        <div
+                            v-else
+                            class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white font-bold flex items-center justify-center text-[10px] shrink-0 shadow-2xs"
+                        >
+                            {{ getInitials(row.createdby) || 'SY' }}
+                        </div>
                     </div>
                     <div class="min-w-0">
                         <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate leading-tight">
@@ -65,7 +80,8 @@
 </template>
 
 <script setup>
-import { actionTypeClass, actionTypeLabel, moduleBadgeClass, userInitials, avatarColorClass } from '../utils/transaction_logs.utils';
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
+import { actionTypeClass, actionTypeLabel, moduleBadgeClass } from '../utils/transaction_logs.utils';
 
 defineProps({
     data: { type: Array, default: () => [] },
@@ -75,9 +91,9 @@ defineProps({
 
 defineEmits(["select"]);
 
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
+
 const badgeClass = actionTypeClass;
 const actionLabel = actionTypeLabel;
 const moduleBadge = moduleBadgeClass;
-const initials = userInitials;
-const avatarColor = avatarColorClass;
 </script>
