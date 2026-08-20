@@ -134,8 +134,13 @@ Route::post('/org/move-node', [OrgStructureController::class, 'moveNode']);
 Route::post('/org/update-position', [OrgStructureController::class, 'updatePosition']);
 
 // Incident Reports
-Route::get('/incident-reports', [IncidentReportController::class, 'index']);
-Route::post('/incident-reports/save', [IncidentReportController::class, 'store']);
+Route::apiResource('incident-reports', IncidentReportController::class)->only([
+    'index', 'show', 'store', 'update'
+]);
+// custom (non-RESTful) actions
+Route::post('/incident-reports/{id}/assign',  [IncidentReportController::class, 'assign']);
+Route::post('/incident-reports/{id}/status',  [IncidentReportController::class, 'transition']);
+Route::post('/incident-reports/{id}/actions', [IncidentReportController::class, 'logAction']);
 
 // Device Management
 Route::get('/device-management', [DeviceManagementController::class, 'index']);

@@ -24,6 +24,7 @@ use Database\Seeders\Country\Municipality;
 use Database\Seeders\Country\Province;
 use Database\Seeders\Country\Region;
 use Database\Seeders\DisciplinaryAction\DisciplinaryActionSeeder;
+use Database\Seeders\Incident\IncidentReportSeeder;
 use Database\Seeders\Educational\Educational;
 use Database\Seeders\EmployeeStatus\EmployeeStatus;
 use Database\Seeders\EmploymentHistory\EmploymentHistory;
@@ -81,6 +82,7 @@ class DatabaseSeeder extends Seeder
             TrainingsOrExam::class,
             LicensesSeeder::class,
             DisciplinaryActionSeeder::class,
+            IncidentReportSeeder::class,
             AwardsSeeder::class,
             PreferencesSeeder::class,
             PreferencesMeasure::class,
