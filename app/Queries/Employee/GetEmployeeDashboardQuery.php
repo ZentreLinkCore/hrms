@@ -15,6 +15,7 @@ use App\Models\ApproverMatrix;
 use App\Models\PayrollRunDetail;
 use App\Models\Holiday;
 use App\Models\PayrollLoan;
+use App\Models\PayPeriod;
 use App\Models\Announcement;
 use App\Models\Timesheet;
 use App\Handlers\AccountLeave\HandleAccountLeave;

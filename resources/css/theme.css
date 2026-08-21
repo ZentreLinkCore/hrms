@@ -320,43 +320,134 @@
   }
 
   .mx-input {
-    @apply !h-10 !rounded-lg !shadow-sm;
-    border-color: #E5E7EB !important;
-    background-color: #FFFFFF !important;
-    color: #1F2937 !important;
+    @apply !h-10 !rounded-xl !shadow-xs;
+    border: 1px solid #e2e8f0 !important;
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    font-size: 0.875rem !important;
+    padding-left: 0.875rem !important;
+    padding-right: 2rem !important;
+    transition: all 0.2s ease-in-out !important;
   }
   .mx-input:focus {
-    border-color: #14B8A6 !important;
-    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15) !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+    outline: none !important;
   }
-
   .dark .mx-input {
-    background-color: #111827 !important;
-    border-color: #1F2937 !important;
-    color: #F9FAFB !important;
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+  }
+  .dark .mx-input:focus {
+    background-color: #0f172a !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
   }
 
   .mx-datepicker {
     width: 100% !important;
   }
-  .dark .mx-icon-calendar,
-  .dark .mx-icon-clear {
+  .mx-icon-calendar,
+  .mx-icon-time,
+  .mx-icon-clear {
     color: #94a3b8 !important;
-    fill: #94a3b8 !important;
   }
-  .dark .mx-icon-calendar path,
-  .dark .mx-icon-clear path {
-    fill: #94a3b8 !important;
-    stroke: #94a3b8 !important;
+  .dark .mx-icon-calendar,
+  .dark .mx-icon-time,
+  .dark .mx-icon-clear {
+    color: #64748b !important;
+  }
+  .mx-datepicker-popup {
+    z-index: 99999 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid #e2e8f0 !important;
+    overflow: hidden !important;
+  }
+  .dark .mx-datepicker-popup {
+    border-color: #334155 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6) !important;
+  }
+  .mx-datepicker-main {
+    background-color: #ffffff !important;
+    border: none !important;
+    color: #1e293b !important;
   }
   .dark .mx-datepicker-main {
     background-color: #0f172a !important;
     border-color: #334155 !important;
     color: #f8fafc !important;
   }
+  .mx-time-content {
+    background-color: #ffffff !important;
+  }
+  .dark .mx-time-content {
+    background-color: #0f172a !important;
+  }
+  .mx-time-column {
+    border-left: 1px solid #f1f5f9 !important;
+  }
+  .mx-time-column:first-child {
+    border-left: none !important;
+  }
+  .dark .mx-time-column {
+    border-left: 1px solid #1e293b !important;
+  }
+  .mx-time-item {
+    color: #475569 !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    transition: all 0.15s ease !important;
+  }
+  .mx-time-item:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  .mx-time-item.active {
+    color: #059669 !important;
+    font-weight: 800 !important;
+    background-color: rgba(16, 185, 129, 0.12) !important;
+  }
+  .dark .mx-time-item {
+    color: #94a3b8 !important;
+  }
+  .dark .mx-time-item:hover {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+  }
+  .dark .mx-time-item.active {
+    color: #34d399 !important;
+    font-weight: 800 !important;
+    background-color: rgba(16, 185, 129, 0.22) !important;
+  }
+  .mx-calendar-header {
+    color: #0f172a !important;
+  }
+  .dark .mx-calendar-header {
+    color: #f8fafc !important;
+  }
+  .mx-calendar-content td.cell {
+    color: #475569 !important;
+    border-radius: 0.5rem !important;
+  }
+  .mx-calendar-content td.cell:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+  .mx-calendar-content td.cell.active {
+    background-color: #10b981 !important;
+    color: #ffffff !important;
+  }
+  .dark .mx-calendar-content td.cell {
+    color: #94a3b8 !important;
+  }
   .dark .mx-calendar-content td.cell:hover {
     background-color: #1e293b !important;
     color: #38bdf8 !important;
+  }
+  .dark .mx-calendar-content td.cell.active {
+    background-color: #10b981 !important;
+    color: #ffffff !important;
   }
 
   /* ── Module Badge Utilities ── */

@@ -116,8 +116,8 @@ Route::apiResource('position', PositionController::class)->only([
 Route::post('/uploadPosition', [PositionController::class, 'uploadPosition']); // Uploader
 
 
-// Activity or Event
-Route::apiResource('activityorEvent', ActivityorEventController::class)->only([
+// Company Events / Activities
+Route::apiResource('activity-events', ActivityorEventController::class)->only([
     'index', 'store', 'update', 'destroy'
 ]);
 

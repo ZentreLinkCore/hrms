@@ -1,50 +1,95 @@
-import type { CompanyEventsItem, CompanyEventsFilters } from '../types/types.company_events';
-import { computed, onMounted, ref } from "vue";
-import { useToast } from "primevue/usetoast";
-import { useCompanyEventsApi } from "../api/company_events.api";
+import type {
+    CompanyEventItem,
+    CompanyEventFilters,
+    CompanyEventForm,
+    CompanyEventEditForm,
+    CompanyEventsStats,
+    Paginator,
+} from '../types/types.company_events';
+import { computed, onMounted, ref } from 'vue';
+import { useToast } from 'primevue/usetoast';
+import { format } from 'date-fns';
+import { useCompanyEventsApi } from '../api/company_events.api';
+import {
+    formatMonth,
+    formatDay,
+    formatEventDate,
+    truncateFilename,
+    getFilePath,
+} from '../utils/company_events.utils';
 
 declare const Swal: any;
 
 export function useCompanyEvents() {
     const toast = useToast();
     const api = useCompanyEventsApi();
+
     const isLoading = ref<boolean>(false);
-    const data = ref<Record<string, any>>({ data: [] });
-    const entriesPerPage = ref("10");
+    const isSubmitting = ref<boolean>(false);
+    const isFilterModalOpen = ref<boolean>(false);
+
+    const data = ref<Paginator<CompanyEventItem>>({
+        data: [],
+        current_page: 1,
+        last_page: 1,
+        per_page: 10,
+        total: 0,
+        from: 0,
+        to: 0,
+    });
+    const entriesPerPage = ref<string>('10');
     const isCreateModalOpen = ref<boolean>(false);
-    const selectedEvent = ref<CompanyEventsItem | null>(null);
+    const selectedEvent = ref<CompanyEventItem | null>(null);
     const isEditMode = ref<boolean>(false);
-    const editView = ref<any>({});
+    const editView = ref<CompanyEventEditForm>({
+        title: '',
+        description: '',
+        start_date: '',
+        end_date: '',
+        time_start: '',
+        organizer: '',
+        location: '',
+        file: null,
+    });
     const editFile = ref<File | null>(null);
     const fileInput = ref<HTMLInputElement | null>(null);
+    const view = ref<Partial<CompanyEventItem>>({});
 
-    const filter = ref({
-        search: "",
-        start_date: "",
-        end_date: "",
+    const formErrors = ref<Record<string, string[]>>({});
+
+    const filter = ref<CompanyEventFilters>({
+        search: '',
+        start_date: '',
+        end_date: '',
+        organizer: '',
+        has_file: '',
     });
 
-    const add = ref({
-        title: "",
-        description: "",
-        start_date: "",
-        end_date: "",
-        time_start: "",
-        organizer: "",
-        location: "",
-        file: null as File | null,
+    const add = ref<CompanyEventForm>({
+        title: '',
+        description: '',
+        start_date: '',
+        end_date: '',
+        time_start: '',
+        organizer: '',
+        location: '',
+        file: null,
     });
 
     const inputClass =
-        "w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-sm";
+        'w-full px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 dark:focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/10 transition-all shadow-xs';
+
+    let searchDebounceTimer: any = null;
 
     async function getActivityorEvents(params: Record<string, any> = {}) {
         isLoading.value = true;
         try {
             const res = await api.getActivityorEvents(params);
-            data.value = res.activities_events;
+            if (res?.activities_events) {
+                data.value = res.activities_events;
+            }
         } catch (err) {
-            console.error("Error fetching events:", err);
+            console.error('Error fetching events:', err);
         } finally {
             isLoading.value = false;
         }
@@ -54,28 +99,53 @@ export function useCompanyEvents() {
         getActivityorEvents({ entries: entriesPerPage.value, page: 1 });
     });
 
-    const events = computed(() => data.value?.data ?? []);
+    const events = computed<CompanyEventItem[]>(() => data.value?.data ?? []);
 
-    const stats = computed(() => {
+    const organizerOptions = computed(() => {
+        const set = new Set<string>();
+        events.value.forEach((e) => {
+            if (e.organizer && e.organizer.trim()) {
+                set.add(e.organizer.trim());
+            }
+        });
+        return Array.from(set).map((org) => ({ value: org, label: org }));
+    });
+
+    const activeFilterCount = computed(() => {
+        let count = 0;
+        if (filter.value.search) count++;
+        if (filter.value.start_date) count++;
+        if (filter.value.end_date) count++;
+        if (filter.value.organizer) count++;
+        if (filter.value.has_file) count++;
+        return count;
+    });
+
+    const stats = computed<CompanyEventsStats>(() => {
         const now = new Date();
+        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const month = now.getMonth();
         const year = now.getFullYear();
 
         return {
             total: data.value?.total ?? events.value.length,
-            upcoming: events.value.filter((e: any) => e.start_date && new Date(e.start_date) >= now).length,
-            thisMonth: events.value.filter((e: any) => {
+            upcoming: events.value.filter((e) => {
                 if (!e.start_date) return false;
                 const d = new Date(e.start_date);
-                return d.getMonth() === month && d.getFullYear() === year;
+                return !isNaN(d.getTime()) && d >= startOfToday;
+            }).length,
+            thisMonth: events.value.filter((e) => {
+                if (!e.start_date) return false;
+                const d = new Date(e.start_date);
+                return !isNaN(d.getTime()) && d.getMonth() === month && d.getFullYear() === year;
             }).length,
         };
     });
 
-    const pageNumbers = computed(() => {
+    const pageNumbers = computed<number[]>(() => {
         const total = data.value?.last_page || 1;
         const current = data.value?.current_page || 1;
-        const pages = [];
+        const pages: number[] = [];
         const maxVisible = 5;
         let start = Math.max(1, current - Math.floor(maxVisible / 2));
         let end = Math.min(total, start + maxVisible - 1);
@@ -85,7 +155,8 @@ export function useCompanyEvents() {
     });
 
     async function updateEntries(entries: string | number) {
-        await getActivityorEvents({ ...filter.value, entries, page: 1 });
+        entriesPerPage.value = String(entries);
+        await getActivityorEvents({ ...filter.value, entries: entriesPerPage.value, page: 1 });
     }
 
     async function changePage(page: number) {
@@ -96,7 +167,27 @@ export function useCompanyEvents() {
         });
     }
 
-    async function applyFilter() {
+    function updateSearch(value: string) {
+        filter.value.search = value;
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            getActivityorEvents({ ...filter.value, entries: entriesPerPage.value, page: 1 });
+        }, 300);
+    }
+
+    function updateDateRange(range: [string, string] | null) {
+        if (range && range[0] && range[1]) {
+            filter.value.start_date = range[0];
+            filter.value.end_date = range[1];
+        } else {
+            filter.value.start_date = '';
+            filter.value.end_date = '';
+        }
+        getActivityorEvents({ ...filter.value, entries: entriesPerPage.value, page: 1 });
+    }
+
+    async function applyFilterModal(newFilter: CompanyEventFilters) {
+        filter.value = { ...newFilter };
         await getActivityorEvents({
             ...filter.value,
             entries: entriesPerPage.value,
@@ -105,14 +196,35 @@ export function useCompanyEvents() {
     }
 
     function resetFilter() {
-        filter.value = { search: "", start_date: "", end_date: "" };
+        filter.value = { search: '', start_date: '', end_date: '', organizer: '', has_file: '' };
         getActivityorEvents({ entries: entriesPerPage.value, page: 1 });
     }
 
-    function openDetails(event: any) {
+    function openFilterModal() {
+        isFilterModalOpen.value = true;
+    }
+
+    function closeFilterModal() {
+        isFilterModalOpen.value = false;
+    }
+
+    function openDetails(event: CompanyEventItem) {
         selectedEvent.value = event;
-        view.value = event;
-        editView.value = { ...event };
+        view.value = { ...event };
+        editView.value = {
+            id: event.id,
+            title: event.title || '',
+            description: event.description || '',
+            start_date: event.start_date || '',
+            end_date: event.end_date || event.start_date || '',
+            time_start: event.time_start || '',
+            organizer: event.organizer || '',
+            location: event.location || '',
+            file: event.file || null,
+            prepared_by: event.prepared_by || null,
+            formatted_time_start: event.formatted_time_start || null,
+        };
+        formErrors.value = {};
         isEditMode.value = false;
     }
 
@@ -120,16 +232,18 @@ export function useCompanyEvents() {
         selectedEvent.value = null;
         isEditMode.value = false;
         editFile.value = null;
+        formErrors.value = {};
     }
 
-    const view = ref<any>({});
-
     function openCreateModal() {
+        resetAddForm();
+        formErrors.value = {};
         isCreateModalOpen.value = true;
     }
 
     function closeCreateModal() {
         resetAddForm();
+        formErrors.value = {};
         isCreateModalOpen.value = false;
     }
 
@@ -139,60 +253,90 @@ export function useCompanyEvents() {
 
     function resetAddForm() {
         add.value = {
-            title: "",
-            description: "",
-            start_date: "",
-            end_date: "",
-            time_start: "",
-            organizer: "",
-            location: "",
+            title: '',
+            description: '',
+            start_date: '',
+            end_date: '',
+            time_start: '',
+            organizer: '',
+            location: '',
             file: null,
         };
+        formErrors.value = {};
     }
 
-    const handleFileChange = (event: any) => {
-        add.value.file = event.target.files[0] ?? null;
+    const handleFileChange = (event: Event) => {
+        const target = event.target as HTMLInputElement;
+        add.value.file = target?.files?.[0] ?? null;
     };
 
-    const handleEditFileChange = (event: any) => {
-        const file = event.target.files[0];
+    const handleEditFileChange = (event: Event) => {
+        const target = event.target as HTMLInputElement;
+        const file = target?.files?.[0] ?? null;
         editFile.value = file;
-        if (file) editView.value.file = file;
+        if (file) {
+            editView.value.file = file;
+        }
     };
 
     const handleUpdateClick = () => {
         isEditMode.value = true;
+        formErrors.value = {};
     };
 
     const handleCancelEdit = () => {
         isEditMode.value = false;
-        editView.value = { ...view.value };
+        if (selectedEvent.value) {
+            editView.value = {
+                id: selectedEvent.value.id,
+                title: selectedEvent.value.title || '',
+                description: selectedEvent.value.description || '',
+                start_date: selectedEvent.value.start_date || '',
+                end_date: selectedEvent.value.end_date || selectedEvent.value.start_date || '',
+                time_start: selectedEvent.value.time_start || '',
+                organizer: selectedEvent.value.organizer || '',
+                location: selectedEvent.value.location || '',
+                file: selectedEvent.value.file || null,
+                prepared_by: selectedEvent.value.prepared_by || null,
+                formatted_time_start: selectedEvent.value.formatted_time_start || null,
+            };
+        }
         editFile.value = null;
+        formErrors.value = {};
     };
 
     const showAlert = (icon: string, title: string, text: string) => {
-        Swal.fire({
-            icon,
-            title,
-            text,
-            width: "250px",
-            timer: 3000,
-            didOpen: () =>
-                Object.assign(Swal.getPopup().style, {
-                    position: "fixed",
-                    top: "175px",
-                    borderRadius: "8px",
-                    fontSize: "12px",
-                    zIndex: "9999",
-                }),
-        });
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon,
+                title,
+                text,
+                width: '320px',
+                timer: 3500,
+                didOpen: () => {
+                    const popup = Swal.getPopup();
+                    if (popup) {
+                        Object.assign(popup.style, {
+                            position: 'fixed',
+                            top: '175px',
+                            borderRadius: '12px',
+                            fontSize: '13px',
+                            zIndex: '9999',
+                        });
+                    }
+                },
+            });
+        }
     };
 
     const addActorEvents = async () => {
+        isSubmitting.value = true;
+        formErrors.value = {};
+
         const formData = new FormData();
         const addObj = add.value as Record<string, any>;
         for (const key in addObj) {
-            if (addObj[key] != null && addObj[key] !== "") {
+            if (addObj[key] !== null && addObj[key] !== undefined && addObj[key] !== '') {
                 formData.append(key, addObj[key]);
             }
         }
@@ -201,78 +345,123 @@ export function useCompanyEvents() {
             const res = await api.createActivityorEvent(formData);
             if (res.success) {
                 toast.add({
-                    severity: "success",
-                    summary: "Success",
-                    detail: "Activity/Events Created Successfully",
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: res.message || 'Activity / Event created successfully',
                     life: 3000,
                 });
                 resetAddForm();
                 isCreateModalOpen.value = false;
-                getActivityorEvents({ entries: entriesPerPage.value, page: 1 });
+                await getActivityorEvents({ ...filter.value, entries: entriesPerPage.value, page: 1 });
             }
         } catch (error: any) {
-            const errorMsg = error?.response?.data?.message ?? error?.original?.response?.data?.message ?? "Create failed";
-            showAlert("warning", "Warning!", errorMsg);
+            const status = error?.response?.status;
+            const resData = error?.response?.data;
+
+            if (status === 422 && resData?.errors) {
+                formErrors.value = resData.errors;
+                const firstError = Object.values(resData.errors)[0];
+                const msg = Array.isArray(firstError) ? firstError[0] : (resData.message || 'Please correct the form errors.');
+                showAlert('warning', 'Validation Error', msg);
+            } else {
+                const errorMsg = resData?.message ?? error?.message ?? 'Create failed';
+                showAlert('error', 'Error', errorMsg);
+            }
+        } finally {
+            isSubmitting.value = false;
         }
     };
 
     const handleSaveEdit = async () => {
+        if (!editView.value.id) return;
+        isSubmitting.value = true;
+        formErrors.value = {};
+
         const formData = new FormData();
-        for (const key in editView.value) {
-            if (key === "file" && !editFile.value) continue;
-            formData.append(key, editView.value[key]);
+        const editObj = editView.value as Record<string, any>;
+        for (const key in editObj) {
+            if (key === 'file' && !editFile.value) continue;
+            if (editObj[key] !== null && editObj[key] !== undefined && editObj[key] !== '') {
+                formData.append(key, editObj[key]);
+            }
         }
         if (editFile.value) {
-            formData.append("file", editFile.value);
+            formData.append('file', editFile.value);
         }
 
         try {
-            await api.updateActivityorEvent(editView.value.id, formData);
-            view.value = { ...editView.value };
-            isEditMode.value = false;
-            toast.add({
-                severity: "success",
-                summary: "Success",
-                detail: "Activity/Events Updated Successfully",
-                life: 3000,
-            });
-            getActivityorEvents({ entries: entriesPerPage.value, page: 1 });
+            const res = await api.updateActivityorEvent(editView.value.id, formData);
+            if (res.success) {
+                if (res.activity_event) {
+                    view.value = { ...res.activity_event };
+                    selectedEvent.value = { ...res.activity_event };
+                }
+                isEditMode.value = false;
+                toast.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: res.message || 'Activity updated successfully',
+                    life: 3000,
+                });
+                await getActivityorEvents({ ...filter.value, entries: entriesPerPage.value, page: data.value.current_page || 1 });
+            }
         } catch (error: any) {
-            const errorMsg = error?.response?.data?.message ?? error?.original?.response?.data?.message ?? "Update failed";
-            showAlert("warning", "Warning!", errorMsg);
+            const status = error?.response?.status;
+            const resData = error?.response?.data;
+
+            if (status === 422 && resData?.errors) {
+                formErrors.value = resData.errors;
+                const firstError = Object.values(resData.errors)[0];
+                const msg = Array.isArray(firstError) ? firstError[0] : (resData.message || 'Please correct the form errors.');
+                showAlert('warning', 'Validation Error', msg);
+            } else {
+                const errorMsg = resData?.message ?? error?.message ?? 'Update failed';
+                showAlert('error', 'Error', errorMsg);
+            }
+        } finally {
+            isSubmitting.value = false;
         }
     };
 
     const deleteRowType = async (id: string | number) => {
+        if (typeof Swal === 'undefined') return;
+
         const result = await Swal.fire({
-            title: "Are you sure",
-            text: "You want to delete this Event?",
-            icon: "warning",
+            title: 'Delete Activity / Event?',
+            text: 'Are you sure you want to delete this event? This action cannot be undone.',
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!",
-            cancelButtonText: "Cancel",
+            confirmButtonColor: '#e11d48',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Yes, delete',
+            cancelButtonText: 'Cancel',
+            reverseButtons: true,
         });
 
         if (result.isConfirmed) {
             try {
-                await api.deleteActivityorEvent(id);
+                const res = await api.deleteActivityorEvent(id);
                 toast.add({
-                    severity: "success",
-                    summary: "Success",
-                    detail: "Event Deleted Successfully",
+                    severity: 'success',
+                    summary: 'Deleted',
+                    detail: res.message || 'Event deleted successfully',
                     life: 3000,
                 });
-                getActivityorEvents({ entries: entriesPerPage.value, page: 1 });
-            } catch (err) {
-                console.error("Delete event failed:", err);
+                closeDetails();
+                await getActivityorEvents({ ...filter.value, entries: entriesPerPage.value, page: 1 });
+            } catch (err: any) {
+                console.error('Delete event failed:', err);
+                const errorMsg = err?.response?.data?.message ?? err?.message ?? 'Delete failed';
+                showAlert('error', 'Delete Failed', errorMsg);
             }
         }
     };
 
     return {
+        // State
         isLoading,
+        isSubmitting,
+        isFilterModalOpen,
         data,
         entriesPerPage,
         isCreateModalOpen,
@@ -283,17 +472,26 @@ export function useCompanyEvents() {
         fileInput,
         filter,
         add,
+        formErrors,
         inputClass,
         events,
+        organizerOptions,
+        activeFilterCount,
         stats,
         pageNumbers,
+        view,
+
+        // Actions
         updateEntries,
         changePage,
-        applyFilter,
+        updateSearch,
+        updateDateRange,
+        applyFilterModal,
         resetFilter,
+        openFilterModal,
+        closeFilterModal,
         openDetails,
         closeDetails,
-        view,
         openCreateModal,
         closeCreateModal,
         cancelCreate,
@@ -304,5 +502,13 @@ export function useCompanyEvents() {
         addActorEvents,
         handleSaveEdit,
         deleteRowType,
+
+        // Utils / Helpers
+        format,
+        formatMonth,
+        formatDay,
+        formatEventDate,
+        truncateFilename,
+        getFilePath,
     };
 }

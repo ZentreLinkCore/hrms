@@ -1,6 +1,7 @@
 <template>
     <div>
-        <div v-if="events.length" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+        <!-- Cards Grid -->
+        <div v-if="events && events.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
             <EventCard
                 v-for="event in events"
                 :key="event.id"
@@ -14,40 +15,35 @@
             />
         </div>
 
-        <div
+        <!-- Global EmptyState Component -->
+        <EmptyState
             v-else
-            class="flex flex-col items-center justify-center py-20 px-6 text-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/20"
-        >
-            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                <i class="mdi mdi-calendar-blank-outline text-2xl text-slate-400"></i>
-            </div>
-            <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No events found</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
-                Try adjusting your filters or create a new activity or event.
-            </p>
-            <button
-                type="button"
-                class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-all"
-                @click="$emit('create')"
-            >
-                <i class="mdi mdi-plus"></i>
-                Create Event
-            </button>
-        </div>
+            title="No Activities or Events Found"
+            description="No company events match your current filter criteria or scope. Try adjusting your filters or create a new event."
+            icon="mdi-calendar-blank-outline"
+            :show-action="true"
+            action-text="Create Event"
+            action-icon="mdi-plus"
+            @action="$emit('create')"
+        />
     </div>
 </template>
 
-<script setup>
-import EventCard from "./EventCard.vue";
+<script setup lang="ts">
+import EventCard from './EventCard.vue';
+import type { CompanyEventItem } from '../types/types.company_events';
 
-defineProps({
-    events: { type: Array, default: () => [] },
-    formatMonth: { type: Function, required: true },
-    formatDay: { type: Function, required: true },
-    formatDate: { type: Function, required: true },
-    truncateFilename: { type: Function, required: true },
-    getFilePath: { type: Function, required: true },
-});
+defineProps<{
+    events: CompanyEventItem[];
+    formatMonth: (dateStr: string | null | undefined) => string;
+    formatDay: (dateStr: string | null | undefined) => string;
+    formatDate: (dateStr: string | null | undefined) => string;
+    truncateFilename: (name: string | null | undefined, max?: number) => string;
+    getFilePath: (filename: string | null | undefined) => string;
+}>();
 
-defineEmits(["select", "create"]);
+defineEmits<{
+    (e: 'select', event: CompanyEventItem): void;
+    (e: 'create'): void;
+}>();
 </script>
