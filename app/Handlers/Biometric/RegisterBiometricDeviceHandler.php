@@ -27,7 +27,11 @@ class RegisterBiometricDeviceHandler extends Handler
         /** @var Request $request */
         $request = $params['request'];
 
-        $validator = Validator::make($params, [
+        $validator = Validator::make([
+            'location'  => $params['location'] ?? null,
+            'serial_no' => $params['serial_no'] ?? null,
+            'status'    => $params['status'] ?? null,
+        ], [
             'location'  => 'required|string|max:255',
             'serial_no' => 'required|string|max:255|unique:biometric_devices,serial_no',
             'status'    => 'required|in:online,offline',

@@ -33,7 +33,11 @@ class UpdateBiometricDeviceHandler extends Handler
             abort(404, 'Device not found.');
         }
 
-        $validator = Validator::make($params, [
+        $validator = Validator::make([
+            'location'  => $params['location'] ?? null,
+            'serial_no' => $params['serial_no'] ?? null,
+            'status'    => $params['status'] ?? null,
+        ], [
             'location'  => 'required|string|max:255',
             'serial_no' => "required|string|max:255|unique:biometric_devices,serial_no,{$id}",
             'status'    => 'required|in:online,offline',
