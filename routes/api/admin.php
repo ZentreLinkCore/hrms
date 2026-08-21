@@ -5,11 +5,18 @@ use App\Http\Controllers\admin\MigrationController;
 use App\Http\Controllers\admin\PayrollPolicyController;
 use App\Http\Controllers\admin\UserManagementController;
 use App\Http\Controllers\admin\AccessTypeController;
+use App\Http\Controllers\hr\PreferencesController;
 
 /*
 | Admin portal routes — loaded from routes/api.php inside the auth:sanctum
 | group under the `admin` prefix (URLs: /api/admin/...).
 */
+
+// Preferences
+Route::get('/preferences', [PreferencesController::class, 'index']);
+Route::post('/addPreferences', [PreferencesController::class, 'store']);
+Route::post('/updatePreferences', [PreferencesController::class, 'update']);
+Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
 
 // Database / Migration Control
 Route::prefix('database')->group(function () {

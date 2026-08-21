@@ -14,7 +14,6 @@ use App\Http\Controllers\hr\TrainingsController;
 use App\Http\Controllers\hr\DisciplinaryActionController;
 use App\Http\Controllers\hr\AwardsController;
 use App\Http\Controllers\hr\CompanyProfileController;
-use App\Http\Controllers\hr\PreferencesController;
 use App\Http\Controllers\hr\BusinessUnitController;
 use App\Http\Controllers\hr\ApproverMatrixController;
 use App\Http\Controllers\hr\PositionController;
@@ -95,12 +94,6 @@ Route::post('/addCompanyAttachment', [CompanyProfileController::class, 'addCompa
 Route::post('/deleteAttachment', [CompanyProfileController::class, 'deleteAttachment']);
 Route::post('/uploadAttachment', [CompanyProfileController::class, 'uploadAttachment']);
 
-// preferences
-Route::get('/preferences', [PreferencesController::class, 'index']);
-Route::post('/addPreferences', [PreferencesController::class, 'store']);
-Route::post('/updatePreferences', [PreferencesController::class, 'update']);
-Route::post('/deletePreferences', [PreferencesController::class, 'delete']);
-
 // business unit
 Route::apiResource('businessunit', BusinessUnitController::class)->only([
     'index', 'store', 'update', 'destroy'
@@ -143,7 +136,9 @@ Route::post('/incident-reports/{id}/status',  [IncidentReportController::class, 
 Route::post('/incident-reports/{id}/actions', [IncidentReportController::class, 'logAction']);
 
 // Device Management
-Route::get('/device-management', [DeviceManagementController::class, 'index']);
+Route::apiResource('device-management', DeviceManagementController::class)->only([
+    'index', 'store', 'update', 'destroy'
+]);
 
 // Employee Separation & Clearance
 Route::apiResource('separations', EmployeeSeparationController::class)->only([

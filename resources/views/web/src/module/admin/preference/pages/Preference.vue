@@ -63,7 +63,7 @@
                     Mandaue City Cebu
                 </p><br>
                 <p style="font-weight: 600; font-size: 16px;">
-                    HR Access - Preferences
+                    Admin Access - Preferences
                 </p>
             </div><br>
             <table

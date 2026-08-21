@@ -203,12 +203,6 @@ export function useSidebarLinks() {
           ]
         },
         {
-          name: "Settings",
-          items: [
-            { name: "Preference", icon: "fas fa-cogs", route: "/hr/preference" },
-          ]
-        },
-        {
           name: "Maintenance",
           items: [
             { name: "Device Management", icon: "fas fa-tools", route: "/hr/device-management" },
@@ -623,6 +617,12 @@ export function useSidebarLinks() {
             { name: "Client Configuration", icon: "fas fa-sliders-h", route: "/admin/features/client-config" },
             { name: "Subscription Plan", icon: "fas fa-credit-card", route: "/admin/features/subscription-plan" },
             { name: "License Management", icon: "fas fa-certificate", route: "/admin/features/license-management" },
+          ]
+        },
+        {
+          name: "Settings",
+          items: [
+            { name: "Preference", icon: "fas fa-cogs", route: "/admin/preference" },
           ]
         },
         {
