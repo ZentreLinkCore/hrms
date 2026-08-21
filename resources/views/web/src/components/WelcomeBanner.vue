@@ -281,7 +281,7 @@ const defaultBadges = computed<BadgeItem[]>(() => {
     ],
     hr: [
       { label: 'HR Administrator', icon: 'users' },
-      { label: 'Active Employees: 154', icon: 'user' }
+      { label: 'HR Operations', icon: 'users' }
     ],
     timekeeping: [
       { label: 'Live Operation', icon: 'live' },

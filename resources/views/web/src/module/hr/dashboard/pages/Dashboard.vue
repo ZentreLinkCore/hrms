@@ -1,115 +1,147 @@
 <template>
-  <main class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
-    <header class="mb-6">
+  <main class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 min-h-screen bg-slate-50/60 dark:bg-slate-950/40">
+    <!-- Header Area & Breadcrumb Navigation (AC-4) -->
+    <header class="mb-5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-            HR Dashboard
+          <!-- Breadcrumb navigation -->
+          <nav aria-label="Breadcrumb" class="mb-2">
+            <ol class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <li>
+                <span class="text-emerald-600 dark:text-emerald-400">HR</span>
+              </li>
+              <li>
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </li>
+              <li class="text-slate-800 dark:text-slate-200">Dashboard</li>
+            </ol>
+          </nav>
+          <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            HR Operations Dashboard
           </h1>
-          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Monitor workforce metrics, leave requests, and team activity in one place.
+          <p class="mt-1 text-xs md:text-sm text-slate-500 dark:text-slate-400">
+            Monitor workforce growth, pending leave applications, department capacity & organizational events.
           </p>
         </div>
+
         <div class="flex items-center gap-3">
-          <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline">
-            Last updated: {{ lastUpdatedLabel }}
+          <span class="text-xs text-slate-400 dark:text-slate-500 hidden sm:inline font-mono">
+            Last Sync: {{ lastUpdatedLabel }}
           </span>
           <button
-            class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-emerald-200 dark:hover:border-emerald-800 transition-all duration-200 disabled:opacity-50"
-            :disabled="isRefreshing" aria-label="Refresh dashboard data" @click="handleRefresh">
-            <svg class="w-4 h-4" :class="{ 'animate-spin': isRefreshing }" fill="none" stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 hover:border-emerald-300 dark:hover:border-emerald-700 transition-all duration-200 shadow-2xs disabled:opacity-50 cursor-pointer"
+            :disabled="isRefreshing || isLoading"
+            aria-label="Refresh dashboard metrics"
+            @click="handleRefresh"
+          >
+            <svg
+              class="w-4 h-4 text-emerald-600 dark:text-emerald-400"
+              :class="{ 'animate-spin': isRefreshing || isLoading }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>{{ isRefreshing ? 'Refreshing…' : 'Refresh' }}</span>
+            <span>{{ isRefreshing ? 'Syncing…' : 'Refresh' }}</span>
           </button>
         </div>
       </div>
     </header>
 
-    <section aria-labelledby="welcome-heading" class="mb-6">
-      <h2 id="welcome-heading" class="sr-only">Welcome</h2>
-      <WelcomeBanner
-        portal="hr"
-        :user="user"
-        :default-badges="hrBadges"
-        :stat="hrStat"
-      />
-    </section>
+    <!-- Skeleton Loading State (Displayed while fetching data - AC-2) -->
+    <DashboardSkeleton v-if="isLoading" />
 
-    <section aria-labelledby="kpi-heading" class="mb-6">
-      <h2 id="kpi-heading" class="sr-only">Key Metrics</h2>
-      <KpiCards :metrics="metrics" />
-    </section>
+    <!-- Loaded Dashboard Content (Single Paint - AC-3) -->
+    <div v-else class="space-y-6">
+      <!-- Welcome Banner Section -->
+      <section aria-label="Welcome Overview">
+        <WelcomeBanner
+          portal="hr"
+          :user="user"
+          :badges="hrBadges"
+        />
+      </section>
 
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
-      <div class="xl:col-span-2 flex flex-col gap-6">
-        <section aria-labelledby="chart-heading">
-          <h2 id="chart-heading" class="sr-only">Workforce Analytics</h2>
-          <HeadcountChart :chart-data="headcountChart" :total-employees="metrics.totalEmployees"
-            :growth-yoy="metrics.growthYoy" :new-hires-ytd="metrics.newHiresYtd" :loading="isLoading" />
-        </section>
+      <!-- HR Operational Action Alerts Banner (AC-5, AC-6) -->
+      <section v-if="alerts?.hasAlerts" aria-label="Operational Alerts">
+        <HrAlertsBanner :alerts="alerts" />
+      </section>
 
-        <section aria-labelledby="leaves-heading">
-          <h2 id="leaves-heading" class="sr-only">Pending Leaves</h2>
-          <PendingLeaves :leaves="pendingLeaves" :loading="isLoading" @approve="handleApproveLeave"
-            @decline="handleDeclineLeave" />
-        </section>
+      <!-- Overview KPI Cards Section (AC-14) -->
+      <section aria-label="Key Performance Indicators">
+        <KpiCards :metrics="metrics" />
+      </section>
 
-        <section aria-labelledby="activity-heading">
-          <h2 id="activity-heading" class="sr-only">Recent Activity</h2>
-          <RecentActivity :activities="activities" :loading="isLoading" />
-        </section>
-      </div>
+      <!-- Main Operational Layout Grid (AC-8, AC-9) -->
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- Left Column (2 Cols on Desktop XL): Headcount Chart, Pending Leaves, Recent Activity -->
+        <div class="xl:col-span-2 space-y-6">
+          <section aria-label="Headcount Analytics">
+            <HeadcountChart
+              :chart-data="headcountChart"
+              :total-employees="metrics.totalEmployees"
+              :growth-yoy="metrics.growthYoy"
+              :new-hires-ytd="metrics.newHiresYtd"
+              :selected-year="selectedYear"
+              :available-years="availableYears"
+              @change-year="handleYearChange"
+            />
+          </section>
 
-      <div class="flex flex-col gap-6">
-        <section aria-labelledby="quick-actions-heading">
-          <h2 id="quick-actions-heading" class="sr-only">Quick Actions</h2>
-          <QuickActions :pending-leaves="pendingLeaveCount" />
-        </section>
+          <section aria-label="Pending Leave Requests">
+            <PendingLeaves
+              :leaves="pendingLeaves"
+              :in-flight-ids="inFlightLeaveIds"
+              @approve="handleApproveLeave"
+              @decline="handleDeclineLeave"
+            />
+          </section>
 
-        <section aria-labelledby="departments-heading">
-          <h2 id="departments-heading" class="sr-only">Department Headcount</h2>
-          <DepartmentSnapshot :departments="departments" :loading="isLoading" />
-        </section>
+          <section aria-label="Recent Audit Activity">
+            <RecentActivity :activities="activities" />
+          </section>
+        </div>
 
-        <section aria-labelledby="events-heading">
-          <h2 id="events-heading" class="sr-only">Upcoming Events</h2>
-          <UpcomingEvents :events="upcomingEvents" :loading="isLoading" />
-        </section>
+        <!-- Right Column (1 Col on Desktop XL): Quick Actions Launchpad, Department Snapshot, Upcoming Events -->
+        <div class="space-y-6">
+          <section aria-label="Quick Actions">
+            <QuickActionsLaunchpad :pending-leaves="pendingLeaveCount" />
+          </section>
+
+          <section aria-label="Department Snapshot">
+            <DepartmentSnapshot :departments="departments" />
+          </section>
+
+          <section aria-label="Upcoming Events">
+            <UpcomingEvents :events="upcomingEvents" />
+          </section>
+        </div>
       </div>
     </div>
   </main>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, inject, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 
 import WelcomeBanner from '@/src/components/WelcomeBanner.vue';
-import KpiCards from './KpiCards.vue';
-import HeadcountChart from './HeadcountChart.vue';
-import PendingLeaves from './PendingLeaves.vue';
-import RecentActivity from './RecentActivity.vue';
-import QuickActions from './QuickActions.vue';
-import DepartmentSnapshot from './DepartmentSnapshot.vue';
-import UpcomingEvents from './UpcomingEvents.vue';
+import DashboardSkeleton from '../components/DashboardSkeleton.vue';
+import HrAlertsBanner from '../components/HrAlertsBanner.vue';
+import KpiCards from '../components/KpiCards.vue';
+import HeadcountChart from '../components/HeadcountChart.vue';
+import PendingLeaves from '../components/PendingLeaves.vue';
+import RecentActivity from '../components/RecentActivity.vue';
+import QuickActionsLaunchpad from '../components/QuickActionsLaunchpad.vue';
+import DepartmentSnapshot from '../components/DepartmentSnapshot.vue';
+import UpcomingEvents from '../components/UpcomingEvents.vue';
 
 import { useHrDashboard } from '../composables/useDashboard';
-
-const hrBadges = computed(() => [
-  { label: `${metrics.value.totalEmployees?.toLocaleString() || 0} employees`, icon: 'users' },
-  { label: `Period: ${formattedPeriod.value || 'Loading…'}`, icon: 'calendar' },
-  ...(pendingLeaveCount.value > 0 ? [{ label: `${pendingLeaveCount.value} pending leave request${pendingLeaveCount.value !== 1 ? 's' : ''}`, icon: 'calendar', type: 'amber' }] : [])
-]);
-
-const hrStat = computed(() => ({
-  title: 'Open Positions',
-  value: String(metrics.value.openPositions || 0),
-  subtitle: 'actively hiring',
-  icon: 'briefcase'
-}));
+import type { PendingLeave } from '../types/types.dashboard';
 
 const user = inject('user', ref({}));
 const toast = useToast();
@@ -119,42 +151,80 @@ const {
   isRefreshing,
   lastUpdated,
   formattedPeriod,
+  selectedYear,
+  availableYears,
   metrics,
+  alerts,
   headcountChart,
   departments,
   pendingLeaves,
   activities,
   upcomingEvents,
   pendingLeaveCount,
+  inFlightLeaveIds,
+  setYear,
   refresh,
   approveLeave,
-  declineLeave
+  declineLeave,
 } = useHrDashboard();
 
 const lastUpdatedLabel = computed(() =>
   lastUpdated.value.toLocaleTimeString('en-US', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: true
+    second: '2-digit',
+    hour12: true,
   })
 );
+
+const hrBadges = computed(() => [
+  { label: `${metrics.value.totalEmployees?.toLocaleString() || 0} active employees`, icon: 'users' },
+  { label: `Period: ${formattedPeriod.value || 'Current'}`, icon: 'calendar' },
+  ...(pendingLeaveCount.value > 0
+    ? [
+        {
+          label: `${pendingLeaveCount.value} pending leave request${pendingLeaveCount.value !== 1 ? 's' : ''}`,
+          icon: 'alert',
+          type: 'amber' as const,
+        },
+      ]
+    : []),
+]);
+
+const hrStat = computed(() => ({
+  title: 'Active Position Slots',
+  value: String(metrics.value.activePositionSlots || 0),
+  subtitle: 'defined in org structure',
+  icon: 'briefcase',
+}));
+
+async function handleYearChange(year: number) {
+  await setYear(year);
+  toast.info(`Workforce analytics filtered to Year ${year}.`);
+}
 
 async function handleRefresh() {
   await refresh();
   toast.success('Dashboard data refreshed.');
 }
 
-async function handleApproveLeave(item) {
-  if (!confirm(`Approve leave request for ${item.employeeName}?`)) return;
+async function handleApproveLeave(item: PendingLeave) {
+  if (!confirm(`Approve leave application for ${item.employeeName}?`)) return;
   const res = await approveLeave(item.id);
-  if (res.success) toast.success(`Leave approved for ${item.employeeName}.`);
-  else toast.error('Failed to approve leave request.');
+  if (res.success) {
+    toast.success(`Leave approved for ${item.employeeName}.`);
+  } else {
+    toast.error(res.message || 'Failed to approve leave application.');
+  }
 }
 
-async function handleDeclineLeave(item) {
-  if (!confirm(`Decline leave request for ${item.employeeName}?`)) return;
+async function handleDeclineLeave(item: PendingLeave) {
+  if (!confirm(`Decline leave application for ${item.employeeName}?`)) return;
   const res = await declineLeave(item.id);
-  if (res.success) toast.warning(`Leave declined for ${item.employeeName}.`);
-  else toast.error('Failed to decline leave request.');
+  if (res.success) {
+    toast.warning(`Leave declined for ${item.employeeName}.`);
+  } else {
+    toast.error(res.message || 'Failed to decline leave application.');
+  }
 }
 </script>

@@ -23,12 +23,14 @@ use App\Http\Controllers\hr\IncidentReportController;
 use App\Http\Controllers\hr\DeviceManagementController;
 use App\Http\Controllers\hr\EmployeeSeparationController;
 use App\Http\Controllers\hr\EmpMovementController;
+use App\Http\Controllers\hr\HrDashboardController;
 
 /*
 | HR portal routes — loaded from routes/api.php inside the
 | auth:sanctum group under the `hr` prefix (URLs: /api/hr/...).
 */
 
+Route::get('/dashboard/summary', [HrDashboardController::class, 'getSummary']);
 Route::get('/employees', [EmployeeController::class, 'index']);
 Route::get('/getEmployeeDetails', [EmployeeController::class, 'getEmployeeDetails']);
 Route::get('/employeeMasterlist', [EmpMasterlistController::class, 'index']);
