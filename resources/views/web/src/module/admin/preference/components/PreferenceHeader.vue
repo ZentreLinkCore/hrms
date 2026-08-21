@@ -11,7 +11,7 @@
                     </li>
                     <li class="text-slate-300 dark:text-slate-600">/</li>
                     <li>
-                        <span class="text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider text-[10px]">HR Access</span>
+                        <span class="text-slate-400 dark:text-slate-500 uppercase font-bold tracking-wider text-[10px]">Admin Access</span>
                     </li>
                     <li class="text-slate-300 dark:text-slate-600">/</li>
                     <li>

@@ -1,7 +1,7 @@
 <template>
     <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
         <main class="flex-1">
-            <div class="max-w-[1600px] mx-auto w-full space-y-6">
+            <div class="mx-auto w-full space-y-6">
                 <!-- Header banner with stats strip and actions CTA -->
                 <IncidentReportHeader :stats="stats" @create="openCreateModal" />
 

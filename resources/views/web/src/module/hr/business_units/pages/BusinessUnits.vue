@@ -4,7 +4,7 @@
         <LoadingState :is-visible="isLoading" message="Loading business units..." />
 
         <main class="flex-1" :class="{ 'pointer-events-none': isLoading }">
-            <div class="max-w-[1600px] mx-auto w-full space-y-6"
+            <div class="mx-auto w-full space-y-6"
                 :style="{ opacity: isLoading ? 0.4 : 1, transition: 'opacity 0.2s ease' }">
                 <BusinessUnitsHeader :stats="stats" />
 

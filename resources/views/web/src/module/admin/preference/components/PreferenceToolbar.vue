@@ -9,7 +9,7 @@
                     <select
                         :value="entriesPerPage"
                         @change="$emit('update:entries', $event.target.value)"
-                        class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-750 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer"
+                        class="px-3 py-1.5 text-xs font-medium border border-slate-200 dark:border-slate-755 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all cursor-pointer"
                     >
                         <option value="10">10 Entries</option>
                         <option value="20">20 Entries</option>

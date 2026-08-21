@@ -1,12 +1,12 @@
 <template>
-    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8">
+    <div class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
         <!-- Loading State -->
         <LoadingState :is-visible="isLoading" message="Loading employees..." />
 
         <!-- Main Content -->
         <main class="flex-1" :class="{ 'pointer-events-none': isLoading }">
             <div
-                class="max-w-[1600px] mx-auto space-y-6"
+                class="mx-auto space-y-6"
                 :style="{ opacity: isLoading ? 0.4 : 1, transition: 'opacity 0.2s ease' }"
             >
                 <!-- Header Section -->
