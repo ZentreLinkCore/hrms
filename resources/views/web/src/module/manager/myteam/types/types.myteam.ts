@@ -48,15 +48,91 @@ export interface EmployeeListResponse {
     count: number;
 }
 
-export interface TimesheetResponse {
-    timesheets?: {
-        employee: EmployeeListItem;
+export interface TimesheetGrandtotal {
+    reghrs?: number | string;
+    acthrs?: number | string;
+    ot?: number | string;
+    late?: number | string;
+    ut?: number | string;
+    np?: number | string;
+    npot?: number | string;
+    absent?: number | string;
+    excess?: number | string;
+}
+
+export interface TimesheetApplication {
+    leave?: {
+        status?: number;
+        statusStr?: string;
+        type?: string;
+        hrs?: string;
         [key: string]: unknown;
     };
-    period?: {
-        period_start: string;
-        period_end: string;
+    cs?: {
+        status?: number;
+        statusStr?: string;
+        newshift_str?: string;
+        [key: string]: unknown;
     };
+    aa?: {
+        status?: number;
+        statusStr?: string;
+        stime?: string;
+        etime?: string;
+        [key: string]: unknown;
+    };
+    ot?: {
+        status?: number;
+        statusStr?: string;
+        planhrs?: string | number;
+        [key: string]: unknown;
+    };
+    obt?: {
+        status?: number;
+        statusStr?: string;
+        obt_type?: string;
+        [key: string]: unknown;
+    };
+}
+
+export interface TimesheetRecord {
+    monthstr: string;
+    daynum: string | number;
+    status: string;
+    shift: string;
+    timein?: string | null;
+    timeout?: string | null;
+    whrs?: { hrs?: string | number };
+    acthrs?: { hrs?: string | number };
+    excess?: { hrs?: string | number };
+    late?: { hrs?: string | number };
+    ut?: { hrs?: string | number };
+    np?: { hrs?: string | number };
+    npot?: { hrs?: string | number };
+    ot?: { hrs?: string | number };
+    absent?: string | number;
+    application: TimesheetApplication;
+    [key: string]: unknown;
+}
+
+export interface TimesheetData {
+    employee?: EmployeeListItem;
+    grandtotal?: TimesheetGrandtotal;
+    timesheet_records?: TimesheetRecord[];
+    [key: string]: unknown;
+}
+
+export interface TimesheetPeriod {
+    id?: number;
+    period_start: string;
+    period_end: string;
+    check_period_flag?: boolean;
+    [key: string]: unknown;
+}
+
+export interface TimesheetResponse {
+    timesheets?: TimesheetData;
+    period?: TimesheetPeriod;
     [key: string]: unknown;
 }
 
