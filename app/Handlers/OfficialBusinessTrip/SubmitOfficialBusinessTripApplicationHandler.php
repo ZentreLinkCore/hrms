@@ -16,9 +16,14 @@ class SubmitOfficialBusinessTripApplicationHandler extends Handler
         $items = $params['items'] ?? [];
         $additional = $params['additional'] ?? [];
         $approverList = $params['approverList'] ?? [];
+        $idacct = $params['idacct'] ?? Auth::id();
+
+        if (empty($approverList)) {
+            throw new Exception('Cannot submit application: No approval matrix configured for this employee. Please contact HR.');
+        }
 
         foreach ($items as $item) {
-            $exists = AppOfficialBusinessTrip::where('idacct', Auth::id())
+            $exists = AppOfficialBusinessTrip::where('idacct', $idacct)
                 ->where('date', $item['start'] ?? null)
                 ->whereIn('status', [0, 1])
                 ->exists();
@@ -28,22 +33,22 @@ class SubmitOfficialBusinessTripApplicationHandler extends Handler
             }
         }
 
-        $details = DB::transaction(function () use ($items, $additional, $approverList) {
+        $details = DB::transaction(function () use ($items, $additional, $approverList, $idacct) {
             $ctr = 1;
             $details = [];
 
             foreach ($items as $item) {
-                $docnumber = 'OBT' . Auth::id() . strtotime(now()) . $ctr;
+                $docnumber = 'OBT' . $idacct . strtotime(now()) . $ctr;
                 $ctr++;
 
                 $saveOfficialBusinessTrip = AppOfficialBusinessTrip::create([
                     'docnumber' => $docnumber,
-                    'idacct' => Auth::id(),
+                    'idacct' => $idacct,
                     'idshift' => $item['idshift'] ?? 0,
                     'date' => $item['start'] ?? null,
                     'stime' => $item['stime'] ?? null,
                     'etime' => $item['ftime'] ?? null,
-                    'obt_type' => $additional['obt_type'] ?? null,
+                    'obt_type' => $additional['obt_type'] ?? ($additional['type'] ?? 'Meeting'),
                     'hrs' => $item['reghrs'] ?? 0,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $item['idpayperiod'] ?? 0,

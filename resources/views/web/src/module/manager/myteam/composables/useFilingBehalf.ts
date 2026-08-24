@@ -21,5 +21,6 @@ export function useFilingBehalf() {
         submitForm: store.submitForm,
         cancelFiling: store.cancelFiling,
         fetchRecentFilings: store.fetchRecentFilings,
+        fetchEmployeeLeavesCredit: store.fetchEmployeeLeavesCredit,
     };
 }

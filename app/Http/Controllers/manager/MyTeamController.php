@@ -13,6 +13,14 @@ use App\Models\AppOvertime;
 use App\Models\AppOfficialBusinessTrip;
 use App\Models\PayPeriod;
 use App\Models\ApproverMatrix;
+use App\Actions\Approver\ResolveApproverListAction;
+use App\Queries\TKApplication\BuildScheduleQuery;
+use App\Handlers\ChangeShift\SubmitChangeShiftApplicationHandler;
+use App\Handlers\AttendanceAdjustment\SubmitAttendanceAdjustmentApplicationHandler;
+use App\Handlers\Overtime\SubmitOvertimeApplicationHandler;
+use App\Handlers\OfficialBusinessTrip\SubmitOfficialBusinessTripApplicationHandler;
+use App\Handlers\Leave\SubmitLeaveApplicationHandler;
+use App\Handlers\AccountLeave\HandleAccountLeave;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -380,52 +388,95 @@ class MyTeamController extends Controller
         ]);
 
         try {
-            $employee = AccountDetailVW::where('empid', $request->input('empid'))
-                ->orWhere('id', $request->input('empid'))
+            $empIdentifier = $request->input('empid') ?: $request->input('idacct');
+            $employee = AccountDetailVW::where('empid', $empIdentifier)
+                ->orWhere('id', $empIdentifier)
                 ->first();
 
             if (!$employee) {
                 return response()->json(['message' => 'Employee not found.'], 404);
             }
 
-            $idacct = $employee->id;
+            $leavesCredit = HandleAccountLeave::getLeaves($employee->id);
 
-            $leavesCredit = DB::table('account_leaves')
-                ->join('leaves', 'account_leaves.idleave', '=', 'leaves.id')
-                ->where('account_leaves.idacct', $idacct)
-                ->select(
-                    'account_leaves.idleave',
-                    'leaves.type as leavetype',
-                    'account_leaves.entitle',
-                    'account_leaves.balance',
-                    'leaves.color'
-                )
-                ->get()
-                ->map(function($lc) use ($idacct) {
-                    $pending = AppLeave::where('idacct', $idacct)
-                        ->where('idleave', $lc->idleave)
-                        ->where('status', 0)
-                        ->count();
-
-                    $used = (float)$lc->entitle - (float)$lc->balance;
-
-                    return [
-                        'idleave' => $lc->idleave,
-                        'leavetype' => $lc->leavetype,
-                        'pending' => $pending,
-                        'used' => $used,
-                        'balance' => (float)$lc->balance,
-                        'color' => $lc->color ?? '#ea6f4e',
-                        'entitle' => (float)$lc->entitle,
-                    ];
-                });
-
-            return response()->json([
-                'data' => $leavesCredit
-            ], 200);
+            return response()->json($leavesCredit, 200);
 
         } catch (\Exception $e) {
             return response()->json(['message' => 'Error retrieving leaves credit: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Generate dynamic schedule preview for a team member
+     */
+    public function generateSchedule(Request $request)
+    {
+        try {
+            $empIdentifier = $request->input('empid') ?: $request->input('idacct');
+            $employee = AccountDetailVW::where('empid', $empIdentifier)
+                ->orWhere('id', $empIdentifier)
+                ->first();
+
+            $params = $request->all();
+            if ($employee) {
+                $params['idacct'] = $employee->id;
+            }
+
+            $response = BuildScheduleQuery::generate($params);
+            return response()->json($response, 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
+
+    /**
+     * Cancel a pending on-behalf filing application
+     */
+    public function cancelFiling(Request $request)
+    {
+        try {
+            $id = $request->input('id');
+            $type = $request->input('type');
+
+            if (empty($id)) {
+                throw new \Exception('Application ID is required.');
+            }
+
+            $labels = [
+                'cs' => 'Change shift request',
+                'aa' => 'Attendance adjustment',
+                'ot' => 'Overtime request',
+                'obt' => 'Official business trip',
+                'leave' => 'Leave application',
+            ];
+
+            $modelClass = match ($type) {
+                'cs' => AppChangeShift::class,
+                'aa' => AppAdjustment::class,
+                'ot' => AppOvertime::class,
+                'obt' => AppOfficialBusinessTrip::class,
+                'leave' => AppLeave::class,
+                default => throw new \Exception('Invalid application type or request.'),
+            };
+
+            $record = $modelClass::where('id', $id)->first();
+            if (!$record) {
+                return response()->json(['message' => 'Application not found.'], 404);
+            }
+
+            if ($record->status != 0) {
+                return response()->json(['message' => 'Only pending applications can be cancelled.'], 400);
+            }
+
+            $record->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => ($labels[$type] ?? 'Application') . ' cancelled successfully.',
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
         }
     }
 
@@ -434,133 +485,65 @@ class MyTeamController extends Controller
      */
     public function submitFilingOnBehalf(Request $request)
     {
-        $request->validate([
-            'emp_id' => 'required',
-            'request_type' => 'required|in:cs,aa,ot,obt,leave',
-            'startDate' => 'required|date_format:Y-m-d',
-            'endDate' => 'required|date_format:Y-m-d',
-            'remarks' => 'required',
-        ]);
-
         try {
-            $employee = AccountDetailVW::where('empid', $request->input('emp_id'))
-                ->orWhere('id', $request->input('emp_id'))
+            $empIdentifier = $request->input('emp_id') ?: $request->input('empid');
+            $employee = AccountDetailVW::where('empid', $empIdentifier)
+                ->orWhere('id', $empIdentifier)
                 ->first();
 
             if (!$employee) {
                 return response()->json(['message' => 'Employee not found.'], 404);
             }
 
-            $idacct = $employee->id;
-            $type = $request->input('request_type');
-            $startDate = $request->input('startDate');
-            $endDate = $request->input('endDate');
-            $remarks = $request->input('remarks');
+            $items = is_string($request->data) ? json_decode($request->data, true) : ($request->data ?: $request->items);
+            $additional = is_string($request->additional) ? json_decode($request->additional, true) : ($request->additional ?: []);
 
-            // Generate Pay Period ID
-            $payPeriod = PayPeriod::where('period_start', '<=', $startDate)
-                ->where('period_end', '>=', $endDate)
-                ->first();
-            $payPeriodId = $payPeriod ? $payPeriod->id : 0;
-
-            // Generate Approvers List
-            $getApprovers = ApproverMatrix::getApprovers($employee);
-            $approverList = $getApprovers && $getApprovers->approverList ? $getApprovers->approverList->toArray() : [];
-
-            $dates = [];
-            $cur = Carbon::parse($startDate);
-            $end = Carbon::parse($endDate);
-            while ($cur->lte($end)) {
-                $dates[] = $cur->toDateString();
-                $cur->addDay();
+            $type = $additional['type'] ?? $request->input('request_type');
+            if (empty($additional['type'])) {
+                $additional['type'] = $type;
+            }
+            if (empty($additional['remarks']) && $request->has('remarks')) {
+                $additional['remarks'] = $request->input('remarks');
             }
 
-            DB::transaction(function() use ($idacct, $type, $dates, $remarks, $payPeriodId, $approverList, $request) {
-                foreach ($dates as $date) {
-                    if ($type === 'leave') {
-                        AppLeave::create([
-                            'docnumber' => 'LV' . $idacct . time() . rand(1,9),
-                            'idacct' => $idacct,
-                            'idleave' => $request->input('idleave', 1),
-                            'idshift' => $request->input('idshift', 1),
-                            'date' => $date,
-                            'idtimeleavetype' => 1,
-                            'stime' => '08:00:00',
-                            'etime' => '17:00:00',
-                            'hrs' => 8,
-                            'days' => 1,
-                            'remarks' => $remarks,
-                            'idpayperiod' => $payPeriodId,
-                            'approvers' => json_encode($approverList),
-                            'status' => 0, // Pending
-                        ]);
-                    } else if ($type === 'cs') {
-                        AppChangeShift::create([
-                            'docnumber' => 'CS' . $idacct . time() . rand(1,9),
-                            'idacct' => $idacct,
-                            'oldshiftid' => $request->input('oldshiftid', 1),
-                            'newshiftid' => $request->input('newshiftid', 2),
-                            'date' => $date,
-                            'remarks' => $remarks,
-                            'idpayperiod' => $payPeriodId,
-                            'approvers' => json_encode($approverList),
-                            'status' => 0, // Pending
-                        ]);
-                    } else if ($type === 'aa') {
-                        AppAdjustment::create([
-                            'docnumber' => 'AA' . $idacct . time() . rand(1,9),
-                            'idacct' => $idacct,
-                            'idshift' => $request->input('idshift', 1),
-                            'date' => $date,
-                            'stime' => $request->input('stime', '08:00:00'),
-                            'etime' => $request->input('etime', '17:00:00'),
-                            'hrs' => 8,
-                            'remarks' => $remarks,
-                            'idpayperiod' => $payPeriodId,
-                            'approvers' => json_encode($approverList),
-                            'status' => 0, // Pending
-                        ]);
-                    } else if ($type === 'ot') {
-                        AppOvertime::create([
-                            'docnumber' => 'OT' . $idacct . time() . rand(1,9),
-                            'idacct' => $idacct,
-                            'idshift' => $request->input('idshift', 1),
-                            'date' => $date,
-                            'stime' => $request->input('stime', '17:00:00'),
-                            'etime' => $request->input('etime', '20:00:00'),
-                            'planhrs' => 3,
-                            'hrs' => 3,
-                            'remarks' => $remarks,
-                            'idpayperiod' => $payPeriodId,
-                            'approvers' => json_encode($approverList),
-                            'status' => 0, // Pending
-                        ]);
-                    } else if ($type === 'obt') {
-                        AppOfficialBusinessTrip::create([
-                            'docnumber' => 'OBT' . $idacct . time() . rand(1,9),
-                            'idacct' => $idacct,
-                            'idshift' => $request->input('idshift', 1),
-                            'date' => $date,
-                            'stime' => '08:00:00',
-                            'etime' => '17:00:00',
-                            'obt_type' => 'Client Visit',
-                            'hrs' => 8,
-                            'remarks' => $remarks,
-                            'idpayperiod' => $payPeriodId,
-                            'approvers' => json_encode($approverList),
-                            'status' => 0, // Pending
-                        ]);
-                    }
-                }
-            });
+            if (empty($items)) {
+                $startDate = $request->input('startDate');
+                $endDate = $request->input('endDate');
+                $generated = BuildScheduleQuery::generate([
+                    'type' => $type,
+                    'date' => ['startDate' => $startDate, 'endDate' => $endDate],
+                    'idacct' => $employee->id,
+                ]);
+                $items = $generated['generated_events'] ?? [];
+            }
+
+            $approverList = ResolveApproverListAction::execute($employee);
+
+            $params = [
+                'idacct' => $employee->id,
+                'items' => $items,
+                'additional' => $additional,
+                'approverList' => $approverList,
+                'file' => $request->hasFile('file') ? $request->file('file') : null,
+            ];
+
+            $response = match ($type) {
+                'cs' => SubmitChangeShiftApplicationHandler::execute($params),
+                'aa' => SubmitAttendanceAdjustmentApplicationHandler::execute($params),
+                'ot' => SubmitOvertimeApplicationHandler::execute($params),
+                'obt' => SubmitOfficialBusinessTripApplicationHandler::execute($params),
+                'leave' => SubmitLeaveApplicationHandler::execute($params),
+                default => throw new \Exception('Unknown application type.'),
+            };
 
             return response()->json([
                 'success' => true,
-                'message' => 'Filing request submitted successfully.'
+                'message' => $response['message'] ?? 'Filing request submitted successfully.',
+                'details' => $response['details'] ?? [],
             ], 200);
 
         } catch (\Exception $e) {
-            return response()->json(['message' => 'Error submitting filing request: ' . $e->getMessage()], 500);
+            return response()->json(['message' => 'Error submitting filing request: ' . $e->getMessage()], 400);
         }
     }
 }

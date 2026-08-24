@@ -16,9 +16,14 @@ class SubmitChangeShiftApplicationHandler extends Handler
         $items = $params['items'] ?? [];
         $additional = $params['additional'] ?? [];
         $approverList = $params['approverList'] ?? [];
+        $idacct = $params['idacct'] ?? Auth::id();
+
+        if (empty($approverList)) {
+            throw new Exception('Cannot submit application: No approval matrix configured for this employee. Please contact HR.');
+        }
 
         foreach ($items as $item) {
-            $exists = AppChangeShift::where('idacct', Auth::id())
+            $exists = AppChangeShift::where('idacct', $idacct)
                 ->where('date', $item['start'] ?? null)
                 ->whereIn('status', [0, 1])
                 ->exists();
@@ -28,17 +33,17 @@ class SubmitChangeShiftApplicationHandler extends Handler
             }
         }
 
-        $details = DB::transaction(function () use ($items, $additional, $approverList) {
+        $details = DB::transaction(function () use ($items, $additional, $approverList, $idacct) {
             $ctr = 1;
             $details = [];
 
             foreach ($items as $item) {
-                $docnumber = 'CS' . Auth::id() . strtotime(now()) . $ctr;
+                $docnumber = 'CS' . $idacct . strtotime(now()) . $ctr;
                 $ctr++;
 
                 $saveShift = AppChangeShift::create([
                     'docnumber' => $docnumber,
-                    'idacct' => Auth::id(),
+                    'idacct' => $idacct,
                     'oldshiftid' => $item['oldshift'] ?? 0,
                     'newshiftid' => $item['newshift'] ?? 0,
                     'date' => $item['start'] ?? null,

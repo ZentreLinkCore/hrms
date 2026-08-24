@@ -163,6 +163,8 @@ export interface GenerateScheduleParams {
         startDate: string | null;
         endDate: string | null;
     };
+    idacct?: number;
+    empid?: string;
 }
 
 export interface GenerateScheduleResult {
@@ -173,21 +175,39 @@ export interface GenerateScheduleResult {
 
 export interface FilingPayload {
     emp_id: string;
-    request_type: string;
-    startDate: string | null;
-    endDate: string | null;
-    remarks: string;
-    idleave?: number | null;
-    idshift?: number | null;
+    request_type?: string;
+    startDate?: string | null;
+    endDate?: string | null;
+    remarks?: string;
+    data?: any;
+    additional?: any;
+    items?: any;
+    file?: File | null;
     [key: string]: unknown;
 }
 
 export interface FilingSubmitResult {
     success: boolean;
     message?: string;
+    details?: any;
+}
+
+export interface LeaveCreditItem {
+    idleave: number;
+    leavetype: string;
+    entitle: number;
+    used: number;
+    pending: number;
+    balance: number;
+    color?: string;
+}
+
+export interface LeavesCreditResponse {
+    data: LeaveCreditItem[];
 }
 
 export interface LeavesCredit {
+    data: LeaveCreditItem[];
     [key: string]: unknown;
 }
 

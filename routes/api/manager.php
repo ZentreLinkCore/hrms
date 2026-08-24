@@ -21,7 +21,9 @@ Route::get('/myteam/employees', [MyTeamController::class, 'getEmployeesList']);
 Route::get('/myteam/timesheet', [MyTeamController::class, 'getTimesheetDetails']);
 Route::get('/myteam/recent-filings', [MyTeamController::class, 'getRecentFilings']);
 Route::get('/myteam/leaves-credit', [MyTeamController::class, 'getLeavesCredit']);
+Route::post('/myteam/generate-schedule', [MyTeamController::class, 'generateSchedule']);
 Route::post('/myteam/file-behalf', [MyTeamController::class, 'submitFilingOnBehalf']);
+Route::post('/myteam/cancel-filing', [MyTeamController::class, 'cancelFiling']);
 
 // Management Reports
 Route::prefix('management-reports')->group(function() {

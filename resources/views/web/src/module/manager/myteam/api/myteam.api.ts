@@ -1,9 +1,11 @@
 import http from '@/app/axios/axiosInstance';
+import { prepareRequestData } from '@/src/utils/useFileUpload';
 import type {
     AttendanceResponse,
     EmployeeListResponse,
     TimesheetResponse,
     FilingResponse,
+    GenerateScheduleParams,
     GenerateScheduleResult,
     FilingPayload,
     FilingSubmitResult,
@@ -48,8 +50,19 @@ export function useMyTeamApi() {
             return response.data;
         },
 
+        generateSchedule: async (params: GenerateScheduleParams): Promise<GenerateScheduleResult> => {
+            const response = await http.post('api/manager/myteam/generate-schedule', params);
+            return response.data;
+        },
+
         submitFilingOnBehalf: async (payload: FilingPayload): Promise<FilingSubmitResult> => {
-            const response = await http.post('api/manager/myteam/file-behalf', payload);
+            const requestData = payload.file ? prepareRequestData(payload) : payload;
+            const response = await http.post('api/manager/myteam/file-behalf', requestData);
+            return response.data;
+        },
+
+        cancelFiling: async (params: { id: number; type: string }): Promise<FilingSubmitResult> => {
+            const response = await http.post('api/manager/myteam/cancel-filing', params);
             return response.data;
         },
     };

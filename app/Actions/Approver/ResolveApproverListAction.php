@@ -3,6 +3,7 @@
 namespace App\Actions\Approver;
 
 use App\Actions\Action;
+use App\Models\AccountDetailVW;
 use App\Models\ApproverMatrix;
 use Illuminate\Support\Collection;
 use Exception;
@@ -11,10 +12,19 @@ class ResolveApproverListAction extends Action
 {
     public static function execute($userdetails): array
     {
+        if (is_numeric($userdetails)) {
+            $userdetails = AccountDetailVW::where('id', $userdetails)->first();
+        }
+
+        if (!$userdetails) {
+            throw new Exception('Employee account details not found.');
+        }
+
         $getApprovers = ApproverMatrix::getApprovers($userdetails);
 
-        if (empty($getApprovers) || empty($getApprovers->approverList)) {
-            throw new Exception('No approvers configured for your account. Please contact HR.');
+        if (empty($getApprovers) || empty($getApprovers->approverList) || (is_countable($getApprovers->approverList) && count($getApprovers->approverList) === 0)) {
+            $name = $userdetails->fullname ?? $userdetails->name ?? 'this employee';
+            throw new Exception("No approval matrix configured for {$name}. Please contact HR to set up the approval matrix before filing an application.");
         }
 
         return $getApprovers->approverList->map(function ($item) {

@@ -18,9 +18,14 @@ class SubmitLeaveApplicationHandler extends Handler
         $additional = $params['additional'] ?? [];
         $approverList = $params['approverList'] ?? [];
         $file = $params['file'] ?? null;
+        $idacct = $params['idacct'] ?? Auth::id();
+
+        if (empty($approverList)) {
+            throw new Exception('Cannot submit application: No approval matrix configured for this employee. Please contact HR.');
+        }
 
         foreach ($items as $item) {
-            $exists = AppLeave::where('idacct', Auth::id())
+            $exists = AppLeave::where('idacct', $idacct)
                 ->where('date', $item['start'] ?? null)
                 ->whereIn('status', [0, 1])
                 ->exists();
@@ -30,25 +35,25 @@ class SubmitLeaveApplicationHandler extends Handler
             }
         }
 
-        $details = DB::transaction(function () use ($items, $additional, $approverList, $file) {
+        $details = DB::transaction(function () use ($items, $additional, $approverList, $file, $idacct) {
             $ctr = 1;
             $details = [];
 
             foreach ($items as $item) {
-                $docnumber = 'LV' . Auth::id() . strtotime(now()) . $ctr;
+                $docnumber = 'LV' . $idacct . strtotime(now()) . $ctr;
                 $ctr++;
 
                 $leave = AppLeave::create([
                     'docnumber' => $docnumber,
-                    'idacct' => Auth::id(),
-                    'idleave' => $item['idleave'] ?? 0,
+                    'idacct' => $idacct,
+                    'idleave' => $item['idleave'] ?? ($additional['idleave'] ?? 1),
                     'idshift' => $item['idshift'] ?? 0,
                     'date' => $item['start'] ?? null,
-                    'idtimeleavetype' => $item['period'] ?? 0,
+                    'idtimeleavetype' => $item['period'] ?? 1,
                     'stime' => $item['stime'] ?? null,
                     'etime' => $item['etime'] ?? null,
                     'hrs' => $item['reghrs'] ?? 0,
-                    'days' => $item['days'] ?? 0,
+                    'days' => $item['days'] ?? 1,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $item['idpayperiod'] ?? 0,
                     'approvers' => json_encode($approverList),

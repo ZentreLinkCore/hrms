@@ -9,29 +9,17 @@ import type {
     ShiftOption,
     FilingStats,
     SubmitResult,
+    LeaveCreditItem,
 } from '../types/types.myteam';
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function enumerateDates(start: string, end: string): string[] {
-    const dates: string[] = [];
-    let cur = new Date(start);
-    const last = new Date(end);
-    while (cur <= last) {
-        dates.push(cur.toISOString().slice(0, 10));
-        cur.setDate(cur.getDate() + 1);
-    }
-    return dates;
-}
 
 interface ValidationErrors {
     employee?: string;
     dateRange?: string;
     preview?: string;
     remarks?: string;
+    leaveType?: string;
+    [key: string]: string | undefined;
 }
-
-// ─── Store ────────────────────────────────────────────────────────────────────
 
 export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
     const api = useMyTeamApi();
@@ -40,6 +28,8 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
     const isLoading = ref(false);
     const isSubmitting = ref(false);
     const isSmallSpinner = ref(false);
+    const isGenerating = ref(false);
+    const isLoadingLeaveCredits = ref(false);
 
     const employees = ref<EmployeeListItem[]>([]);
     const selectedEmployee = ref<EmployeeListItem | null>(null);
@@ -49,15 +39,17 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
     const requestType = ref('cs');
     const reason = ref('');
     const selectedDate = ref<DateRange>({ startDate: null, endDate: null });
-    const generatedEvents = ref<GeneratedEvent | GeneratedEvent[]>([]);
+    const generatedEvents = ref<any>([]);
     const showGeneratedData = ref(false);
     const validationErrors = ref<ValidationErrors>({});
 
-    const shiftsOption = ref<ShiftOption[]>([
-        { id: 1, text: 'Day Shift (8:00 AM – 5:00 PM)' },
-        { id: 2, text: 'Mid Shift (2:00 PM – 11:00 PM)' },
-        { id: 3, text: 'Night Shift (10:00 PM – 7:00 AM)' },
-    ]);
+    const shiftsOption = ref<ShiftOption[]>([]);
+    const employeeLeavesCredits = ref<LeaveCreditItem[]>([]);
+    const selectedLeaveCredit = ref<LeaveCreditItem | null>(null);
+    const selectedFile = ref<File | null>(null);
+
+    const obtDestinationType = ref('Meeting');
+    const obtDestinationLocation = ref('');
 
     // Computed
     const filteredEmployees = computed<EmployeeListItem[]>(() => {
@@ -65,9 +57,9 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
         if (!q) return employees.value;
         return employees.value.filter(
             (e) =>
-                e.fullname.toLowerCase().includes(q) ||
-                e.empid.toLowerCase().includes(q) ||
-                e.unit?.toLowerCase().includes(q)
+                (e.fullname && e.fullname.toLowerCase().includes(q)) ||
+                (e.empid && e.empid.toLowerCase().includes(q)) ||
+                (e.unit && e.unit.toLowerCase().includes(q))
         );
     });
 
@@ -80,16 +72,27 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
     });
 
     // Actions
-    function clearValidation(): void { validationErrors.value = {}; }
+    function clearValidation(): void {
+        validationErrors.value = {};
+    }
 
     function validateForm(): boolean {
         const errors: ValidationErrors = {};
-        if (!selectedEmployee.value) errors.employee = 'Please select a team member.';
+        if (!selectedEmployee.value) {
+            errors.employee = 'Please select a team member.';
+        }
+        if (requestType.value === 'leave' && !selectedLeaveCredit.value) {
+            errors.leaveType = 'Please select a leave type from available credits.';
+        }
         if (!selectedDate.value.startDate || !selectedDate.value.endDate) {
             errors.dateRange = 'Please select a valid date range.';
         }
-        if (!showGeneratedData.value) errors.preview = 'Generate the schedule preview before submitting.';
-        if (!reason.value.trim()) errors.remarks = 'Remarks are required.';
+        if (!showGeneratedData.value) {
+            errors.preview = 'Generate the schedule preview before submitting.';
+        }
+        if (!reason.value.trim()) {
+            errors.remarks = 'Remarks are required.';
+        }
         validationErrors.value = errors;
         return Object.keys(errors).length === 0;
     }
@@ -101,39 +104,90 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
         selectedDate.value = { startDate: null, endDate: null };
         generatedEvents.value = [];
         showGeneratedData.value = false;
+        selectedLeaveCredit.value = null;
+        selectedFile.value = null;
+        obtDestinationType.value = 'Meeting';
+        obtDestinationLocation.value = '';
         clearValidation();
+    }
+
+    async function fetchEmployeeLeavesCredit(empid?: string): Promise<void> {
+        const targetId = empid || selectedEmployee.value?.empid || (selectedEmployee.value?.id ? String(selectedEmployee.value.id) : null);
+        if (!targetId) return;
+
+        isLoadingLeaveCredits.value = true;
+        try {
+            const res = await api.getLeavesCredit({ empid: targetId });
+            employeeLeavesCredits.value = (res.data as LeaveCreditItem[]) || [];
+        } catch (err) {
+            console.error('Error loading employee leaves credit:', err);
+            employeeLeavesCredits.value = [];
+        } finally {
+            isLoadingLeaveCredits.value = false;
+        }
     }
 
     async function generateSchedule(): Promise<void> {
         clearValidation();
-        if (!selectedEmployee.value) { validationErrors.value.employee = 'Please select a team member.'; return; }
+        if (!selectedEmployee.value) {
+            validationErrors.value.employee = 'Please select a team member.';
+            return;
+        }
         if (!selectedDate.value.startDate || !selectedDate.value.endDate) {
-            validationErrors.value.dateRange = 'Please select a valid date range.'; return;
+            validationErrors.value.dateRange = 'Please select a valid date range.';
+            return;
         }
+
+        isGenerating.value = true;
         isSmallSpinner.value = true;
-        await new Promise<void>((r) => setTimeout(r, 600));
 
-        const dates = enumerateDates(selectedDate.value.startDate, selectedDate.value.endDate);
-        const type = requestType.value;
+        try {
+            const res = await api.generateSchedule({
+                type: requestType.value,
+                date: {
+                    startDate: selectedDate.value.startDate,
+                    endDate: selectedDate.value.endDate,
+                },
+                idacct: selectedEmployee.value.id,
+                empid: selectedEmployee.value.empid,
+            });
 
-        if (type === 'cs') {
-            generatedEvents.value = dates.map((d) => ({ start: d, title: 'Day Shift (8:00 AM – 5:00 PM)', newshift: '' }));
-        } else if (type === 'aa') {
-            generatedEvents.value = dates.map((d) => ({ start: d, title: 'Day Shift', timein: '08:00 AM', timeout: '05:00 PM', break: 1 }));
-        } else if (type === 'ot') {
-            generatedEvents.value = { title: dates[0], stime: '17:00', etime: '20:00', planhrs: '3.00h' };
-        } else if (type === 'obt') {
-            generatedEvents.value = dates.map((d) => ({
-                start: d, title: 'Day Shift', reghrs: 8, origreghrs: 8, period: 1,
-                stime: '08:00:00', ftime: '17:00:00', origstime: '08:00:00', origftime: '17:00:00',
-                breakin: '12:00:00', breakout: '13:00:00',
-            }));
+            generatedEvents.value = res.generated_events || [];
+
+            if (res.shifts && Array.isArray(res.shifts)) {
+                shiftsOption.value = res.shifts;
+            }
+
+            // Post-process specific types
+            if (requestType.value === 'obt' && Array.isArray(generatedEvents.value)) {
+                generatedEvents.value.forEach((o: any) => {
+                    o.period = o.period || 1;
+                    o.origstime = o.origstime || o.stime;
+                    o.origftime = o.origftime || o.ftime;
+                    o.origreghrs = o.origreghrs || o.reghrs;
+                });
+            } else if (requestType.value === 'leave' && Array.isArray(generatedEvents.value)) {
+                generatedEvents.value.forEach((l: any) => {
+                    l.period = l.period || 1;
+                    l.origstime = l.origstime || l.stime;
+                    l.origftime = l.origftime || l.ftime;
+                    l.origreghrs = l.origreghrs || l.reghrs;
+                    l.origdays = l.origdays || l.days || 1;
+                    l.idleave = selectedLeaveCredit.value?.idleave || 1;
+                });
+            }
+
+            showGeneratedData.value = true;
+        } catch (err: any) {
+            console.error('Error generating schedule:', err);
+            validationErrors.value.preview = err?.response?.data?.message || 'Failed to generate schedule for selected dates.';
+        } finally {
+            isGenerating.value = false;
+            isSmallSpinner.value = false;
         }
-        showGeneratedData.value = true;
-        isSmallSpinner.value = false;
     }
 
-    function calculateHours(breakDuration: number, timein: string, timeout: string): string {
+    function calculateHours(breakDuration: number, timein?: string, timeout?: string): string {
         if (!timein || !timeout) return '0.00';
         const parseTime = (time: string): number => {
             const match = time.match(/(\d+):(\d+)\s*(AM|PM)?/i);
@@ -180,16 +234,46 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
     async function submitForm(): Promise<SubmitResult> {
         if (!validateForm()) return { success: false, validation: true };
         isSubmitting.value = true;
+
         try {
+            let shapedItems = generatedEvents.value;
+
+            if (requestType.value === 'aa' && Array.isArray(shapedItems)) {
+                shapedItems.forEach((aa: any) => {
+                    aa.hrs = calculateHours(aa.break || 0, aa.timein, aa.timeout);
+                });
+            } else if (requestType.value === 'leave' && Array.isArray(shapedItems)) {
+                shapedItems.forEach((l: any) => {
+                    l.idleave = selectedLeaveCredit.value?.idleave || 1;
+                });
+            }
+
+            const additionalPayload: Record<string, any> = {
+                type: requestType.value,
+                remarks: reason.value,
+            };
+
+            if (requestType.value === 'obt') {
+                additionalPayload.obt_type = obtDestinationType.value;
+                additionalPayload.location = obtDestinationLocation.value;
+            } else if (requestType.value === 'leave') {
+                additionalPayload.idleave = selectedLeaveCredit.value?.idleave || 1;
+                additionalPayload.leavetype = selectedLeaveCredit.value?.leavetype;
+            }
+
             const payload = {
                 emp_id: selectedEmployee.value!.empid,
+                idacct: selectedEmployee.value!.id,
                 request_type: requestType.value,
+                data: shapedItems,
+                items: shapedItems,
+                additional: additionalPayload,
                 startDate: selectedDate.value.startDate,
                 endDate: selectedDate.value.endDate,
                 remarks: reason.value,
-                idleave: requestType.value === 'leave' ? 1 : null,
-                idshift: requestType.value === 'leave' ? 1 : null,
+                file: selectedFile.value,
             };
+
             const res = await api.submitFilingOnBehalf(payload);
             if (res.success) {
                 resetFilingForm();
@@ -199,30 +283,35 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
             }
         } catch (err) {
             console.error('Error submitting filing:', err);
+        } finally {
+            isSubmitting.value = false;
         }
-        isSubmitting.value = false;
         return { success: false };
     }
 
-    async function cancelFiling(id: number): Promise<SubmitResult> {
+    async function cancelFiling(id: number, type?: string): Promise<SubmitResult> {
         try {
-            await new Promise<void>((r) => setTimeout(r, 300));
             const item = recentFilings.value.find((f) => f.id === id);
-            if (item && item.status === 0) { item.status = 3; item.status_str = 'Cancelled'; }
-            return { success: true };
+            const appType = type || item?.request_type || 'cs';
+            const res = await api.cancelFiling({ id, type: appType });
+            if (res.success) {
+                await fetchRecentFilings();
+                return { success: true };
+            }
         } catch (err) {
-            console.error(err);
-            return { success: false };
+            console.error('Error cancelling filing:', err);
         }
+        return { success: false };
     }
 
     return {
-        isLoading, isSubmitting, isSmallSpinner,
+        isLoading, isSubmitting, isSmallSpinner, isGenerating, isLoadingLeaveCredits,
         employees, selectedEmployee, searchQuery, recentFilings,
         requestType, reason, selectedDate, generatedEvents, showGeneratedData,
-        shiftsOption, validationErrors,
+        shiftsOption, employeeLeavesCredits, selectedLeaveCredit, selectedFile,
+        obtDestinationType, obtDestinationLocation, validationErrors,
         filteredEmployees, filingStats,
-        fetchEmployeesList, fetchRecentFilings,
+        fetchEmployeesList, fetchRecentFilings, fetchEmployeeLeavesCredit,
         resetFilingForm, generateSchedule, calculateHours, submitForm, cancelFiling,
     };
 });

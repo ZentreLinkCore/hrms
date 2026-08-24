@@ -18,9 +18,14 @@ class SubmitAttendanceAdjustmentApplicationHandler extends Handler
         $additional = $params['additional'] ?? [];
         $approverList = $params['approverList'] ?? [];
         $file = $params['file'] ?? null;
+        $idacct = $params['idacct'] ?? Auth::id();
+
+        if (empty($approverList)) {
+            throw new Exception('Cannot submit application: No approval matrix configured for this employee. Please contact HR.');
+        }
 
         foreach ($items as $item) {
-            $exists = AppAdjustment::where('idacct', Auth::id())
+            $exists = AppAdjustment::where('idacct', $idacct)
                 ->where('date', $item['start'] ?? null)
                 ->whereIn('status', [0, 1])
                 ->exists();
@@ -30,12 +35,12 @@ class SubmitAttendanceAdjustmentApplicationHandler extends Handler
             }
         }
 
-        $details = DB::transaction(function () use ($items, $additional, $approverList, $file) {
+        $details = DB::transaction(function () use ($items, $additional, $approverList, $file, $idacct) {
             $ctr = 1;
             $details = [];
 
             foreach ($items as $item) {
-                $docnumber = 'AA' . Auth::id() . strtotime(now()) . $ctr;
+                $docnumber = 'AA' . $idacct . strtotime(now()) . $ctr;
                 $ctr++;
 
                 $timein = date('H:i:s', strtotime($item['timein']));
@@ -43,7 +48,7 @@ class SubmitAttendanceAdjustmentApplicationHandler extends Handler
 
                 $adjustment = HandleAttendanceAdjustmentQuery::createAdjustment([
                     'docnumber' => $docnumber,
-                    'idacct' => Auth::id(),
+                    'idacct' => $idacct,
                     'idshift' => $item['idshift'] ?? 0,
                     'date' => $item['start'] ?? null,
                     'stime' => $timein,
