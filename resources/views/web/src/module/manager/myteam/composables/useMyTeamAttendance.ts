@@ -12,6 +12,8 @@ export function useMyTeamAttendance() {
 
     return {
         ...storeToRefs(store),
+        fetchAttendance: store.fetchAttendance,
+        resetFilters: store.resetFilters,
         refresh: store.refresh,
         print: store.print,
         exportToExcel: store.exportToExcel,

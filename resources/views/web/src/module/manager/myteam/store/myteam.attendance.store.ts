@@ -41,6 +41,10 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
         return Math.min(totalItems.value, currentPage.value * Number(entriesPerPage.value));
     });
 
+    const hasActiveFilters = computed(() => {
+        return searchQuery.value.trim() !== '' || statusFilter.value !== 'all' || entriesPerPage.value !== 10;
+    });
+
     const paginationData = computed<PaginationData>(() => ({
         from: showingFrom.value,
         to: showingTo.value,
@@ -48,6 +52,13 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
     }));
 
     // Actions
+    function resetFilters(): void {
+        searchQuery.value = '';
+        statusFilter.value = 'all';
+        entriesPerPage.value = 10;
+        currentPage.value = 1;
+    }
+
     async function fetchAttendance(): Promise<void> {
         isLoading.value = true;
         try {
@@ -110,7 +121,7 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
     return {
         isLoading, attendanceList, totalItems, statistics,
         searchQuery, statusFilter, currentPage, entriesPerPage,
-        totalPages, paginationData,
-        fetchAttendance, refresh, print, exportToExcel, exportToPDF,
+        totalPages, paginationData, hasActiveFilters,
+        fetchAttendance, resetFilters, refresh, print, exportToExcel, exportToPDF,
     };
 });

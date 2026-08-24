@@ -10,13 +10,20 @@ export interface AttendanceStatistics {
 
 export interface AttendanceRecord {
     id: number;
-    empid: string;
-    fullname: string;
-    position: string;
-    unit: string;
+    emp_id?: string;
+    empid?: string;
+    name?: string;
+    fullname?: string;
+    initials?: string;
+    avatar_bg?: string;
+    level?: string;
+    position?: string;
+    unit?: string;
+    shift?: string;
+    time_in?: string | null;
+    time_out?: string | null;
     status: string;
-    time_in?: string;
-    time_out?: string;
+    resolution?: string;
     [key: string]: unknown;
 }
 
