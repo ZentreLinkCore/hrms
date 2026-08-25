@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use App\Queries\Shift\GetDutyRosterQuery;
 use App\Handlers\Shift\SaveShiftAssignmentHandler;
 use App\Handlers\Shift\SwapShiftHandler;
+use App\Handlers\Shift\SubmitDutyRosterHandler;
 use App\Models\Shift;
 use App\Models\AppChangeShift;
+use App\Models\RosterDraft;
 use App\Models\Timesheet;
 use App\Models\AccountDetailVW;
 use App\Models\AppLeave;
@@ -291,8 +293,8 @@ class DutyRosterController extends Controller
             $idacct = $employee->id;
             $date = $request->input('date');
 
-            // Delete overrides
-            AppChangeShift::where('idacct', $idacct)->where('date', $date)->delete();
+            // Delete from roster_draft (manager workspace)
+            RosterDraft::where('idacct', $idacct)->where('date', $date)->delete();
 
             // Clear timesheet record if it has no timein log
             Timesheet::where('idacct', $idacct)->where('date', $date)->whereNull('timein')->delete();
@@ -328,7 +330,7 @@ class DutyRosterController extends Controller
     }
 
     /**
-     * Publish draft schedules in date range
+     * Submit draft schedules in date range for approval
      */
     public function publish(Request $request)
     {
@@ -342,35 +344,14 @@ class DutyRosterController extends Controller
             $endDate = $request->input('endDate');
             $userId = Auth::id();
 
-            // Find managed unit IDs
-            $managedUnitIds = DB::table('units')
-                ->where('idhead', $userId)
-                ->where('status', 1)
-                ->pluck('id')
-                ->toArray();
+            $result = SubmitDutyRosterHandler::execute($userId, $startDate, $endDate);
 
-            // Find all active employees in these units
-            $employeeIds = AccountDetailVW::whereIn('vw_accounts_details.unit_id', $managedUnitIds)
-                ->where('vw_accounts_details.status', 1)
-                ->pluck('id')
-                ->toArray();
-
-            // Update status of draft shifts to Published/Approved
-            $updated = AppChangeShift::whereIn('idacct', $employeeIds)
-                ->whereBetween('date', [$startDate, $endDate])
-                ->where('status', 0) // Draft
-                ->update(['status' => 1, 'date_approve' => Carbon::now()->toDateString()]);
-
-            return response()->json([
-                'success' => true,
-                'count' => $updated,
-                'message' => "Successfully published $updated draft shifts."
-            ], 200);
+            return response()->json($result, 200);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error publishing shifts: ' . $e->getMessage()
-            ], 500);
+                'message' => $e->getMessage()
+            ], 422);
         }
     }
 

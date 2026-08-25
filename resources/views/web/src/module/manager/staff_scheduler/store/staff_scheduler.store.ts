@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
 import { useStaffSchedulerApi } from '../api/staff_scheduler.api';
+import { confirmAlert } from '@/src/utils/confirmAlert';
 import type {
     RosterEmployee,
     RosterData,
@@ -59,7 +60,7 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     const isAddModalOpen = ref(false);
     const editForm = ref<EditForm>({
         employeeId: '', date: '', shiftName: 'Morning Shift',
-        location: 'Main Office', notes: '', status: 'Published',
+        location: 'Main Office', notes: '', status: 'Draft',
     });
 
     // Notifications
@@ -185,7 +186,7 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
         editForm.value = {
             employeeId: emp ? emp.id : (employees.value[0]?.id || ''),
             date: date || activeDate.value,
-            shiftName: 'Morning Shift', location: 'Main Office', notes: '', status: 'Published',
+            shiftName: 'Morning Shift', location: 'Main Office', notes: '', status: 'Draft',
         };
         isAddModalOpen.value = true;
     }
@@ -218,7 +219,15 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     }
 
     async function handleDeleteShift(employeeId: string | number, date: string): Promise<void> {
-        if (!confirm('Are you sure you want to delete this shift assignment?')) return;
+        const isConfirmed = await confirmAlert({
+            type: 'danger',
+            title: 'Delete Assignment',
+            message: 'Are you sure you want to remove this draft shift assignment? It will revert to the default schedule.',
+            confirmText: 'Yes, Delete',
+            cancelText: 'Cancel'
+        });
+        if (!isConfirmed) return;
+
         isLoading.value = true;
         try {
             const res = await api.deleteShiftAssignment(employeeId, date);
@@ -253,15 +262,25 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     }
 
     async function publishRoster(): Promise<void> {
+        const isConfirmed = await confirmAlert({
+            type: 'success',
+            title: 'Submit for Approval',
+            message: 'Are you sure you want to submit all draft schedule assignments for approval?',
+            confirmText: 'Submit Now',
+            cancelText: 'Cancel'
+        });
+        if (!isConfirmed) return;
+
         const days = activePeriodDays.value;
         isLoading.value = true;
         try {
             const res = await api.publishDraftSchedules(days[0], days[days.length - 1]);
             if (res.success) {
-                triggerToast(`Roster published! ${res.count} draft schedules activated.`, 'success');
+                const count = res.count ?? 0;
+                triggerToast(`${count} schedule(s) submitted for approval.`, 'success');
                 await fetchRosterData(); await fetchMetricsData();
             }
-        } catch (e) { console.error(e); triggerToast('Error publishing roster.', 'error'); }
+        } catch (e) { console.error(e); triggerToast('Error submitting roster for approval.', 'error'); }
         finally { isLoading.value = false; }
     }
 

@@ -95,7 +95,7 @@ class HandleChangeShiftQuery extends Query
         return $shift_details;
     }
     
-    public static function pendingApproval($cutoff_period) {
+    public static function pendingApproval($cutoff_period, $onlyRosterOrigin = false) {
         if (empty($cutoff_period)) {
             return [
                 'message' => 'No cutoff period provided.',
@@ -106,9 +106,11 @@ class HandleChangeShiftQuery extends Query
         // Get the authenticated user's ID
         $userId = Auth::id();
         
-        $pendingShift = AppChangeShift::select([
+        $query = AppChangeShift::select([
             'app_shift.id',
             'app_shift.docnumber',
+            'app_shift.filed_by',
+            DB::raw("CONCAT(filer_acc.fname, ' ', filer_acc.lname) as filed_by_name"),
             'old_shift.type as old_shift',
             'new_shift.type as new_shift',
             DB::raw("CONCAT(accounts.empid, ' ', accounts.fname, ' ', accounts.lname) as name"),
@@ -124,6 +126,7 @@ class HandleChangeShiftQuery extends Query
         ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id')
         ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
         ->leftJoin('accounts', 'app_shift.idacct', '=', 'accounts.id')
+        ->leftJoin('accounts as filer_acc', 'app_shift.filed_by', '=', 'filer_acc.id')
         ->leftJoin('payroll_period', 'app_shift.idpayperiod', '=', 'payroll_period.id')
         ->join(DB::raw("
             JSON_TABLE(
@@ -147,7 +150,13 @@ class HandleChangeShiftQuery extends Query
                 $q->where('approver_data.status', 0)
                 ->whereRaw("JSON_CONTAINS(approver_data.sub_approver, '$userId', '$')");
             });
-        })->get();
+        });
+
+        if ($onlyRosterOrigin) {
+            $query->whereNotNull('app_shift.filed_by');
+        }
+
+        $pendingShift = $query->get();
             
         if($pendingShift->isNotEmpty() && $pendingShift) {
             $pendingShift = $pendingShift->map(function ($item) use ($userId) {

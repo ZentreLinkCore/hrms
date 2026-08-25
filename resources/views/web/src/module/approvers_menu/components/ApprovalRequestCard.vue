@@ -41,6 +41,11 @@
                     <!-- Details -->
                     <div class="flex-1 min-w-0 space-y-1.5">
                         <ul class="text-xs text-slate-600 dark:text-slate-300 space-y-0.5 list-none m-0 p-0" v-html="item.content"></ul>
+                        <p v-if="item.filed_by_name || item.filed_by" class="text-xs text-slate-500 dark:text-slate-400">
+                            <span class="font-semibold text-slate-600 dark:text-slate-300">Filed by</span>
+                            <span class="mx-1">—</span>
+                            {{ item.filed_by_name || item.filed_by }}
+                        </p>
                         <p class="text-xs text-slate-500 dark:text-slate-400">
                             <span class="font-semibold text-slate-600 dark:text-slate-300">Reason</span>
                             <span class="mx-1">—</span>
