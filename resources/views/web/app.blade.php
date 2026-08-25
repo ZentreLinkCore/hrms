@@ -17,7 +17,7 @@
         <meta name="theme-color" content="#ffffff">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <link rel="icon" href="/SUB.png">
+        <link rel="icon" href="/zentre-link.png">
 
         <!-- <title>{{ config('app.name', 'hrms') }}</title> -->
          <title>SUB | HRMS</title>
