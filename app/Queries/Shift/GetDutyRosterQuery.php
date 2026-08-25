@@ -7,6 +7,7 @@ use App\Models\AccountDetailVW;
 use App\Models\Shift;
 use App\Models\AccountJob;
 use App\Models\AppChangeShift;
+use App\Models\RosterDraft;
 use App\Models\Timesheet;
 use App\Models\AppLeave;
 use Carbon\Carbon;
@@ -87,11 +88,20 @@ class GetDutyRosterQuery extends Query
         $shifts = Shift::all()->keyBy('id');
 
         $accountJobs = AccountJob::whereIn('idacct', $employeeIds)
+            ->select('accountjob.*')
             ->get()
             ->keyBy('idacct');
 
+        // Drafts from roster_draft (manager workspace — not yet in app_shift)
+        $rosterDrafts = RosterDraft::whereIn('idacct', $employeeIds)
+            ->whereBetween('date', [$startDate, $endDate])
+            ->get()
+            ->groupBy('idacct');
+
+        // Approved/Pending from app_shift (skip status=3 Draft — now in roster_draft)
         $shiftChanges = AppChangeShift::whereIn('idacct', $employeeIds)
             ->whereBetween('date', [$startDate, $endDate])
+            ->whereIn('status', [0, 1]) // Pending, Approved only
             ->get()
             ->groupBy('idacct');
 
@@ -131,10 +141,11 @@ class GetDutyRosterQuery extends Query
             $empEmpid = $emp->empid;
 
             // Get specific collections
-            $empJob = $accountJobs->get($empId);
-            $empChanges = $shiftChanges->get($empId, collect())->keyBy('date');
+            $empJob        = $accountJobs->get($empId);
+            $empDrafts     = $rosterDrafts->get($empId, collect())->keyBy('date');
+            $empChanges    = $shiftChanges->get($empId, collect())->keyBy('date');
             $empTimesheets = $timesheets->get($empId, collect())->keyBy('date');
-            $empLeaves = $leaves->get($empId, collect())->keyBy('date');
+            $empLeaves     = $leaves->get($empId, collect())->keyBy('date');
 
             foreach ($periodDates as $dateStr) {
                 $shiftDetails = null;
@@ -152,24 +163,35 @@ class GetDutyRosterQuery extends Query
                         'supervisor' => 'HR Department',
                         'notes' => $leave->remarks ?? 'Approved Leave',
                         'history' => [
-                            ['date' => $leave->created_at->format('Y-m-d'), 'user' => 'System', 'action' => 'Leave Application Lodged']
+                            ['date' => $leave->created_at ? $leave->created_at->format('Y-m-d') : $dateStr, 'user' => 'System', 'action' => 'Leave Application Lodged']
                         ]
                     ];
                 }
 
-                // Priority 2: Shift Change Request overrides (approved or pending)
+                // Priority 2: Manager draft (roster_draft — not yet submitted)
+                if (!$shiftDetails) {
+                    $draft = $empDrafts->get($dateStr);
+                    if ($draft) {
+                        $s = $shifts->get($draft->newshiftid);
+                        if ($s) {
+                            $shiftDetails = self::mapShiftToRoster($s, 'Draft', $draft->remarks ?? 'Roster Draft', $draft->created_at ? $draft->created_at->format('Y-m-d') : null);
+                        }
+                    }
+                }
+
+                // Priority 3: app_shift — Pending (0) or Approved (1)
                 if (!$shiftDetails) {
                     $change = $empChanges->get($dateStr);
                     if ($change) {
                         $s = $shifts->get($change->newshiftid);
                         if ($s) {
-                            $statusStr = $change->status == 1 ? 'Approved' : ($change->status == 2 ? 'Disapproved' : 'Pending');
+                            $statusStr = $change->status == 1 ? 'Approved' : 'Pending';
                             $shiftDetails = self::mapShiftToRoster($s, $statusStr, $change->remarks ?? 'Shift Change Applied', $change->created_at ? $change->created_at->format('Y-m-d') : null);
                         }
                     }
                 }
 
-                // Priority 3: Actual Timesheet Shift Assignment
+                // Priority 4: Actual Timesheet Shift Assignment
                 if (!$shiftDetails) {
                     $ts = $empTimesheets->get($dateStr);
                     if ($ts && $ts->idshift) {
@@ -180,25 +202,67 @@ class GetDutyRosterQuery extends Query
                     }
                 }
 
-                // Priority 4: Weekly Template Fallback
-                if (!$shiftDetails && $empJob) {
+                // Priority 5: Weekly Template Fallback & Standard Schedule
+                if (!$shiftDetails) {
                     $dayIndex = Carbon::parse($dateStr)->dayOfWeek;
-                    $field = $daysOfWeekMap[$dayIndex];
-                    $shiftId = $empJob->$field;
-                    
+                    $field = $daysOfWeekMap[$dayIndex] ?? 'shiftmon';
+                    $isWeekend = ($dayIndex === 0 || $dayIndex === 6);
+
+                    $shiftId = null;
+                    if ($empJob) {
+                        if ($isWeekend) {
+                            // Weekends (Sat/Sun): Only use explicit weekend shift, otherwise default to Rest Day (1)
+                            $shiftId = $empJob->$field ?? 1;
+                        } else {
+                            // Workdays (Mon-Fri): Use weekday shift, or fallback to default wshift, or first work shift
+                            $shiftId = $empJob->$field ?? $empJob->wshift ?? null;
+                            if (!$shiftId || $shiftId == 0) {
+                                $defaultWorkShift = $shifts->first(fn($s) => $s->id != 1 && stripos($s->type, 'Rest') === false);
+                                $shiftId = $defaultWorkShift ? $defaultWorkShift->id : 2;
+                            }
+                        }
+                    } else {
+                        $shiftId = $isWeekend ? 1 : 2;
+                    }
+
                     if ($shiftId) {
                         $s = $shifts->get($shiftId);
+                        if (!$s && $shiftId != 1) {
+                            $s = $shifts->first(fn($shift) => $shift->id != 1);
+                        }
                         if ($s) {
-                            $statusStr = $s->id == 1 ? 'Rest Day' : 'Scheduled';
+                            $isRest = ($s->id == 1 || stripos($s->type, 'Rest') !== false);
+                            $statusStr = $isRest ? 'Rest Day' : 'Scheduled';
                             $shiftDetails = self::mapShiftToRoster($s, $statusStr, 'Assigned default template schedule');
                         }
+                    }
+
+                    // Fallback to Rest Day if still null
+                    if (!$shiftDetails) {
+                        $shiftDetails = [
+                            'shiftName' => 'Rest Day',
+                            'shiftCode' => 'REST',
+                            'timeRange' => 'Off Duty',
+                            'location' => 'Off Duty',
+                            'status' => 'Rest Day',
+                            'supervisor' => 'System',
+                            'notes' => 'Weekly Rest Day',
+                            'history' => [
+                                ['date' => $dateStr, 'user' => 'System Auto', 'action' => 'Assigned default schedule']
+                            ]
+                        ];
                     }
                 }
 
                 $empRoster[$dateStr] = $shiftDetails;
             }
 
-            $roster[$empEmpid] = $empRoster;
+            if (!empty($empEmpid)) {
+                $roster[$empEmpid] = $empRoster;
+            }
+            if (!empty($empId)) {
+                $roster[$empId] = $empRoster;
+            }
         }
 
         return [

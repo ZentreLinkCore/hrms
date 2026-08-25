@@ -102,6 +102,7 @@ class DatabaseSeeder extends Seeder
             LoanTypeSeeder::class,
             SalaryAdjustmentTypesSeeder::class,
             AttendanceResolutionSeeder::class,
+            ApproverMatrixSeeder::class,
             ShiftExtraColumnsSeeder::class,
             LeavesExtraColumnsSeeder::class,
             NsdTableSeeder::class,

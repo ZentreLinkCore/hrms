@@ -5,6 +5,8 @@ export interface ApprovalItem {
   type: string;
   filter: string;
   pending: number;
+  filed_by?: string | number;
+  filed_by_name?: string;
   pay_period_status?: number;
   remarks?: string;
   selected?: boolean;

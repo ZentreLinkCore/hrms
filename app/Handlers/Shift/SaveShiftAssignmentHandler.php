@@ -6,11 +6,11 @@ use App\Handlers\Handler;
 use App\Actions\Shift\ResolveShiftForDateAction;
 use App\Models\AccountDetailVW;
 use App\Models\Shift;
-use App\Models\AppChangeShift;
-use App\Models\Timesheet;
+use App\Models\RosterDraft;
 use App\Models\PayPeriod;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 
 class SaveShiftAssignmentHandler extends Handler
 {
@@ -25,74 +25,64 @@ class SaveShiftAssignmentHandler extends Handler
             throw new \Exception("Employee not found with ID/EMPID: " . $employeeId);
         }
 
-        $idacct = $employee->id;
+        $idacct  = $employee->id;
+        $filedBy = Auth::id();
 
         // 2. Resolve target shift ID
         $shiftId = self::resolveShiftId($shiftData);
 
-        // 3. Resolve current/old shift ID (for audit log / app_shift)
+        // 3. Resolve current/old shift ID (for audit)
         $oldShiftId = ResolveShiftForDateAction::execute($idacct, $date);
 
         // 4. Resolve pay period
-        $payPeriod = PayPeriod::where('period_start', '<=', $date)
-            ->where('period_end', '>=', $date)
-            ->first();
+        $payPeriod   = PayPeriod::where('period_start', '<=', $date)->where('period_end', '>=', $date)->first();
         $payPeriodId = $payPeriod ? $payPeriod->id : 0;
 
-        // 5. Update/Save using DB Transaction
-        $updatedAssignment = DB::transaction(function() use ($idacct, $date, $shiftId, $oldShiftId, $payPeriodId, $shiftData) {
-            // Delete any existing app_shift records on this day for this employee to clean up overrides
-            AppChangeShift::where('idacct', $idacct)->where('date', $date)->delete();
+        // 5. Upsert draft — or remove it if assigning the original shift back (net zero change)
+        $updatedAssignment = DB::transaction(function () use ($idacct, $filedBy, $date, $shiftId, $oldShiftId, $payPeriodId, $shiftData) {
+            $existing = RosterDraft::where('idacct', $idacct)->where('date', $date)->first();
 
-            // Create approved shift override record in app_shift
-            $docnumber = "CS" . $idacct . time() . rand(1, 9);
-            
-            $changeShift = new AppChangeShift();
-            $changeShift->docnumber = $docnumber;
-            $changeShift->idacct = $idacct;
-            $changeShift->oldshiftid = $oldShiftId;
-            $changeShift->newshiftid = $shiftId;
-            $changeShift->date = $date;
-            $changeShift->remarks = $shiftData['notes'] ?? 'Assigned via Duty Roster Management';
-            $changeShift->idpayperiod = $payPeriodId;
-            $changeShift->approvers = json_encode([]);
-            $changeShift->status = 1; // Approved
-            $changeShift->date_approve = Carbon::now()->toDateString();
-            $changeShift->save();
+            // If reverting: new shift == the oldshiftid stored in the existing draft → remove it
+            if ($existing && (int) $existing->oldshiftid === (int) $shiftId) {
+                $existing->delete();
+                return ['reverted' => true, 'status' => 'Draft removed — restored to original schedule'];
+            }
 
-            // Also create/update the timesheet record with the new shift ID
-            Timesheet::updateOrCreate(
-                ['idacct' => $idacct, 'date' => $date],
-                [
-                    'idshift' => $shiftId,
-                    'day' => Carbon::parse($date)->format('l')
-                ]
-            );
+            // Otherwise upsert the draft
+            RosterDraft::where('idacct', $idacct)->where('date', $date)->delete();
 
-            // Fetch the updated shift to format it for response
-            $shift = Shift::find($shiftId);
-            
-            $isRest = ($shiftId == 1 || stripos($shift->type, 'Rest') !== false);
-            $isWfh = (($shiftData['shiftCode'] ?? '') === 'WFH' || stripos($shift->type, 'WFH') !== false);
+            $draft = new RosterDraft();
+            $draft->idacct      = $idacct;
+            $draft->filed_by    = $filedBy;
+            $draft->oldshiftid  = $oldShiftId;
+            $draft->newshiftid  = $shiftId;
+            $draft->date        = $date;
+            $draft->remarks     = $shiftData['notes'] ?? 'Assigned via Duty Roster Management';
+            $draft->idpayperiod = $payPeriodId;
+            $draft->save();
+
+            // Format response
+            $shift  = Shift::find($shiftId);
+            $isRest = ($shiftId == 1 || ($shift && stripos($shift->type, 'Rest') !== false));
+            $isWfh  = (($shiftData['shiftCode'] ?? '') === 'WFH' || ($shift && stripos($shift->type, 'WFH') !== false));
 
             $timeRange = '08:00 AM - 05:00 PM';
-            if ($shift->stime && $shift->ftime) {
+            if ($shift && $shift->stime && $shift->ftime) {
                 $timeRange = Carbon::parse($shift->stime)->format('h:i A') . ' - ' . Carbon::parse($shift->ftime)->format('h:i A');
             }
 
             return [
-                'shiftName' => $isRest ? 'Rest Day' : $shift->type,
+                'shiftName' => $isRest ? 'Rest Day' : ($shift ? $shift->type : 'Unknown'),
                 'shiftCode' => $isRest ? 'REST' : ($isWfh ? 'WFH' : ($shiftData['shiftCode'] ?? 'MORN')),
                 'timeRange' => $isRest ? 'Off Duty' : $timeRange,
-                'location' => $shiftData['location'] ?? ($isWfh ? 'Remote' : 'Main Office'),
-                'status' => $isRest ? 'Rest Day' : ($shiftData['status'] ?? 'Approved'),
-                'supervisor' => $shiftData['supervisor'] ?? 'James Harrison',
-                'notes' => $shiftData['notes'] ?? '',
-                'history' => [
+                'location'  => $shiftData['location'] ?? ($isWfh ? 'Remote' : 'Main Office'),
+                'status'    => 'Draft',
+                'notes'     => $shiftData['notes'] ?? '',
+                'history'   => [
                     [
-                        'date' => Carbon::now()->toDateString(),
-                        'user' => 'HR Manager',
-                        'action' => 'Modified shift to ' . ($isRest ? 'Rest Day' : $shift->type)
+                        'date'   => Carbon::now()->toDateString(),
+                        'user'   => 'HR Manager',
+                        'action' => 'Draft shift assigned: ' . ($isRest ? 'Rest Day' : ($shift ? $shift->type : ''))
                     ]
                 ]
             ];
@@ -106,7 +96,6 @@ class SaveShiftAssignmentHandler extends Handler
         $shiftName = $shiftData['shiftName'] ?? '';
         $shiftCode = $shiftData['shiftCode'] ?? '';
 
-        // If Rest Day or Leave -> ID 1
         if ($shiftCode === 'REST' || stripos($shiftName, 'Rest') !== false) {
             return 1;
         }
@@ -114,24 +103,17 @@ class SaveShiftAssignmentHandler extends Handler
             return 1;
         }
 
-        // Try to find shift by name
         if (!empty($shiftName)) {
             $shift = Shift::where('type', $shiftName)->first();
-            if ($shift) {
-                return $shift->id;
-            }
+            if ($shift) return $shift->id;
         }
 
-        // Try to find shift by keyword / typical work hours
         if ($shiftCode === 'NGHT' || stripos($shiftName, 'Night') !== false) {
-            // Find night shifts (starting around 10:00 PM / 22:00:00 or similar)
             $shift = Shift::where('stime', '>=', '18:00:00')->orWhere('stime', '<', '05:00:00')->orderBy('stime', 'asc')->first();
-            return $shift ? $shift->id : 42; // OP 8:00PM - 4:00AM
+            return $shift ? $shift->id : 42;
         }
 
-        // Default to Morning/Regular work shift (typical 8:00 AM)
         $shift = Shift::where('stime', '08:00:00')->first();
-        return $shift ? $shift->id : 18; // OP 8:00AM - 4:00PM
+        return $shift ? $shift->id : 18;
     }
-
 }

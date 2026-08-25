@@ -88,11 +88,9 @@ export function useApplicationRequest() {
             const payload = {
                 status: stat,
                 cancel_reason: cancelReason,
-                data: items.map((i: { id: any; alias: any; filter: any; approvers: any; }) => ({
+                data: items.map((i: { id: any; alias?: any; filter?: any }) => ({
                     id: i.id,
                     alias: i.alias || i.filter,
-                    count: 1,
-                    approvers: i.approvers || []
                 }))
             };
             await http.post('api/manager/approveRequest', payload);

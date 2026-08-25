@@ -5,8 +5,9 @@ namespace App\Handlers\Shift;
 use App\Handlers\Handler;
 use App\Actions\Shift\ResolveShiftForDateAction;
 use App\Models\AccountDetailVW;
-use App\Models\Shift;
-use Carbon\Carbon;
+use App\Models\RosterDraft;
+use App\Models\PayPeriod;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SwapShiftHandler extends Handler
@@ -24,62 +25,63 @@ class SwapShiftHandler extends Handler
         $idacct1 = $employee1->id;
         $idacct2 = $employee2->id;
 
-        // 2. Resolve their current active shift IDs
+        // 2. Resolve effective shift IDs (Draft/Pending/Approved — mirrors what the grid shows)
         $shiftId1 = ResolveShiftForDateAction::execute($idacct1, $date1);
         $shiftId2 = ResolveShiftForDateAction::execute($idacct2, $date2);
 
-        // Fetch shift details
-        $shift1 = Shift::find($shiftId1);
-        $shift2 = Shift::find($shiftId2);
-
-        if (!$shift1 || !$shift2) {
-            throw new \Exception("Could not resolve current shift details.");
+        if (!$shiftId1 || !$shiftId2) {
+            throw new \Exception("Could not resolve current shift for one or both employees.");
         }
 
-        // 3. Perform the swap inside a transaction
-        DB::transaction(function() use ($employee1, $date1, $employee2, $date2, $shift1, $shift2) {
-            // Employee 1 gets Employee 2's shift on date 1
-            SaveShiftAssignmentHandler::execute($employee1->id, $date1, [
-                'shiftName' => $shift2->type,
-                'shiftCode' => self::getShiftCode($shift2),
-                'location' => 'Main Office',
-                'status' => 'Approved',
-                'notes' => 'Swapped shift with ' . $employee2->fullname . ' for date ' . $date2
-            ]);
+        $filedBy = Auth::id();
 
-            // Employee 2 gets Employee 1's shift on date 2
-            SaveShiftAssignmentHandler::execute($employee2->id, $date2, [
-                'shiftName' => $shift1->type,
-                'shiftCode' => self::getShiftCode($shift1),
-                'location' => 'Main Office',
-                'status' => 'Approved',
-                'notes' => 'Swapped shift with ' . $employee1->fullname . ' for date ' . $date1
-            ]);
+        // 3. Resolve pay periods
+        $pp1 = PayPeriod::where('period_start', '<=', $date1)->where('period_end', '>=', $date1)->first();
+        $pp2 = PayPeriod::where('period_start', '<=', $date2)->where('period_end', '>=', $date2)->first();
+
+        // 4. Write swapped records to roster_draft (not app_shift — drafts stay separate)
+        DB::transaction(function () use (
+            $idacct1, $date1, $shiftId1, $shiftId2, $pp1,
+            $idacct2, $date2, $pp2, $filedBy,
+            $employee1, $employee2
+        ) {
+            // --- Employee 1 slot ---
+            $existing1 = RosterDraft::where('idacct', $idacct1)->where('date', $date1)->first();
+            if ($existing1 && (int) $existing1->oldshiftid === (int) $shiftId2) {
+                // Reverting to original — remove draft, no net change
+                $existing1->delete();
+            } else {
+                RosterDraft::where('idacct', $idacct1)->where('date', $date1)->delete();
+                $r1 = new RosterDraft();
+                $r1->idacct      = $idacct1;
+                $r1->filed_by    = $filedBy;
+                $r1->oldshiftid  = $shiftId1;
+                $r1->newshiftid  = $shiftId2;
+                $r1->date        = $date1;
+                $r1->remarks     = 'Swapped with ' . ($employee2->fullname ?? $employee2->id) . ' (their date: ' . $date2 . ')';
+                $r1->idpayperiod = $pp1 ? $pp1->id : 0;
+                $r1->save();
+            }
+
+            // --- Employee 2 slot ---
+            $existing2 = RosterDraft::where('idacct', $idacct2)->where('date', $date2)->first();
+            if ($existing2 && (int) $existing2->oldshiftid === (int) $shiftId1) {
+                // Reverting to original — remove draft, no net change
+                $existing2->delete();
+            } else {
+                RosterDraft::where('idacct', $idacct2)->where('date', $date2)->delete();
+                $r2 = new RosterDraft();
+                $r2->idacct      = $idacct2;
+                $r2->filed_by    = $filedBy;
+                $r2->oldshiftid  = $shiftId2;
+                $r2->newshiftid  = $shiftId1;
+                $r2->date        = $date2;
+                $r2->remarks     = 'Swapped with ' . ($employee1->fullname ?? $employee1->id) . ' (their date: ' . $date1 . ')';
+                $r2->idpayperiod = $pp2 ? $pp2->id : 0;
+                $r2->save();
+            }
         });
 
         return true;
-    }
-
-
-    private static function getShiftCode($shift)
-    {
-        $isRest = ($shift->id == 1 || stripos($shift->type, 'Rest') !== false);
-        $isWfh = (stripos($shift->type, 'WFH') !== false || stripos($shift->type, 'Work From Home') !== false);
-
-        if ($isRest) {
-            return 'REST';
-        }
-        if ($isWfh) {
-            return 'WFH';
-        }
-
-        if ($shift->stime) {
-            $hour = (int) Carbon::parse($shift->stime)->format('H');
-            if ($hour >= 18 || $hour < 5) {
-                return 'NGHT';
-            }
-        }
-
-        return 'MORN';
     }
 }

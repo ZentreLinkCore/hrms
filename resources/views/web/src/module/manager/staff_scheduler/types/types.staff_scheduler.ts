@@ -2,7 +2,9 @@
 
 export interface ShiftOption {
     id: number;
-    text: string;
+    name: string;    // shift type label (e.g. "Morning Shift", "Rest Day")
+    time: string;    // formatted time range (e.g. "08:00 AM - 05:00 PM")
+    reghrs: number;
 }
 
 export interface LocationOption {
@@ -14,7 +16,7 @@ export interface ShiftAssignment {
     shiftName: string;
     location: string;
     notes: string;
-    status: string;
+    status: 'Draft' | 'Pending' | 'Approved' | 'Disapproved';
 }
 
 export interface RosterEmployee {
@@ -103,7 +105,7 @@ export interface EditForm {
     shiftName: string;
     location: string;
     notes: string;
-    status: string;
+    status: 'Draft' | 'Pending' | 'Approved' | 'Disapproved';
 }
 
 export interface ToastNotification {

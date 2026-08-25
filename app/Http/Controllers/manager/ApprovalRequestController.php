@@ -16,6 +16,7 @@ use App\Models\AppOfficialBusinessTrip;
 use App\Queries\Leave\HandleLeavesQuery;
 use App\Queries\Overtime\HandleOvertimeQuery;
 
+use App\Actions\Shift\SyncTimesheetShiftAction;
 use App\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;
@@ -47,13 +48,14 @@ class ApprovalRequestController extends Controller
             }
         }
         
-        $shifts = HandleChangeShiftQuery::pendingApproval($period);
+        $onlyRosterOrigin = ($request->query('source') === 'roster');
+        $shifts = HandleChangeShiftQuery::pendingApproval($period, $onlyRosterOrigin);
         $adjustments = HandleAttendanceAdjustmentQuery::pendingApproval($period);
         $overtime = HandleOvertimeQuery::pendingApproval($period);
         $obt = HandleOfficialBusinessTripQuery::pendingApproval($period);
         $leaves = HandleLeavesQuery::pendingApproval($period);
 
-        // Merge all three collections
+        // Merge all five collections
         $merged = collect([$shifts, $adjustments, $overtime, $obt, $leaves])->flatten(1);
 
         if (!empty($req['filter']) && $req['filter'] !== 'all') {
@@ -70,7 +72,14 @@ class ApprovalRequestController extends Controller
         $data = $request->all();
 
         if (empty($data['data']) || !is_array($data['data'])) {
-            return response()->json(['message' => 'No data provided'], 400);
+            if (!empty($data['id']) && !empty($data['alias'])) {
+                $data['data'] = [[
+                    'id' => $data['id'],
+                    'alias' => $data['alias'],
+                ]];
+            } else {
+                return response()->json(['message' => 'No data provided'], 400);
+            }
         }
 
         $aliases = [
@@ -81,58 +90,203 @@ class ApprovalRequestController extends Controller
             'aa' => AppAdjustment::class,
         ];
 
+        $userId = Auth::id();
+        $globalStatus = $data['status'] ?? 1; // 1 = approve, 2 = decline
+        $cancelReason = $data['cancel_reason'] ?? '';
         $responses = [];
+        $isSingle = count($data['data']) === 1;
 
         foreach ($data['data'] as $item) {
             $alias = $item['alias'] ?? null;
             $modelClass = $aliases[$alias] ?? null;
             $id = $item['id'] ?? null;
-            $count = $item['count'] ?? 0;
-            $status = $data['status'] ?? null;
+            $itemStatus = $item['status'] ?? $globalStatus;
+            $itemCancelReason = $item['cancel_reason'] ?? $cancelReason;
 
             if (!$modelClass || !$id) {
+                $errMsg = $alias ? (ucfirst($alias) . ' request not found') : 'Invalid alias or ID';
+                if ($isSingle) {
+                    return response()->json(['message' => $errMsg], 422);
+                }
                 $responses[] = [
                     'id' => $id,
                     'alias' => $alias,
                     'status' => 'error',
-                    'message' => 'Invalid alias or ID'
+                    'message' => $errMsg
                 ];
                 continue;
             }
 
-            $record = $modelClass::find($id);
+            try {
+                $result = DB::transaction(function() use ($modelClass, $id, $alias, $userId, $itemStatus, $itemCancelReason) {
+                    // 1. Check if record exists at all (AC-23)
+                    $anyRecord = $modelClass::find($id);
+                    if (!$anyRecord) {
+                        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                            response()->json(['message' => ucfirst($alias) . ' request not found'], 422)
+                        );
+                    }
 
-            if (!$record) {
+                    // 2. Concurrency / double-submit guard: must be status = 0 (AC-17)
+                    $record = $modelClass::where('id', $id)->where('status', 0)->lockForUpdate()->first();
+                    if (!$record) {
+                        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                            response()->json(['message' => 'This request has already been processed.'], 409)
+                        );
+                    }
+
+                    // 3. Period lock check (AC-16)
+                    $recordDate = $record->date ?? ($record->sdate ?? null);
+                    if (!empty($recordDate)) {
+                        $isLocked = PayPeriod::where('period_start', '<=', $recordDate)
+                            ->where('period_end', '>=', $recordDate)
+                            ->where('tk_process_status', 1)
+                            ->exists();
+
+                        if ($isLocked) {
+                            throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                                response()->json(['message' => 'Cannot submit roster changes for a locked pay period.'], 422)
+                            );
+                        }
+                    }
+
+                    // 4. Decode approvers JSON array
+                    $approvers = $record->approvers;
+                    if (is_string($approvers)) {
+                        $approvers = json_decode($approvers, true) ?? [];
+                    } elseif ($approvers instanceof \Illuminate\Support\Collection) {
+                        $approvers = $approvers->toArray();
+                    } elseif (!is_array($approvers)) {
+                        $approvers = [];
+                    }
+
+                    // 5. Find lowest order where status === 0
+                    $firstPendingOrder = null;
+                    foreach ($approvers as $appr) {
+                        $apprStatus = is_array($appr) ? ($appr['status'] ?? 0) : ($appr->status ?? 0);
+                        $apprOrder = is_array($appr) ? ($appr['order'] ?? 1) : ($appr->order ?? 1);
+                        if ($apprStatus === 0) {
+                            if ($firstPendingOrder === null || $apprOrder < $firstPendingOrder) {
+                                $firstPendingOrder = $apprOrder;
+                            }
+                        }
+                    }
+
+                    // 6. Ownership / authorization check (AC-10, AC-11)
+                    $isAuthorized = false;
+                    if ($firstPendingOrder !== null) {
+                        foreach ($approvers as $appr) {
+                            $apprOrder = is_array($appr) ? ($appr['order'] ?? 1) : ($appr->order ?? 1);
+                            $apprStatus = is_array($appr) ? ($appr['status'] ?? 0) : ($appr->status ?? 0);
+                            if ($apprOrder === $firstPendingOrder && $apprStatus === 0) {
+                                $mainApprover = is_array($appr) ? ($appr['approver'] ?? null) : ($appr->approver ?? null);
+                                if ($mainApprover == $userId) {
+                                    $isAuthorized = true;
+                                    break;
+                                }
+                                $subApprovers = is_array($appr) ? ($appr['sub_approver'] ?? []) : ($appr->sub_approver ?? []);
+                                if ($subApprovers instanceof \Illuminate\Support\Collection) {
+                                    $subApprovers = $subApprovers->toArray();
+                                }
+                                if (is_array($subApprovers) && in_array($userId, $subApprovers)) {
+                                    $isAuthorized = true;
+                                    break;
+                                }
+                            }
+                        }
+                    } else {
+                        // Fallback if approvers list is empty
+                        $isAuthorized = true;
+                    }
+
+                    if (!$isAuthorized) {
+                        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                            response()->json(['message' => 'You are not authorized to act on this request.'], 403)
+                        );
+                    }
+
+                    // 7. Process Decision
+                    if ($itemStatus == 2) {
+                        // Decline / Disapprove at any tier (AC-12)
+                        $record->status = 2;
+                        $record->cancelby = $userId;
+                        $record->cancel_at = now();
+                        $record->cancel_reason = $itemCancelReason;
+                        $record->save();
+                    } else {
+                        // Approve current order level (AC-7, AC-9)
+                        if ($firstPendingOrder !== null) {
+                            foreach ($approvers as &$appr) {
+                                $apprOrder = is_array($appr) ? ($appr['order'] ?? 1) : ($appr->order ?? 1);
+                                $apprStatus = is_array($appr) ? ($appr['status'] ?? 0) : ($appr->status ?? 0);
+                                if ($apprOrder === $firstPendingOrder && $apprStatus === 0) {
+                                    if (is_array($appr)) {
+                                        $appr['status'] = 1;
+                                    } else {
+                                        $appr->status = 1;
+                                    }
+                                }
+                            }
+                            unset($appr);
+                        }
+
+                        // Check if any pending orders remain
+                        $hasRemainingPending = false;
+                        foreach ($approvers as $appr) {
+                            $apprStatus = is_array($appr) ? ($appr['status'] ?? 0) : ($appr->status ?? 0);
+                            if ($apprStatus === 0) {
+                                $hasRemainingPending = true;
+                                break;
+                            }
+                        }
+
+                        if ($hasRemainingPending) {
+                            $record->status = 0; // Still pending next tier (AC-7)
+                        } else {
+                            $record->status = 1; // Fully approved (AC-9)
+                            $record->date_approve = now();
+
+                            // Sync Timesheet if change shift alias (AC-9)
+                            if ($alias === 'cs') {
+                                SyncTimesheetShiftAction::execute($record->idacct, $record->date, $record->newshiftid);
+                            }
+                        }
+
+                        $record->approvers = json_encode($approvers);
+                        $record->save();
+                    }
+
+                    return [
+                        'id' => $id,
+                        'alias' => $alias,
+                        'status' => 'success',
+                        'message' => ucfirst($alias) . ' request updated successfully'
+                    ];
+                });
+
+                $responses[] = $result;
+
+            } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+                if ($isSingle) {
+                    throw $e;
+                }
                 $responses[] = [
                     'id' => $id,
                     'alias' => $alias,
                     'status' => 'error',
-                    'message' => ucfirst($alias) . ' request not found'
+                    'message' => json_decode($e->getResponse()->getContent(), true)['message'] ?? 'Error'
                 ];
-                continue;
+            } catch (\Exception $e) {
+                if ($isSingle) {
+                    return response()->json(['message' => $e->getMessage()], 400);
+                }
+                $responses[] = [
+                    'id' => $id,
+                    'alias' => $alias,
+                    'status' => 'error',
+                    'message' => $e->getMessage()
+                ];
             }
-
-            if ($count === 1) {
-                $record->status = 1;
-                $record->date_approve = now();
-            }
-
-            if ($status == 2) {
-                $record->cancelby = Auth::id();
-                $record->cancel_at = now();
-                $record->cancel_reason = $data['cancel_reason'] ?? '';
-                $record->status = 2;
-            }
-
-            $record->approvers = json_encode($item['approvers'] ?? []);
-            $record->save();
-
-            $responses[] = [
-                'id' => $id,
-                'alias' => $alias,
-                'status' => 'success',
-                'message' => ucfirst($alias) . ' request updated successfully'
-            ];
         }
 
         return response()->json(['results' => $responses], 200);
