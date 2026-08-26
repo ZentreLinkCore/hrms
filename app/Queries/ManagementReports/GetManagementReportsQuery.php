@@ -642,12 +642,14 @@ class GetManagementReportsQuery extends Query
 
                     $allAbsences->push([
                         'id' => $record['date'] . '-' . $employee->id,
-                        'emp_id' => $employee->empid,
+                        'emp_id' => str_pad((string)($employee->empid ?? $employee->id), 5, '0', STR_PAD_LEFT),
                         'name' => $employee->fullname,
                         'initials' => $initials,
                         'avatar_bg' => $avatar_bg,
+                        'profile' => $employee->profile ?? null,
                         'position' => $employee->position ?? '',
                         'department' => $employee->unit ?? '',
+                        'unit_id' => (int)($employee->unit_id ?? 0),
                         'date' => $record['date'],
                         'type' => $type,
                         'leave_applied' => $leave_applied,
@@ -669,7 +671,12 @@ class GetManagementReportsQuery extends Query
         }
 
         if (!empty($params['department'])) {
-            $allAbsences = $allAbsences->filter(fn($x) => $x['department'] === $params['department']);
+            $deptUnitIds = self::resolveDepartmentUnitIds($params['department'], $managedUnitIds ?? []);
+            if (!empty($deptUnitIds)) {
+                $allAbsences = $allAbsences->filter(fn($x) => in_array((int)$x['unit_id'], $deptUnitIds));
+            } else {
+                $allAbsences = $allAbsences->filter(fn($x) => $x['department'] === $params['department']);
+            }
         }
 
         $typeFilter = strtolower($params['type'] ?? 'all');
