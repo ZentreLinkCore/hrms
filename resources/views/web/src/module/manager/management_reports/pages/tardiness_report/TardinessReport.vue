@@ -87,14 +87,18 @@ function refresh() {
 }
 
 // Lifecycle Hooks & Watchers
-onMounted(() => {
+let isInitialMount = true;
+
+onMounted(async () => {
   fetchDepartments();
-  fetchPayPeriods().then(() => {
-    fetchTardiness();
-  });
+  await fetchPayPeriods();
+  await fetchTardiness();
+  isInitialMount = false;
 });
 
 watch([searchQuery, departmentFilter, statusFilter, currentPage, selectedPeriodId, entriesPerPage], () => {
-  fetchTardiness();
+  if (!isInitialMount) {
+    fetchTardiness();
+  }
 });
 </script>

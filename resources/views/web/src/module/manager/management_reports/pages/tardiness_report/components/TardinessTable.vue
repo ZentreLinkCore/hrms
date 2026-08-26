@@ -1,28 +1,30 @@
 <template>
-  <!-- Data Table Card Container -->
-  <div class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-xs overflow-hidden">
-    <!-- 1. Table Skeleton Loading State -->
-    <div v-if="isLoading" class="p-4">
-      <TableSkeleton :columns="7" :rows="6" :hasAvatar="true" />
-    </div>
+  <!-- 1. Table Skeleton Loading State -->
+  <TableSkeleton v-if="isLoading" :columns="7" :rows="6" :hasAvatar="true" />
 
-    <!-- 2. Empty State (When no records match filters or exist) -->
-    <div v-else-if="dataList.length === 0" class="p-6 md:p-10">
-      <EmptyState
-        title="No Tardiness Records Found"
-        description="There are no late arrival logs found for your unit's team members in this period. Everything is clear and on track!"
-        icon="mdi mdi-clock-check-outline"
-        subIcon="mdi mdi-account-group-outline"
-        :showAction="hasActiveFilters"
-        actionText="Reset All Filters"
-        actionIcon="mdi mdi-filter-remove-outline"
-        @action="$emit('reset')"
-      />
-    </div>
+  <!-- 2. Empty State (When no records match filters or exist) -->
+  <div
+    v-else-if="dataList.length === 0"
+    class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-xs p-6 md:p-10"
+  >
+    <EmptyState
+      title="No Tardiness Records Found"
+      description="There are no late arrival logs found for your unit's team members in this period. Everything is clear and on track!"
+      icon="mdi mdi-clock-check-outline"
+      subIcon="mdi mdi-account-group-outline"
+      :showAction="hasActiveFilters"
+      actionText="Reset All Filters"
+      actionIcon="mdi mdi-filter-remove-outline"
+      @action="$emit('reset')"
+    />
+  </div>
 
-    <!-- 3. Main Data Table Container with Mouse Drag-to-Scroll -->
+  <!-- 3. Main Data Table Container with Mouse Drag-to-Scroll -->
+  <div
+    v-else
+    class="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-xs overflow-hidden"
+  >
     <div
-      v-else
       ref="tableContainer"
       class="overflow-x-auto scrollbar-thin cursor-grab active:cursor-grabbing select-none"
       @mousedown="startDrag"

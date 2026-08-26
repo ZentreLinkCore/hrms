@@ -110,7 +110,8 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
     }
 
     // Actions
-    async function fetchPayPeriods(): Promise<void> {
+    async function fetchPayPeriods(force = false): Promise<void> {
+        if (!force && payPeriods.value.length > 0) return;
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         try {
             const response = await api.getPayPeriods();
@@ -123,9 +124,11 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
                 } catch { /* fallback */ }
                 return { id: p.id, label, start: p.period_start, end: p.period_end, status: p.status };
             });
-            const active = payPeriods.value.find((p) => p.status === 0);
-            if (active) selectedPeriodId.value = active.id;
-            else if (payPeriods.value.length > 0) selectedPeriodId.value = payPeriods.value[0].id;
+            if (!selectedPeriodId.value) {
+                const active = payPeriods.value.find((p) => p.status === 0);
+                if (active) selectedPeriodId.value = active.id;
+                else if (payPeriods.value.length > 0) selectedPeriodId.value = payPeriods.value[0].id;
+            }
         } catch (err) {
             console.error('Error fetching pay periods:', err);
         }
@@ -133,6 +136,7 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
 
     async function fetchTardiness(): Promise<void> {
         isLoading.value = true;
+        dataList.value = [];
         try {
             const r = await api.getTardinessData(buildParams());
             dataList.value = r.data || []; totalItems.value = r.total || 0; statistics.value = r.statistics || {};
@@ -141,6 +145,7 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
 
     async function fetchUndertime(): Promise<void> {
         isLoading.value = true;
+        dataList.value = [];
         try {
             const r = await api.getUndertimeData(buildParams());
             dataList.value = r.data || []; totalItems.value = r.total || 0; statistics.value = r.statistics || {};
@@ -149,6 +154,7 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
 
     async function fetchAbsences(): Promise<void> {
         isLoading.value = true;
+        dataList.value = [];
         try {
             const r = await api.getAbsencesData(buildParams());
             dataList.value = r.data || []; totalItems.value = r.total || 0; statistics.value = r.statistics || {};
@@ -157,6 +163,7 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
 
     async function fetchResolutions(): Promise<void> {
         isLoading.value = true;
+        dataList.value = [];
         try {
             const r = await api.getResolutionsData(buildParams());
             dataList.value = r.data || []; totalItems.value = r.total || 0; statistics.value = r.statistics || {};
@@ -212,7 +219,8 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
         }
     }
 
-    async function fetchDepartments(): Promise<void> {
+    async function fetchDepartments(force = false): Promise<void> {
+        if (!force && departments.value.length > 0) return;
         try {
             const res = await api.getDepartments();
             if (res && Array.isArray(res.departments)) {

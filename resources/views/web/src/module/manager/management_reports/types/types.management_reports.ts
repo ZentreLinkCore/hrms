@@ -32,6 +32,24 @@ export interface TardinessRecord extends ReportRecord {
 }
 
 
+export interface UndertimeRecord extends ReportRecord {
+    id: number;
+    emp_id: string;
+    name: string;
+    initials: string;
+    avatar_bg: string;
+    profile?: string | null;
+    position: string;
+    department: string;
+    date: string;
+    shift: string;
+    actual_out: string;
+    ut_minutes: number;
+    status: 'pending' | 'resolved' | 'excused' | 'deduction' | string;
+    reason?: string;
+    [key: string]: unknown;
+}
+
 export interface TardinessStatistics {
     total_late?: number;
     avg_minutes?: number;
@@ -39,9 +57,18 @@ export interface TardinessStatistics {
     excused_count?: number;
 }
 
+export interface UndertimeStatistics {
+    total_undertime?: number;
+    total_hours?: number | string;
+    pending_count?: number;
+    excused_count?: number;
+}
+
 export interface ReportStatistics {
     total_late?: number;
     avg_minutes?: number;
+    total_undertime?: number;
+    total_hours?: number | string;
     pending_count?: number;
     excused_count?: number;
     [key: string]: unknown;

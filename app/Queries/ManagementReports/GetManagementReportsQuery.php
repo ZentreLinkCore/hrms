@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\DB;
 
 class GetManagementReportsQuery extends Query
 {
+    protected static $unitCache = [];
+    protected static $subordinateCache = [];
+
     /**
      * Recursively collect all unit IDs managed by the given user,
      * including all descendant sub-units (children, grandchildren, etc.),
@@ -19,6 +22,10 @@ class GetManagementReportsQuery extends Query
      */
     public static function getManagedUnitIds($userId): array
     {
+        if (isset(self::$unitCache[$userId])) {
+            return self::$unitCache[$userId];
+        }
+
         $allUnits = DB::table('units')
             ->where(function($q) {
                 $q->where('status', 1)->orWhereNull('status');
@@ -61,7 +68,7 @@ class GetManagementReportsQuery extends Query
             $queue = $newChildren;
         }
 
-        return array_values(array_unique($allManagedUnitIds));
+        return self::$unitCache[$userId] = array_values(array_unique($allManagedUnitIds));
     }
 
     /**
@@ -164,15 +171,22 @@ class GetManagementReportsQuery extends Query
      */
     public static function getSubordinateIds($userId)
     {
+        if (isset(self::$subordinateCache[$userId])) {
+            return self::$subordinateCache[$userId];
+        }
+
         $managedUnitIds = self::getManagedUnitIds($userId);
 
         if (empty($managedUnitIds)) {
-            return [];
+            return self::$subordinateCache[$userId] = [];
         }
 
-        return AccountDetailVW::where('vw_accounts_details.status', 1)
-            ->whereIn('vw_accounts_details.unit_id', $managedUnitIds)
-            ->pluck('id')
+        return self::$subordinateCache[$userId] = DB::table('accountjob')
+            ->join('accounts', 'accountjob.idacct', '=', 'accounts.id')
+            ->where('accounts.status', 1)
+            ->whereIn('accountjob.unitid', $managedUnitIds)
+            ->pluck('accountjob.idacct')
+            ->map(fn($id) => (int)$id)
             ->toArray();
     }
 
@@ -356,6 +370,7 @@ class GetManagementReportsQuery extends Query
 
     public static function getUndertime($userId, $params = [])
     {
+        $managedUnitIds = self::getManagedUnitIds($userId);
         $subordinateIds = self::getSubordinateIds($userId);
         if (empty($subordinateIds)) {
             return [
@@ -390,11 +405,11 @@ class GetManagementReportsQuery extends Query
         }
 
         if (!empty($params['department']) && $params['department'] !== 'all') {
-            $dept = $params['department'];
-            if (is_numeric($dept)) {
-                $subUnitIds = self::getSubUnitIds((int) $dept);
-                $baseQuery->whereIn('vw_accounts_details.unit_id', $subUnitIds);
+            $deptUnitIds = self::resolveDepartmentUnitIds($params['department'], $managedUnitIds);
+            if (!empty($deptUnitIds)) {
+                $baseQuery->whereIn('vw_accounts_details.unit_id', $deptUnitIds);
             } else {
+                $dept = $params['department'];
                 $baseQuery->where(function($q) use ($dept) {
                     $q->where('vw_accounts_details.unit', $dept)
                       ->orWhere('vw_accounts_details.unit_id', $dept);
@@ -414,6 +429,7 @@ class GetManagementReportsQuery extends Query
             'vw_accounts_details.fullname',
             'vw_accounts_details.position',
             'vw_accounts_details.unit as department',
+            'vw_accounts_details.profile',
             'shift.type as shift_name',
             'shift.stime as shift_stime',
             'shift.ftime as shift_ftime',
@@ -465,12 +481,15 @@ class GetManagementReportsQuery extends Query
                 }
             }
 
+            $empIdFormatted = !empty($ts->empid) ? (is_numeric($ts->empid) ? str_pad((string)$ts->empid, 5, '0', STR_PAD_LEFT) : (string)$ts->empid) : '—';
+
             return [
                 'id' => $ts->id,
-                'emp_id' => $ts->empid,
+                'emp_id' => $empIdFormatted,
                 'name' => $ts->fullname,
                 'initials' => $initials,
                 'avatar_bg' => $avatar_bg,
+                'profile' => $ts->profile ?? null,
                 'position' => $ts->position ?? '',
                 'department' => $ts->department ?? '',
                 'date' => Carbon::parse($ts->date)->format('Y-m-d'),
