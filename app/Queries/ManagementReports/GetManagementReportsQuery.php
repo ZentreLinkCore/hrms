@@ -881,7 +881,9 @@ class GetManagementReportsQuery extends Query
                 'shift.stime as shift_stime',
                 'shift.ftime as shift_ftime',
                 'shift.type as shift_name',
+                'vw_accounts_details.empid',
                 'vw_accounts_details.fullname',
+                'vw_accounts_details.profile',
                 'vw_accounts_details.position',
                 'vw_accounts_details.unit as department'
             )
@@ -1048,13 +1050,19 @@ class GetManagementReportsQuery extends Query
 
         $topViolators = [];
         $byEmp = $timesheets->groupBy('idacct');
+        $colors = ['bg-teal-500', 'bg-purple-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-orange-500', 'bg-cyan-500', 'bg-slate-500'];
         foreach ($byEmp as $empId => $empTimesheets) {
             $empLates = $empTimesheets->where('late', '>', 0);
             if ($empLates->isEmpty()) continue;
 
             $first = $empTimesheets->first();
+            $avatar_bg = $colors[$empId % count($colors)];
+
             $topViolators[] = [
                 'name' => $first->fullname,
+                'emp_id' => $first->empid ?? $empId,
+                'avatar_bg' => $avatar_bg,
+                'profile' => $first->profile ?? null,
                 'lates' => $empLates->count(),
                 'mins' => intval($empLates->sum('late')),
                 'rank' => $first->position ?? 'Staff'

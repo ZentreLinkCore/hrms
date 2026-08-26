@@ -129,7 +129,50 @@ export interface ReportResponse {
     statistics?: ReportStatistics;
 }
 
+export interface YTDMonthlyTrend {
+    month: string;
+    rate: number;
+    lates: number;
+    undertimes: number;
+    absences: number;
+}
+
+export interface YTDDepartmentStat {
+    name: string;
+    members: number;
+    rate: number;
+    lates: number;
+    undertime: number;
+    absences: number;
+}
+
+export interface YTDTopViolator {
+    name: string;
+    lates: number;
+    mins: number;
+    rank: string;
+    emp_id?: string;
+    avatar_bg?: string;
+}
+
+export interface YTDAlert {
+    type: 'danger' | 'warning' | 'info' | string;
+    icon?: string;
+    title: string;
+    message: string;
+}
+
 export interface YTDData {
+    attendance_rate: number;
+    total_late_instances: number;
+    avg_late_minutes: number;
+    total_undertime_hours: number;
+    total_absences: number;
+    resolution_rate: number;
+    department_stats: YTDDepartmentStat[];
+    monthly_trends: YTDMonthlyTrend[];
+    top_violators: YTDTopViolator[];
+    alerts: YTDAlert[];
     [key: string]: unknown;
 }
 

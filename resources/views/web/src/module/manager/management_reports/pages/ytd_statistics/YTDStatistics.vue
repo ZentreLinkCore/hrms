@@ -1,320 +1,77 @@
 <template>
-  <div class="page-content p-6 space-y-6">
-    <!-- Loading Screen -->
-    <LoadingState :isVisible="isLoading" message="Generating YTD statistics..." />
+  <div id="ytdReportContainer" class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 space-y-6">
+    <!-- 1. Header & Actions Toolbar -->
+    <YTDHeader
+      :isLoading="isLoading"
+      @refresh="refresh"
+      @print="print"
+      @export-pdf="exportToPDF('ytdReportContainer', 'YTD Attendance Statistics', 'YTD_Attendance_Statistics.pdf')"
+    />
 
-    <!-- Breadcrumb & Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <nav class="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-sm mb-2 font-medium">
-          <span class="hover:text-teal-600 cursor-pointer">Manager Portal</span>
-          <i class="mdi mdi-chevron-right text-xs"></i>
-          <span class="hover:text-teal-600 cursor-pointer">Management Reports</span>
-          <i class="mdi mdi-chevron-right text-xs"></i>
-          <span class="text-teal-600 dark:text-teal-400">YTD Statistics</span>
-        </nav>
-        <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-          Year-to-Date Attendance Statistics
-        </h1>
-        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-          Historical overview of team attendance trends, division performances, and compliance indicators.
-        </p>
+    <!-- Skeleton Loading Screen -->
+    <div v-if="isLoading && !ytdData" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div v-for="i in 4" :key="i" class="h-28 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"></div>
       </div>
-
-      <!-- Quick Actions -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button 
-          @click="refresh" 
-          class="btn-secondary h-10 px-4 gap-2 text-sm cursor-pointer"
-          title="Refresh Data"
-        >
-          <i class="mdi mdi-sync text-lg"></i>
-          <span>Refresh</span>
-        </button>
-        <button 
-          @click="print" 
-          class="btn-secondary h-10 px-4 gap-2 text-sm cursor-pointer"
-        >
-          <i class="mdi mdi-printer text-lg"></i>
-          <span>Print Summary</span>
-        </button>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="h-72 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"></div>
+        <div class="h-72 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"></div>
       </div>
     </div>
 
-    <div v-if="ytdData" class="space-y-6">
-      <!-- Row 1: Dashboard Top Metric Widgets -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Attendance Rate Ring Card -->
-        <div class="card p-6 flex items-center justify-between bg-white dark:bg-slate-800">
-          <div class="space-y-2">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Attendance Rate</p>
-            <h3 class="text-4xl font-black text-teal-650 dark:text-teal-400 tracking-tight">
-              {{ ytdData.attendance_rate }}%
-            </h3>
-            <p class="text-xs text-slate-400">
-              Total {{ ytdData.total_absences }} absences logged YTD.
-            </p>
-          </div>
-          <!-- Premium Radial Indicator -->
-          <div class="relative w-20 h-20">
-            <svg class="w-full h-full transform -rotate-90">
-              <circle cx="40" cy="40" r="32" stroke="currentColor" stroke-width="6" class="text-slate-100 dark:text-slate-700" fill="transparent" />
-              <circle cx="40" cy="40" r="32" stroke="currentColor" stroke-width="6" class="text-teal-500" fill="transparent"
-                :stroke-dasharray="2 * Math.PI * 32"
-                :stroke-dashoffset="2 * Math.PI * 32 * (1 - ytdData.attendance_rate / 100)"
-                stroke-linecap="round" />
-            </svg>
-            <div class="absolute inset-0 flex items-center justify-center text-xs font-bold text-teal-650 dark:text-teal-400">
-              Optimal
-            </div>
-          </div>
-        </div>
+    <!-- Data Loaded View -->
+    <div v-else class="space-y-6">
+      <!-- 2. Row 1: High-Impact KPI Statistics -->
+      <YTDStats :ytdData="ytdData" />
 
-        <!-- Late arrivals card -->
-        <div class="card p-6 flex items-center justify-between bg-white dark:bg-slate-800">
-          <div class="space-y-2">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tardiness Compliance</p>
-            <h3 class="text-4xl font-black text-amber-600 dark:text-amber-400 tracking-tight">
-              {{ ytdData.total_late_instances }} <span class="text-xs font-semibold text-slate-400">cases</span>
-            </h3>
-            <p class="text-xs text-slate-450 dark:text-slate-400">
-              Average delay duration: <span class="font-bold text-rose-500">{{ ytdData.avg_late_minutes }} mins</span>
-            </p>
-          </div>
-          <div class="w-14 h-14 bg-amber-50 dark:bg-amber-950/20 rounded-2xl flex items-center justify-center text-amber-600 dark:text-amber-400">
-            <i class="mdi mdi-clock-alert-outline text-3xl"></i>
-          </div>
-        </div>
-
-        <!-- Resolution rate speed card -->
-        <div class="card p-6 flex items-center justify-between bg-white dark:bg-slate-800">
-          <div class="space-y-2">
-            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Resolution Efficiency</p>
-            <h3 class="text-4xl font-black text-indigo-650 dark:text-indigo-400 tracking-tight">
-              {{ ytdData.resolution_rate }}%
-            </h3>
-            <p class="text-xs text-slate-400">
-              Resolved disputes on discrepancies.
-            </p>
-          </div>
-          <div class="w-14 h-14 bg-indigo-50 dark:bg-indigo-950/20 rounded-2xl flex items-center justify-center text-indigo-650 dark:text-indigo-400">
-            <i class="mdi mdi-check-circle-outline text-3xl"></i>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 2: Charts and Graphs (Trend Curve & Department Progress) -->
+      <!-- 3. Row 2: Charts & Department Metrics Grid -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Monthly Attendance Trends (SVG Curve chart) -->
-        <div class="card p-6 bg-white dark:bg-slate-800 flex flex-col space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-850 dark:text-white">Monthly Attendance & Lates Trend</h3>
-            <p class="text-xs text-slate-400">YTD analysis showing monthly compliance indicators.</p>
-          </div>
-          
-          <!-- Premium SVG Chart -->
-          <div class="relative h-60 w-full pt-4">
-            <svg viewBox="0 0 500 200" class="w-full h-full overflow-visible">
-              <!-- Grid lines -->
-              <line x1="40" y1="20" x2="480" y2="20" stroke="currentColor" stroke-width="1" class="text-slate-100 dark:text-slate-700/60" stroke-dasharray="4,4" />
-              <line x1="40" y1="80" x2="480" y2="80" stroke="currentColor" stroke-width="1" class="text-slate-100 dark:text-slate-700/60" stroke-dasharray="4,4" />
-              <line x1="40" y1="140" x2="480" y2="140" stroke="currentColor" stroke-width="1" class="text-slate-100 dark:text-slate-700/60" stroke-dasharray="4,4" />
-              <line x1="40" y1="180" x2="480" y2="180" stroke="currentColor" stroke-width="1" class="text-slate-200 dark:text-slate-700" />
+        <!-- Monthly Trend Curve & Bar Chart -->
+        <YTDMonthlyChart :trends="ytdData?.monthly_trends" />
 
-              <!-- X-Axis Labels -->
-              <text v-for="(item, i) in ytdData.monthly_trends" :key="i"
-                :x="getX(i)" y="195" fill="currentColor" class="text-slate-400 text-[10px] font-bold text-center" text-anchor="middle">
-                {{ item.month }}
-              </text>
-
-              <!-- Attendance Rate curve (Teal) -->
-              <path :d="pathD"
-                fill="none" stroke="currentColor" stroke-width="3" class="text-teal-500" stroke-linecap="round" />
-              
-              <!-- Sparkle points for hover -->
-              <circle v-for="(item, i) in ytdData.monthly_trends" :key="'p'+i"
-                :cx="getX(i)" :cy="getY(item.rate)" r="4" fill="white" stroke="currentColor" stroke-width="2" class="text-teal-500 cursor-pointer" />
-
-              <!-- Tooltips/Hover value placeholders -->
-              <g v-for="(item, i) in ytdData.monthly_trends" :key="'t'+i" class="opacity-0 hover:opacity-100 transition-opacity duration-200">
-                <rect :x="getX(i) - 25" :y="getY(item.rate) - 25" width="50" height="18" rx="4" fill="currentColor" class="text-slate-800 dark:text-slate-900" />
-                <text :x="getX(i)" :y="getY(item.rate) - 13" fill="white" class="text-[9px] font-black" text-anchor="middle">
-                  {{ item.rate }}%
-                </text>
-              </g>
-
-              <!-- Late cases bars (Rose bars) -->
-              <rect v-for="(item, i) in ytdData.monthly_trends" :key="'b'+i"
-                :x="getX(i) - 3" :y="180 - item.lates * 8" width="6" :height="item.lates * 8" rx="2" fill="currentColor" class="text-rose-450/40 dark:text-rose-500/20" />
-              <text v-for="(item, i) in ytdData.monthly_trends" :key="'l'+i"
-                :x="getX(i)" :y="180 - item.lates * 8 - 4" fill="currentColor" class="text-rose-600 dark:text-rose-400 text-[8px] font-bold" text-anchor="middle">
-                {{ item.lates }}
-              </text>
-            </svg>
-          </div>
-          
-          <div class="flex items-center gap-4 text-xs font-bold self-center pt-2">
-            <span class="flex items-center gap-1.5 text-teal-600 dark:text-teal-400">
-              <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
-              Attendance rate (%)
-            </span>
-            <span class="flex items-center gap-1.5 text-rose-500">
-              <span class="w-2.5 h-1.5 rounded-xs bg-rose-500/30"></span>
-              Late cases count
-            </span>
-          </div>
-        </div>
-
-        <!-- Department performance analysis -->
-        <div class="card p-6 bg-white dark:bg-slate-800 flex flex-col space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-850 dark:text-white">Department Head-to-Head Comparison</h3>
-            <p class="text-xs text-slate-400">Overview of metrics across different organizational divisions.</p>
-          </div>
-
-          <div class="space-y-4 flex-1 flex flex-col justify-center">
-            <div v-for="dept in ytdData.department_stats" :key="dept.name" class="space-y-1.5">
-              <div class="flex justify-between items-center text-xs font-bold">
-                <span class="text-slate-700 dark:text-slate-350">{{ dept.name }} ({{ dept.members }} members)</span>
-                <span class="text-teal-600 dark:text-teal-450">{{ dept.rate }}% Attendance</span>
-              </div>
-              
-              <!-- Progress Bar -->
-              <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2.5 overflow-hidden">
-                <div class="bg-teal-500 h-2.5 rounded-full" :style="{ width: dept.rate + '%' }"></div>
-              </div>
-
-              <!-- Indicators footer -->
-              <div class="flex items-center gap-3 text-[10px] text-slate-400">
-                <span>Lates logged: <strong class="text-rose-500 font-bold">{{ dept.lates }}</strong></span>
-                <span>•</span>
-                <span>Undertime hours: <strong class="text-amber-500 font-bold">{{ dept.undertime }}h</strong></span>
-                <span>•</span>
-                <span>Absences: <strong class="text-slate-600 dark:text-slate-300 font-bold">{{ dept.absences }}</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- Department Head-to-Head Comparison -->
+        <YTDDepartmentStats :departments="ytdData?.department_stats" />
       </div>
 
-      <!-- Row 3: Detail summary panels (Tardy listings & warnings) -->
+      <!-- 4. Row 3: Top Tardiness Offenders & Active Compliance Alerts -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Top tardiness occurrences -->
-        <div class="card p-6 bg-white dark:bg-slate-800 lg:col-span-2 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-850 dark:text-white">Top Tardiness Occurrences</h3>
-            <p class="text-xs text-slate-400">Employees with highest delay frequencies this calendar year.</p>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="border-b border-slate-100 dark:border-slate-800 text-slate-400 uppercase tracking-wider font-semibold">
-                  <th class="py-2.5">Employee</th>
-                  <th class="py-2.5">Designation</th>
-                  <th class="py-2.5 text-center">Late Occurrences</th>
-                  <th class="py-2.5 text-center">Total Lost Minutes</th>
-                  <th class="py-2.5 text-right">Status Threshold</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-850">
-                <tr v-for="emp in ytdData.top_violators" :key="emp.name" class="text-slate-700 dark:text-slate-300">
-                  <td class="py-3 font-bold text-slate-900 dark:text-white">{{ emp.name }}</td>
-                  <td class="py-3 text-slate-500">{{ emp.rank }}</td>
-                  <td class="py-3 text-center text-rose-500 font-bold">{{ emp.lates }} cases</td>
-                  <td class="py-3 text-center font-mono font-bold">{{ emp.mins }} mins</td>
-                  <td class="py-3 text-right">
-                    <span :class="[
-                      emp.lates >= 10 ? 'bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-450 border-rose-100' : 'bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-450 border-amber-100',
-                      'px-2 py-0.5 border rounded text-[10px] font-black uppercase tracking-wider'
-                    ]">
-                      {{ emp.lates >= 10 ? 'Action limit' : 'Warning state' }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <!-- Top Offenders (2 columns on large screens) -->
+        <div class="lg:col-span-2">
+          <YTDTopViolators :violators="ytdData?.top_violators" />
         </div>
 
-        <!-- Compliance & Warnings Widget -->
-        <div class="card p-6 bg-white dark:bg-slate-800 space-y-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-850 dark:text-white">Active Compliance Alerts</h3>
-            <p class="text-xs text-slate-400">Trigger warnings for policy violations.</p>
-          </div>
-
-          <div class="space-y-3">
-            <!-- Warning Alert Items -->
-            <div 
-              v-for="(alert, index) in ytdData.alerts" 
-              :key="index"
-              :class="[
-                alert.type === 'danger' ? 'bg-rose-500/5 border-rose-200/50 dark:border-rose-900/20' : 
-                alert.type === 'warning' ? 'bg-amber-500/5 border-amber-200/50 dark:border-amber-900/20' : 
-                'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800',
-                'p-3 border rounded-xl flex gap-3 items-start'
-              ]"
-            >
-              <i :class="[alert.icon || 'mdi-alert-circle-outline', 'text-xl mt-0.5']"></i>
-              <div class="space-y-1">
-                <p class="text-xs font-bold text-slate-850 dark:text-white">{{ alert.title }}</p>
-                <p class="text-[11px] text-slate-555 dark:text-slate-400 leading-relaxed" v-html="alert.message"></p>
-              </div>
-            </div>
-
-            <!-- Policy info box -->
-            <div class="p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl text-center">
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">
-                Need to amend team threshold levels? Please consult the <a href="#" @click.prevent class="text-teal-650 dark:text-teal-450 hover:underline">HR preference panel</a>.
-              </p>
-            </div>
-          </div>
+        <!-- Compliance & Threshold Alerts (1 column) -->
+        <div class="lg:col-span-1">
+          <YTDComplianceAlerts :alerts="ytdData?.alerts" />
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { onMounted, computed } from "vue";
-import { useManagementReports } from "../../composables/useManagementReports";
-import LoadingState from "@/src/components/LoadingState.vue";
+<script setup lang="ts">
+import { onMounted } from 'vue';
+import { useManagementReports } from '../../composables/useManagementReports';
+import YTDHeader from './components/YTDHeader.vue';
+import YTDStats from './components/YTDStats.vue';
+import YTDMonthlyChart from './components/YTDMonthlyChart.vue';
+import YTDDepartmentStats from './components/YTDDepartmentStats.vue';
+import YTDTopViolators from './components/YTDTopViolators.vue';
+import YTDComplianceAlerts from './components/YTDComplianceAlerts.vue';
 
 const {
   isLoading,
   ytdData,
   fetchYTD,
+  exportToPDF,
   print
 } = useManagementReports();
-
-onMounted(() => {
-  fetchYTD();
-});
 
 function refresh() {
   fetchYTD();
 }
 
-function getX(index) {
-  const N = ytdData.value?.monthly_trends?.length || 12;
-  const startX = 40;
-  const endX = 465;
-  const width = endX - startX;
-  return startX + index * (width / (N - 1 || 1));
-}
-
-function getY(rate) {
-  const rateVal = Math.max(90, Math.min(100, rate));
-  return 180 - (rateVal - 90) * 16;
-}
-
-const pathD = computed(() => {
-  const trends = ytdData.value?.monthly_trends || [];
-  if (trends.length === 0) return "";
-  return trends.map((item, i) => {
-    const prefix = i === 0 ? "M" : "L";
-    return `${prefix} ${getX(i)} ${getY(item.rate)}`;
-  }).join(" ");
+onMounted(() => {
+  fetchYTD();
 });
 </script>
