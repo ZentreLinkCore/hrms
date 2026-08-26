@@ -88,6 +88,31 @@ export interface AbsenceStatistics {
     awol_count?: number;
 }
 
+export interface ResolutionRecord extends ReportRecord {
+    id: number;
+    emp_id: string;
+    name: string;
+    initials: string;
+    avatar_bg: string;
+    profile?: string | null;
+    position: string;
+    department: string;
+    date: string;
+    discrepancy_type: string;
+    details?: string;
+    attached_file?: string | null;
+    status: 'pending' | 'approved' | 'rejected' | string;
+    submitted_at: string;
+    [key: string]: unknown;
+}
+
+export interface ResolutionStatistics {
+    total_tickets?: number;
+    pending_count?: number;
+    approved_count?: number;
+    rejected_count?: number;
+}
+
 export interface ReportStatistics {
     total_late?: number;
     avg_minutes?: number;
