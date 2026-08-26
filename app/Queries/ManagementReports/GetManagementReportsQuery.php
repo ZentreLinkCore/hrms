@@ -752,6 +752,7 @@ class GetManagementReportsQuery extends Query
 
         $records = $baseQuery->select(
             'app_adjustment.id',
+            'app_adjustment.idacct',
             'app_adjustment.date',
             'app_adjustment.remarks',
             'app_adjustment.file',
@@ -759,7 +760,9 @@ class GetManagementReportsQuery extends Query
             'app_adjustment.created_at',
             'vw_accounts_details.empid',
             'vw_accounts_details.fullname',
+            'vw_accounts_details.profile',
             'vw_accounts_details.position',
+            'vw_accounts_details.unit_id',
             'vw_accounts_details.unit as department'
         )->orderBy('app_adjustment.created_at', 'desc')->get();
 
@@ -791,12 +794,14 @@ class GetManagementReportsQuery extends Query
 
             return [
                 'id' => $adj->id,
-                'emp_id' => $adj->empid,
+                'emp_id' => str_pad((string)($adj->empid ?? $adj->idacct ?? $adj->id), 5, '0', STR_PAD_LEFT),
                 'name' => $adj->fullname,
                 'initials' => $initials,
                 'avatar_bg' => $avatar_bg,
+                'profile' => $adj->profile ?? null,
                 'position' => $adj->position ?? '',
                 'department' => $adj->department ?? '',
+                'unit_id' => (int)($adj->unit_id ?? 0),
                 'date' => Carbon::parse($adj->date)->format('Y-m-d'),
                 'discrepancy_type' => $discType,
                 'details' => $remarks,
@@ -805,6 +810,15 @@ class GetManagementReportsQuery extends Query
                 'submitted_at' => Carbon::parse($adj->created_at)->format('Y-m-d h:i A')
             ];
         });
+
+        if (!empty($params['department'])) {
+            $deptUnitIds = self::resolveDepartmentUnitIds($params['department'], $managedUnitIds ?? []);
+            if (!empty($deptUnitIds)) {
+                $mapped = $mapped->filter(fn($x) => in_array((int)$x['unit_id'], $deptUnitIds))->values();
+            } else {
+                $mapped = $mapped->filter(fn($x) => $x['department'] === $params['department'])->values();
+            }
+        }
 
         $totalTickets = $mapped->count();
         $pendingCount = $mapped->filter(fn($x) => $x['status'] === 'pending')->count();
