@@ -227,11 +227,6 @@ const departmentOptions = computed(() => {
   }
   return [
     { value: '', label: 'All Departments' },
-    { value: 'Engineering', label: 'Engineering' },
-    { value: 'Product & Design', label: 'Product & Design' },
-    { value: 'Human Resources', label: 'Human Resources' },
-    { value: 'Sales', label: 'Sales' },
-    { value: 'Operations', label: 'Operations' },
   ];
 });
 

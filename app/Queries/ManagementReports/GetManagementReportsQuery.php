@@ -20,7 +20,9 @@ class GetManagementReportsQuery extends Query
     public static function getManagedUnitIds($userId): array
     {
         $allUnits = DB::table('units')
-            ->where('status', 1)
+            ->where(function($q) {
+                $q->where('status', 1)->orWhereNull('status');
+            })
             ->select('id', 'idunder', 'idhead')
             ->get();
 
@@ -63,12 +65,36 @@ class GetManagementReportsQuery extends Query
     }
 
     /**
+     * Get list of managed departments/units for the logged in manager
+     */
+    public static function getManagedDepartments($userId): array
+    {
+        $managedUnitIds = self::getManagedUnitIds($userId);
+        if (empty($managedUnitIds)) {
+            return [];
+        }
+
+        return DB::table('units')
+            ->where(function($q) {
+                $q->where('status', 1)->orWhereNull('status');
+            })
+            ->whereIn('id', $managedUnitIds)
+            ->select('id', 'name')
+            ->orderBy('name', 'asc')
+            ->get()
+            ->map(fn($u) => ['id' => (int)$u->id, 'name' => $u->name])
+            ->toArray();
+    }
+
+    /**
      * Collect the given unit ID plus all its recursive descendants (children, grandchildren, etc.).
      */
     public static function getSubUnitIds(int $unitId): array
     {
         $allUnits = DB::table('units')
-            ->where('status', 1)
+            ->where(function($q) {
+                $q->where('status', 1)->orWhereNull('status');
+            })
             ->select('id', 'idunder')
             ->get();
 
@@ -109,7 +135,9 @@ class GetManagementReportsQuery extends Query
             $targetUnitId = (int) $dept;
         } else {
             $unit = DB::table('units')
-                ->where('status', 1)
+                ->where(function($q) {
+                    $q->where('status', 1)->orWhereNull('status');
+                })
                 ->where(function($q) use ($dept) {
                     $q->where('name', $dept)
                       ->orWhere('name', 'like', "%{$dept}%");

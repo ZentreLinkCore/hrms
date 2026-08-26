@@ -24,6 +24,7 @@ use App\Handlers\AccountLeave\HandleAccountLeave;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Queries\ManagementReports\GetManagementReportsQuery;
 
 class MyTeamController extends Controller
 {
@@ -97,40 +98,7 @@ class MyTeamController extends Controller
     {
         try {
             $userId = Auth::id();
-
-            $allUnits = DB::table('units')
-                ->where('status', 1)
-                ->select('id', 'idunder', 'idhead', 'name')
-                ->get()
-                ->keyBy('id');
-
-            $directUnitIds = $allUnits
-                ->where('idhead', $userId)
-                ->pluck('id')
-                ->toArray();
-
-            // Collect all managed unit IDs with their names
-            $allManagedUnitIds = [];
-            $queue = $directUnitIds;
-
-            while (!empty($queue)) {
-                foreach ($queue as $uid) {
-                    $allManagedUnitIds[] = $uid;
-                }
-                $children = $allUnits
-                    ->whereIn('idunder', $queue)
-                    ->pluck('id')
-                    ->toArray();
-                $queue = array_diff($children, $allManagedUnitIds);
-            }
-
-            $departments = $allUnits
-                ->whereIn('id', $allManagedUnitIds)
-                ->map(fn($u) => ['id' => $u->id, 'name' => $u->name])
-                ->values()
-                ->sortBy('name')
-                ->values();
-
+            $departments = GetManagementReportsQuery::getManagedDepartments($userId);
             return response()->json(['departments' => $departments], 200);
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 500);
