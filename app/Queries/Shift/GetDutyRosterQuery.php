@@ -18,9 +18,9 @@ class GetDutyRosterQuery extends Query
 {
     public static function execute($params = [])
     {
-        // 1. Determine date range (default to June 2026 mock data range if not supplied)
-        $startDate = $params['startDate'] ?? '2026-06-01';
-        $endDate = $params['endDate'] ?? '2026-06-30';
+        // 1. Determine date range (defaults to current week Sunday–Saturday if not supplied)
+        $startDate = $params['startDate'] ?? Carbon::now()->startOfWeek(Carbon::SUNDAY)->format('Y-m-d');
+        $endDate   = $params['endDate'] ?? Carbon::now()->endOfWeek(Carbon::SATURDAY)->format('Y-m-d');
 
         // 2. Fetch active employees (excluding administrative/softdev test accounts)
         $employeesQuery = AccountDetailVW::query()
@@ -29,12 +29,38 @@ class GetDutyRosterQuery extends Query
 
         if (!empty($params['team_only'])) {
             $userId = Auth::id();
-            $managedUnitIds = DB::table('units')
-                ->where('idhead', $userId)
+
+            // Get all active units in one query for recursive traversal
+            $allUnits = DB::table('units')
                 ->where('status', 1)
+                ->select('id', 'idunder', 'idhead')
+                ->get()
+                ->keyBy('id');
+
+            // Find units directly headed by this user
+            $directUnitIds = $allUnits
+                ->where('idhead', $userId)
                 ->pluck('id')
                 ->toArray();
-            $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
+
+            // Recursively collect all descendant unit IDs (children, grandchildren, etc.)
+            $allManagedUnitIds = [];
+            $queue = $directUnitIds;
+
+            while (!empty($queue)) {
+                foreach ($queue as $uid) {
+                    $allManagedUnitIds[] = $uid;
+                }
+                // Find children of all units currently in the queue
+                $children = $allUnits
+                    ->whereIn('idunder', $queue)
+                    ->pluck('id')
+                    ->toArray();
+                // Only continue with units we haven't visited yet
+                $queue = array_diff($children, $allManagedUnitIds);
+            }
+
+            $employeesQuery->whereIn('vw_accounts_details.unit_id', $allManagedUnitIds);
         }
 
 
@@ -48,7 +74,30 @@ class GetDutyRosterQuery extends Query
         }
 
         if (!empty($params['department']) && $params['department'] !== 'all') {
-            $employeesQuery->where('vw_accounts_details.unit', $params['department']);
+            $deptId = (int) $params['department'];
+
+            // Recursively collect the selected unit + all its descendants
+            $allUnitsForDept = DB::table('units')
+                ->where('status', 1)
+                ->select('id', 'idunder')
+                ->get()
+                ->keyBy('id');
+
+            $deptUnitIds = [];
+            $queue = [$deptId];
+
+            while (!empty($queue)) {
+                foreach ($queue as $uid) {
+                    $deptUnitIds[] = $uid;
+                }
+                $children = $allUnitsForDept
+                    ->whereIn('idunder', $queue)
+                    ->pluck('id')
+                    ->toArray();
+                $queue = array_diff($children, $deptUnitIds);
+            }
+
+            $employeesQuery->whereIn('vw_accounts_details.unit_id', $deptUnitIds);
         }
 
         $entries = isset($params['entries']) ? (int) $params['entries'] : 10;

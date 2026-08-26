@@ -1,49 +1,68 @@
 <template>
   <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs p-4 space-y-3.5">
-    <!-- Top Row: Search Input + Status Tabs -->
+    <!-- Top Row: Search Input + Department Dropdown + Status Tabs -->
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-      <!-- Search Input with Clear Button -->
-      <div class="relative w-full lg:max-w-md">
-        <i class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none"></i>
-        <input
-          :value="searchQuery"
-          type="search"
-          placeholder="Search by name, ID, position, or shift…"
-          class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all"
-          @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
-        />
-        <button
-          v-if="searchQuery"
-          type="button"
-          aria-label="Clear search"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-          @click="$emit('update:searchQuery', '')"
-        >
-          <i class="mdi mdi-close-circle text-base"></i>
-        </button>
+      <!-- Left: Search & Department Filter -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
+        <!-- Search Input with Clear Button -->
+        <div class="relative flex-1 min-w-0 max-w-md">
+          <i class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none"></i>
+          <input
+            :value="searchQuery"
+            type="search"
+            placeholder="Search by name, ID, position, or shift…"
+            class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all"
+            @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
+          />
+          <button
+            v-if="searchQuery"
+            type="button"
+            aria-label="Clear search"
+            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+            @click="$emit('update:searchQuery', '')"
+          >
+            <i class="mdi mdi-close-circle text-base"></i>
+          </button>
+        </div>
+
+        <!-- Department Filter Dropdown (only shown if manager has sub-units) -->
+        <div v-if="departmentsList.length > 0" class="relative shrink-0 sm:w-56">
+          <i class="mdi mdi-office-building-outline absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+          <select
+            :value="unitFilter"
+            class="w-full pl-8 pr-8 py-2.5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all cursor-pointer appearance-none truncate"
+            @change="$emit('update:unitFilter', ($event.target as HTMLSelectElement).value === 'all' ? 'all' : Number(($event.target as HTMLSelectElement).value))"
+          >
+            <option value="all">All Departments</option>
+            <option
+              v-for="dept in departmentsList"
+              :key="dept.id"
+              :value="dept.id"
+            >{{ dept.name }}</option>
+          </select>
+          <i class="mdi mdi-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none"></i>
+        </div>
       </div>
 
-      <!-- Status Filter Tabs -->
-      <div class="flex items-center gap-1 p-1 bg-slate-100/80 dark:bg-slate-900/90 rounded-xl border border-slate-200/60 dark:border-slate-700/60 overflow-x-auto scrollbar-none">
+      <!-- Right: Status Filter Tabs -->
+      <div class="flex items-center gap-1 p-1 bg-slate-100/80 dark:bg-slate-900/90 rounded-xl border border-slate-200/60 dark:border-slate-700/60 overflow-x-auto scrollbar-none self-start lg:self-auto shrink-0 max-w-full">
         <button
           v-for="tab in statusTabs"
           :key="tab.value"
           type="button"
           :class="[
-            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-150 cursor-pointer select-none',
+            'px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-150 cursor-pointer select-none inline-flex items-center gap-1.5',
             statusFilter === tab.value
               ? 'bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-700'
               : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-white/50 dark:hover:bg-slate-800/50'
           ]"
           @click="$emit('update:statusFilter', tab.value)"
         >
-          <span class="inline-flex items-center gap-1.5">
-            <span
-              v-if="tab.dotClass"
-              :class="['w-1.5 h-1.5 rounded-full', tab.dotClass]"
-            ></span>
-            {{ tab.label }}
-          </span>
+          <span
+            v-if="tab.dotClass"
+            :class="['w-1.5 h-1.5 rounded-full shrink-0', tab.dotClass]"
+          ></span>
+          <span>{{ tab.label }}</span>
         </button>
       </div>
     </div>
@@ -95,6 +114,8 @@ interface StatusTab {
 defineProps<{
   searchQuery: string;
   statusFilter: string;
+  unitFilter: number | 'all';
+  departmentsList: { id: number; name: string }[];
   entriesPerPage: number | string;
   hasActiveFilters: boolean;
   totalItems: number;
@@ -104,6 +125,7 @@ defineProps<{
 defineEmits<{
   (e: 'update:searchQuery', value: string): void;
   (e: 'update:statusFilter', value: string): void;
+  (e: 'update:unitFilter', value: number | 'all'): void;
   (e: 'update:entriesPerPage', value: string | number): void;
   (e: 'reset'): void;
 }>();

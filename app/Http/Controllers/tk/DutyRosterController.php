@@ -8,6 +8,8 @@ use App\Queries\Shift\GetDutyRosterQuery;
 use App\Handlers\Shift\SaveShiftAssignmentHandler;
 use App\Handlers\Shift\SwapShiftHandler;
 use App\Handlers\Shift\SubmitDutyRosterHandler;
+use App\Handlers\Shift\SaveBulkRosterHandler;
+use App\Actions\Shift\ParseRosterFileAction;
 use App\Models\Shift;
 use App\Models\AppChangeShift;
 use App\Models\RosterDraft;
@@ -41,19 +43,40 @@ class DutyRosterController extends Controller
     public function metrics(Request $request)
     {
         try {
-            $targetDate = $request->input('date', '2026-06-19');
+            $targetDate = $request->input('date', Carbon::today()->format('Y-m-d'));
 
             $employeesQuery = AccountDetailVW::where('vw_accounts_details.id', '!=', 1)
                 ->where('vw_accounts_details.status', 1);
 
             if ($request->input('team_only')) {
                 $userId = Auth::id();
-                $managedUnitIds = DB::table('units')
-                    ->where('idhead', $userId)
+
+                $allUnits = DB::table('units')
                     ->where('status', 1)
+                    ->select('id', 'idunder', 'idhead')
+                    ->get()
+                    ->keyBy('id');
+
+                $directUnitIds = $allUnits
+                    ->where('idhead', $userId)
                     ->pluck('id')
                     ->toArray();
-                $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
+
+                $allManagedUnitIds = [];
+                $queue = $directUnitIds;
+
+                while (!empty($queue)) {
+                    foreach ($queue as $uid) {
+                        $allManagedUnitIds[] = $uid;
+                    }
+                    $children = $allUnits
+                        ->whereIn('idunder', $queue)
+                        ->pluck('id')
+                        ->toArray();
+                    $queue = array_diff($children, $allManagedUnitIds);
+                }
+
+                $employeesQuery->whereIn('vw_accounts_details.unit_id', $allManagedUnitIds);
             }
 
 
@@ -330,6 +353,56 @@ class DutyRosterController extends Controller
     }
 
     /**
+     * Get active departments/units from database
+     */
+    public function getDepartments()
+    {
+        try {
+            $userId = Auth::id();
+
+            $allUnits = DB::table('units')
+                ->where('status', 1)
+                ->where('id', '!=', 1)
+                ->select('id', 'idunder', 'idhead', 'name')
+                ->get()
+                ->keyBy('id');
+
+            $directUnitIds = $allUnits
+                ->where('idhead', $userId)
+                ->pluck('id')
+                ->toArray();
+
+            // Recursively collect all descendant unit IDs
+            $allManagedUnitIds = [];
+            $queue = $directUnitIds;
+
+            while (!empty($queue)) {
+                foreach ($queue as $uid) {
+                    $allManagedUnitIds[] = $uid;
+                }
+                $children = $allUnits
+                    ->whereIn('idunder', $queue)
+                    ->pluck('id')
+                    ->toArray();
+                $queue = array_diff($children, $allManagedUnitIds);
+            }
+
+            $departments = $allUnits
+                ->whereIn('id', $allManagedUnitIds)
+                ->map(fn($u) => ['id' => $u->id, 'name' => $u->name])
+                ->values()
+                ->sortBy('name')
+                ->values();
+
+            return response()->json(['departments' => $departments], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error retrieving departments: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Submit draft schedules in date range for approval
      */
     public function publish(Request $request)
@@ -361,37 +434,21 @@ class DutyRosterController extends Controller
     public function upload(Request $request)
     {
         try {
-            // Simulated validation results matching the frontend template instructions
-            $mockParsedSchedules = [
-                ['row' => 2, 'empId' => 'EMP-001', 'name' => 'Maria Santos', 'date' => '2026-06-22', 'shiftCode' => 'MORN', 'shiftName' => 'Morning Shift', 'location' => 'Main Office', 'status' => 'valid', 'message' => 'Valid row'],
-                ['row' => 3, 'empId' => 'EMP-002', 'name' => 'John Dela Cruz', 'date' => '2026-06-22', 'shiftCode' => 'EVEN', 'shiftName' => 'Evening Shift', 'location' => 'Main Office', 'status' => 'valid', 'message' => 'Valid row'],
-                ['row' => 4, 'empId' => 'EMP-003', 'name' => 'Anna Reyes', 'date' => '2026-06-22', 'shiftCode' => 'REST', 'shiftName' => 'Rest Day', 'location' => 'OFF', 'status' => 'valid', 'message' => 'Valid row'],
-                ['row' => 5, 'empId' => 'EMP-999', 'name' => 'Unknown Employee', 'date' => '2026-06-22', 'shiftCode' => 'MORN', 'shiftName' => 'Morning Shift', 'location' => 'Main Office', 'status' => 'error', 'message' => 'Employee ID EMP-999 does not exist'],
-                ['row' => 6, 'empId' => 'EMP-004', 'name' => 'Carlos Mendoza', 'date' => '2026-06-22', 'shiftCode' => 'XYZ', 'shiftName' => 'Unknown Shift', 'location' => 'Main Office', 'status' => 'error', 'message' => 'Invalid Shift Code: XYZ'],
-                ['row' => 7, 'empId' => 'EMP-005', 'name' => 'Lisa Park', 'date' => '2026-06-22', 'shiftCode' => 'LEAV', 'shiftName' => 'On Leave', 'location' => 'OFF', 'status' => 'warning', 'message' => 'Overlap: Employee already has approved leave on this date'],
-                ['row' => 8, 'empId' => 'EMP-006', 'name' => 'Michael Sy', 'date' => '2026-06-23', 'shiftCode' => 'NIGH', 'shiftName' => 'Night Shift', 'location' => 'Alabang HQ', 'status' => 'valid', 'message' => 'Valid row'],
-                ['row' => 9, 'empId' => 'EMP-007', 'name' => 'Sarah Garcia', 'date' => '2026-06-23', 'shiftCode' => 'WFH', 'shiftName' => 'WFH Shift', 'location' => 'Remote', 'status' => 'valid', 'message' => 'Valid row']
-            ];
-            
-            $errorCount = collect($mockParsedSchedules)->where('status', 'error')->count();
-            $warningCount = collect($mockParsedSchedules)->where('status', 'warning')->count();
-            $successCount = collect($mockParsedSchedules)->where('status', 'valid')->count();
+            $file = $request->file('file');
+            if (!$file) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No file uploaded. Please upload a valid CSV or Excel file.'
+                ], 422);
+            }
 
-            return response()->json([
-                'success' => true,
-                'data' => $mockParsedSchedules,
-                'summary' => [
-                    'totalRows' => count($mockParsedSchedules),
-                    'successCount' => $successCount,
-                    'errorCount' => $errorCount,
-                    'warningCount' => $warningCount
-                ]
-            ], 200);
+            $result = ParseRosterFileAction::execute($file);
+            return response()->json($result, 200);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error uploading file: ' . $e->getMessage()
-            ], 500);
+                'message' => $e->getMessage()
+            ], 422);
         }
     }
 
@@ -405,37 +462,14 @@ class DutyRosterController extends Controller
         ]);
 
         try {
-            $schedules = $request->input('schedules');
-            $count = 0;
-            
-            foreach ($schedules as $item) {
-                if (($item['status'] ?? '') !== 'error') {
-                    $employee = AccountDetailVW::where('id', $item['empId'])
-                        ->orWhere('empid', $item['empId'])
-                        ->first();
-                    if ($employee) {
-                        SaveShiftAssignmentHandler::execute($employee->id, $item['date'], [
-                            'shiftCode' => $item['shiftCode'],
-                            'shiftName' => $item['shiftName'] ?? '',
-                            'location' => $item['location'] ?? 'Main Office',
-                            'notes' => 'Bulk Imported',
-                            'status' => 'Published'
-                        ]);
-                        $count++;
-                    }
-                }
-            }
-
-            return response()->json([
-                'success' => true,
-                'count' => $count,
-                'message' => "Successfully imported $count bulk schedules."
-            ], 200);
+            $schedules = $request->input('schedules', []);
+            $result = SaveBulkRosterHandler::execute($schedules);
+            return response()->json($result, 200);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error importing bulk schedules: ' . $e->getMessage()
-            ], 500);
+            ], 422);
         }
     }
 }

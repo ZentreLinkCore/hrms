@@ -441,12 +441,34 @@ const breadcrumbs = [
   { label: "Assign Shifts" }
 ];
 
+// Format Date YYYY-MM-DD
+function formatDate(d: Date): string {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getWeekRange(offsetWeeks = 0) {
+  const now = new Date();
+  const day = now.getDay();
+  const diffToMonday = (day === 0 ? -6 : 1 - day) + (offsetWeeks * 7);
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+  const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+  return {
+    start: formatDate(monday),
+    end: formatDate(friday)
+  };
+}
+
+const initialWeekRange = getWeekRange(0);
+
 // Form States
 const employeesList = ref<RosterEmployee[]>([]);
 const employeeSearch = ref("");
 const selectedEmployeeIds = ref<(string | number)[]>([]);
-const startDate = ref("2026-06-22");
-const endDate = ref("2026-06-26");
+const startDate = ref(initialWeekRange.start);
+const endDate = ref(initialWeekRange.end);
 const selectedShift = ref("Morning Shift");
 const selectedLocation = ref("Main Office");
 const notes = ref("");
@@ -462,21 +484,15 @@ const showPreview = ref(false);
 const validationLogs = ref<string[]>([]);
 const validationErrors = ref<{ employees?: string; dates?: string }>({});
 
-// Format Date YYYY-MM-DD
-function formatDate(d: Date): string {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
 // Format Human Readable Date
 function formatHumanDate(dateStr: string): string {
   if (!dateStr) return "";
   try {
-    const [y, m, d] = dateStr.split("-").map(Number);
-    const date = new Date(y, m - 1, d);
-    return date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    const parts = dateStr.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return `${weekdays[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
   } catch {
     return dateStr;
   }
@@ -484,27 +500,15 @@ function formatHumanDate(dateStr: string): string {
 
 // Quick Presets
 function setThisWeek() {
-  const now = new Date();
-  const day = now.getDay();
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Monday
-  const monday = new Date(now.setDate(diff));
-  const friday = new Date(monday);
-  friday.setDate(monday.getDate() + 4);
-  
-  startDate.value = formatDate(monday);
-  endDate.value = formatDate(friday);
+  const range = getWeekRange(0);
+  startDate.value = range.start;
+  endDate.value = range.end;
 }
 
 function setNextWeek() {
-  const now = new Date();
-  const day = now.getDay();
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1) + 7; // Next Monday
-  const monday = new Date(now.setDate(diff));
-  const friday = new Date(monday);
-  friday.setDate(monday.getDate() + 4);
-  
-  startDate.value = formatDate(monday);
-  endDate.value = formatDate(friday);
+  const range = getWeekRange(1);
+  startDate.value = range.start;
+  endDate.value = range.end;
 }
 
 function setCurrentCutoff() {
@@ -624,8 +628,7 @@ function getEmployeeName(empId: string | number) {
 function resetForm() {
   selectedEmployeeIds.value = [];
   employeeSearch.value = "";
-  startDate.value = "2026-06-22";
-  endDate.value = "2026-06-26";
+  setThisWeek();
   notes.value = "";
   validationErrors.value = {};
   showPreview.value = false;
@@ -697,8 +700,7 @@ async function saveRoster() {
           shiftName: selectedShift.value,
           location: selectedLocation.value,
           notes: notes.value,
-          status: "Draft",
-          supervisor: "James Harrison"
+          status: "Draft"
         });
       }
     }

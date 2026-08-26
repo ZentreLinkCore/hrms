@@ -66,6 +66,7 @@ Route::get('/duty-roster', [DutyRosterController::class, 'index']);
 Route::get('/duty-roster/metrics', [DutyRosterController::class, 'metrics']);
 Route::get('/duty-roster/shifts', [DutyRosterController::class, 'getShifts']);
 Route::get('/duty-roster/locations', [DutyRosterController::class, 'getLocations']);
+Route::get('/duty-roster/departments', [DutyRosterController::class, 'getDepartments']);
 Route::post('/duty-roster/save', [DutyRosterController::class, 'store']);
 Route::post('/duty-roster/swap', [DutyRosterController::class, 'swap']);
 Route::post('/duty-roster/delete', [DutyRosterController::class, 'destroy']);

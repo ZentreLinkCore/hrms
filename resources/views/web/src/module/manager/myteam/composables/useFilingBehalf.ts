@@ -9,6 +9,7 @@ export function useFilingBehalf() {
     const store = useMyTeamFilingStore();
 
     onMounted(async () => {
+        await store.fetchDepartments();
         await store.fetchEmployeesList();
         await store.fetchRecentFilings();
     });
@@ -20,6 +21,7 @@ export function useFilingBehalf() {
         calculateHours: store.calculateHours,
         submitForm: store.submitForm,
         cancelFiling: store.cancelFiling,
+        fetchDepartments: store.fetchDepartments,
         fetchRecentFilings: store.fetchRecentFilings,
         fetchEmployeeLeavesCredit: store.fetchEmployeeLeavesCredit,
     };

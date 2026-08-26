@@ -25,6 +25,11 @@ export type {
 
 export function useMyTeamApi() {
     return {
+        getDepartments: async (): Promise<{ departments: { id: number; name: string }[] }> => {
+            const response = await http.get('api/manager/myteam/departments');
+            return response.data;
+        },
+
         getAttendanceToday: async (params: Record<string, unknown> = {}): Promise<AttendanceResponse> => {
             const response = await http.get('api/manager/myteam/attendance', { params });
             return response.data;
@@ -40,8 +45,8 @@ export function useMyTeamApi() {
             return response.data;
         },
 
-        getRecentFilings: async (): Promise<FilingResponse> => {
-            const response = await http.get('api/manager/myteam/recent-filings');
+        getRecentFilings: async (params: Record<string, unknown> = {}): Promise<FilingResponse> => {
+            const response = await http.get('api/manager/myteam/recent-filings', { params });
             return response.data;
         },
 

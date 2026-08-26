@@ -65,7 +65,9 @@
     <AttendanceToolbar
       v-model:search-query="searchQuery"
       v-model:status-filter="statusFilter"
+      v-model:unit-filter="unitFilter"
       v-model:entries-per-page="entriesPerPage"
+      :departments-list="departmentsList"
       :has-active-filters="hasActiveFilters"
       :total-items="totalItems"
       :is-loading="isLoading"
@@ -107,6 +109,8 @@ const {
   statistics,
   searchQuery,
   statusFilter,
+  unitFilter,
+  departmentsList,
   currentPage,
   entriesPerPage,
   totalPages,

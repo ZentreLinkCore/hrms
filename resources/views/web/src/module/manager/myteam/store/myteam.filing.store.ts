@@ -31,6 +31,7 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
     const isGenerating = ref(false);
     const isLoadingLeaveCredits = ref(false);
 
+    const departmentsList = ref<{ id: number; name: string }[]>([]);
     const employees = ref<EmployeeListItem[]>([]);
     const selectedEmployee = ref<EmployeeListItem | null>(null);
     const searchQuery = ref('');
@@ -207,10 +208,20 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
         return totalHours > 0 ? totalHours.toFixed(2) : '0.00';
     }
 
-    async function fetchRecentFilings(): Promise<void> {
+    async function fetchDepartments(): Promise<void> {
+        try {
+            const res = await api.getDepartments();
+            departmentsList.value = res.departments || [];
+        } catch (err) {
+            console.error('Error loading departments:', err);
+            departmentsList.value = [];
+        }
+    }
+
+    async function fetchRecentFilings(params: Record<string, unknown> = {}): Promise<void> {
         isLoading.value = true;
         try {
-            const res = await api.getRecentFilings();
+            const res = await api.getRecentFilings(params);
             recentFilings.value = res.data || [];
         } catch (err) {
             console.error('Error loading recent filings:', err);
@@ -306,12 +317,12 @@ export const useMyTeamFilingStore = defineStore('managerMyTeamFiling', () => {
 
     return {
         isLoading, isSubmitting, isSmallSpinner, isGenerating, isLoadingLeaveCredits,
-        employees, selectedEmployee, searchQuery, recentFilings,
+        departmentsList, employees, selectedEmployee, searchQuery, recentFilings,
         requestType, reason, selectedDate, generatedEvents, showGeneratedData,
         shiftsOption, employeeLeavesCredits, selectedLeaveCredit, selectedFile,
         obtDestinationType, obtDestinationLocation, validationErrors,
         filteredEmployees, filingStats,
-        fetchEmployeesList, fetchRecentFilings, fetchEmployeeLeavesCredit,
+        fetchDepartments, fetchEmployeesList, fetchRecentFilings, fetchEmployeeLeavesCredit,
         resetFilingForm, generateSchedule, calculateHours, submitForm, cancelFiling,
     };
 });

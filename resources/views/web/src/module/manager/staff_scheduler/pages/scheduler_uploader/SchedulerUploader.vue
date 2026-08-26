@@ -1,293 +1,515 @@
 <template>
-  <main class="relative flex-1 flex flex-col p-4 md:p-6 lg:p-8 min-h-screen bg-slate-50/30 dark:bg-slate-900/10">
-    <!-- Header & Breadcrumbs -->
-    <header class="mb-6 space-y-4">
-      <nav aria-label="Breadcrumb">
-        <ol class="flex items-center gap-2 text-sm">
-          <li>
-            <router-link to="/manager/staff-scheduler/duty-roster" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors">
-              <i class="mdi mdi-home text-base"></i>
-            </router-link>
-          </li>
-          <li class="text-slate-300 dark:text-slate-600">/</li>
-          <li>
-            <router-link to="/manager/staff-scheduler/duty-roster" class="text-slate-400 dark:text-slate-500 hover:text-teal-600 transition-colors uppercase font-bold tracking-wider text-[10px]">
-              Duty Roster
-            </router-link>
-          </li>
-          <li class="text-slate-300 dark:text-slate-600">/</li>
-          <li>
-            <span class="text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">Roster Uploader</span>
-          </li>
-        </ol>
-      </nav>
+  <div class="page-content p-4 md:p-6 lg:p-8 space-y-6">
+    <LoadingState
+      :is-visible="isParsing || isSaving"
+      :message="isSaving ? 'Importing validated roster schedules…' : 'Validating spreadsheet rows…'"
+    />
 
-      <div class="flex items-start gap-4">
-        <div class="w-12 h-12 rounded-xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center shrink-0 shadow-xs border border-teal-100 dark:border-teal-900/40">
-          <i class="mdi mdi-cloud-upload text-2xl text-teal-600 dark:text-teal-400"></i>
-        </div>
-        <div>
-          <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Bulk Roster Uploader</h1>
-          <p class="text-slate-500 dark:text-slate-400 text-xs font-semibold mt-1">
-            Import bulk team rosters via CSV or Excel sheets. Get real-time validation checks instantly.
-          </p>
-        </div>
-      </div>
-    </header>
+    <!-- Header Area (Breadcrumb + Manager Red Hero Banner) -->
+    <HeaderBanner
+      portal="manager"
+      :breadcrumbs="breadcrumbs"
+      title="Bulk Roster Uploader"
+      description="Import bulk employee shift schedules via Excel (.xlsx) or CSV format with automated pre-validation."
+      icon-class="mdi-cloud-upload-outline"
+    >
+      <template #actions>
+        <!-- Back to Roster Button -->
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white shadow-xs transition-all active:scale-95 cursor-pointer backdrop-blur-md"
+          title="Back to Duty Roster"
+          @click="router.push('/manager/staff-scheduler/duty-roster')"
+        >
+          <i class="mdi mdi-arrow-left text-base"></i>
+          <span>Back to Roster</span>
+        </button>
 
-    <!-- Content layout -->
+        <div class="h-5 w-px bg-white/20 hidden sm:block"></div>
+
+        <!-- Download Template Button -->
+        <button
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white text-red-600 hover:bg-red-50 shadow-md transition-all active:scale-95 cursor-pointer"
+          title="Download Excel Roster Template"
+          @click="downloadTemplate"
+        >
+          <i class="mdi mdi-download text-base"></i>
+          <span>Download Template</span>
+        </button>
+      </template>
+    </HeaderBanner>
+
+    <!-- Main Grid: Left Upload Dropzone & Right Validation Results -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Left Column: Upload Dropzone & Guidelines (5 cols) -->
-      <section class="lg:col-span-5 space-y-6">
-        <!-- Drag & Drop Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-xs p-6 space-y-5">
-          <h2 class="text-xs font-black uppercase text-slate-450 tracking-wider"> Roster Sheet Upload </h2>
-          
-          <div 
-            class="border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 min-h-[220px]"
+      <!-- Left Column: Upload Dropzone & Instructions (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Dropzone Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs p-5 md:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-black text-slate-900 dark:text-white">Roster File Upload</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Select or drop your filled spreadsheet</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200/60 dark:border-red-800/40">
+              .XLSX / .CSV
+            </span>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div
+            class="border-2 border-dashed rounded-2xl p-6 md:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 min-h-[220px]"
             :class="[
-              isDragOver ? 'border-teal-500 bg-teal-50/50 dark:bg-teal-950/20' : 'border-slate-200 hover:border-teal-550 dark:border-slate-700 hover:bg-slate-50/20',
-              selectedFile ? 'border-teal-550 bg-teal-50/10 dark:bg-teal-950/5' : ''
+              isDragOver
+                ? 'border-red-500 bg-red-50/50 dark:bg-red-950/30 ring-4 ring-red-500/10'
+                : selectedFile
+                  ? 'border-red-500/60 bg-red-50/20 dark:bg-red-950/10'
+                  : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/30 hover:border-red-400 dark:hover:border-red-500/60 hover:bg-red-50/10'
             ]"
             @dragover.prevent="isDragOver = true"
             @dragleave="isDragOver = false"
             @drop.prevent="handleFileDrop"
             @click="triggerFileInput"
           >
-            <!-- Hidden input -->
-            <input 
-              type="file" 
-              ref="fileInputRef" 
-              class="hidden" 
+            <!-- Hidden File Input -->
+            <input
+              ref="fileInputRef"
+              type="file"
+              class="hidden"
               accept=".csv, .xlsx, .xls"
               @change="handleFileSelect"
             />
-            
+
+            <!-- Empty File Prompt -->
             <template v-if="!selectedFile">
-              <div class="w-12 h-12 rounded-full bg-teal-50 dark:bg-teal-950 flex items-center justify-center text-teal-600 dark:text-teal-400 text-2xl mb-3 shadow-inner">
-                <i class="mdi mdi-upload"></i>
+              <div class="w-14 h-14 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200/60 dark:border-red-800/40 flex items-center justify-center text-red-600 dark:text-red-400 text-2xl mb-3 shadow-xs">
+                <i class="mdi mdi-cloud-upload-outline"></i>
               </div>
-              <p class="text-xs font-bold text-slate-700 dark:text-slate-200">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-200">
                 Drag and drop your roster sheet here
               </p>
-              <p class="text-[10px] text-slate-450 font-semibold mt-1">
-                Supports Excel (.xlsx) or CSV format up to 5MB
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 font-medium mt-1">
+                or <span class="text-red-600 dark:text-red-400 font-bold underline">browse file</span> from your computer
+              </p>
+              <p class="text-[10px] text-slate-400 font-semibold mt-3">
+                Supports Excel (.xlsx, .xls) or CSV up to 10MB
               </p>
             </template>
-            
+
+            <!-- File Selected State -->
             <template v-else>
-              <div class="w-12 h-12 rounded-full bg-teal-500/10 flex items-center justify-center text-teal-600 text-2xl mb-3 border border-teal-500/20">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 text-white flex items-center justify-center text-2xl mb-3 shadow-md shadow-red-500/20">
                 <i class="mdi mdi-file-excel-outline"></i>
               </div>
-              <p class="text-xs font-black text-slate-800 dark:text-white truncate max-w-[280px]">
+              <p class="text-xs font-black text-slate-900 dark:text-white truncate max-w-[280px]">
                 {{ selectedFile.name }}
               </p>
-              <p class="text-[10px] text-slate-400 font-bold mt-1">
+              <p class="text-[11px] font-mono font-bold text-slate-400 mt-1">
                 {{ formatBytes(selectedFile.size) }}
               </p>
-              <button 
-                type="button" 
-                class="mt-4 text-[10px] font-black uppercase text-rose-500 hover:text-rose-600"
-                @click.stop="clearSelectedFile"
-              >
-                Remove File
-              </button>
+
+              <div class="flex items-center gap-2 mt-4">
+                <button
+                  type="button"
+                  class="px-3 py-1 text-[11px] font-bold rounded-lg bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 hover:bg-rose-100 transition-colors cursor-pointer"
+                  @click.stop="clearSelectedFile"
+                >
+                  <i class="mdi mdi-close text-xs mr-0.5"></i> Remove
+                </button>
+              </div>
             </template>
           </div>
 
-          <div v-if="selectedFile && !isParsing && !parseResults" class="flex justify-end pt-2">
-            <button 
-              type="button" 
-              class="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-500/10 transition-colors"
+          <!-- Parse / Validate Button -->
+          <div v-if="selectedFile && !isParsing" class="pt-2">
+            <button
+              type="button"
+              class="w-full py-2.5 px-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white rounded-xl text-xs font-bold shadow-md shadow-red-600/20 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
               @click="parseFile"
             >
-              Parse & Validate Sheet
+              <i class="mdi mdi-file-check-outline text-base"></i>
+              <span>Validate & Parse Spreadsheet</span>
             </button>
           </div>
         </div>
 
-        <!-- Instructions Card -->
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-xs p-5 md:p-6 space-y-4">
-          <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Instructions & Mapping guidelines</h3>
-          
-          <ul class="space-y-2.5 text-xs text-slate-500 font-semibold">
+        <!-- Guidelines & References Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs p-5 md:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider">
+              Template Mapping Guidelines
+            </h3>
+            <i class="mdi mdi-information-outline text-slate-400 text-base"></i>
+          </div>
+
+          <ul class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
             <li class="flex items-start gap-2">
-              <i class="mdi mdi-check-circle text-teal-500 text-sm mt-0.5"></i>
-              <span>Ensure your columns match: <strong class="text-slate-700 dark:text-slate-350">Employee ID, Fullname, Date, Shift Code, Location</strong>.</span>
+              <i class="mdi mdi-check-circle text-emerald-500 text-sm mt-0.5 shrink-0"></i>
+              <span>Required Headers: <strong class="text-slate-900 dark:text-white font-mono text-[11px]">Employee ID, Fullname, Date, Shift Code, Location</strong>.</span>
             </li>
             <li class="flex items-start gap-2">
-              <i class="mdi mdi-check-circle text-teal-500 text-sm mt-0.5"></i>
-              <span>Dates must match <strong class="text-slate-700 dark:text-slate-350">YYYY-MM-DD</strong> format (e.g. 2026-06-22).</span>
+              <i class="mdi mdi-check-circle text-emerald-500 text-sm mt-0.5 shrink-0"></i>
+              <span>Date column format: <strong class="text-red-600 dark:text-red-400 font-mono text-[11px]">YYYY-MM-DD</strong> (e.g. 2026-06-22).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="mdi mdi-check-circle text-emerald-500 text-sm mt-0.5 shrink-0"></i>
+              <span>Employee IDs must match registered team members under your unit.</span>
             </li>
           </ul>
 
-          <div class="p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200/40">
-            <div class="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-2">Shift Code References</div>
-            <div class="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-600 dark:text-slate-400">
-              <div><code class="text-teal-600 bg-teal-50 dark:bg-teal-950 px-1 rounded">MORN</code>: Morning Shift</div>
-              <div><code class="text-purple-600 bg-purple-50 dark:bg-purple-950 px-1 rounded">EVEN</code>: Evening Shift</div>
-              <div><code class="text-indigo-600 bg-indigo-50 dark:bg-indigo-950 px-1 rounded">NIGH</code>: Night Shift</div>
-              <div><code class="text-slate-600 bg-slate-100 dark:bg-slate-900 px-1 rounded">REST</code>: Rest Day</div>
-              <div><code class="text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-1 rounded">WFH</code>: WFH Shift</div>
-              <div><code class="text-rose-600 bg-rose-50 dark:bg-rose-950 px-1 rounded">LEAV</code>: On Leave</div>
+          <!-- Shift Codes Reference Table -->
+          <div class="p-3.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200/60 dark:border-slate-700/60 space-y-2">
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Shift Code Reference Table</div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              <div><code class="text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-400 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]">MORN</code> : Morning Shift</div>
+              <div><code class="text-purple-700 bg-purple-50 dark:bg-purple-950/40 dark:text-purple-400 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]">EVEN</code> : Evening Shift</div>
+              <div><code class="text-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 dark:text-indigo-400 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]">NIGH</code> : Night Shift</div>
+              <div><code class="text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-300 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]">REST</code> : Rest Day</div>
+              <div><code class="text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]">WFH</code> : Work From Home</div>
+              <div><code class="text-rose-700 bg-rose-50 dark:bg-rose-950/40 dark:text-rose-400 px-1.5 py-0.5 rounded font-mono font-bold text-[10px]">LEAV</code> : On Leave</div>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 dark:border-slate-750">
-            <a 
-              href="#" 
-              class="inline-flex items-center gap-1 text-xs font-bold text-teal-600 hover:text-teal-700 dark:text-teal-400"
-              @click.prevent="toast.info('Downloading template file...')"
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-700/60">
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 hover:text-red-700 dark:text-red-400 cursor-pointer"
+              @click="downloadTemplate"
             >
-              <i class="mdi mdi-download text-sm"></i> Download Excel Roster Template (.xlsx)
-            </a>
+              <i class="mdi mdi-file-download-outline text-base"></i>
+              <span>Download Excel Roster Template (.xlsx)</span>
+            </button>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Right Column: Parsing Preview (7 cols) -->
-      <section class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 shadow-xs p-5 md:p-6 min-h-[400px] flex flex-col">
-        <h2 class="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4">
-          Sheet Validation Preview
-        </h2>
-
-        <!-- Loader -->
-        <div v-if="isParsing" class="flex-1 flex flex-col items-center justify-center py-16">
-          <i class="mdi mdi-loading mdi-spin text-4xl text-teal-600 mb-3"></i>
-          <span class="text-xs font-black text-slate-700 dark:text-slate-300">Parsing spreadsheet rows...</span>
-          <p class="text-[10px] text-slate-400 font-semibold mt-1">Checking employee directories and shift overlaps...</p>
+      <!-- Right Column: Validation Preview Grid (7 cols) -->
+      <div class="lg:col-span-7 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-xs p-5 md:p-6 min-h-[500px] flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700/60">
+          <div>
+            <h2 class="text-sm font-black text-slate-900 dark:text-white">Spreadsheet Validation Preview</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Pre-import integrity checks for shift overlaps and invalid IDs</p>
+          </div>
+          <span v-if="parseResults" class="text-xs font-bold text-slate-400">
+            {{ parseResults.summary?.totalRows || 0 }} Rows
+          </span>
         </div>
 
-        <!-- No data state -->
-        <div v-else-if="!parseResults" class="flex-1 flex flex-col items-center justify-center text-center py-16 px-4 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl">
-          <i class="mdi mdi-file-check-outline text-4xl text-slate-350 dark:text-slate-550 mb-3"></i>
-          <h3 class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-wider">Ready for validation</h3>
-          <p class="text-[10px] text-slate-550 mt-1.5 max-w-xs font-medium">
-            Once you drag or browse a file, press "Parse & Validate" to check rows for shift rules.
+        <!-- No Data State (Before Upload) -->
+        <div
+          v-if="!parseResults && !isParsing"
+          class="flex-1 flex flex-col items-center justify-center text-center py-16 px-4"
+        >
+          <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 text-3xl mb-4 shadow-2xs">
+            <i class="mdi mdi-file-table-box-multiple-outline"></i>
+          </div>
+          <h3 class="text-sm font-black text-slate-800 dark:text-slate-100">Ready for Validation</h3>
+          <p class="text-xs text-slate-400 dark:text-slate-500 max-w-sm mt-1">
+            Upload your spreadsheet and click <strong class="text-slate-700 dark:text-slate-300">Validate & Parse</strong> to review each shift schedule row before saving to duty roster.
           </p>
         </div>
 
-        <!-- Parsed preview container -->
-        <div v-else class="flex-1 flex flex-col justify-between space-y-5">
-          <!-- Summary statistics -->
-          <div class="grid grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200/40">
-            <div class="text-center">
-              <span class="block text-xs font-extrabold text-slate-500">Total Rows</span>
-              <span class="text-lg font-black text-slate-800 dark:text-white">{{ parseResults.summary.totalRows }}</span>
+        <!-- Parsed Results Container -->
+        <div v-else-if="parseResults" class="flex-1 flex flex-col justify-between space-y-4 pt-4">
+          <!-- Summary Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200/60 dark:border-slate-700/60 text-center relative overflow-hidden">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Rows</span>
+              <span class="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">{{ parseResults.summary?.totalRows ?? 0 }}</span>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-slate-400"></div>
             </div>
-            <div class="text-center border-l border-slate-200 dark:border-slate-700">
-              <span class="block text-xs font-extrabold text-slate-500">Valid</span>
-              <span class="text-lg font-black text-emerald-600">{{ parseResults.summary.successCount }}</span>
+
+            <div class="p-3 bg-emerald-50/50 dark:bg-emerald-950/20 rounded-xl border border-emerald-200/60 dark:border-emerald-900/40 text-center relative overflow-hidden">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Valid</span>
+              <span class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5 block">{{ parseResults.summary?.successCount ?? 0 }}</span>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-500"></div>
             </div>
-            <div class="text-center border-l border-slate-200 dark:border-slate-700">
-              <span class="block text-xs font-extrabold text-slate-500">Warnings</span>
-              <span class="text-lg font-black text-amber-500">{{ parseResults.summary.warningCount }}</span>
+
+            <div class="p-3 bg-amber-50/50 dark:bg-amber-950/20 rounded-xl border border-amber-200/60 dark:border-amber-900/40 text-center relative overflow-hidden">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Warnings</span>
+              <span class="text-xl font-black text-amber-600 dark:text-amber-400 mt-0.5 block">{{ parseResults.summary?.warningCount ?? 0 }}</span>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-amber-500"></div>
             </div>
-            <div class="text-center border-l border-slate-200 dark:border-slate-700">
-              <span class="block text-xs font-extrabold text-slate-500">Errors</span>
-              <span class="text-lg font-black text-rose-500">{{ parseResults.summary.errorCount }}</span>
+
+            <div class="p-3 bg-rose-50/50 dark:bg-rose-950/20 rounded-xl border border-rose-200/60 dark:border-rose-900/40 text-center relative overflow-hidden">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Errors</span>
+              <span class="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5 block">{{ parseResults.summary?.errorCount ?? 0 }}</span>
+              <div class="absolute bottom-0 left-0 right-0 h-1 bg-rose-500"></div>
             </div>
           </div>
 
-          <!-- Error Alert Banner -->
-          <div v-if="parseResults.summary.errorCount > 0" class="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-800 dark:text-rose-400 rounded-xl text-[10px] font-bold flex items-start gap-2">
-            <i class="mdi mdi-alert-circle text-sm leading-none"></i>
+          <!-- Alert Notification Banners -->
+          <div
+            v-if="(parseResults.summary?.errorCount ?? 0) > 0"
+            class="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-800 dark:text-rose-300 rounded-xl text-xs font-semibold flex items-start gap-2.5"
+          >
+            <i class="mdi mdi-alert-circle text-rose-600 text-lg shrink-0 mt-0.5"></i>
             <div>
-              <strong>Sheet validation failed.</strong> Critical errors were found in some rows. Please resolve the errors inside the spreadsheet and re-upload before submitting.
+              <p class="font-bold">Critical errors detected.</p>
+              <p class="text-[11px] text-rose-600 dark:text-rose-400 mt-0.5">Rows with errors cannot be imported. Please resolve the issues in your spreadsheet and re-upload.</p>
             </div>
           </div>
 
-          <!-- Parse grid list -->
-          <div class="overflow-x-auto grow max-h-[300px] border border-slate-100 dark:border-slate-800 rounded-xl">
-            <table class="w-full text-left text-xs border-collapse">
+          <div
+            v-else
+            class="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-emerald-800 dark:text-emerald-300 rounded-xl text-xs font-semibold flex items-start gap-2.5"
+          >
+            <i class="mdi mdi-check-decagram text-emerald-600 text-lg shrink-0 mt-0.5"></i>
+            <div>
+              <p class="font-bold">Validation successful!</p>
+              <p class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">All rows are valid and ready to be imported into the duty roster.</p>
+            </div>
+          </div>
+
+          <!-- Toolbar: Search + Status Tabs -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <!-- Search Inside Results -->
+            <div class="relative flex-1 max-w-xs">
+              <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none"></i>
+              <input
+                v-model="previewSearch"
+                type="text"
+                placeholder="Search row, ID, name, shift…"
+                class="w-full pl-9 pr-8 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all"
+              />
+              <button
+                v-if="previewSearch"
+                type="button"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                @click="previewSearch = ''"
+              >
+                <i class="mdi mdi-close-circle"></i>
+              </button>
+            </div>
+
+            <!-- Validation Status Tabs -->
+            <div class="flex items-center gap-1 p-1 bg-slate-100/90 dark:bg-slate-900/90 rounded-xl border border-slate-200/60 dark:border-slate-700/60 overflow-x-auto scrollbar-none shrink-0">
+              <button
+                v-for="tab in statusTabs"
+                :key="tab.value"
+                type="button"
+                :class="[
+                  'px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all duration-150 cursor-pointer select-none inline-flex items-center gap-1',
+                  statusTab === tab.value
+                    ? 'bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-700'
+                    : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                ]"
+                @click="statusTab = tab.value"
+              >
+                <span v-if="tab.dot" :class="['w-1.5 h-1.5 rounded-full shrink-0', tab.dot]"></span>
+                <span>{{ tab.label }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Container with Mouse Drag-to-Scroll -->
+          <div
+            ref="tableContainer"
+            class="overflow-x-auto max-h-[360px] border border-slate-200/70 dark:border-slate-700/70 rounded-xl scrollbar-thin cursor-grab active:cursor-grabbing select-none"
+            @mousedown="startDrag"
+          >
+            <table class="w-full text-left text-xs border-collapse min-w-[650px]">
               <thead>
-                <tr class="bg-slate-50/50 dark:bg-slate-900/60 border-b border-slate-100 dark:border-slate-800 font-extrabold text-slate-500">
-                  <th class="p-2 w-[60px] text-center">Row</th>
-                  <th class="p-2">Employee ID</th>
-                  <th class="p-2">Date</th>
-                  <th class="p-2">Shift Code</th>
-                  <th class="p-2">Validation Result</th>
+                <tr class="bg-slate-50/90 dark:bg-slate-900/60 border-b border-slate-200/70 dark:border-slate-700/70 text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 sticky top-0 z-10 backdrop-blur-md">
+                  <th scope="col" class="py-2.5 px-3 w-14 text-center">Row</th>
+                  <th scope="col" class="py-2.5 px-4">Employee</th>
+                  <th scope="col" class="py-2.5 px-3">Date</th>
+                  <th scope="col" class="py-2.5 px-3">Shift</th>
+                  <th scope="col" class="py-2.5 px-3">Location</th>
+                  <th scope="col" class="py-2.5 px-4 text-right">Validation</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                <tr v-for="row in parseResults.data" :key="row.row" class="hover:bg-slate-50/50 dark:hover:bg-slate-900/20">
-                  <td class="p-2 text-center text-slate-400 font-bold">{{ row.row }}</td>
-                  <td class="p-2 font-bold">{{ row.empId }} <span class="block text-[9px] font-medium text-slate-500 mt-0.5">{{ row.name }}</span></td>
-                  <td class="p-2 font-bold">{{ row.date }}</td>
-                  <td class="p-2"><span class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700/80 rounded font-mono font-bold text-[10px]">{{ row.shiftCode }}</span></td>
-                  <td class="p-2">
-                    <span 
-                      class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase border tracking-wider inline-flex items-center gap-0.5"
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-xs">
+                <tr
+                  v-for="row in filteredPreviewRows"
+                  :key="row.row"
+                  class="hover:bg-slate-50/80 dark:hover:bg-slate-750/40 transition-colors"
+                >
+                  <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-400">{{ row.row }}</td>
+
+                  <!-- Employee -->
+                  <td class="py-2.5 px-4">
+                    <p class="font-bold text-slate-900 dark:text-white leading-tight">{{ row.name || '—' }}</p>
+                    <p class="font-mono text-[10px] font-bold text-red-600 dark:text-red-400 mt-0.5">{{ row.empId }}</p>
+                  </td>
+
+                  <!-- Date -->
+                  <td class="py-2.5 px-3 font-mono font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">{{ row.date }}</td>
+
+                  <!-- Shift Code & Name -->
+                  <td class="py-2.5 px-3 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-600">
+                      {{ row.shiftCode }}
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">{{ row.shiftName || '' }}</span>
+                  </td>
+
+                  <!-- Location -->
+                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ row.location || 'Main Office' }}</td>
+
+                  <!-- Validation Status Badge & Message -->
+                  <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                    <span
+                      class="px-2 py-0.5 rounded-full text-[10px] font-bold border inline-flex items-center gap-1"
                       :class="getStatusBadgeClass(row.status)"
                     >
                       <i class="mdi" :class="getStatusBadgeIcon(row.status)"></i>
-                      {{ row.status }}
+                      {{ formatStatus(row.status) }}
                     </span>
-                    <span v-if="row.status !== 'valid'" class="block text-[9px] font-bold text-slate-500 mt-1 max-w-[200px] leading-tight">{{ row.message }}</span>
+                    <span
+                      v-if="row.status !== 'valid' && row.message"
+                      class="block text-[10px] font-medium text-rose-500 dark:text-rose-400 mt-0.5 max-w-[220px] ml-auto leading-tight truncate"
+                      :title="row.message"
+                    >
+                      {{ row.message }}
+                    </span>
+                  </td>
+                </tr>
+
+                <tr v-if="filteredPreviewRows.length === 0">
+                  <td colspan="6" class="py-8 text-center text-xs text-slate-400">
+                    No rows match your search or status filter.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <!-- Bottom CTAs -->
-          <div class="flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-750 pt-4 mt-2">
-            <button 
-              type="button" 
-              class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-350 hover:bg-slate-50 dark:hover:bg-slate-700"
+          <!-- Bottom Action Buttons -->
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700/60">
+            <button
+              type="button"
+              class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors"
               @click="clearSelectedFile"
             >
-              Reset
+              Reset / Cancel
             </button>
-            <button 
-              type="button" 
-              class="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold shadow-md shadow-teal-500/10 border border-teal-400/20 transition-all disabled:opacity-50 disabled:pointer-events-none hover:shadow-lg active:scale-95"
-              :disabled="parseResults.summary.errorCount > 0 || isSaving"
+
+            <button
+              type="button"
+              :disabled="(parseResults.summary?.errorCount ?? 0) > 0 || isSaving"
+              class="px-5 py-2.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold shadow-md shadow-red-600/20 active:scale-98 transition-all flex items-center gap-2 cursor-pointer"
               @click="saveRoster"
             >
-              <i v-if="isSaving" class="mdi mdi-loading mdi-spin mr-1"></i>
-              Import Roster Schedules
+              <i v-if="isSaving" class="mdi mdi-loading mdi-spin text-sm"></i>
+              <i v-else class="mdi mdi-check-bold text-sm"></i>
+              <span>Import Valid Roster Schedules</span>
             </button>
           </div>
         </div>
-      </section>
+      </div>
     </div>
-  </main>
+  </div>
 </template>
 
-<script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
-import { useToast } from "vue-toastification";
-import { useStaffSchedulerApi } from "../../api/staff_scheduler.api";
+<script setup lang="ts">
+import { ref, computed, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
+import { useToast } from 'vue-toastification';
+import * as XLSX from 'xlsx';
+
+import HeaderBanner from '@/src/components/HeaderBanner.vue';
+import LoadingState from '@/src/components/LoadingState.vue';
+import { useStaffSchedulerApi } from '../../api/staff_scheduler.api';
+import type { BulkRosterPayload } from '../../types/types.staff_scheduler';
+
+interface ParsedScheduleRow {
+  row: number;
+  empId: string;
+  name: string;
+  date: string;
+  shiftCode: string;
+  shiftName?: string;
+  location?: string;
+  status: 'valid' | 'warning' | 'error' | string;
+  message?: string;
+}
+
+interface ParseSummary {
+  totalRows: number;
+  successCount: number;
+  warningCount: number;
+  errorCount: number;
+}
+
+interface ParseResponseData {
+  success: boolean;
+  data: ParsedScheduleRow[];
+  summary: ParseSummary;
+}
 
 const router = useRouter();
 const toast = useToast();
-const apiRequest = useStaffSchedulerApi();
+const api = useStaffSchedulerApi();
 
-// File drop/upload refs
-const fileInputRef = ref(null);
-const selectedFile = ref(null);
+const breadcrumbs = [
+  { label: 'Manager Access', to: '/manager/dashboard' },
+  { label: 'Staff Scheduler', to: '/manager/staff-scheduler/duty-roster' },
+  { label: 'Duty Roster', to: '/manager/staff-scheduler/duty-roster' },
+  { label: 'Bulk Roster Uploader' },
+];
+
+// Dropzone states
+const fileInputRef = ref<HTMLInputElement | null>(null);
+const selectedFile = ref<File | null>(null);
 const isDragOver = ref(false);
 
-// Parsing states
+// Parsing & Saving states
 const isParsing = ref(false);
 const isSaving = ref(false);
-const parseResults = ref(null);
+const parseResults = ref<ParseResponseData | null>(null);
 
-function triggerFileInput() {
-  fileInputRef.value.click();
+// Preview Filter & Search
+const previewSearch = ref('');
+const statusTab = ref<'all' | 'valid' | 'warning' | 'error'>('all');
+
+const statusTabs = [
+  { value: 'all', label: 'All' },
+  { value: 'valid', label: 'Valid', dot: 'bg-emerald-500' },
+  { value: 'warning', label: 'Warnings', dot: 'bg-amber-500' },
+  { value: 'error', label: 'Errors', dot: 'bg-rose-500' },
+];
+
+const filteredPreviewRows = computed<ParsedScheduleRow[]>(() => {
+  if (!parseResults.value?.data) return [];
+  let rows = parseResults.value.data;
+
+  if (statusTab.value !== 'all') {
+    rows = rows.filter((r) => r.status === statusTab.value);
+  }
+
+  const q = previewSearch.value.trim().toLowerCase();
+  if (q) {
+    rows = rows.filter(
+      (r) =>
+        r.empId.toLowerCase().includes(q) ||
+        (r.name && r.name.toLowerCase().includes(q)) ||
+        r.date.toLowerCase().includes(q) ||
+        r.shiftCode.toLowerCase().includes(q) ||
+        (r.shiftName && r.shiftName.toLowerCase().includes(q)) ||
+        (r.location && r.location.toLowerCase().includes(q)) ||
+        (r.message && r.message.toLowerCase().includes(q)) ||
+        String(r.row).includes(q)
+    );
+  }
+
+  return rows;
+});
+
+function triggerFileInput(): void {
+  fileInputRef.value?.click();
 }
 
-function handleFileSelect(e) {
-  const file = e.target.files?.[0];
+function handleFileSelect(e: Event): void {
+  const target = e.target as HTMLInputElement;
+  const file = target.files?.[0];
   if (file) {
     selectedFile.value = file;
     parseResults.value = null;
   }
 }
 
-function handleFileDrop(e) {
+function handleFileDrop(e: DragEvent): void {
   isDragOver.value = false;
   const file = e.dataTransfer?.files?.[0];
   if (file) {
@@ -296,83 +518,196 @@ function handleFileDrop(e) {
   }
 }
 
-function clearSelectedFile() {
+function clearSelectedFile(): void {
   selectedFile.value = null;
   parseResults.value = null;
+  previewSearch.value = '';
+  statusTab.value = 'all';
   if (fileInputRef.value) {
-    fileInputRef.value.value = "";
+    fileInputRef.value.value = '';
   }
 }
 
-async function parseFile() {
+async function parseFile(): Promise<void> {
   if (!selectedFile.value) return;
   isParsing.value = true;
   try {
-    const res = await apiRequest.parseRosterFile(selectedFile.value.name, selectedFile.value);
-    parseResults.value = res;
-    isParsing.value = false;
-    
-    if (res.summary.errorCount > 0) {
-      toast.error(`Spreadsheet parsed with errors. Please fix lines highlighted in red.`);
-    } else if (res.summary.warningCount > 0) {
-      toast.warning(`Sheet validated with warnings. Review lines before committing.`);
+    const res = await api.parseRosterFile(selectedFile.value.name, selectedFile.value);
+    parseResults.value = res as unknown as ParseResponseData;
+
+    const summary = parseResults.value?.summary;
+    if ((summary?.errorCount ?? 0) > 0) {
+      toast.error('Spreadsheet parsed with errors. Please resolve lines highlighted in red.');
+    } else if ((summary?.warningCount ?? 0) > 0) {
+      toast.warning('Spreadsheet validated with warnings. Review lines before importing.');
     } else {
-      toast.success(`Roster spreadsheet validated successfully! All rows are green.`);
+      toast.success('Roster spreadsheet validated successfully! All rows are green.');
     }
-  } catch (err) {
-    console.error(err);
-    toast.error("An error occurred during file parsing.");
+  } catch (err: any) {
+    console.error('Error parsing roster file:', err);
+    toast.error(err?.response?.data?.message || err?.message || 'An error occurred during file parsing.');
+  } finally {
     isParsing.value = false;
   }
 }
 
-async function saveRoster() {
-  if (!parseResults.value) return;
+async function saveRoster(): Promise<void> {
+  if (!parseResults.value?.data) return;
   isSaving.value = true;
   try {
-    const listToSave = parseResults.value.data.filter((item) => item.status !== "error");
-    const res = await apiRequest.saveBulkRoster(listToSave);
+    const validList: BulkRosterPayload[] = parseResults.value.data
+      .filter((item) => item.status !== 'error')
+      .map((item) => ({
+        employeeId: item.empId,
+        date: item.date,
+        shiftCode: item.shiftCode,
+        shiftName: item.shiftName || '',
+        location: item.location || 'Main Office',
+        status: item.status,
+      }));
+
+    const res = await api.saveBulkRoster(validList);
     if (res.success) {
-      toast.success(`Roster imported successfully! Created/updated ${res.count} shifts.`);
-      isSaving.value = false;
-      // Navigate to roster view
-      router.push("/manager/staff-scheduler/duty-roster");
+      toast.success(`Roster imported successfully! Created/updated ${res.count || validList.length} shifts.`);
+      router.push('/manager/staff-scheduler/duty-roster');
+    } else {
+      toast.error(res.message || 'Failed to import roster schedules.');
     }
-  } catch (err) {
-    console.error(err);
-    toast.error("Failed to import bulk roster entries.");
+  } catch (err: any) {
+    console.error('Error importing bulk roster:', err);
+    toast.error(err?.response?.data?.message || err?.message || 'Failed to import bulk roster entries.');
+  } finally {
     isSaving.value = false;
   }
 }
 
-// Helpers
-function formatBytes(bytes) {
-  if (bytes === 0) return "0 Bytes";
+function downloadTemplate(): void {
+  try {
+    const sampleData = [
+      {
+        'Employee ID': 'EMP-001',
+        'Fullname': 'Maria Santos',
+        'Date': '2026-06-22',
+        'Shift Code': 'MORN',
+        'Location': 'Main Office',
+        'Notes': 'Morning Shift Assignment',
+      },
+      {
+        'Employee ID': 'EMP-002',
+        'Fullname': 'John Dela Cruz',
+        'Date': '2026-06-22',
+        'Shift Code': 'EVEN',
+        'Location': 'Main Office',
+        'Notes': 'Evening Shift Assignment',
+      },
+      {
+        'Employee ID': 'EMP-003',
+        'Fullname': 'Anna Reyes',
+        'Date': '2026-06-22',
+        'Shift Code': 'REST',
+        'Location': 'OFF',
+        'Notes': 'Scheduled Rest Day',
+      },
+      {
+        'Employee ID': 'EMP-004',
+        'Fullname': 'Carlos Mendoza',
+        'Date': '2026-06-22',
+        'Shift Code': 'WFH',
+        'Location': 'Remote',
+        'Notes': 'Work From Home Assignment',
+      },
+    ];
+
+    const worksheet = XLSX.utils.json_to_sheet(sampleData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Roster_Template');
+    XLSX.writeFile(workbook, 'Duty_Roster_Upload_Template.xlsx');
+    toast.success('Duty Roster template downloaded successfully.');
+  } catch (err) {
+    console.error('Error downloading template:', err);
+    toast.error('Failed to generate template file.');
+  }
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 Bytes';
   const k = 1024;
-  const sizes = ["Bytes", "KB", "MB"];
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 }
 
-function getStatusBadgeClass(status) {
+function getStatusBadgeClass(status?: string): string {
   switch (status) {
-    case "valid":
-      return "bg-emerald-500/10 text-emerald-600 border-emerald-500/20";
-    case "warning":
-      return "bg-amber-500/10 text-amber-600 border-amber-500/20";
-    case "error":
-      return "bg-rose-500/10 text-rose-600 border-rose-500/20";
+    case 'valid':
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/40';
+    case 'warning':
+      return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/40';
+    case 'error':
+      return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/40';
     default:
-      return "bg-slate-500/10 text-slate-650 border-slate-550/20";
+      return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
   }
 }
 
-function getStatusBadgeIcon(status) {
+function getStatusBadgeIcon(status?: string): string {
   switch (status) {
-    case "valid": return "mdi-check-circle-outline";
-    case "warning": return "mdi-alert-outline";
-    case "error": return "mdi-close-circle-outline";
-    default: return "mdi-information-outline";
+    case 'valid':
+      return 'mdi-check-circle text-emerald-500';
+    case 'warning':
+      return 'mdi-alert-circle text-amber-500';
+    case 'error':
+      return 'mdi-close-circle text-rose-500';
+    default:
+      return 'mdi-information text-slate-400';
   }
 }
+
+function formatStatus(status?: string): string {
+  if (!status) return 'Unknown';
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+// Table Mouse Drag-to-Scroll
+const tableContainer = ref<HTMLElement | null>(null);
+let isDragging = false;
+let startX = 0;
+let scrollLeft = 0;
+
+function startDrag(e: MouseEvent): void {
+  if (!tableContainer.value) return;
+  const target = e.target as HTMLElement;
+  if (['BUTTON', 'A', 'INPUT', 'SELECT', 'I'].includes(target.tagName)) return;
+
+  isDragging = true;
+  startX = e.pageX - tableContainer.value.offsetLeft;
+  scrollLeft = tableContainer.value.scrollLeft;
+
+  const onMouseMove = (moveEvent: MouseEvent) => {
+    if (!isDragging || !tableContainer.value) return;
+    moveEvent.preventDefault();
+    const x = moveEvent.pageX - tableContainer.value.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    tableContainer.value.scrollLeft = scrollLeft - walk;
+  };
+
+  const onMouseUp = () => {
+    isDragging = false;
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+  };
+
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+}
+
+onUnmounted(() => {
+  isDragging = false;
+});
 </script>
+
+<style scoped>
+.page-content {
+  width: 100%;
+}
+</style>

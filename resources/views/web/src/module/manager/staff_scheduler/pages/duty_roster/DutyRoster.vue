@@ -12,6 +12,8 @@
         :active-period-days="activePeriodDays"
         :active-period-label="activePeriodLabel"
         :shifts-list="shiftsList"
+        :departments-list="departmentsList"
+        :employees="employees"
         @prev="navigatePrev"
         @next="navigateNext"
         @today="navigateToday"
@@ -211,6 +213,7 @@ const {
   roster,
   shiftsList,
   locationOptions,
+  departmentsList,
   metrics,
   activeDate,
   viewMode,

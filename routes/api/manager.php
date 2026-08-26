@@ -16,6 +16,7 @@ Route::get('/getCancellationRequest', [ApprovalRequestController::class, 'getCan
 Route::post('/approveCancellation', [ApprovalRequestController::class, 'approveCancellation']);
 
 // My Team Dashboard Routes
+Route::get('/myteam/departments', [MyTeamController::class, 'getDepartments']);
 Route::get('/myteam/attendance', [MyTeamController::class, 'getAttendanceToday']);
 Route::get('/myteam/employees', [MyTeamController::class, 'getEmployeesList']);
 Route::get('/myteam/timesheet', [MyTeamController::class, 'getTimesheetDetails']);

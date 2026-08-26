@@ -356,7 +356,11 @@ function onDrop(event, employeeId, date) {
 
 // Helpers
 function isToday(dateStr) {
-  return dateStr === "2026-06-19";
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return dateStr === `${year}-${month}-${day}`;
 }
 
 function formatDayName(dateStr) {

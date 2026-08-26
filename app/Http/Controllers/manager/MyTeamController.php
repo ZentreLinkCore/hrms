@@ -28,6 +28,116 @@ use Illuminate\Support\Facades\Auth;
 class MyTeamController extends Controller
 {
     /**
+     * Recursively collect all unit IDs managed by the given user,
+     * including all descendant sub-units (children, grandchildren, etc.).
+     */
+    private function getManagedUnitIds(int $userId): array
+    {
+        $allUnits = DB::table('units')
+            ->where('status', 1)
+            ->select('id', 'idunder', 'idhead')
+            ->get()
+            ->keyBy('id');
+
+        $directUnitIds = $allUnits
+            ->where('idhead', $userId)
+            ->pluck('id')
+            ->toArray();
+
+        $allManagedUnitIds = [];
+        $queue = $directUnitIds;
+
+        while (!empty($queue)) {
+            foreach ($queue as $uid) {
+                $allManagedUnitIds[] = $uid;
+            }
+            $children = $allUnits
+                ->whereIn('idunder', $queue)
+                ->pluck('id')
+                ->toArray();
+            $queue = array_diff($children, $allManagedUnitIds);
+        }
+
+        return $allManagedUnitIds;
+    }
+
+    /**
+     * Collect the given unit ID plus all its recursive descendants.
+     */
+    private function getSubUnitIds(int $unitId): array
+    {
+        $allUnits = DB::table('units')
+            ->where('status', 1)
+            ->select('id', 'idunder')
+            ->get()
+            ->keyBy('id');
+
+        $result = [];
+        $queue  = [$unitId];
+
+        while (!empty($queue)) {
+            foreach ($queue as $uid) {
+                $result[] = $uid;
+            }
+            $children = $allUnits
+                ->whereIn('idunder', $queue)
+                ->pluck('id')
+                ->toArray();
+            $queue = array_diff($children, $result);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Return the flat list of all units managed by the logged-in user
+     * (including descendants) for the department filter dropdown.
+     */
+    public function getDepartments()
+    {
+        try {
+            $userId = Auth::id();
+
+            $allUnits = DB::table('units')
+                ->where('status', 1)
+                ->select('id', 'idunder', 'idhead', 'name')
+                ->get()
+                ->keyBy('id');
+
+            $directUnitIds = $allUnits
+                ->where('idhead', $userId)
+                ->pluck('id')
+                ->toArray();
+
+            // Collect all managed unit IDs with their names
+            $allManagedUnitIds = [];
+            $queue = $directUnitIds;
+
+            while (!empty($queue)) {
+                foreach ($queue as $uid) {
+                    $allManagedUnitIds[] = $uid;
+                }
+                $children = $allUnits
+                    ->whereIn('idunder', $queue)
+                    ->pluck('id')
+                    ->toArray();
+                $queue = array_diff($children, $allManagedUnitIds);
+            }
+
+            $departments = $allUnits
+                ->whereIn('id', $allManagedUnitIds)
+                ->map(fn($u) => ['id' => $u->id, 'name' => $u->name])
+                ->values()
+                ->sortBy('name')
+                ->values();
+
+            return response()->json(['departments' => $departments], 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
      * Get subordinate employees attendance for today
      */
     public function getAttendanceToday(Request $request)
@@ -39,17 +149,22 @@ class MyTeamController extends Controller
             $page = (int) $request->input('page', 1);
             $limit = $request->input('limit', 10);
             $targetDate = $request->input('date', Carbon::today()->toDateString());
+            $unitId = $request->input('unit_id', 'all');
 
-            // Get managed units
-            $managedUnitIds = DB::table('units')
-                ->where('idhead', $userId)
-                ->where('status', 1)
-                ->pluck('id')
-                ->toArray();
+            // Get managed units (including all sub-units recursively)
+            $managedUnitIds = $this->getManagedUnitIds($userId);
 
             // Query active employees in these units
             $employeesQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
             $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
+
+            // Department filter: restrict to the selected unit and all its sub-units
+            if ($unitId !== 'all' && $unitId !== null && $unitId !== '') {
+                $filteredUnitIds = $this->getSubUnitIds((int) $unitId);
+                // Intersect with managed units so manager can't see outside their scope
+                $filteredUnitIds = array_intersect($filteredUnitIds, $managedUnitIds);
+                $employeesQuery->whereIn('vw_accounts_details.unit_id', $filteredUnitIds);
+            }
 
             if (!empty($search)) {
                 $employeesQuery->where(function($q) use ($search) {
@@ -192,11 +307,7 @@ class MyTeamController extends Controller
     {
         try {
             $userId = Auth::id();
-            $managedUnitIds = DB::table('units')
-                ->where('idhead', $userId)
-                ->where('status', 1)
-                ->pluck('id')
-                ->toArray();
+            $managedUnitIds = $this->getManagedUnitIds($userId);
 
             $employeesQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
             $employeesQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
@@ -268,23 +379,28 @@ class MyTeamController extends Controller
     {
         try {
             $userId = Auth::id();
-            $managedUnitIds = DB::table('units')
-                ->where('idhead', $userId)
-                ->where('status', 1)
-                ->pluck('id')
-                ->toArray();
+            $managedUnitIds = $this->getManagedUnitIds($userId);
 
             $employeeQuery = AccountDetailVW::where('vw_accounts_details.status', 1);
             $employeeQuery->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
-            $employeeIds = $employeeQuery->pluck('id')
-                ->toArray();
 
-            // Fetch latest entries from all request models
-            $leaves = AppLeave::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit(5)->get();
-            $shifts = AppChangeShift::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit(5)->get();
-            $adjustments = AppAdjustment::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit(5)->get();
-            $overtime = AppOvertime::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit(5)->get();
-            $obt = AppOfficialBusinessTrip::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit(5)->get();
+            // Unit / Department filter
+            $unitId = $request->input('unit_id');
+            if ($unitId !== null && $unitId !== '' && $unitId !== 'all') {
+                $filteredUnitIds = $this->getSubUnitIds((int) $unitId);
+                $filteredUnitIds = array_intersect($filteredUnitIds, $managedUnitIds);
+                $employeeQuery->whereIn('vw_accounts_details.unit_id', $filteredUnitIds);
+            }
+
+            $employeeIds = $employeeQuery->pluck('id')->toArray();
+
+            // Fetch entries from all request models (up to 50 each for complete history)
+            $fetchLimit = 50;
+            $leaves = AppLeave::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit($fetchLimit)->get();
+            $shifts = AppChangeShift::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit($fetchLimit)->get();
+            $adjustments = AppAdjustment::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit($fetchLimit)->get();
+            $overtime = AppOvertime::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit($fetchLimit)->get();
+            $obt = AppOfficialBusinessTrip::whereIn('idacct', $employeeIds)->orderBy('id', 'desc')->limit($fetchLimit)->get();
 
             // Combine and format
             $combined = collect();
@@ -295,8 +411,9 @@ class MyTeamController extends Controller
                     'idacct' => $item->idacct,
                     'request_type' => 'leave',
                     'details' => "Leave filed for {$item->date} ({$item->days} days)",
+                    'date' => $item->date,
                     'status' => $item->status,
-                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : 'Pending'),
+                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : ($item->status == 3 ? 'Cancelled' : 'Pending')),
                     'created_at' => $item->created_at ? $item->created_at->toDateTimeString() : null
                 ]);
             }
@@ -307,8 +424,9 @@ class MyTeamController extends Controller
                     'idacct' => $item->idacct,
                     'request_type' => 'cs',
                     'details' => "Shift change requested for {$item->date}",
+                    'date' => $item->date,
                     'status' => $item->status,
-                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : 'Pending'),
+                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : ($item->status == 3 ? 'Cancelled' : 'Pending')),
                     'created_at' => $item->created_at ? $item->created_at->toDateTimeString() : null
                 ]);
             }
@@ -319,8 +437,9 @@ class MyTeamController extends Controller
                     'idacct' => $item->idacct,
                     'request_type' => 'aa',
                     'details' => "Attendance adjustment for {$item->date}",
+                    'date' => $item->date,
                     'status' => $item->status,
-                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : 'Pending'),
+                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : ($item->status == 3 ? 'Cancelled' : 'Pending')),
                     'created_at' => $item->created_at ? $item->created_at->toDateTimeString() : null
                 ]);
             }
@@ -331,8 +450,9 @@ class MyTeamController extends Controller
                     'idacct' => $item->idacct,
                     'request_type' => 'ot',
                     'details' => "Overtime ({$item->planhrs} hrs) on {$item->date}",
+                    'date' => $item->date,
                     'status' => $item->status,
-                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : 'Pending'),
+                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : ($item->status == 3 ? 'Cancelled' : 'Pending')),
                     'created_at' => $item->created_at ? $item->created_at->toDateTimeString() : null
                 ]);
             }
@@ -343,14 +463,15 @@ class MyTeamController extends Controller
                     'idacct' => $item->idacct,
                     'request_type' => 'obt',
                     'details' => "OBT trip filed for {$item->date}",
+                    'date' => $item->date,
                     'status' => $item->status,
-                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : 'Pending'),
+                    'status_str' => $item->status == 1 ? 'Approved' : ($item->status == 2 ? 'Declined' : ($item->status == 3 ? 'Cancelled' : 'Pending')),
                     'created_at' => $item->created_at ? $item->created_at->toDateTimeString() : null
                 ]);
             }
 
             // Sort by created_at desc
-            $sorted = $combined->sortByDesc('created_at')->values()->take(10);
+            $sorted = $combined->sortByDesc('created_at')->values();
 
             // Overlay employee details
             $employees = AccountDetailVW::whereIn('id', $sorted->pluck('idacct')->unique()->toArray())->get()->keyBy('id');
@@ -359,7 +480,11 @@ class MyTeamController extends Controller
                 $emp = $employees->get($item['idacct']);
                 if ($emp) {
                     $item['name'] = $emp->fullname;
+                    $item['employee_name'] = $emp->fullname;
                     $item['emp_id'] = $emp->empid;
+                    $item['unit'] = $emp->unit ?? '';
+                    $item['unit_id'] = $emp->unit_id ?? null;
+                    $item['position'] = $emp->position ?? '';
                     $initials = collect(explode(' ', $emp->fullname))->map(fn($n) => $n[0] ?? '')->join('');
                     $item['initials'] = strtoupper(substr($initials, 0, 2));
                     $colors = ['bg-teal-500', 'bg-purple-500', 'bg-blue-500', 'bg-rose-500', 'bg-amber-500', 'bg-indigo-500', 'bg-emerald-500', 'bg-orange-500', 'bg-cyan-500', 'bg-slate-500'];
