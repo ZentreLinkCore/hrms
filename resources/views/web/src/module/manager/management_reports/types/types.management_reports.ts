@@ -64,6 +64,30 @@ export interface UndertimeStatistics {
     excused_count?: number;
 }
 
+export interface AbsenceRecord extends ReportRecord {
+    id: number;
+    emp_id: string;
+    name: string;
+    initials: string;
+    avatar_bg: string;
+    profile?: string | null;
+    position: string;
+    department: string;
+    date: string;
+    type: 'Excused' | 'Unexcused' | 'AWOL' | string;
+    leave_applied?: string;
+    status?: string;
+    reason?: string;
+    [key: string]: unknown;
+}
+
+export interface AbsenceStatistics {
+    total_absences?: number;
+    unexcused_count?: number;
+    excused_count?: number;
+    awol_count?: number;
+}
+
 export interface ReportStatistics {
     total_late?: number;
     avg_minutes?: number;
