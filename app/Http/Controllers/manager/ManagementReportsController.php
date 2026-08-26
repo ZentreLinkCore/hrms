@@ -42,25 +42,60 @@ class ManagementReportsController extends Controller
     {
         $request->validate([
             'ticketId' => 'required',
-            'status' => 'required|in:approved,rejected',
+            'status' => 'required',
             'comments' => 'nullable|string'
         ]);
 
         $ticketId = $request->input('ticketId');
-        $status = $request->input('status');
+        $statusInput = $request->input('status');
         $comments = $request->input('comments', '');
+
+        $userId = Auth::id();
+        $isApproved = ($statusInput === 'approved' || $statusInput == 1);
+        $statusVal = $isApproved ? 1 : 2;
+        $statusLabel = $isApproved ? 'approved' : 'rejected';
 
         $record = AppAdjustment::find($ticketId);
 
         if (!$record) {
-            return response()->json(['success' => false, 'message' => 'Discrepancy ticket not found.'], 404);
+            // Check if ticketId is a timesheet log ID
+            $timesheet = \App\Models\Timesheet::find($ticketId);
+            if ($timesheet) {
+                $record = AppAdjustment::where('idacct', $timesheet->idacct)
+                    ->where('date', $timesheet->date)
+                    ->first();
+
+                if (!$record) {
+                    $payPeriod = \App\Models\PayPeriod::where('period_start', '<=', $timesheet->date)
+                        ->where('period_end', '>=', $timesheet->date)
+                        ->first();
+
+                    $record = AppAdjustment::create([
+                        'docnumber' => 'TD' . $timesheet->idacct . time() . rand(1, 9),
+                        'idacct' => $timesheet->idacct,
+                        'idshift' => $timesheet->idshift ?? 1,
+                        'date' => $timesheet->date,
+                        'stime' => $timesheet->timein ?? '08:00:00',
+                        'etime' => $timesheet->timeout ?? '17:00:00',
+                        'hrs' => 8,
+                        'remarks' => $comments ?: ($isApproved ? 'Excused by manager' : 'Disapproved for deduction'),
+                        'idpayperiod' => $payPeriod ? $payPeriod->id : 0,
+                        'approvers' => json_encode([['approver' => $userId, 'status' => $statusVal]]),
+                    ]);
+                }
+            }
         }
 
-        $userId = Auth::id();
+        if (!$record) {
+            return response()->json(['success' => false, 'message' => 'Attendance or discrepancy ticket not found.'], 404);
+        }
 
-        if ($status === 'approved') {
+        if ($isApproved) {
             $record->status = 1;
             $record->date_approve = now();
+            if (!empty($comments)) {
+                $record->remarks = $comments;
+            }
             
             $approvers = json_decode($record->approvers, true) ?? [];
             $updated = false;
@@ -96,7 +131,7 @@ class ManagementReportsController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Discrepancy ticket has been successfully marked as {$status}."
+            'message' => "Tardiness incident has been successfully marked as {$statusLabel}."
         ]);
     }
 

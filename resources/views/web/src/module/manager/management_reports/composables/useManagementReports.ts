@@ -12,6 +12,8 @@ export function useManagementReports() {
     return {
         ...storeToRefs(store),
         fetchPayPeriods: store.fetchPayPeriods,
+        fetchDepartments: store.fetchDepartments,
+        fetchTeamEmployees: store.fetchTeamEmployees,
         fetchTardiness: store.fetchTardiness,
         fetchUndertime: store.fetchUndertime,
         fetchAbsences: store.fetchAbsences,
@@ -22,5 +24,7 @@ export function useManagementReports() {
         exportToExcel: store.exportToExcel,
         exportToPDF: store.exportToPDF,
         print: store.print,
+        resetFilters: store.resetFilters,
     };
 }
+

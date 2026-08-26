@@ -12,25 +12,145 @@ use Illuminate\Support\Facades\DB;
 
 class GetManagementReportsQuery extends Query
 {
-    public static function getSubordinateIds($userId)
+    /**
+     * Recursively collect all unit IDs managed by the given user,
+     * including all descendant sub-units (children, grandchildren, etc.),
+     * matching the logic in MyTeamController.
+     */
+    public static function getManagedUnitIds($userId): array
     {
-        $managedUnitIds = DB::table('units')
-            ->where('idhead', $userId)
+        $allUnits = DB::table('units')
             ->where('status', 1)
+            ->select('id', 'idunder', 'idhead')
+            ->get();
+
+        $directUnitIds = $allUnits
+            ->filter(function($u) use ($userId) {
+                return (int)($u->idhead ?? 0) === (int)$userId;
+            })
             ->pluck('id')
+            ->map(fn($id) => (int)$id)
             ->toArray();
 
-        $query = AccountDetailVW::where('vw_accounts_details.status', 1);
-
-        if (!empty($managedUnitIds)) {
-            $query->whereIn('vw_accounts_details.unit_id', $managedUnitIds);
+        // Fallback: if user is not explicitly listed as head, check their own unit
+        if (empty($directUnitIds)) {
+            $userAcc = DB::table('vw_accounts_details')->where('id', $userId)->first();
+            if ($userAcc && !empty($userAcc->unit_id)) {
+                $directUnitIds = [(int)$userAcc->unit_id];
+            }
         }
 
-        return $query->pluck('id')->toArray();
+        $allManagedUnitIds = [];
+        $queue = $directUnitIds;
+
+        while (!empty($queue)) {
+            foreach ($queue as $uid) {
+                $allManagedUnitIds[] = (int)$uid;
+            }
+            $children = $allUnits
+                ->whereIn('idunder', $queue)
+                ->pluck('id')
+                ->map(fn($id) => (int)$id)
+                ->toArray();
+            $newChildren = array_values(array_diff($children, $allManagedUnitIds));
+            if (empty($newChildren)) {
+                break;
+            }
+            $queue = $newChildren;
+        }
+
+        return array_values(array_unique($allManagedUnitIds));
+    }
+
+    /**
+     * Collect the given unit ID plus all its recursive descendants (children, grandchildren, etc.).
+     */
+    public static function getSubUnitIds(int $unitId): array
+    {
+        $allUnits = DB::table('units')
+            ->where('status', 1)
+            ->select('id', 'idunder')
+            ->get();
+
+        $result = [(int)$unitId];
+        $queue = [(int)$unitId];
+
+        while (!empty($queue)) {
+            $children = $allUnits
+                ->whereIn('idunder', $queue)
+                ->pluck('id')
+                ->map(fn($id) => (int)$id)
+                ->toArray();
+            $newChildren = array_values(array_diff($children, $result));
+            if (empty($newChildren)) {
+                break;
+            }
+            foreach ($newChildren as $cid) {
+                $result[] = (int)$cid;
+            }
+            $queue = $newChildren;
+        }
+
+        return array_values(array_unique($result));
+    }
+
+    /**
+     * Resolves a department filter param (numeric ID, numeric string, or name string)
+     * into all matching unit IDs including recursive sub-units (idunder).
+     */
+    public static function resolveDepartmentUnitIds($dept, array $managedUnitIds = []): array
+    {
+        if (empty($dept) || $dept === 'all') {
+            return $managedUnitIds;
+        }
+
+        $targetUnitId = null;
+        if (is_numeric($dept)) {
+            $targetUnitId = (int) $dept;
+        } else {
+            $unit = DB::table('units')
+                ->where('status', 1)
+                ->where(function($q) use ($dept) {
+                    $q->where('name', $dept)
+                      ->orWhere('name', 'like', "%{$dept}%");
+                })
+                ->first();
+            if ($unit) {
+                $targetUnitId = (int) $unit->id;
+            }
+        }
+
+        if ($targetUnitId !== null) {
+            $unitAndSubIds = self::getSubUnitIds($targetUnitId);
+            if (!empty($managedUnitIds)) {
+                return array_values(array_intersect($unitAndSubIds, $managedUnitIds));
+            }
+            return $unitAndSubIds;
+        }
+
+        return [];
+    }
+
+    /**
+     * Query active employees in these managed units
+     */
+    public static function getSubordinateIds($userId)
+    {
+        $managedUnitIds = self::getManagedUnitIds($userId);
+
+        if (empty($managedUnitIds)) {
+            return [];
+        }
+
+        return AccountDetailVW::where('vw_accounts_details.status', 1)
+            ->whereIn('vw_accounts_details.unit_id', $managedUnitIds)
+            ->pluck('id')
+            ->toArray();
     }
 
     public static function getTardiness($userId, $params = [])
     {
+        $managedUnitIds = self::getManagedUnitIds($userId);
         $subordinateIds = self::getSubordinateIds($userId);
         if (empty($subordinateIds)) {
             return [
@@ -64,8 +184,17 @@ class GetManagementReportsQuery extends Query
             });
         }
 
-        if (!empty($params['department'])) {
-            $baseQuery->where('vw_accounts_details.unit', $params['department']);
+        if (!empty($params['department']) && $params['department'] !== 'all') {
+            $deptUnitIds = self::resolveDepartmentUnitIds($params['department'], $managedUnitIds);
+            if (!empty($deptUnitIds)) {
+                $baseQuery->whereIn('vw_accounts_details.unit_id', $deptUnitIds);
+            } else {
+                $dept = $params['department'];
+                $baseQuery->where(function($q) use ($dept) {
+                    $q->where('vw_accounts_details.unit', $dept)
+                      ->orWhere('vw_accounts_details.unit_id', $dept);
+                });
+            }
         }
 
         $records = $baseQuery->select(
@@ -80,6 +209,7 @@ class GetManagementReportsQuery extends Query
             'vw_accounts_details.fullname',
             'vw_accounts_details.position',
             'vw_accounts_details.unit as department',
+            'vw_accounts_details.profile',
             'shift.type as shift_name',
             'shift.stime as shift_stime',
             'shift.ftime as shift_ftime',
@@ -127,12 +257,22 @@ class GetManagementReportsQuery extends Query
                 }
             }
 
+            $approver_remarks = null;
+            if ($ts->adj_status == 1) {
+                $approver_remarks = $ts->adj_remarks ?? 'Excused by manager';
+            } elseif ($ts->adj_status == 2) {
+                $approver_remarks = $ts->adj_remarks ?? 'Disapproved by manager';
+            }
+
+            $empIdFormatted = !empty($ts->empid) ? (is_numeric($ts->empid) ? str_pad((string)$ts->empid, 5, '0', STR_PAD_LEFT) : (string)$ts->empid) : '—';
+
             return [
                 'id' => $ts->id,
-                'emp_id' => $ts->empid,
+                'emp_id' => $empIdFormatted,
                 'name' => $ts->fullname,
                 'initials' => $initials,
                 'avatar_bg' => $avatar_bg,
+                'profile' => $ts->profile ?? null,
                 'position' => $ts->position ?? '',
                 'department' => $ts->department ?? '',
                 'date' => Carbon::parse($ts->date)->format('Y-m-d'),
@@ -140,7 +280,8 @@ class GetManagementReportsQuery extends Query
                 'actual_in' => $ts->timein ? Carbon::parse($ts->timein)->format('h:i A') : '',
                 'late_minutes' => $late_minutes,
                 'status' => $status,
-                'reason' => $reason
+                'reason' => $reason,
+                'approver_remarks' => $approver_remarks
             ];
         });
 
@@ -220,8 +361,17 @@ class GetManagementReportsQuery extends Query
             });
         }
 
-        if (!empty($params['department'])) {
-            $baseQuery->where('vw_accounts_details.unit', $params['department']);
+        if (!empty($params['department']) && $params['department'] !== 'all') {
+            $dept = $params['department'];
+            if (is_numeric($dept)) {
+                $subUnitIds = self::getSubUnitIds((int) $dept);
+                $baseQuery->whereIn('vw_accounts_details.unit_id', $subUnitIds);
+            } else {
+                $baseQuery->where(function($q) use ($dept) {
+                    $q->where('vw_accounts_details.unit', $dept)
+                      ->orWhere('vw_accounts_details.unit_id', $dept);
+                });
+            }
         }
 
         $records = $baseQuery->select(

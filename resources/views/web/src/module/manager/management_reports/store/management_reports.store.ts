@@ -4,6 +4,7 @@ import { useManagementReportsApi } from '../api/management_reports.api';
 import type {
     PayPeriod,
     ReportRecord,
+    TardinessRecord,
     ReportStatistics,
     YTDData,
     ReportFilterParams,
@@ -21,7 +22,7 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
 
     // State
     const isLoading = ref(false);
-    const dataList = ref<ReportRecord[]>([]);
+    const dataList = ref<TardinessRecord[] | any[]>([]);
     const totalItems = ref(0);
     const statistics = ref<ReportStatistics>({});
     const ytdData = ref<YTDData | null>(null);
@@ -29,6 +30,10 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
     // Pay Period State
     const payPeriods = ref<PayPeriod[]>([]);
     const selectedPeriodId = ref<number | string>('');
+
+    // Managed Units & Team Scoping State
+    const departments = ref<Array<{ id: number; name: string }>>([]);
+    const teamEmployees = ref<Array<{ empid: string; fullname: string; position: string; unit: string; db_id: number }>>([]);
 
     // Filter State
     const searchQuery = ref('');
@@ -39,6 +44,30 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
     const entriesPerPage = ref<number | string>(10);
 
     // Computed
+    const departmentOptions = computed(() => {
+        const list = departments.value.map((d) => ({
+            value: d.id,
+            label: d.name,
+        }));
+        return [{ value: '', label: 'All Departments' }, ...list];
+    });
+
+    const employeeOptions = computed(() => {
+        if (teamEmployees.value.length > 0) {
+            return teamEmployees.value.map((e) => ({
+                value: e.empid,
+                label: `${e.fullname} (${e.empid})`,
+            }));
+        }
+        const map = new Map<string, string>();
+        dataList.value.forEach((item: any) => {
+            if (item.emp_id && item.name) {
+                map.set(item.emp_id, `${item.name} (${item.emp_id})`);
+            }
+        });
+        return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+    });
+
     const totalPages = computed(() => {
         if (entriesPerPage.value === 'all') return 1;
         const limit = parseInt(String(entriesPerPage.value), 10);
@@ -183,14 +212,47 @@ export const useManagementReportsStore = defineStore('managerManagementReports',
         }
     }
 
+    async function fetchDepartments(): Promise<void> {
+        try {
+            const res = await api.getDepartments();
+            if (res && Array.isArray(res.departments)) {
+                departments.value = res.departments;
+            }
+        } catch (err) {
+            console.error('Failed to load team departments:', err);
+        }
+    }
+
+    async function fetchTeamEmployees(): Promise<void> {
+        try {
+            const res = await api.getTeamEmployees();
+            if (res && Array.isArray(res.employees)) {
+                teamEmployees.value = res.employees;
+            }
+        } catch (err) {
+            console.error('Failed to load team employees:', err);
+        }
+    }
+
+    function resetFilters(): void {
+        searchQuery.value = '';
+        departmentFilter.value = '';
+        statusFilter.value = 'all';
+        typeFilter.value = 'all';
+        currentPage.value = 1;
+    }
+
     function print(): void { window.print(); }
 
     return {
         isLoading, dataList, totalItems, statistics, ytdData,
         payPeriods, selectedPeriodId,
+        departments, teamEmployees, departmentOptions, employeeOptions,
         searchQuery, departmentFilter, statusFilter, typeFilter,
         currentPage, entriesPerPage, totalPages, paginationData,
-        fetchPayPeriods, fetchTardiness, fetchUndertime, fetchAbsences, fetchResolutions, fetchYTD,
-        resolveTicket, fileWaiver, exportToExcel, exportToPDF, print,
+        fetchPayPeriods, fetchDepartments, fetchTeamEmployees,
+        fetchTardiness, fetchUndertime, fetchAbsences, fetchResolutions, fetchYTD,
+        resolveTicket, fileWaiver, exportToExcel, exportToPDF, print, resetFilters,
     };
 });
+

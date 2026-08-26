@@ -13,7 +13,37 @@ export interface ReportRecord {
     [key: string]: unknown;
 }
 
+export interface TardinessRecord extends ReportRecord {
+    id: number;
+    emp_id: string;
+    name: string;
+    initials: string;
+    avatar_bg: string;
+    position: string;
+    department: string;
+    date: string;
+    shift: string;
+    actual_in: string;
+    late_minutes: number;
+    status: 'pending' | 'resolved' | 'excused' | 'deduction' | string;
+    reason?: string;
+    approver_remarks?: string;
+    [key: string]: unknown;
+}
+
+
+export interface TardinessStatistics {
+    total_late?: number;
+    avg_minutes?: number;
+    pending_count?: number;
+    excused_count?: number;
+}
+
 export interface ReportStatistics {
+    total_late?: number;
+    avg_minutes?: number;
+    pending_count?: number;
+    excused_count?: number;
     [key: string]: unknown;
 }
 
@@ -43,6 +73,9 @@ export interface ResolveTicketResult {
 }
 
 export interface WaiverPayload {
+    emp_id?: string | number;
+    date?: string;
+    reason?: string;
     [key: string]: unknown;
 }
 
@@ -56,3 +89,4 @@ export interface PaginationData {
     to: number;
     total: number;
 }
+
