@@ -237,4 +237,5 @@ export interface FilingStats {
 export interface SubmitResult {
     success: boolean;
     validation?: boolean;
+    message?: string;
 }

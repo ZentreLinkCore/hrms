@@ -5,6 +5,8 @@ import type {
     SchedulerMetrics,
     ShiftsResponse,
     LocationsResponse,
+    DepartmentOption,
+    DepartmentsResponse,
     ShiftAssignment,
     SaveShiftResult,
     PublishResult,
@@ -14,7 +16,7 @@ import type {
 
 // Re-export for backward compatibility
 export type {
-    ShiftOption, LocationOption, ShiftAssignment,
+    ShiftOption, LocationOption, DepartmentOption, DepartmentsResponse, ShiftAssignment,
     RosterEmployee, RosterData, Pagination, RosterResponse,
     SchedulerMetrics, ShiftsResponse, LocationsResponse,
     SaveShiftResult, PublishResult, ParseRosterResult,
@@ -43,6 +45,11 @@ export function useStaffSchedulerApi() {
 
         getLocations: async (): Promise<LocationsResponse> => {
             const response = await http.get('api/timekeeping/duty-roster/locations');
+            return response.data;
+        },
+
+        getDepartments: async (): Promise<DepartmentsResponse> => {
+            const response = await http.get('api/timekeeping/duty-roster/departments');
             return response.data;
         },
 

@@ -12,6 +12,11 @@ export interface LocationOption {
     name: string;
 }
 
+export interface DepartmentOption {
+    id: number;
+    name: string;
+}
+
 export interface ShiftAssignment {
     shiftName: string;
     location: string;
@@ -62,6 +67,10 @@ export interface ShiftsResponse {
 
 export interface LocationsResponse {
     locations: LocationOption[];
+}
+
+export interface DepartmentsResponse {
+    departments: DepartmentOption[];
 }
 
 export interface SaveShiftResult {

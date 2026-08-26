@@ -17,7 +17,7 @@
           :disabled="isLoading"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white shadow-xs transition-all active:scale-95 cursor-pointer backdrop-blur-md disabled:opacity-50"
           title="Refresh filings"
-          @click="fetchRecentFilings"
+          @click="fetchRecentFilings()"
         >
           <i :class="['mdi mdi-refresh text-base', { 'animate-spin': isLoading }]"></i>
           <span>Refresh</span>
@@ -46,6 +46,7 @@
       <h2 id="history-heading" class="sr-only">Filing History</h2>
       <FilingHistoryPanel
         :filings="recentFilings"
+        :departments-list="departmentsList"
         :is-loading="isLoading"
         @refresh="fetchRecentFilings"
         @cancel="handleCancelRequest"
@@ -132,6 +133,7 @@ const isCancelling = ref(false);
 const {
   isLoading,
   isSubmitting,
+  departmentsList,
   employees,
   selectedEmployee,
   recentFilings,

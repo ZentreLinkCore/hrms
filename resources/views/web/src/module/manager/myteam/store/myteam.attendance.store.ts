@@ -17,9 +17,13 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
         total: 0, present: 0, late: 0, absent: 0, leave: 0,
     });
 
+    // Departments list for the filter dropdown
+    const departmentsList = ref<{ id: number; name: string }[]>([]);
+
     // Filter State
     const searchQuery = ref('');
     const statusFilter = ref('all');
+    const unitFilter = ref<number | 'all'>('all');
     const currentPage = ref(1);
     const entriesPerPage = ref<number | 'all'>(10);
 
@@ -42,7 +46,7 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
     });
 
     const hasActiveFilters = computed(() => {
-        return searchQuery.value.trim() !== '' || statusFilter.value !== 'all' || entriesPerPage.value !== 10;
+        return searchQuery.value.trim() !== '' || statusFilter.value !== 'all' || unitFilter.value !== 'all' || entriesPerPage.value !== 10;
     });
 
     const paginationData = computed<PaginationData>(() => ({
@@ -55,8 +59,18 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
     function resetFilters(): void {
         searchQuery.value = '';
         statusFilter.value = 'all';
+        unitFilter.value = 'all';
         entriesPerPage.value = 10;
         currentPage.value = 1;
+    }
+
+    async function fetchDepartments(): Promise<void> {
+        try {
+            const res = await api.getDepartments();
+            departmentsList.value = res.departments ?? [];
+        } catch {
+            departmentsList.value = [];
+        }
     }
 
     async function fetchAttendance(): Promise<void> {
@@ -65,6 +79,7 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
             const response = await api.getAttendanceToday({
                 search: searchQuery.value,
                 status: statusFilter.value,
+                unit_id: unitFilter.value,
                 page: currentPage.value,
                 limit: entriesPerPage.value,
             });
@@ -79,7 +94,7 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
     }
 
     // Watchers
-    watch([searchQuery, statusFilter, entriesPerPage], () => {
+    watch([searchQuery, statusFilter, unitFilter, entriesPerPage], () => {
         currentPage.value = 1;
         fetchAttendance();
     });
@@ -120,8 +135,10 @@ export const useMyTeamAttendanceStore = defineStore('managerMyTeamAttendance', (
 
     return {
         isLoading, attendanceList, totalItems, statistics,
-        searchQuery, statusFilter, currentPage, entriesPerPage,
+        departmentsList,
+        searchQuery, statusFilter, unitFilter, currentPage, entriesPerPage,
         totalPages, paginationData, hasActiveFilters,
-        fetchAttendance, resetFilters, refresh, print, exportToExcel, exportToPDF,
+        fetchAttendance, fetchDepartments, resetFilters, refresh, print, exportToExcel, exportToPDF,
     };
 });
+

@@ -194,7 +194,9 @@ const props = defineProps({
   activeDate: { type: String, required: true },
   activePeriodDays: { type: Array, required: true },
   activePeriodLabel: { type: String, required: true },
-  shiftsList: { type: Array, default: () => [] }
+  shiftsList: { type: Array, default: () => [] },
+  departmentsList: { type: Array, default: () => [] },
+  employees: { type: Array, default: () => [] }
 });
 
 const emit = defineEmits([
@@ -217,18 +219,30 @@ const breadcrumbs = [
   { label: "Duty Roster" }
 ];
 
-const departmentOptions = [
-  { value: "all", label: "All Departments" },
-  { value: "Engineering", label: "Engineering" },
-  { value: "Design", label: "Design" },
-  { value: "QA", label: "QA" },
-  { value: "Product", label: "Product" }
-];
+const departmentOptions = computed(() => {
+  const options = [{ value: 'all', label: 'All Departments' }];
+
+  // Use departments from backend (scoped to manager's units); value = id for recursive filtering
+  (props.departmentsList || []).forEach((d) => {
+    const id   = typeof d === 'object' ? d.id   : d;
+    const name = typeof d === 'object' ? d.name : d;
+    if (id !== undefined && name) {
+      options.push({ value: id, label: name });
+    }
+  });
+
+  return options;
+});
+
+
 
 const shiftTypeOptions = computed(() => {
   const opts = [{ value: "", label: "All Shifts" }];
-  props.shiftsList.forEach((s) => {
-    opts.push({ value: s.code, label: s.name });
+  (props.shiftsList || []).forEach((s) => {
+    opts.push({
+      value: s.name,
+      label: s.time ? `${s.name} (${s.time})` : s.name
+    });
   });
   return opts;
 });

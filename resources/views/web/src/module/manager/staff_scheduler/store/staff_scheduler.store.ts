@@ -7,6 +7,7 @@ import type {
     RosterData,
     ShiftOption,
     LocationOption,
+    DepartmentOption,
     SchedulerMetrics,
     ShiftAssignment,
     Pagination,
@@ -28,14 +29,22 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     const roster = ref<RosterData>({});
     const shiftsList = ref<ShiftOption[]>([]);
     const locationOptions = ref<LocationOption[]>([]);
+    const departmentsList = ref<DepartmentOption[]>([]);
 
     const metrics = ref<SchedulerMetrics>({
         totalScheduled: 0, workingToday: 0, onLeave: 0,
         restDay: 0, missingSchedule: 0, openShifts: 0,
     });
 
+    function formatDateToYMD(d: Date): string {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
     // Calendar
-    const activeDate = ref('2026-06-19');
+    const activeDate = ref(formatDateToYMD(new Date()));
     const viewMode = ref(localStorage.getItem('staff_scheduler_view_mode') || 'week');
 
     watch(viewMode, (newMode) => { localStorage.setItem('staff_scheduler_view_mode', newMode); });
@@ -49,8 +58,8 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     const searchQuery = ref('');
     const debouncedSearchQuery = ref('');
     const selectedDepartment = ref('all');
-    const selectedShiftType = ref('');
-    const selectedStatus = ref('');
+    const selectedShiftType = ref('all');
+    const selectedStatus = ref('all');
 
     // Panel / Modal
     const isSidePanelOpen = ref(false);
@@ -76,7 +85,8 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
 
     // Computed — active period column dates
     const activePeriodDays = computed<string[]>(() => {
-        const baseDate = new Date(activeDate.value);
+        const parts = activeDate.value.split('-').map(Number);
+        const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
         if (viewMode.value === 'month') {
             const year = baseDate.getFullYear();
             const month = baseDate.getMonth();
@@ -87,29 +97,29 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
                 return `${year}-${mm}-${dd}`;
             });
         }
-        // Weekly — 7 days from Sunday
+        // Weekly — 7 days from Sunday of current week
         const dayOfWeek = baseDate.getDay();
         const sunday = new Date(baseDate);
         sunday.setDate(baseDate.getDate() - dayOfWeek);
         return Array.from({ length: 7 }, (_, i) => {
             const temp = new Date(sunday);
             temp.setDate(sunday.getDate() + i);
-            const yyyy = temp.getFullYear();
-            const mm = String(temp.getMonth() + 1).padStart(2, '0');
-            const dd = String(temp.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
+            return formatDateToYMD(temp);
         });
     });
 
     const activePeriodLabel = computed<string>(() => {
-        const baseDate = new Date(activeDate.value);
+        const parts = activeDate.value.split('-').map(Number);
+        const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
         const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
         const short  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         if (viewMode.value === 'month') return `${months[baseDate.getMonth()]} ${baseDate.getFullYear()}`;
         const days = activePeriodDays.value;
         if (!days.length) return '';
-        const first = new Date(days[0]);
-        const last  = new Date(days[days.length - 1]);
+        const p1 = days[0].split('-').map(Number);
+        const p2 = days[days.length - 1].split('-').map(Number);
+        const first = new Date(p1[0], p1[1] - 1, p1[2]);
+        const last  = new Date(p2[0], p2[1] - 1, p2[2]);
         if (first.getMonth() === last.getMonth()) {
             return `${short[first.getMonth()]} ${first.getDate()} – ${last.getDate()}, ${first.getFullYear()}`;
         }
@@ -145,10 +155,10 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
             });
             employees.value = res.employees || [];
             roster.value = res.roster || {};
-            pagination.value = res.pagination || { current_page: 1, last_page: 1, total: 0, per_page: 10 };
-        } catch (err) {
+            if (res.pagination) pagination.value = res.pagination;
+        } catch (err: any) {
             console.error(err); isError.value = true;
-            errorMessage.value = 'Failed to load duty roster data.';
+            errorMessage.value = err?.response?.data?.message || err?.message || 'Failed to load duty roster data.';
             triggerToast('Error retrieving roster.', 'error');
         } finally { isLoading.value = false; }
     }
@@ -161,25 +171,31 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
 
     async function fetchMetadata(): Promise<void> {
         try {
-            const sRes = await api.getShifts();
+            const [sRes, lRes, dRes] = await Promise.all([
+                api.getShifts(),
+                api.getLocations(),
+                api.getDepartments().catch(() => ({ departments: [] }))
+            ]);
             shiftsList.value = sRes.shifts || [];
-            const lRes = await api.getLocations();
             locationOptions.value = lRes.locations || [];
+            departmentsList.value = dRes.departments || [];
         } catch (err) { console.error('Error loading metadata:', err); }
     }
 
     // Navigation
     function navigateNext(): void {
-        const d = new Date(activeDate.value);
+        const parts = activeDate.value.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
         viewMode.value === 'week' ? d.setDate(d.getDate() + 7) : d.setMonth(d.getMonth() + 1);
-        activeDate.value = d.toISOString().split('T')[0];
+        activeDate.value = formatDateToYMD(d);
     }
     function navigatePrev(): void {
-        const d = new Date(activeDate.value);
+        const parts = activeDate.value.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
         viewMode.value === 'week' ? d.setDate(d.getDate() - 7) : d.setMonth(d.getMonth() - 1);
-        activeDate.value = d.toISOString().split('T')[0];
+        activeDate.value = formatDateToYMD(d);
     }
-    function navigateToday(): void { activeDate.value = '2026-06-19'; }
+    function navigateToday(): void { activeDate.value = formatDateToYMD(new Date()); }
 
     // Modal / Panel
     function openAddModal(emp: RosterEmployee | null = null, date = ''): void {
@@ -288,7 +304,7 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
 
     return {
         isLoading, isError, errorMessage,
-        employees, roster, shiftsList, locationOptions, metrics,
+        employees, roster, shiftsList, locationOptions, departmentsList, metrics,
         activeDate, viewMode, currentPage, pagination,
         searchQuery, selectedDepartment, selectedShiftType, selectedStatus,
         isSidePanelOpen, selectedShiftDetails, selectedShiftEmployee, selectedShiftDate,
