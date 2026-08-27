@@ -199,7 +199,7 @@ export function useSidebarLinks() {
           name: "Health & Safety",
           items: [
             { name: "Sick Leave Monitoring", icon: "fas fa-notes-medical", route: "/hr/sick-leave-monitoring" },
-            { name: "Incident Report", icon: "fas fa-exclamation-triangle", route: "/hr/incident-report" },
+            { name: "Incident Report", icon: "fas fa-exclamation-triangle", route: "/hr/incident-reports" },
           ]
         },
         {
