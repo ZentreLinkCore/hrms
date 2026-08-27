@@ -59,7 +59,13 @@ export default function axiosApiErrors(err: AxiosError, router: Router): ApiErro
 
         case 404:
             errorObj.message = 'The requested resource was not found.';
-            router.push({ name: '404' });
+            // Opt-out for callers that treat a 404 as recoverable data rather
+            // than a dead page — e.g. a chat session deleted in another tab,
+            // where the fix is to start a new session, not to navigate the
+            // whole app away from the page the user is on.
+            if (!(err.config as any)?.skipNotFoundRedirect) {
+                router.push({ name: '404' });
+            }
             break;
 
         case 419:

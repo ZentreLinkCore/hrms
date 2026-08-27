@@ -25,6 +25,23 @@ use Laravel\Mcp\Server\Tool;
 abstract class HrmsTool extends Tool
 {
     /**
+     * Which caller is driving this tool, recorded on the audit row so failure
+     * and latency can be attributed per engine. Defaults to the public MCP
+     * endpoint; the two in-app callers override it via usingEngine().
+     */
+    protected string $engine = 'mcp-endpoint';
+
+    /**
+     * Tag the audit trail with the engine invoking this tool.
+     */
+    public function usingEngine(string $engine): static
+    {
+        $this->engine = $engine;
+
+        return $this;
+    }
+
+    /**
      * Resolve the user, authorise, audit, then delegate to the concrete tool.
      */
     public function handle(Request $request): Response
@@ -42,12 +59,14 @@ abstract class HrmsTool extends Tool
         $authorized = app(McpToolPolicy::class)->authorize($user, $tool, $args);
 
         // Record the attempt (mirrors the legacy McpInternalController audit trail).
+        $startedAt = microtime(true);
         $auditId = DB::table('ai_audit_logs')->insertGetId([
             'user_id' => $user->id,
             'tool_name' => $tool,
             'arguments' => json_encode($args),
             'authorized' => $authorized,
             'status' => 'pending',
+            'engine' => $this->engine,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -55,6 +74,7 @@ abstract class HrmsTool extends Tool
         if (! $authorized) {
             DB::table('ai_audit_logs')->where('id', $auditId)->update([
                 'status' => 'failed',
+                'duration_ms' => $this->elapsedMs($startedAt),
                 'error_message' => 'Role-based access control validation failed for tool '.$tool,
             ]);
 
@@ -66,6 +86,7 @@ abstract class HrmsTool extends Tool
 
             DB::table('ai_audit_logs')->where('id', $auditId)->update([
                 'status' => 'success',
+                'duration_ms' => $this->elapsedMs($startedAt),
             ]);
 
             return Response::text(json_encode($result, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
@@ -74,11 +95,20 @@ abstract class HrmsTool extends Tool
 
             DB::table('ai_audit_logs')->where('id', $auditId)->update([
                 'status' => 'error',
+                'duration_ms' => $this->elapsedMs($startedAt),
                 'error_message' => $e->getMessage(),
             ]);
 
             return Response::error('Internal Service Error: '.$e->getMessage());
         }
+    }
+
+    /**
+     * Tool wall-clock in whole milliseconds, for the p95 in GetAiHealthQuery.
+     */
+    private function elapsedMs(float $startedAt): int
+    {
+        return (int) round((microtime(true) - $startedAt) * 1000);
     }
 
     /**

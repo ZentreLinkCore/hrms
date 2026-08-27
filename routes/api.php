@@ -8,7 +8,6 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\global\TransactionLogsController;
 use App\Http\Controllers\AI\ChatbotController;
-use App\Http\Controllers\AI\McpInternalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,8 +68,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/agent-chat', [ChatbotController::class, 'agentChat']);
         Route::get('/history/{session_id}', [ChatbotController::class, 'history']);
         Route::delete('/history/{session_id}', [ChatbotController::class, 'clear']);
+        Route::get('/attendance-logs', [ChatbotController::class, 'attendanceLogs']);
+        Route::get('/timesheet-summary', [ChatbotController::class, 'timesheetSummary']);
     });
 });
 
-// Secure internal MCP bridge endpoint (accessible by MCP Server)
-Route::post('/mcp/execute', [McpInternalController::class, 'execute']);

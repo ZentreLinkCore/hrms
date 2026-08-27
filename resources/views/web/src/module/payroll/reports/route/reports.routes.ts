@@ -93,7 +93,7 @@ export default [
     path: 'payroll/payroll-reports/payslip',
     name: 'payroll_payroll_reports_payslip',
     component: () => import('@/src/module/payroll/reports/pages/payroll_reports/payslip/Payslip.vue'),
-    meta: { title: 'Payslip' }
+    meta: { title: 'Payslip', chatbot: true }
   },
   {
     path: 'payroll/payroll-reports/ytd-report',

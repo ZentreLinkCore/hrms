@@ -69,9 +69,9 @@ class HrmsCopilot implements Agent, Conversational, HasTools
     public function tools(): iterable
     {
         return [
-            new McpServerTool(app(EmployeeProfileTool::class)),
-            new McpServerTool(app(LeaveBalanceTool::class)),
-            new McpServerTool(app(LeaveHistoryTool::class)),
+            new McpServerTool(app(EmployeeProfileTool::class)->usingEngine('laravel-ai-sdk')),
+            new McpServerTool(app(LeaveBalanceTool::class)->usingEngine('laravel-ai-sdk')),
+            new McpServerTool(app(LeaveHistoryTool::class)->usingEngine('laravel-ai-sdk')),
         ];
     }
 
@@ -79,15 +79,21 @@ class HrmsCopilot implements Agent, Conversational, HasTools
      * Prior conversation turns for this session, from the existing table.
      * The current user prompt is NOT included here — it is passed to prompt().
      *
+     * The NEWEST 15, returned chronologically: reading the oldest 15 froze the
+     * agent's context on the start of the conversation. Failed turns are
+     * skipped — an empty AI row carries nothing the model can use.
+     *
      * @return iterable<Message>
      */
     public function messages(): iterable
     {
         return DB::table('ai_chat_messages')
             ->where('session_id', $this->sessionId)
-            ->orderBy('id', 'asc')
+            ->where('status', 'ok')
+            ->orderBy('id', 'desc')
             ->limit(15)
             ->get()
+            ->reverse()
             ->map(fn ($row) => new Message(
                 $row->sender === 'user' ? 'user' : 'assistant',
                 $row->text ?? '',

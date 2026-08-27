@@ -34,31 +34,33 @@ window.addEventListener("popstate", () => {
     }
 });
 
+// The assistant is switched on for every approver route regardless of the
+// portal's default: leave.approve / incident.list genuinely serve these pages.
 const createApproverRoutes = (portalPrefix: string): RouteRecordRaw[] => [
     {
         path: `${portalPrefix}/approvers-menu`,
         name: `${portalPrefix}_menu_approvers`,
         component: () => import("@/src/module/approvers_menu/pages/ApproversMenu.vue"),
-        meta: { title: "Approvers Menu", requiresApprover: true },
+        meta: { title: "Approvers Menu", requiresApprover: true, chatbot: true },
     },
     {
         path: `${portalPrefix}/approvers-menu/applications-request`,
         name: `${portalPrefix}_menu_applications_request`,
         component: () => import("@/src/module/approvers_menu/pages/ApplicationRequest.vue"),
-        meta: { title: "Applications Request", requiresApprover: true },
+        meta: { title: "Applications Request", requiresApprover: true, chatbot: true },
     },
     {
         path: `${portalPrefix}/approvers-menu/appcancellation`,
         alias: `${portalPrefix}/approvers-menu/app-cancellation`,
         name: `${portalPrefix}_menu_app_cancellation`,
         component: () => import("@/src/module/approvers_menu/pages/AppCancellation.vue"),
-        meta: { title: "Application Cancellation", requiresApprover: true },
+        meta: { title: "Application Cancellation", requiresApprover: true, chatbot: true },
     },
     {
         path: `${portalPrefix}/approvers-menu/logsheet`,
         name: `${portalPrefix}_menu_logsheet`,
         component: () => import("@/src/module/approvers_menu/pages/Logsheet.vue"),
-        meta: { title: "Logsheet Approvals", requiresApprover: true },
+        meta: { title: "Logsheet Approvals", requiresApprover: true, chatbot: true },
     },
 ];
 
@@ -114,46 +116,51 @@ const router = createRouter({
             meta: { requiresAuth: true },
             name: "dashboard",
             children: [
+                // `chatbot` on each portal record is the assistant's mount switch.
+                // Vue Router merges parent meta into every descendant, so one line
+                // per portal sets the default and an individual route overrides it
+                // with its own `meta.chatbot`. Absent is falsy, so OFF is the
+                // default and /messages needs no special case.
                 {
                     path: "messages",
                     name: "messages",
                     component: () => import("@/src/module/employee/messages/pages/Messages.vue"),
-                    meta: { title: "Messages & Communication", lockViewport: true, hideSidebar: true, hideFooter: true },
+                    meta: { title: "Messages & Communication", lockViewport: true, hideSidebar: true, hideFooter: true, chatbot: false },
                 },
                 {
                     // admin access
                     path: "/",
-                    meta: { roles: [1, 7], portal: "adm_portal_access" },
+                    meta: { roles: [1, 7], portal: "adm_portal_access", chatbot: true },
                     children: [...adminRoutes],
                 },
                 {
                     // employee access
                     path: "/",
-                    meta: { roles: [3], portal: "employees_portal_access" },
+                    meta: { roles: [3], portal: "employees_portal_access", chatbot: true },
                     children: [...employeesRoutes, ...createApproverRoutes("employee")],
                 },
                 {
                     // hr access
                     path: "/",
-                    meta: { roles: [4], portal: "hr_portal_access" },
+                    meta: { roles: [4], portal: "hr_portal_access", chatbot: true },
                     children: [...hrRoutes, ...createApproverRoutes("hr")],
                 },
                 {
                     // manager access
                     path: "/",
-                    meta: { roles: [2], portal: "manager_portal_access" },
+                    meta: { roles: [2], portal: "manager_portal_access", chatbot: true },
                     children: [...managerRoutes, ...createApproverRoutes("manager")],
                 },
                 {
                     // timekeeping access
                     path: "/",
-                    meta: { roles: [5], portal: "tk_portal_access" },
+                    meta: { roles: [5], portal: "tk_portal_access", chatbot: true },
                     children: [...timekeepingRoutes, ...createApproverRoutes("timekeeping")],
                 },
                 {
                     // payroll access
                     path: "/",
-                    meta: { roles: [6], portal: "payroll_portal_access" },
+                    meta: { roles: [6], portal: "payroll_portal_access", chatbot: true },
                     children: [...payrollRoutes, ...createApproverRoutes("payroll")],
                 },
             ],

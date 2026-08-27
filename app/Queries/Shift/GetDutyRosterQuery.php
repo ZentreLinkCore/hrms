@@ -3,6 +3,7 @@
 namespace App\Queries\Shift;
 
 use App\Queries\Query;
+use App\Queries\Team\GetManagedEmployeesQuery;
 use App\Models\AccountDetailVW;
 use App\Models\Shift;
 use App\Models\AccountJob;
@@ -30,35 +31,8 @@ class GetDutyRosterQuery extends Query
         if (!empty($params['team_only'])) {
             $userId = Auth::id();
 
-            // Get all active units in one query for recursive traversal
-            $allUnits = DB::table('units')
-                ->where('status', 1)
-                ->select('id', 'idunder', 'idhead')
-                ->get()
-                ->keyBy('id');
-
-            // Find units directly headed by this user
-            $directUnitIds = $allUnits
-                ->where('idhead', $userId)
-                ->pluck('id')
-                ->toArray();
-
-            // Recursively collect all descendant unit IDs (children, grandchildren, etc.)
-            $allManagedUnitIds = [];
-            $queue = $directUnitIds;
-
-            while (!empty($queue)) {
-                foreach ($queue as $uid) {
-                    $allManagedUnitIds[] = $uid;
-                }
-                // Find children of all units currently in the queue
-                $children = $allUnits
-                    ->whereIn('idunder', $queue)
-                    ->pluck('id')
-                    ->toArray();
-                // Only continue with units we haven't visited yet
-                $queue = array_diff($children, $allManagedUnitIds);
-            }
+            // Units directly headed by this user plus every descendant unit.
+            $allManagedUnitIds = GetManagedEmployeesQuery::managedUnitIds((int) $userId);
 
             $employeesQuery->whereIn('vw_accounts_details.unit_id', $allManagedUnitIds);
         }

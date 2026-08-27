@@ -134,7 +134,7 @@ export function useHRMSChatbot() {
     try {
       const stored = localStorage.getItem(`hrms_chat_history_${activeRole.value}`);
       if (stored) {
-        messages.value = JSON.parse(stored);
+        messages.value = (JSON.parse(stored) || []).filter((m) => m.type !== 'error');
       } else {
         resetToWelcomeMessage();
       }
@@ -145,7 +145,10 @@ export function useHRMSChatbot() {
 
   const saveHistory = () => {
     try {
-      localStorage.setItem(`hrms_chat_history_${activeRole.value}`, JSON.stringify(messages.value));
+      // Error bubbles are transient by design — persisting one would resurrect a
+      // failure that is no longer true on the next page load.
+      const durable = messages.value.filter((m) => m.type !== 'error');
+      localStorage.setItem(`hrms_chat_history_${activeRole.value}`, JSON.stringify(durable));
     } catch (e) {
       console.error('Failed to save chat history', e);
     }
@@ -206,14 +209,27 @@ export function useHRMSChatbot() {
     (newPath) => {
       if (!newPath) return;
       // Synthesize recommendation based on page context
+      // Matched against the real route paths, and every match below lands on a
+      // route where the assistant is mounted (meta.chatbot) — otherwise the
+      // nudge fires into a page with no launcher to raise its badge.
+      //
+      // Two of these used to be dead: no route contains the literal 'finalpay'
+      // (they are 'final-pay'), and none contains 'approval' (they are
+      // 'approvers-menu'). A bare 'schedule' was worse than dead — it fired the
+      // duty-roster nudge on the BIR alphalist and control-total pages.
       let contextualMsg = '';
       if (newPath.includes('payslip')) {
         contextualMsg = "I see you are viewing the **Payslips** module. Would you like me to fetch a comparison of your recent net payouts?";
-      } else if (newPath.includes('finalpay')) {
+      } else if (newPath.includes('final-pay')) {
         contextualMsg = "You are on the **Final Pay Processing** page. I can help compute remaining payable leave credits or show the checkout checklist.";
-      } else if (newPath.includes('roster') || newPath.includes('schedule')) {
+      } else if (
+        newPath.includes('duty-roster') ||
+        newPath.includes('shift-schedule') ||
+        newPath.includes('calendar-schedule') ||
+        newPath.includes('staff-scheduler')
+      ) {
         contextualMsg = "Duty Roster is active. Would you like to check for any overlapping shifts or pending schedule requests?";
-      } else if (newPath.includes('approval')) {
+      } else if (newPath.includes('approvers-menu')) {
         contextualMsg = "Viewing the approval queue. I can group requests by type or suggest bulk actions to save time.";
       }
 
@@ -244,187 +260,204 @@ export function useHRMSChatbot() {
     }
   );
 
-  // Send message simulation
-  const sendMessage = async (text) => {
-    if (!text.trim()) return;
+  // The server bounds its own Gemini call at 30s (+2 retries), so the client
+  // must wait slightly longer than that or it aborts before the typed 504
+  // arrives and the real reason is lost.
+  const AI_REQUEST_TIMEOUT_MS = 45000;
 
-    // Add user message
+  const nowStamp = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  /**
+   * Derive an error code for failures that never reached the application —
+   * a client-side abort or a dead network produce no response body.
+   */
+  const clientErrorCode = (apiError) => {
+    const original = apiError?.original;
+    if (original?.code === 'ECONNABORTED' || /timeout/i.test(original?.message || '')) {
+      return 'provider_timeout';
+    }
+    if (!original?.response) return 'network_error';
+    return 'provider_error';
+  };
+
+  const clientErrorMessage = (code) => {
+    switch (code) {
+      case 'provider_timeout':
+        return 'The AI assistant took too long to respond. Please try again.';
+      case 'network_error':
+        return 'Could not reach the server. Check your connection and try again.';
+      default:
+        return 'The AI assistant could not complete your request. Please try again.';
+    }
+  };
+
+  /**
+   * Render the failure instead of inventing an answer.
+   *
+   * This used to catch every API failure into a console.warn and then, after a
+   * fake 1.2s "typing" delay, produce a role-appropriate reply built from
+   * hardcoded constants — so a missing API key, an exhausted quota, a 500, or a
+   * dead network all rendered as a confident answer about the user's leave
+   * balance, indistinguishable from a real one.
+   *
+   * Error bubbles are deliberately NOT persisted: a stale error resurrected on
+   * reload is its own kind of lie.
+   */
+  const pushErrorMessage = (apiError, retryOf) => {
+    const body = apiError?.original?.response?.data || {};
+    const code = body.error_code || clientErrorCode(apiError);
+
     messages.value.push({
       id: Date.now(),
-      sender: 'user',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      text: text
+      sender: 'ai',
+      timestamp: nowStamp(),
+      type: 'error',
+      errorCode: code,
+      // Prefer the server's user-safe message: the shared error normaliser
+      // rewrites some statuses generically (503 in particular), which would
+      // discard the specific reason the endpoint reported.
+      text: body.message || clientErrorMessage(code),
+      retryOf
     });
-    saveHistory();
+  };
 
-    // Trigger AI Typing state
-    isLoading.value = true;
-    
+  /** Drop any error bubble still on screen — a retry replaces it. */
+  const clearErrorMessages = () => {
+    messages.value = messages.value.filter((m) => m.type !== 'error');
+  };
+
+  /**
+   * One turn against the assistant.
+   *
+   * `allowSessionReset` guards the single legitimate retry: a session deleted
+   * server-side (another tab, an admin) makes the stored session_id miss with a
+   * 404, and the right recovery is to start a new session — once, never a loop.
+   */
+  const getPortalPrefix = (path) => {
+    if (!path) return '/employee';
+    if (path.startsWith('/admin')) return '/admin';
+    if (path.startsWith('/manager')) return '/manager';
+    if (path.startsWith('/hr')) return '/hr';
+    if (path.startsWith('/timekeeping')) return '/timekeeping';
+    if (path.startsWith('/payroll')) return '/payroll';
+    if (path.startsWith('/employee')) return '/employee';
+    return '/employee';
+  };
+
+  const requestTurn = async (text, { allowSessionReset = true, isRetry = false } = {}) => {
+    const payload = {
+      message: text,
+      session_id: sessionId.value,
+      portal: currentPortalName.value,
+      portal_prefix: getPortalPrefix(route?.path),
+      current_route: route?.path || '/',
+      page: route?.meta?.title || 'Dashboard',
+      active_record_id: route?.params?.empid || route?.query?.empid || null,
+      // The failed turn already persisted this question; without the flag the
+      // server writes it a second time and GET /history shows it twice.
+      is_retry: isRetry
+    };
+
     try {
-      const payload = {
-        message: text,
-        session_id: sessionId.value,
-        portal: currentPortalName.value,
-        page: route?.meta?.title || 'Dashboard',
-        active_record_id: route?.params?.empid || route?.query?.empid || null
-      };
+      const res = await window.http.post('/api/ai/chat', payload, {
+        timeout: AI_REQUEST_TIMEOUT_MS,
+        // A stale session_id is recovered below, not by navigating the whole
+        // app to the 404 page.
+        skipNotFoundRedirect: true
+      });
 
-      const res = await window.http.post('/api/ai/chat', payload);
-      
-      if (res.data && res.data.text) {
-        sessionId.value = res.data.session_id;
+      const body = res?.data || {};
 
-        messages.value.push({
-          id: Date.now(),
-          sender: 'ai',
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          text: res.data.text,
-          type: res.data.rich_data ? res.data.rich_data.tool : 'text',
-          data: res.data.rich_data ? res.data.rich_data.result : null
-        });
-        saveHistory();
-        isLoading.value = false;
+      // A 200 carrying empty text is a failure, not an answer. The backend now
+      // reports that case as 502 tool_loop_exhausted; this stays as a guard so
+      // an empty string can never again be filled in with a fabricated reply.
+      if (!body.text) {
+        pushErrorMessage(
+          { original: { response: { data: { error_code: 'tool_loop_exhausted' } } } },
+          text
+        );
         return;
       }
-    } catch (err) {
-      console.warn('API call failed or Gemini keys unconfigured. Falling back to local mock:', err);
-    }
 
-    // Simulate AI response delay (Fallback)
-    setTimeout(() => {
-      isLoading.value = false;
-      const lower = text.toLowerCase();
-      let reply = {
+      sessionId.value = body.session_id ?? sessionId.value;
+
+      const msgType = body.rich_data?.tool || 'text';
+      let initialFormData = null;
+      if (msgType.endsWith('-form')) {
+        const today = new Date().toISOString().split('T')[0];
+        if (msgType === 'leave-form') {
+          initialFormData = { idleave: null, start: today, end: today, reason: '', file: null, fileName: '' };
+        } else if (msgType === 'changeshift-form') {
+          initialFormData = { date: today, new_shift_id: null, reason: '' };
+        } else if (msgType === 'overtime-form') {
+          initialFormData = { date: today, start_time: '18:00', end_time: '21:00', reason: '' };
+        } else if (msgType === 'businesstrip-form') {
+          initialFormData = { date: today, type: 'Client Visit', start_time: '08:00', end_time: '17:00', reason: '', file: null, fileName: '' };
+        } else if (msgType === 'adjustment-form') {
+          initialFormData = { date: today, timein: '', timeout: '', reason: '', file: null, fileName: '' };
+        }
+      }
+
+      messages.value.push({
         id: Date.now(),
         sender: 'ai',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-
-      // Match responses based on role and keywords
-      // 1 & 7 Admin
-      if (activeRole.value === 1 || activeRole.value === 7) {
-        if (lower.includes('user') || lower.includes('permission') || lower.includes('role')) {
-          reply.type = 'admin-permissions';
-          reply.text = "Here is the current **Role and Access Permission** matrix configuration. Admin override permissions are enabled.";
-        } else if (lower.includes('audit') || lower.includes('log') || lower.includes('monitor') || lower.includes('ai')) {
-          reply.type = 'audit-logs';
-          reply.text = "Retrieved the recent **AI Activity and System Audit Log**. Access restricted to security admins.";
-        } else {
-          reply.type = 'text';
-          reply.text = "I can assist with system configurations. Try asking me for **'user permissions'** or **'system audit logs'**.";
-        }
-      }
-      // 2 Manager
-      else if (activeRole.value === 2) {
-        if (lower.includes('approve') || lower.includes('pending') || lower.includes('request')) {
-          reply.type = 'approval-list';
-          reply.text = "Found **3 pending team requests** requiring your validation. Click Approve or Reject to process them with secure authorization.";
-        } else if (lower.includes('attendance') || lower.includes('team') || lower.includes('performance')) {
-          reply.type = 'team-attendance';
-          reply.text = "Here is the **Team Attendance and Performance summary** for the current shift period.";
-        } else {
-          reply.type = 'text';
-          reply.text = "As manager, you can command me to: **'list pending approvals'** or show **'team attendance'**.";
-        }
-      }
-      // 4 HR
-      else if (activeRole.value === 4) {
-        if (lower.includes('lookup') || lower.includes('employee') || lower.includes('search')) {
-          reply.type = 'employee-lookup';
-          reply.text = "Use the active lookup field below to view employment history, movement track, or leave eligibility details.";
-        } else if (lower.includes('incident') || lower.includes('report')) {
-          reply.type = 'incident-management';
-          reply.text = "Displaying submitted **Incident and Policy violation reports** requiring HR case officer assignments.";
-        } else if (lower.includes('policy') || lower.includes('rule') || lower.includes('handbook')) {
-          reply.type = 'policy-search';
-          reply.text = "Parsed HR Handbook query. Here are the relevant clauses regarding **Leaves, Movement, and Benefits**.";
-        } else {
-          reply.type = 'text';
-          reply.text = "I can help HR search staff profiles. Ask me to **'search employee'** or show **'incident reports'**.";
-        }
-      }
-      // 5 Timekeeping
-      else if (activeRole.value === 5) {
-        if (lower.includes('missing') || lower.includes('log') || lower.includes('timesheet') || lower.includes('adjustment')) {
-          reply.type = 'logs-adjustment';
-          reply.text = "Here is the **Missing Time Logs adjustment form**. Submitting will recalculate the timesheet validation pipeline.";
-        } else if (lower.includes('schedule') || lower.includes('roster') || lower.includes('validate')) {
-          reply.type = 'roster-validation';
-          reply.text = "Showing shift roster allocations and validated overlap markers. 2 anomalies detected.";
-        } else {
-          reply.type = 'text';
-          reply.text = "Try asking for **'missing log adjustment'** or **'attendance roster validation'** to start time computations.";
-        }
-      }
-      // 6 Payroll
-      else if (activeRole.value === 6) {
-        if (lower.includes('run') || lower.includes('status') || lower.includes('payroll')) {
-          reply.type = 'payroll-run';
-          reply.text = "Displaying **Payroll Computation Run status** and active deductions distribution chart.";
-        } else if (lower.includes('contribution') || lower.includes('tax') || lower.includes('sss')) {
-          reply.type = 'contributions-review';
-          reply.text = "Here is the statutory government contribution summary matrix computed for June 2026.";
-        } else {
-          reply.type = 'text';
-          reply.text = "Try typing **'payroll run status'** or **'government contributions'** for analytics.";
-        }
-      }
-      // 3 Employee
-      else {
-        if (lower.includes('leave') || lower.includes('vacation') || lower.includes('sick') || lower.includes('balance')) {
-          if (lower.includes('apply') || lower.includes('request')) {
-            reply.type = 'leave-form';
-            reply.text = "I've loaded the **Leave Application Form** inside our chat. Please select details to submit to your manager:";
-          } else {
-            reply.type = 'leave-balance';
-            reply.text = "Here are your current **Leave Balances** as of today. You are fully eligible to apply for vacation or sick leaves.";
-          }
-        } else if (lower.includes('change shift') || lower.includes('shift change') || lower.includes('changeshift')) {
-          if (lower.includes('apply') || lower.includes('request') || lower.includes('file')) {
-            reply.type = 'changeshift-form';
-            reply.text = "I've loaded the **Change Shift Application Form** inside our chat. Please specify details to request a shift schedule modification:";
-          } else {
-            reply.type = 'roster';
-            reply.text = "Here is your duty schedule roster for the current week:";
-          }
-        } else if (lower.includes('overtime') || lower.includes('ot ') || lower.includes('apply ot')) {
-          if (lower.includes('apply') || lower.includes('request') || lower.includes('file')) {
-            reply.type = 'overtime-form';
-            reply.text = "I've loaded the **Overtime Application Form** inside our chat. Please select the date and times for your overtime credit request:";
-          } else {
-            reply.type = 'text';
-            reply.text = "Would you like to file an overtime request? Just type **'apply for overtime'**.";
-          }
-        } else if (lower.includes('business trip') || lower.includes('official business') || lower.includes('obt') || lower.includes('trip')) {
-          if (lower.includes('apply') || lower.includes('request') || lower.includes('file')) {
-            reply.type = 'businesstrip-form';
-            reply.text = "I've loaded the **Official Business Trip Form** inside our chat. Please fill out details for your business travel schedule:";
-          } else {
-            reply.type = 'text';
-            reply.text = "Would you like to file an Official Business Trip (OBT)? Just type **'apply for business trip'**.";
-          }
-        } else if (lower.includes('attendance') && (lower.includes('summary') || lower.includes('check') || lower.includes('today') || lower.includes('status'))) {
-          reply.type = 'attendance-summary';
-          reply.text = "Here is your active **Attendance Summary** for today's shift:";
-        } else if (lower.includes('roster') || lower.includes('schedule') || lower.includes('shift')) {
-          reply.type = 'roster';
-          reply.text = "Here is your duty schedule roster for the current week:";
-        } else if (lower.includes('payslip') || lower.includes('salary') || lower.includes('pay')) {
-          reply.type = 'payslip';
-          reply.text = "Your payslips are processed and encrypted. Here is your latest available pay summary card:";
-        } else if (lower.includes('policy') || lower.includes('handbook') || lower.includes('rule')) {
-          reply.type = 'policy';
-          reply.text = "Found matching rules in the Employee Handbook. Here are the core details regarding standard working hours and leaves:";
-        } else {
-          reply.type = 'text';
-          reply.text = "I'm not fully sure of that command. Try asking for **'my leave balance'**, **'apply for leave'**, **'my payslips'**, or **'my schedule roster'**.";
-        }
-      }
-
-      messages.value.push(reply);
+        timestamp: nowStamp(),
+        text: body.text,
+        type: msgType,
+        data: body.rich_data?.result ?? null,
+        formData: initialFormData,
+        submitted: false
+      });
       saveHistory();
-    }, 1200);
+    } catch (err) {
+      // 401 is not a chat error: the interceptor already dispatched
+      // `auth:unauthorized` once and the auth store owns the logout.
+      if (err?.status === 401 || err?.status === 419) return;
+
+      if (err?.status === 404 && sessionId.value && allowSessionReset) {
+        // The stored session is gone, so its user row is gone with it — the
+        // new session must record the question.
+        sessionId.value = null;
+        await requestTurn(text, { allowSessionReset: false, isRetry: false });
+        return;
+      }
+
+      pushErrorMessage(err, text);
+    }
   };
+
+  const sendMessage = async (text, { isRetry = false } = {}) => {
+    const trimmed = (text || '').trim();
+    if (!trimmed) return;
+
+    // One in-flight turn at a time, so a double-clicked Send posts once.
+    if (isLoading.value) return;
+
+    if (isRetry) {
+      // The user bubble is already in the transcript — only the failed reply
+      // is replaced, so a retry never duplicates the question.
+      clearErrorMessages();
+    } else {
+      messages.value.push({
+        id: Date.now(),
+        sender: 'user',
+        timestamp: nowStamp(),
+        text: trimmed
+      });
+      saveHistory();
+    }
+
+    isLoading.value = true;
+
+    try {
+      await requestTurn(trimmed, { isRetry });
+    } finally {
+      isLoading.value = false;
+    }
+  };
+
+  /** Re-send the message an error bubble failed on. */
+  const retryMessage = (text) => sendMessage(text, { isRetry: true });
 
   const handleQuickAction = (action) => {
     switch (action) {
@@ -441,6 +474,9 @@ export function useHRMSChatbot() {
       case 'apply_businesstrip':
         sendMessage("Apply for business trip");
         break;
+      case 'apply_adjustment':
+        sendMessage("File an attendance adjustment for a missing time log");
+        break;
       case 'leave_balance':
         sendMessage("Show my leave balance");
         break;
@@ -454,9 +490,12 @@ export function useHRMSChatbot() {
         sendMessage("Show my payslips");
         break;
 
-      // Manager actions
+      // Manager / Reviewer actions
       case 'pending_approvals':
-        sendMessage("List pending approvals");
+        sendMessage("Show list of pending approval requests");
+        break;
+      case 'approve_requests':
+        sendMessage("Open approval form to approve pending requests");
         break;
       case 'team_attendance':
         sendMessage("Show team attendance summary");
@@ -483,17 +522,17 @@ export function useHRMSChatbot() {
         break;
 
       // Timekeeping actions
+      case 'attendance_logs':
+        sendMessage("Show daily attendance monitoring and recent logs");
+        break;
+      case 'timesheet_summary':
+        sendMessage("Show timesheet attendance summary and hours worked");
+        break;
+      case 'duty_roster':
+        sendMessage("Show shift schedules and duty roster");
+        break;
       case 'missing_logs':
-        sendMessage("Time card missing logs form");
-        break;
-      case 'attendance_adjustments':
-        sendMessage("Request attendance timesheet adjustment");
-        break;
-      case 'duty_roster_val':
-        sendMessage("Show shift roster validation status");
-        break;
-      case 'attendance_validation':
-        sendMessage("Run attendance rule validation checks");
+        sendMessage("Show missing biometric time logs and attendance discrepancies");
         break;
 
       // Payroll actions
@@ -555,8 +594,10 @@ export function useHRMSChatbot() {
     messages,
     getFilteredMessages,
     sendMessage,
+    retryMessage,
     handleQuickAction,
     clearChat,
-    resetToWelcomeMessage
+    resetToWelcomeMessage,
+    saveHistory
   };
 }

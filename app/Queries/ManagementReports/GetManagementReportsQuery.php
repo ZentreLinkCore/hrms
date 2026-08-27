@@ -3,6 +3,7 @@
 namespace App\Queries\ManagementReports;
 
 use App\Queries\Query;
+use App\Queries\Team\GetManagedEmployeesQuery;
 use App\Models\AccountDetailVW;
 use App\Models\Timesheet;
 use App\Models\AppLeave;
@@ -12,63 +13,23 @@ use Illuminate\Support\Facades\DB;
 
 class GetManagementReportsQuery extends Query
 {
-    protected static $unitCache = [];
     protected static $subordinateCache = [];
 
     /**
      * Recursively collect all unit IDs managed by the given user,
-     * including all descendant sub-units (children, grandchildren, etc.),
-     * matching the logic in MyTeamController.
+     * including all descendant sub-units (children, grandchildren, etc.).
+     *
+     * Delegates to the shared definition. `include_null_status` and
+     * `fallback_to_own_unit` preserve this report's original, slightly looser
+     * behaviour: reports tolerate a unit whose status was never set, and a
+     * manager not listed as a head still sees their own unit.
      */
     public static function getManagedUnitIds($userId): array
     {
-        if (isset(self::$unitCache[$userId])) {
-            return self::$unitCache[$userId];
-        }
-
-        $allUnits = DB::table('units')
-            ->where(function($q) {
-                $q->where('status', 1)->orWhereNull('status');
-            })
-            ->select('id', 'idunder', 'idhead')
-            ->get();
-
-        $directUnitIds = $allUnits
-            ->filter(function($u) use ($userId) {
-                return (int)($u->idhead ?? 0) === (int)$userId;
-            })
-            ->pluck('id')
-            ->map(fn($id) => (int)$id)
-            ->toArray();
-
-        // Fallback: if user is not explicitly listed as head, check their own unit
-        if (empty($directUnitIds)) {
-            $userAcc = DB::table('vw_accounts_details')->where('id', $userId)->first();
-            if ($userAcc && !empty($userAcc->unit_id)) {
-                $directUnitIds = [(int)$userAcc->unit_id];
-            }
-        }
-
-        $allManagedUnitIds = [];
-        $queue = $directUnitIds;
-
-        while (!empty($queue)) {
-            foreach ($queue as $uid) {
-                $allManagedUnitIds[] = (int)$uid;
-            }
-            $children = $allUnits
-                ->whereIn('idunder', $queue)
-                ->pluck('id')
-                ->map(fn($id) => (int)$id)
-                ->toArray();
-            $newChildren = array_values(array_diff($children, $allManagedUnitIds));
-            if (empty($newChildren)) {
-                break;
-            }
-            $queue = $newChildren;
-        }
-
-        return self::$unitCache[$userId] = array_values(array_unique($allManagedUnitIds));
+        return GetManagedEmployeesQuery::managedUnitIds((int) $userId, [
+            'include_null_status' => true,
+            'fallback_to_own_unit' => true,
+        ]);
     }
 
     /**

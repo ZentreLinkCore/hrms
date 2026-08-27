@@ -28,6 +28,7 @@
   --color-slate-700: #334155;    /* Dark mode border: dark:border-slate-700 = #1F2937 */
   --color-slate-750: #263345;    /* Dark mode intermediate surface */
   --color-slate-800: #1e293b;    /* Dark mode card/navbar: dark:bg-slate-800 = #111827 ✓ */
+  --color-slate-850: #141E30;    /* Dark mode deep container surface */
   --color-slate-900: #0F172A;    /* Sidebar bg: bg-slate-900 = #0F172A ✓ */
   --color-slate-950: #0B1220;    /* Dark mode body: dark:bg-slate-950 = #0B1220 ✓ */
 

@@ -5,6 +5,7 @@ use App\Http\Controllers\admin\MigrationController;
 use App\Http\Controllers\admin\PayrollPolicyController;
 use App\Http\Controllers\admin\UserManagementController;
 use App\Http\Controllers\admin\AccessTypeController;
+use App\Http\Controllers\admin\AiHealthController;
 use App\Http\Controllers\hr\PreferencesController;
 
 /*
@@ -44,3 +45,6 @@ Route::prefix('access-types')->group(function () {
     Route::put('/{id}', [AccessTypeController::class, 'update']);
     Route::delete('/{id}', [AccessTypeController::class, 'destroy']);
 });
+
+// AI assistant health — failure, denial, and latency record (roles 1 and 7 only)
+Route::get('/ai-health', [AiHealthController::class, 'index']);

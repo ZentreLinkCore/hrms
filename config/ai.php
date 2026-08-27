@@ -17,7 +17,6 @@ return [
 
     'api_version' => env('GEMINI_API_VERSION', 'v1beta'),
 
-    'mcp_internal_token' => env('MCP_INTERNAL_TOKEN', 'mcp_secure_access_secret_token_2026'),
 
     'policies' => [
         'handbook' => resource_path('markdown/policies/handbook.md'),
