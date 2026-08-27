@@ -30,4 +30,20 @@ class TimekeepingDashboardController extends Controller
             return response()->json(['message' => $e->getMessage()], 400);
         }
     }
+
+    /**
+     * Return the timekeeping dashboard analytics dataset.
+     *
+     * GET /api/timekeeping/dashboard/analytics
+     */
+    public function analytics(Request $request)
+    {
+        try {
+            $summary = GetTimekeepingDashboardQuery::execute($request->all());
+            return response()->json($summary['analytics'] ?? []);
+        } catch (Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
+    }
 }
+

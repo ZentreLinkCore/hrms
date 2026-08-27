@@ -87,9 +87,17 @@
             <OperationsSummaryChart :queue-counts="queueCounts" />
           </section>
 
-          <section aria-labelledby="schedule-heading">
-            <h2 id="schedule-heading" class="sr-only">Weekly Roster & Shift Schedule</h2>
-            <ShiftSchedule :roster="roster" />
+          <section aria-labelledby="analytics-heading">
+            <h2 id="analytics-heading" class="sr-only">Timekeeping & Workforce Analytics</h2>
+            <TimekeepingAnalytics
+              :roster="roster"
+              :attendance="attendance"
+              :period="period"
+              :closing="closing"
+              :queue-counts="queueCounts"
+              :alerts="alerts"
+              :analytics="analytics"
+            />
           </section>
 
           <section aria-labelledby="queue-heading">
@@ -143,7 +151,7 @@ import DashboardSkeleton from '../components/DashboardSkeleton.vue';
 import CutoffStatusCard from '../components/CutoffStatusCard.vue';
 import KpiCards from '../components/KpiCards.vue';
 import OperationsSummaryChart from '../components/OperationsSummaryChart.vue';
-import ShiftSchedule from '../components/ShiftSchedule.vue';
+import TimekeepingAnalytics from '../components/TimekeepingAnalytics.vue';
 import ApprovalQueue from '../components/ApprovalQueue.vue';
 import ClockedInPanel from '../components/ClockedInPanel.vue';
 import UrgentAlerts from '../components/UrgentAlerts.vue';
@@ -172,6 +180,7 @@ const {
   roster,
   holidays,
   activity,
+  analytics,
   formattedPeriodLabel,
   queueCategoryFilter,
   queueSearchQuery,

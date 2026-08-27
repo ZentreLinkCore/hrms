@@ -334,6 +334,9 @@ class GetTimekeepingDashboardQuery extends Query
             if (count($activity) >= 8) break;
         }
 
+        // ── 12. Analytics rollup ──────────────────────────────────────────
+        $analytics = self::buildAnalytics($attendance, $alerts, $roster, $monitoringResult, $weekStart);
+
         return [
             'period'        => $period,
             'asOf'          => $asOf,
@@ -346,6 +349,144 @@ class GetTimekeepingDashboardQuery extends Query
             'roster'        => $roster,
             'holidays'      => $holidays,
             'activity'      => $activity,
+            'analytics'     => $analytics,
+        ];
+    }
+
+    /**
+     * Build rich timekeeping & workforce analytics payload.
+     */
+    private static function buildAnalytics(array $attendance, array $alerts, array $roster, array $monitoringResult, Carbon $weekStart): array
+    {
+        $headcount = $attendance['headcount'] ?? 1;
+        $present = $attendance['present'] ?? 0;
+        $late = $attendance['late'] ?? 0;
+        $onTime = max(0, $present - $late);
+        $punctualityRate = $present > 0 ? round(($onTime / $present) * 100, 1) : 0.0;
+        $attendanceRate = $attendance['checkedInRate'] ?? ($headcount > 0 ? round(($present / $headcount) * 100, 1) : 0);
+
+        // Date range for the 7-day strip
+        $weekEnd = $weekStart->copy()->addDays(6);
+        $weekStartStr = $weekStart->format('Y-m-d');
+        $weekEndStr = $weekEnd->format('Y-m-d');
+
+        // Query real timesheet records across the week
+        $weekTimesheets = \App\Models\Timesheet::whereBetween('date', [$weekStartStr, $weekEndStr])
+            ->get()
+            ->groupBy('date');
+
+        // Query approved leaves across the week
+        $weekLeaves = \Illuminate\Support\Facades\DB::table('app_leave')
+            ->whereBetween('date', [$weekStartStr, $weekEndStr])
+            ->where('status', 1)
+            ->get()
+            ->groupBy('date');
+
+        // Weekly velocity from actual roster & database logs
+        $days = $roster['days'] ?? [];
+        $weeklyVelocity = [];
+        $totalSlots = 0;
+        $activeDaysRates = [];
+
+        foreach ($days as $day) {
+            $dateStr = $day['date'] ?? '';
+            $totalSlots += ($day['total'] ?? 0);
+            $dayTotal = $day['total'] > 0 ? (int)$day['total'] : (int)$headcount;
+
+            $dayLogs = $weekTimesheets->get($dateStr);
+            $hasLogs = $dayLogs && $dayLogs->isNotEmpty();
+
+            $dayPresent = 0;
+            $dayLate = 0;
+            $dayAbsent = 0;
+            $dayLeave = isset($weekLeaves[$dateStr]) ? count($weekLeaves[$dateStr]) : 0;
+
+            if ($hasLogs) {
+                foreach ($dayLogs as $ts) {
+                    $timein = $ts->timein ?? '';
+                    if (!empty($timein) && $timein !== '--:--') {
+                        $dayPresent++;
+                        if ((float)($ts->late ?? 0) > 0) {
+                            $dayLate++;
+                        }
+                    } elseif ((float)($ts->absent ?? 0) > 0) {
+                        $dayAbsent++;
+                    }
+                }
+                $effectiveRoster = max(1, $dayTotal - $dayLeave);
+                $dayRate = min(100.0, round(($dayPresent / $effectiveRoster) * 100, 1));
+                $activeDaysRates[] = $dayRate;
+            } else {
+                $dayRate = 0.0;
+            }
+
+            $weeklyVelocity[] = [
+                'date'           => $dateStr,
+                'dayLabel'       => $day['dayLabel'] ?? '',
+                'attendanceRate' => $dayRate,
+                'presentCount'   => $dayPresent,
+                'rosterTotal'    => $dayTotal,
+                'lateCount'      => $dayLate,
+                'absentCount'    => $dayAbsent,
+                'hasLogs'        => $hasLogs,
+                'isHoliday'      => $day['isHoliday'] ?? false,
+                'holidayName'    => $day['holidayName'] ?? null,
+            ];
+        }
+
+        $realAvgRate = count($activeDaysRates) > 0
+            ? round(array_sum($activeDaysRates) / count($activeDaysRates), 1)
+            : (float)$attendanceRate;
+
+        // Shift distribution aggregates
+        $shiftMap = [];
+        foreach ($days as $day) {
+            foreach ($day['shifts'] ?? [] as $s) {
+                $name = $s['name'] ?? 'Regular Day Shift';
+                if (!isset($shiftMap[$name])) {
+                    $shiftMap[$name] = ['count' => 0, 'color' => $s['color'] ?? 'blue'];
+                }
+                $shiftMap[$name]['count'] += ($s['count'] ?? 0);
+            }
+        }
+
+        $totalShiftCount = array_sum(array_column($shiftMap, 'count')) ?: 1;
+        $shiftDistribution = [];
+        foreach ($shiftMap as $name => $sData) {
+            $shiftDistribution[] = [
+                'name'       => $name,
+                'count'      => $sData['count'],
+                'percentage' => (int)round(($sData['count'] / $totalShiftCount) * 100),
+                'color'      => $sData['color'],
+            ];
+        }
+
+        // Unit Health from daily monitoring breakdown
+        $deptRaw = $monitoringResult['deptBreakdown'] ?? [];
+        $unitHealth = [];
+        foreach ($deptRaw as $dept) {
+            $dTotal = (int)($dept['total'] ?? 0);
+            $dPresent = (int)($dept['present'] ?? 0);
+            $dRate = $dTotal > 0 ? round(($dPresent / $dTotal) * 100, 1) : 100.0;
+
+            $unitHealth[] = [
+                'name'      => $dept['name'] ?? 'General',
+                'headcount' => $dTotal,
+                'present'   => $dPresent,
+                'rate'      => $dRate,
+            ];
+        }
+
+        return [
+            'kpis' => [
+                'attendanceRate'    => $realAvgRate,
+                'punctualityRate'   => $punctualityRate,
+                'activeRosterSlots' => $totalSlots ?: $headcount * 5,
+                'slaRate'           => (float)($alerts['slaRate'] ?? 98.5),
+            ],
+            'weeklyVelocity'    => $weeklyVelocity,
+            'shiftDistribution' => $shiftDistribution,
+            'unitHealth'        => $unitHealth,
         ];
     }
 

@@ -27,7 +27,8 @@ use App\Http\Controllers\global\GlobalController;
 */
 
 // Timekeeping Dashboard
-Route::get('/dashboard/summary', [TimekeepingDashboardController::class, 'summary']);
+Route::get('/dashboard/summary',   [TimekeepingDashboardController::class, 'summary']);
+Route::get('/dashboard/analytics', [TimekeepingDashboardController::class, 'analytics']);
 
 Route::get('/timesheet_details', [TimesheetController::class, 'index']);
 Route::get('/employees', [GlobalController::class, 'employees']);

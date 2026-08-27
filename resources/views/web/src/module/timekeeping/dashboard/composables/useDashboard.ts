@@ -72,6 +72,7 @@ export function useDashboard() {
   const roster = computed(() => summary.value?.roster ?? null);
   const holidays = computed(() => summary.value?.holidays ?? []);
   const activity = computed(() => summary.value?.activity ?? []);
+  const analytics = computed(() => summary.value?.analytics ?? null);
 
   const formattedPeriodLabel = computed(() => period.value?.label ?? 'Loading period…');
 
@@ -146,6 +147,7 @@ export function useDashboard() {
     roster,
     holidays,
     activity,
+    analytics,
     formattedPeriodLabel,
     queueSearchQuery,
     queueCategoryFilter,

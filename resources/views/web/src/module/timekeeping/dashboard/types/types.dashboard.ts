@@ -128,6 +128,47 @@ export interface ActivityItem {
   createdAt: string;
 }
 
+export interface VelocityDay {
+  date: string;
+  dayLabel: string;
+  attendanceRate: number;
+  presentCount: number;
+  rosterTotal: number;
+  lateCount: number;
+  absentCount: number;
+  hasLogs?: boolean;
+  isHoliday: boolean;
+  holidayName?: string | null;
+}
+
+export interface ShiftDistributionItem {
+  name: string;
+  count: number;
+  percentage: number;
+  color: string;
+}
+
+export interface UnitHealthItem {
+  name: string;
+  headcount: number;
+  present: number;
+  rate: number;
+}
+
+export interface AnalyticsKpi {
+  attendanceRate: number;
+  punctualityRate: number;
+  activeRosterSlots: number;
+  slaRate: number;
+}
+
+export interface TimekeepingAnalyticsData {
+  kpis: AnalyticsKpi;
+  weeklyVelocity: VelocityDay[];
+  shiftDistribution: ShiftDistributionItem[];
+  unitHealth: UnitHealthItem[];
+}
+
 export interface DashboardSummary {
   period: PeriodInfo;
   asOf: AsOfInfo;
@@ -140,4 +181,6 @@ export interface DashboardSummary {
   roster: RosterData;
   holidays: HolidayItem[];
   activity: ActivityItem[];
+  analytics?: TimekeepingAnalyticsData;
 }
+
