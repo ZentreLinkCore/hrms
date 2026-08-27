@@ -1,72 +1,63 @@
-import http from '@/app/axios/axiosInstance';
 import type {
-    DashboardSummary,
-    ApprovalStat,
-    AttendanceStat,
-    PendingApproval,
-    Holiday,
-    Announcement,
-    ApproveDeclineResult,
+    DashboardSummaryResponse,
+    DashboardAnalyticsResponse,
+    ApprovalActionResult,
+    ApprovalAlias,
 } from '../types/types.dashboard';
 
-// Re-export for convenience so other files can import from the api layer directly
-export type {
-    DashboardSummary, ApprovalStat, AttendanceStat,
-    PendingApproval, Holiday, Announcement, AnnouncementAuthor, ApproveDeclineResult,
-} from '../types/types.dashboard';
+// Re-export types for convenience
+export * from '../types/types.dashboard';
 
-// ─── API ──────────────────────────────────────────────────────────────────────
+// ─── API Layer (Gate 2: all methods are live — no MOCK_* data) ──────────────
+// Endpoint prefix: /api/manager/... (auth:sanctum group, see routes/api/manager.php)
+import http from '@/app/axios/axiosInstance';
 
 export function useDashboardApi() {
     return {
-        getDashboardSummary: async (): Promise<DashboardSummary> => {
-            const response = await http.get('api/manager/dashboard/summary');
+        /**
+         * First-paint summary payload: period, metrics, attendance snapshot, pending
+         * approvals, departments, holidays, announcements.
+         * GET /api/manager/dashboard/summary
+         */
+        getSummary: async (params: Record<string, unknown> = {}): Promise<DashboardSummaryResponse> => {
+            const response = await http.get('api/manager/dashboard/summary', { params });
             return response.data;
         },
 
-        getPendingApprovals: async (params: Record<string, unknown> = {}): Promise<{ data: PendingApproval[] } | PendingApproval[]> => {
-            const response = await http.get('api/manager/dashboard/pending-approvals', { params });
+        /**
+         * Deferred year-to-date team analytics (trends, department stats, top violators, alerts).
+         * Fired after first paint so it cannot block the landing page (AC-14).
+         * GET /api/manager/dashboard/analytics
+         */
+        getAnalytics: async (_params: Record<string, unknown> = {}): Promise<DashboardAnalyticsResponse> => {
+            const response = await http.get('api/manager/dashboard/analytics');
             return response.data;
         },
 
-        getApprovalStats: async (): Promise<ApprovalStat> => {
-            const response = await http.get('api/manager/dashboard/approval-stats');
+        /**
+         * Approve or decline pending items via the shared approval engine.
+         * Reuses POST /api/manager/approveRequest — NOT a dashboard-specific write path (Decision 3).
+         * Body: { data: [{id, alias}], status: 1|2, cancel_reason?: string }
+         */
+        submitApproval: async (
+            items: Array<{ id: number; alias: ApprovalAlias }>,
+            status: 1 | 2,
+            cancelReason = '',
+        ): Promise<ApprovalActionResult> => {
+            const response = await http.post('api/manager/approveRequest', {
+                data: items,
+                status,
+                ...(status === 2 ? { cancel_reason: cancelReason } : {}),
+            });
             return response.data;
         },
 
-        getTeamAttendanceSnapshot: async (): Promise<AttendanceStat> => {
-            const response = await http.get('api/manager/dashboard/team-attendance');
-            return response.data;
-        },
-
-        getHolidays: async (): Promise<{ data: Holiday[] } | Holiday[]> => {
-            const response = await http.get('api/manager/dashboard/holidays');
-            return response.data;
-        },
-
-        getAnnouncements: async (): Promise<{ data: Announcement[] } | Announcement[]> => {
-            const response = await http.get('api/manager/dashboard/announcements');
-            return response.data;
-        },
-
-        getApprovalDetails: async (id: number, type: string): Promise<PendingApproval> => {
-            const response = await http.get(`api/manager/dashboard/approvals/${id}`, { params: { type } });
-            return response.data;
-        },
-
-        approveRequest: async (id: number, type: string): Promise<ApproveDeclineResult> => {
-            const response = await http.post(`api/manager/dashboard/approvals/${id}/approve`, { type });
-            return response.data;
-        },
-
-        declineRequest: async (id: number, type: string, remarks = ''): Promise<ApproveDeclineResult> => {
-            const response = await http.post(`api/manager/dashboard/approvals/${id}/decline`, { type, remarks });
-            return response.data;
-        },
-
+        /**
+         * Mark announcement as read.
+         * POST /api/manager/announcements/{id}/read — manager-prefixed alias (Decision 8, Option B)
+         */
         markAnnouncementRead: async (id: number): Promise<void> => {
-            const response = await http.post(`api/manager/dashboard/announcements/${id}/read`);
-            return response.data;
+            await http.post(`api/manager/announcements/${id}/read`);
         },
     };
 }
