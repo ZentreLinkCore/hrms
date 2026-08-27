@@ -76,7 +76,8 @@
         @toggle-dark="toggleDarkMode" @toggle-minimize="toggleMinimize" />
 
       <!-- Main content area -->
-      <div v-if="route.meta?.lockViewport" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <div v-if="route.meta?.lockViewport"
+        class="flex-1 flex flex-col min-h-0 overflow-hidden" :class="{ 'pb-20': showChatbot }">
         <router-view v-slot="{ Component }" :key="route.path">
           <Transition name="fade" mode="out-in">
             <component :is="Component" :key="route.path" />
@@ -88,7 +89,11 @@
       </div>
 
       <SimpleBar v-else class="flex-1 min-h-0">
-        <div class="flex flex-col min-h-full">
+        <!-- pb-20 (80px) reserves the launcher's 56px circle + its bottom-6 (24px)
+             offset, so page content and the footer can never scroll underneath it
+             and bottom-right pagination controls stay clickable. Bound to the
+             mount so an assistant-free route reserves no dead space. -->
+        <div class="flex flex-col min-h-full" :class="{ 'pb-20': showChatbot }">
           <div class="flex-1 flex flex-col">
             <router-view v-slot="{ Component }" :key="route.path">
               <Transition name="fade" mode="out-in">
@@ -104,7 +109,7 @@
     </div>
 
     <!-- Role-Aware AI Assistant Chatbot -->
-    <HRMSChatbot v-if="route.path !== '/messages'" />
+    <HRMSChatbot v-if="showChatbot" />
   </div>
 </template>
 
@@ -125,6 +130,13 @@ import HRMSChatbot from '@/src/components/Chatbot/HRMSChatbot.vue'
 const store = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+
+// Show chatbot on all authenticated dashboard pages unless explicitly disabled (meta.chatbot === false) or on messages page
+const showChatbot = computed(() => {
+  if (route.name === 'messages' || route.path.includes('/messages')) return false;
+  if (route.meta?.chatbot === false) return false;
+  return true;
+});
 const sidebarOpen = ref(false); // Mobile sidebar toggle state
 const sidebarMinimized = ref(false); // Desktop sidebar minimized state
 const isDark = ref(false); // Dark mode state

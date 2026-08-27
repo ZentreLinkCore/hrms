@@ -25,6 +25,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Queries\ManagementReports\GetManagementReportsQuery;
+use App\Queries\Team\GetManagedEmployeesQuery;
 
 class MyTeamController extends Controller
 {
@@ -34,32 +35,7 @@ class MyTeamController extends Controller
      */
     private function getManagedUnitIds(int $userId): array
     {
-        $allUnits = DB::table('units')
-            ->where('status', 1)
-            ->select('id', 'idunder', 'idhead')
-            ->get()
-            ->keyBy('id');
-
-        $directUnitIds = $allUnits
-            ->where('idhead', $userId)
-            ->pluck('id')
-            ->toArray();
-
-        $allManagedUnitIds = [];
-        $queue = $directUnitIds;
-
-        while (!empty($queue)) {
-            foreach ($queue as $uid) {
-                $allManagedUnitIds[] = $uid;
-            }
-            $children = $allUnits
-                ->whereIn('idunder', $queue)
-                ->pluck('id')
-                ->toArray();
-            $queue = array_diff($children, $allManagedUnitIds);
-        }
-
-        return $allManagedUnitIds;
+        return GetManagedEmployeesQuery::managedUnitIds($userId);
     }
 
     /**

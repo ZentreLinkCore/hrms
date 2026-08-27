@@ -1,19 +1,34 @@
 <template>
   <div>
     <!-- Global Chat Launcher FAB -->
-    <button @click="toggleChat"
-      class="fixed bottom-6 right-6 z-999 flex items-center justify-center p-0.5 rounded-full shadow-[0_10px_30px_rgba(0,229,255,0.25)] hover:shadow-[0_15px_40px_rgba(0,229,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 group"
-      aria-label="Toggle HRMS Assistant">
-      <!-- Gradient border ring -->
+    <!-- z-30 puts it above page content but below the mobile sidebar (z-50),
+         the drawer (z-[60]) and every modal (z-[100]+), so a dialog can cover
+         the assistant rather than the other way round. -->
+    <div class="fixed bottom-6 right-6 z-30 group">
+      <!-- Hover label — a sibling of the button, never a child, so it adds
+           nothing to the clickable area. -->
       <span
-        class="absolute inset-0 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-indigo-600 animate-pulse duration-3000"></span>
-      <!-- Pulsing outer ring -->
-      <span
-        class="absolute -inset-1.5 rounded-full bg-cyan-400/20 animate-ping opacity-75 group-hover:opacity-100 duration-1500"></span>
+        class="pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-3 whitespace-nowrap rounded-lg bg-slate-900 dark:bg-slate-800 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-400 opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100">
+        Ask the Copilot
+      </span>
 
-      <!-- Inner Button Core -->
-      <div
-        class="relative flex items-center gap-2.5 px-4 py-3 bg-slate-900 text-white rounded-full transition-colors duration-300">
+      <button @click="toggleChat"
+        class="relative flex items-center justify-center p-0.5 rounded-full shadow-[0_10px_30px_rgba(0,229,255,0.25)] hover:shadow-[0_15px_40px_rgba(0,229,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300"
+        aria-label="Toggle HRMS Assistant">
+        <!-- Gradient border ring — decorative. `pointer-events-none` matters:
+             these are children of <button>, so without it a click up to ~6px
+             outside the visible circle still opened the drawer. -->
+        <span
+          class="pointer-events-none absolute inset-0 rounded-full bg-linear-to-tr from-cyan-400 via-blue-500 to-indigo-600 animate-pulse duration-3000"></span>
+        <!-- Pulsing outer ring -->
+        <span
+          class="pointer-events-none absolute -inset-1.5 rounded-full bg-cyan-400/20 animate-ping opacity-75 group-hover:opacity-100 duration-1500"></span>
+
+        <!-- Inner Button Core — icon only (~56px). The two label lines that
+             used to sit here were ~200x60px of permanently occluded screen;
+             the drawer header already shows the name and the portal badge. -->
+        <div
+          class="relative flex items-center justify-center p-2.5 bg-slate-900 text-white rounded-full transition-colors duration-300">
         <!-- Role-specific avatar/icon -->
         <div
           class="relative w-8 h-8 rounded-full bg-linear-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white overflow-hidden shadow-inner font-black text-sm">
@@ -40,18 +55,15 @@
           </svg>
           <span v-else>AI</span>
         </div>
-        <div class="flex flex-col items-start pr-1 text-left">
-          <span class="text-xs font-semibold tracking-wider text-cyan-400 uppercase">HRMS Copilot</span>
-          <span class="text-[10px] text-slate-400 font-medium tracking-tight">Active: {{ currentRoleLabel }}</span>
         </div>
-      </div>
 
-      <!-- Suggestion Badge -->
-      <span v-if="notificationsCount > 0"
-        class="absolute -top-2 -right-2 flex h-5.5 w-5.5 items-center justify-center rounded-full bg-linear-to-tr from-pink-500 via-rose-500 to-red-550 text-[10px] font-black text-white ring-2 ring-slate-900 shadow-[0_0_12px_rgba(244,63,94,0.7)] animate-bounce">
-        {{ notificationsCount }}
-      </span>
-    </button>
+        <!-- Suggestion Badge — decorative overlay, so it must not be clickable either. -->
+        <span v-if="notificationsCount > 0"
+          class="pointer-events-none absolute -top-2 -right-2 flex h-5.5 w-5.5 items-center justify-center rounded-full bg-linear-to-tr from-pink-500 via-rose-500 to-red-550 text-[10px] font-black text-white ring-2 ring-slate-900 shadow-[0_0_12px_rgba(244,63,94,0.7)] animate-bounce">
+          {{ notificationsCount }}
+        </span>
+      </button>
+    </div>
 
     <!-- Chat Drawer Side Overlay -->
     <Transition enter-active-class="transform transition ease-in-out duration-300"
@@ -59,12 +71,12 @@
       leave-active-class="transform transition ease-in-out duration-300" leave-from-class="translate-x-0 opacity-100"
       leave-to-class="translate-x-full opacity-0">
       <div v-show="isOpen" :class="[
-        'fixed right-0 z-1000 flex flex-col bg-white/80 dark:bg-slate-900/90 backdrop-blur-xl border-l border-slate-200/50 dark:border-slate-700/50 shadow-2xl transition-all duration-300',
-        isMinimized ? 'bottom-6 right-6 rounded-2xl h-[450px] w-[350px] border border-slate-200 dark:border-slate-700' : 'top-0 h-dvh w-full sm:w-[480px]'
+        'fixed right-0 z-60 flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-l border-slate-200/60 dark:border-slate-800 shadow-2xl transition-all duration-300',
+        isMinimized ? 'bottom-6 right-6 rounded-2xl h-112.5 w-87.5 border border-slate-200 dark:border-slate-800' : 'top-0 h-dvh w-full sm:w-120'
       ]">
         <!-- Header -->
         <div
-          class="flex flex-col border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/40 p-4">
+          class="flex flex-col border-b border-slate-150/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
               <!-- Animated Avatar -->
@@ -96,7 +108,7 @@
             <div class="flex items-center gap-1.5">
               <!-- Search conversations toggler -->
               <button @click="showSearch = !showSearch"
-                class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/60 rounded-lg text-slate-500 dark:text-slate-400 transition-colors"
+                class="p-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 transition-colors"
                 title="Search conversation">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -106,7 +118,7 @@
 
               <!-- Settings (Dev override panel) -->
               <button @click="settingsOpen = !settingsOpen"
-                class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/60 rounded-lg text-slate-500 dark:text-slate-400 transition-colors"
+                class="p-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 transition-colors"
                 title="Assistant Settings">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -118,7 +130,7 @@
 
               <!-- Minimize -->
               <button @click="isMinimized = !isMinimized"
-                class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/60 rounded-lg text-slate-500 dark:text-slate-400 transition-colors hidden sm:inline-block"
+                class="p-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 transition-colors hidden sm:inline-block"
                 :title="isMinimized ? 'Expand window' : 'Minimize window'">
                 <svg v-if="!isMinimized" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -130,7 +142,7 @@
 
               <!-- Close -->
               <button @click="isOpen = false"
-                class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/60 rounded-lg text-slate-500 dark:text-slate-400 transition-colors"
+                class="p-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400 transition-colors"
                 title="Close Assistant">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -142,14 +154,14 @@
           <!-- Active Search Input -->
           <div v-show="showSearch" class="mt-3 relative">
             <input v-model="searchQuery" type="text" placeholder="Search chat transcript..."
-              class="w-full pl-8 pr-4 py-1.5 bg-slate-100 dark:bg-slate-800 border border-transparent dark:border-slate-700/60 rounded-lg text-base sm:text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-200" />
+              class="w-full pl-8 pr-4 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 rounded-xl text-base sm:text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-200" />
             <svg class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" fill="none" stroke="currentColor"
               viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <button v-if="searchQuery" @click="searchQuery = ''"
-              class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600">
+              class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
               ×
             </button>
           </div>
@@ -157,18 +169,18 @@
 
         <!-- Dev Mode Override Config Overlay -->
         <div v-show="settingsOpen"
-          class="absolute top-[72px] inset-x-0 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 p-4 z-50 shadow-md">
+          class="absolute top-18 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 p-4 z-50 shadow-md">
           <div class="flex justify-between items-center mb-3">
             <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">Assistant Settings
             </h4>
-            <button @click="settingsOpen = false" class="text-xs text-slate-400 hover:text-slate-600">Close</button>
+            <button @click="settingsOpen = false" class="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Close</button>
           </div>
 
           <div class="space-y-3 text-xs">
-            <div class="p-2.5 bg-slate-50 dark:bg-slate-950/20 border border-slate-250/20 rounded-xl leading-relaxed">
+            <div class="p-2.5 bg-slate-50 dark:bg-slate-950/40 border border-slate-200/60 dark:border-slate-800 rounded-xl leading-relaxed">
               <span class="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Active Portal
                 Connection</span>
-              <p class="text-xs font-semibold text-slate-850 dark:text-slate-200 flex items-center gap-1.5">
+              <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
                 Automatically synchronized with **{{ currentPortalName }}**
               </p>
@@ -185,7 +197,7 @@
         </div>
 
         <!-- Chat messages area -->
-        <div ref="chatContainer" class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div ref="chatContainer" @click="handleChatClick" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-slate-50/40 dark:bg-slate-950/70">
           <div v-if="getFilteredMessages.length === 0"
             class="flex flex-col items-center justify-center h-full text-center p-6 text-slate-400">
             <svg class="w-12 h-12 text-slate-300 dark:text-slate-700 mb-2" fill="none" stroke="currentColor"
@@ -216,673 +228,98 @@
               <div :class="[
                 'max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-sm',
                 msg.sender === 'user'
-                  ? 'bg-linear-to-r from-slate-800 to-slate-900 dark:from-slate-700 dark:to-slate-850 text-white rounded-tr-none'
-                  : msg.isContextual
-                    ? 'bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/40 text-slate-850 dark:text-slate-200 rounded-tl-none'
-                    : 'bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/60 text-slate-850 dark:text-slate-200 rounded-tl-none'
+                  ? 'bg-linear-to-r from-slate-900 to-slate-800 dark:from-cyan-600 dark:to-blue-600 text-white rounded-tr-none'
+                  : msg.type === 'error'
+                    ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/60 text-rose-900 dark:text-rose-200 rounded-tl-none'
+                    : msg.isContextual
+                      ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/50 dark:border-indigo-800/60 text-slate-800 dark:text-slate-100 rounded-tl-none'
+                      : 'bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 rounded-tl-none shadow-sm'
               ]">
+                <!-- ================= FAILURE STATE ================= -->
+                <!-- An outage is shown as an outage. This bubble replaces a
+                     fabricated answer that was indistinguishable from a real
+                     one, so the reason and the retry are both explicit. -->
+                <div v-if="msg.type === 'error'" class="flex flex-col gap-2">
+                  <div class="flex items-start gap-2">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" fill="none"
+                      stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    </svg>
+                    <p class="font-medium" v-html="parseMessageText(msg.text)"></p>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <StatusBadge v-if="msg.errorCode" :status="msg.errorCode" />
+                    <button v-if="msg.retryOf" type="button" @click="retryMessage(msg.retryOf)"
+                      :disabled="isLoading"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/70 dark:border-rose-800/60 bg-white dark:bg-slate-800 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300 transition-colors hover:bg-rose-100 dark:hover:bg-rose-950/40 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      Retry
+                    </button>
+                  </div>
+                </div>
+
                 <!-- Markdown parser for bold elements -->
-                <p v-html="parseMessageText(msg.text)"></p>
+                <p v-else v-html="parseMessageText(msg.text)"></p>
 
                 <!-- ================= RICH INTERACTIVE CARDS ================= -->
 
                 <!-- 1. Employee Leave Balances -->
-                <div v-if="msg.type === 'leave-balance'"
-                  class="mt-3 grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-700/80">
-                  <div v-for="leave in mockLeaveBalances" :key="leave.name"
-                    class="flex flex-col items-center bg-slate-50 dark:bg-slate-900 p-2 rounded-xl text-center">
-                    <span class="text-[9px] text-slate-400 uppercase font-bold">{{ leave.name }}</span>
-                    <!-- Simulated Radial chart -->
-                    <div class="relative w-11 h-11 flex items-center justify-center my-1.5">
-                      <svg class="w-full h-full transform -rotate-90">
-                        <circle cx="22" cy="22" r="18" stroke="currentColor" class="text-slate-250 dark:text-slate-850"
-                          stroke-width="3" fill="transparent" />
-                        <circle cx="22" cy="22" r="18" stroke="currentColor" :class="leave.color" stroke-width="3"
-                          fill="transparent" :stroke-dasharray="2 * Math.PI * 18"
-                          :stroke-dashoffset="2 * Math.PI * 18 * (1 - leave.value / leave.total)" />
-                      </svg>
-                      <span class="absolute text-[10px] font-black">{{ leave.value }}</span>
-                    </div>
-                    <span class="text-[9px] text-slate-500 font-semibold">{{ leave.value }}/{{ leave.total }}
-                      days</span>
-                  </div>
-                </div>
+                <LeaveBalanceCard v-if="msg.type === 'leave-balance'" :data="msg.data" />
 
-                <!-- 1b. Employee Attendance Summary -->
-                <div v-if="msg.type === 'attendance-summary'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
-                  <div
-                    class="bg-slate-50 dark:bg-slate-900 p-3 rounded-2xl border border-slate-100 dark:border-slate-800/80 space-y-2.5">
-                    <div class="flex justify-between items-center">
-                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Today's Shift</span>
-                      <span
-                        class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
-                        {{ employeeAttendance.shift_type || 'Regular' }}
-                      </span>
-                    </div>
+                <!-- 1b. Employee / Workforce Timesheet Summary Card with in-place pagination -->
+                <AttendanceSummaryCard v-if="msg.type === 'attendance-summary'" :data="msg.data"
+                  :attendance="employeeAttendance" />
 
-                    <div class="grid grid-cols-2 gap-2 text-[11px]">
-                      <div
-                        class="flex flex-col bg-white dark:bg-slate-850 p-2 rounded-xl border border-slate-200/40 dark:border-slate-800/40">
-                        <span class="text-[9px] text-slate-400 font-semibold mb-0.5">Shift Schedule</span>
-                        <span class="font-bold text-slate-800 dark:text-white" v-if="employeeAttendance.shift_start">
-                          {{ employeeAttendance.shift_start }} - {{ employeeAttendance.shift_end }}
-                        </span>
-                        <span class="font-bold text-slate-400" v-else>Off-duty Roster</span>
-                      </div>
-                      <div
-                        class="flex flex-col bg-white dark:bg-slate-850 p-2 rounded-xl border border-slate-200/40 dark:border-slate-800/40 text-center items-center justify-center">
-                        <span class="text-[9px] text-slate-400 font-semibold mb-0.5">Clock In Log</span>
-                        <span class="font-black text-cyan-500 flex items-center gap-1"
-                          v-if="employeeAttendance.time_in_log">
-                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
-                          {{ employeeAttendance.time_in_log }}
-                        </span>
-                        <span class="font-bold text-slate-400" v-else>No Log</span>
-                      </div>
-                    </div>
+                <!-- 1c. Pending Approvals Card (Manager / Approver) -->
+                <PendingApprovalsCard v-if="msg.type === 'pending-approvals'" :data="msg.data" />
 
-                    <div class="space-y-1">
-                      <div class="flex justify-between text-[10px] font-bold text-slate-400 uppercase">
-                        <span>Duration ({{ employeeAttendance.worked_hours || '0h 0m' }} / {{
-                          employeeAttendance.total_hours || '8h' }})</span>
-                        <span>{{ employeeAttendance.progress_percent || 0 }}%</span>
-                      </div>
-                      <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                        <div class="bg-linear-to-r from-cyan-400 to-blue-500 h-full transition-all duration-500"
-                          :style="{ width: (employeeAttendance.progress_percent || 0) + '%' }"></div>
-                      </div>
-                    </div>
-
-                    <div class="flex justify-between text-[11px] pt-1.5 border-t border-dashed dark:border-slate-800">
-                      <span class="text-slate-400 font-medium">Clock Out Log:</span>
-                      <span class="font-bold text-slate-850 dark:text-slate-200" v-if="employeeAttendance.time_out_log">
-                        {{ employeeAttendance.time_out_log }}
-                      </span>
-                      <span class="font-medium text-slate-400 italic" v-else-if="employeeAttendance.is_clocked_in">
-                        Currently clocked-in
-                      </span>
-                      <span class="font-medium text-slate-400 italic" v-else>
-                        Not clocked-out
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <!-- 1d. Interactive Workforce Attendance Logs Card with in-place pagination -->
+                <AttendanceLogsCard v-if="msg.type === 'attendance-logs'" :data="msg.data" />
 
                 <!-- 2. Interactive Leave Application Form -->
-                <div v-if="msg.type === 'leave-form'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div v-if="!leaveSubmitted">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Leave Type</label>
-                        <select v-model="leaveForm.type"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
-                          <option value="Sick Leave">Sick Leave</option>
-                          <option value="Vacation Leave">Vacation Leave</option>
-                          <option value="Emergency Leave">Emergency Leave</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Start Date</label>
-                        <input type="date" v-model="leaveForm.start"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">End Date</label>
-                        <input type="date" v-model="leaveForm.end"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="leaveForm.reason" placeholder="Personal emergency..."
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-
-                    <button @click="triggerLeaveSubmit" :disabled="leaveLoading"
-                      class="w-full mt-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded font-bold text-[10px] tracking-wider uppercase transition-colors flex items-center justify-center gap-1">
-                      <span v-if="leaveLoading"
-                        class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      Submit Leave Request
-                    </button>
-                    <p v-if="leaveError" class="text-[9.5px] text-red-500 font-semibold mt-1">{{ leaveError }}</p>
-                  </div>
-
-                  <!-- Success State -->
-                  <div v-else
-                    class="flex items-center gap-2.5 p-2 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
-                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                      <h4 class="font-bold text-[11px]">Application Received</h4>
-                      <p class="text-[9px] leading-snug">Sent request for <strong>{{ leaveForm.type }}</strong> to
-                        manager queue.</p>
-                    </div>
-                  </div>
-                </div>
+                <LeaveFormCard v-if="msg.type === 'leave-form'" :msg="msg"
+                  :leave-type-options="leaveTypeOptions" :leave-types-loading="leaveTypesLoading"
+                  @submitted="handleFormSubmitted" />
 
                 <!-- 2b. Interactive Change Shift Form -->
-                <div v-if="msg.type === 'changeshift-form'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div v-if="!changeShiftSubmitted">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Effective Date</label>
-                        <input type="date" v-model="changeShiftForm.date"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="changeShiftForm.reason" placeholder="Personal shift change..."
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Current Shift</label>
-                        <select v-model="changeShiftForm.old_shift_id"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
-                          <option v-for="opt in shiftOptions" :key="'old-' + opt.id" :value="opt.id">{{ opt.text }}
-                          </option>
-                        </select>
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Desired Shift</label>
-                        <select v-model="changeShiftForm.new_shift_id"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
-                          <option v-for="opt in shiftOptions" :key="'new-' + opt.id" :value="opt.id">{{ opt.text }}
-                          </option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <button @click="triggerChangeShiftSubmit" :disabled="changeShiftLoading"
-                      class="w-full mt-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded font-bold text-[10px] tracking-wider uppercase transition-colors flex items-center justify-center gap-1">
-                      <span v-if="changeShiftLoading"
-                        class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      Submit Shift Change
-                    </button>
-                    <p v-if="changeShiftError" class="text-[9.5px] text-red-500 font-semibold mt-1">{{ changeShiftError
-                      }}</p>
-                  </div>
-
-                  <!-- Success State -->
-                  <div v-else
-                    class="flex items-center gap-2.5 p-2 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
-                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                      <h4 class="font-bold text-[11px]">Shift Change Submitted</h4>
-                      <p class="text-[9px] leading-snug">Your change shift request has been sent for approval.</p>
-                    </div>
-                  </div>
-                </div>
+                <ChangeShiftFormCard v-if="msg.type === 'changeshift-form'" :msg="msg"
+                  :shift-options="shiftOptions" @submitted="handleFormSubmitted" />
 
                 <!-- 2c. Interactive Overtime Form -->
-                <div v-if="msg.type === 'overtime-form'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div v-if="!overtimeSubmitted">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Date</label>
-                        <input type="date" v-model="overtimeForm.date"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="overtimeForm.reason" placeholder="Project completion..."
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Start Time</label>
-                        <input type="time" v-model="overtimeForm.start_time"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">End Time</label>
-                        <input type="time" v-model="overtimeForm.end_time"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-
-                    <button @click="triggerOvertimeSubmit" :disabled="overtimeLoading"
-                      class="w-full mt-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded font-bold text-[10px] tracking-wider uppercase transition-colors flex items-center justify-center gap-1">
-                      <span v-if="overtimeLoading"
-                        class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      Submit Overtime Request
-                    </button>
-                    <p v-if="overtimeError" class="text-[9.5px] text-red-500 font-semibold mt-1">{{ overtimeError }}</p>
-                  </div>
-
-                  <!-- Success State -->
-                  <div v-else
-                    class="flex items-center gap-2.5 p-2 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
-                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                      <h4 class="font-bold text-[11px]">Overtime Submitted</h4>
-                      <p class="text-[9px] leading-snug">Your overtime request has been sent for approval.</p>
-                    </div>
-                  </div>
-                </div>
+                <OvertimeFormCard v-if="msg.type === 'overtime-form'" :msg="msg"
+                  @submitted="handleFormSubmitted" />
 
                 <!-- 2d. Interactive Business Trip Form -->
-                <div v-if="msg.type === 'businesstrip-form'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div v-if="!businessTripSubmitted">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Date</label>
-                        <input type="date" v-model="businessTripForm.date"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Trip Type</label>
-                        <select v-model="businessTripForm.type"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200">
-                          <option value="Client Visit">Client Visit</option>
-                          <option value="Training">Training</option>
-                          <option value="Seminar">Seminar</option>
-                          <option value="Partner Meeting">Partner Meeting</option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Start Time</label>
-                        <input type="time" v-model="businessTripForm.start_time"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">End Time</label>
-                        <input type="time" v-model="businessTripForm.end_time"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-                    <div>
-                      <label class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Reason / Remarks</label>
-                      <input type="text" v-model="businessTripForm.reason" placeholder="Provide detailed remarks..."
-                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[11px] outline-none text-slate-800 dark:text-slate-200" />
-                    </div>
+                <BusinessTripFormCard v-if="msg.type === 'businesstrip-form'" :msg="msg"
+                  @submitted="handleFormSubmitted" />
 
-                    <button @click="triggerBusinessTripSubmit" :disabled="businessTripLoading"
-                      class="w-full mt-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded font-bold text-[10px] tracking-wider uppercase transition-colors flex items-center justify-center gap-1">
-                      <span v-if="businessTripLoading"
-                        class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      Submit Business Trip
-                    </button>
-                    <p v-if="businessTripError" class="text-[9.5px] text-red-500 font-semibold mt-1">{{
-                      businessTripError }}</p>
-                  </div>
-
-                  <!-- Success State -->
-                  <div v-else
-                    class="flex items-center gap-2.5 p-2 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
-                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                      <h4 class="font-bold text-[11px]">Business Trip Submitted</h4>
-                      <p class="text-[9px] leading-snug">Your official business trip request has been sent for approval.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <!-- 2e. Interactive Attendance Adjustment Form -->
+                <AdjustmentFormCard v-if="msg.type === 'adjustment-form'" :msg="msg"
+                  @submitted="handleFormSubmitted" />
 
                 <!-- 3. Shift Schedule / Roster weekly view -->
-                <div v-if="msg.type === 'roster'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-1.5">
-                  <div v-for="roster in rosterSchedule" :key="roster.day"
-                    class="flex justify-between items-center text-[10px] border-b border-slate-50 dark:border-slate-900 pb-1">
-                    <span class="font-bold text-slate-500">{{ roster.day }}</span>
-                    <span
-                      :class="['px-1.5 py-0.5 rounded font-medium', roster.off ? 'bg-slate-100 text-slate-400' : 'bg-cyan-50 dark:bg-cyan-950/25 text-cyan-600']">
-                      {{ roster.shift }}
-                    </span>
-                  </div>
-                </div>
+                <RosterScheduleCard v-if="msg.type === 'roster' && rosterSchedule.length"
+                  :schedule="rosterSchedule" />
 
                 <!-- 4. Payslip summary & download tracker -->
-                <div v-if="msg.type === 'payslip'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <div class="bg-slate-50 dark:bg-slate-900 p-2.5 rounded-xl text-[11px] space-y-1">
-                    <div class="flex justify-between"><span class="text-slate-450">Pay Period:</span><span
-                        class="font-bold text-slate-750 dark:text-white">{{ employeePayslip.pay_period }}</span></div>
-                    <div class="flex justify-between"><span class="text-slate-450">Basic Salary:</span><span
-                        class="font-medium">${{ Number(employeePayslip.basic_salary).toLocaleString(undefined, {
-                          minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</span></div>
-                    <div class="flex justify-between"><span class="text-slate-450">Allowances:</span><span
-                        class="font-medium text-emerald-500">+${{
-                          Number(employeePayslip.allowances).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                        maximumFractionDigits: 2 }) }}</span></div>
-                    <div class="flex justify-between border-b border-dashed dark:border-slate-800 pb-1"><span
-                        class="text-slate-450">Deductions:</span><span class="font-medium text-red-500">-${{
-                          Number(employeePayslip.deductions).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                        maximumFractionDigits: 2 }) }}</span></div>
-                    <div class="flex justify-between pt-1 font-bold text-slate-900 dark:text-white"><span
-                        class="text-xs">Net Take Home:</span><span class="text-xs text-cyan-500">${{
-                          Number(employeePayslip.net_pay).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                        maximumFractionDigits: 2 }) }}</span></div>
-                  </div>
+                <PayslipCard v-if="msg.type === 'payslip' && employeePayslip"
+                  :payslip="employeePayslip" />
 
-                  <button v-if="payslipDownloadState === 'idle'" @click="triggerPayslipDownload"
-                    class="w-full py-1.5 bg-slate-900 hover:bg-slate-850 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded font-bold text-[10px] tracking-wider uppercase transition-all flex items-center justify-center gap-1.5 border border-slate-700/40">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    Download Payslip PDF
-                  </button>
-
-                  <div v-else-if="payslipDownloadState === 'loading'"
-                    class="w-full py-1 text-center bg-slate-100 dark:bg-slate-900 rounded border dark:border-slate-800">
-                    <span class="text-[9px] text-slate-500 font-bold block mb-1">Retrieving securely...</span>
-                    <div class="w-[85%] mx-auto bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                      <div class="bg-cyan-500 h-full animate-marquee" style="width: 40%"></div>
-                    </div>
-                  </div>
-
-                  <div v-else
-                    class="py-1 text-center bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500 rounded border border-emerald-100 dark:border-emerald-900/60 font-bold text-[9px] uppercase tracking-wider">
-                    Payslip Downloaded Successfully!
-                  </div>
-                </div>
-
-                <!-- 5. policy FAQ view -->
-                <div v-if="msg.type === 'policy'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <div v-for="(policy, index) in mockPolicies" :key="index"
-                    class="border border-slate-100 dark:border-slate-850 rounded-xl overflow-hidden text-[10px]">
-                    <button @click="togglePolicy(index)"
-                      class="w-full flex justify-between items-center p-2 font-bold text-slate-700 dark:text-slate-350 bg-slate-50/50 dark:bg-slate-950/20 text-left">
-                      <span>{{ policy.q }}</span>
-                      <svg class="w-3 h-3 transition-transform" :class="{ 'rotate-180': openPolicyIndex === index }"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </button>
-                    <div v-show="openPolicyIndex === index"
-                      class="p-2 text-[10px] text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800/40 border-t border-slate-50 dark:border-slate-850">
-                      {{ policy.a }}
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 6. Manager Pending Approvals Card -->
-                <div v-if="msg.type === 'approval-list'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
-                  <div v-for="app in mockApprovals" :key="app.id"
-                    class="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-2.5 rounded-xl space-y-2 text-[11px]">
-                    <div class="flex justify-between items-start">
-                      <div>
-                        <h4 class="font-bold text-slate-800 dark:text-white leading-snug">{{ app.employee }}</h4>
-                        <span class="text-[9px] text-slate-500 font-semibold">{{ app.type }} — {{ app.details }}</span>
-                      </div>
-                      <span
-                        :class="['text-[8px] px-1.5 py-0.5 rounded font-bold uppercase', getApprovalStatusClass(app.status)]">
-                        {{ app.status }}
-                      </span>
-                    </div>
-
-                    <!-- Action buttons -->
-                    <div v-if="app.status === 'pending'" class="flex gap-2">
-                      <button @click="triggerApprovalConfirm(app.id, 'reject')"
-                        class="flex-1 py-1 border border-red-500/30 text-red-500 hover:bg-red-500/10 rounded text-[10px] font-bold transition-all">
-                        Reject
-                      </button>
-                      <button @click="triggerApprovalConfirm(app.id, 'approve')"
-                        class="flex-1 py-1 bg-cyan-600 hover:bg-cyan-700 text-white rounded text-[10px] font-bold transition-all">
-                        Approve
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 7. Team Attendance Analytics -->
-                <div v-if="msg.type === 'team-attendance'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div class="grid grid-cols-2 gap-2">
-                    <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-xl text-center">
-                      <span class="text-[8px] text-slate-400 font-bold block uppercase">Attendance Rate</span>
-                      <span class="text-lg font-black text-cyan-500 leading-none block my-1">94.2%</span>
-                      <span class="text-[8px] text-emerald-500 font-bold">▲ +1.5% this week</span>
-                    </div>
-                    <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-xl text-center">
-                      <span class="text-[8px] text-slate-400 font-bold block uppercase">Active Team Status</span>
-                      <span class="text-xs font-semibold block my-1.5 text-slate-800 dark:text-white">12 Present / 2
-                        Leave</span>
-                      <span class="text-[8px] text-slate-500">Shift A (08:00 - 17:00)</span>
-                    </div>
-                  </div>
-
-                  <!-- Mock Bar Graph -->
-                  <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-xl">
-                    <span class="text-[9px] font-bold text-slate-400 block mb-2 uppercase">Weekly Attendance
-                      Chart</span>
-                    <div class="flex items-end justify-between h-14 pt-2 px-1">
-                      <div v-for="item in mockChartData" :key="item.day" class="flex flex-col items-center flex-1">
-                        <div class="w-3 bg-linear-to-t from-blue-500 to-cyan-500 rounded-t-sm"
-                          :style="{ height: `${item.val}%` }"></div>
-                        <span class="text-[8px] text-slate-400 font-medium mt-1">{{ item.day }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 8. HR Employee Lookup Panel -->
-                <div v-if="msg.type === 'employee-lookup'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <input v-model="employeeSearchKey" type="text" placeholder="Search by name or department..."
-                    class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded p-1.5 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
-                  <div class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
-                    <div v-for="emp in filteredMockEmployees" :key="emp.id"
-                      class="flex items-center justify-between p-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-850 transition-colors text-[10px]">
-                      <div>
-                        <h4 class="font-bold text-slate-800 dark:text-white">{{ emp.name }}</h4>
-                        <span class="text-[8px] text-slate-500 font-semibold">{{ emp.role }} — {{ emp.dept }}</span>
-                      </div>
-                      <span
-                        class="text-[8px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded font-bold uppercase">
-                        {{ emp.status }}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 9. HR Incident Reports Card -->
-                <div v-if="msg.type === 'incident-management'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <div v-for="inc in mockIncidents" :key="inc.id"
-                    class="bg-slate-50 dark:bg-slate-900 p-2.5 rounded-xl space-y-1.5 text-[10px]">
-                    <div
-                      class="flex justify-between items-center border-b border-slate-200/50 dark:border-slate-800 pb-1">
-                      <span class="font-bold text-slate-800 dark:text-white">{{ inc.code }}</span>
-                      <span class="text-[8px] bg-red-500/10 text-red-500 px-1.5 py-0.5 rounded font-bold uppercase">{{
-                        inc.severity }}</span>
-                    </div>
-                    <div>
-                      <p class="font-semibold text-slate-700 dark:text-slate-300">{{ inc.title }}</p>
-                      <p class="text-[8px] text-slate-500">Reported by: {{ inc.reporter }} • Status: {{ inc.status }}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 10. Timekeeping Missing Logs Adjustment -->
-                <div v-if="msg.type === 'logs-adjustment'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div v-if="!logSubmitted" class="space-y-2">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Adjustment
-                          Date</label>
-                        <input type="date" v-model="logForm.date"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Adjustment
-                          Type</label>
-                        <select v-model="logForm.type"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200">
-                          <option value="Time In">Missing Time In</option>
-                          <option value="Time Out">Missing Time Out</option>
-                          <option value="Both">Double Log Correction</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Correct Time</label>
-                        <input type="time" v-model="logForm.time"
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                      <div>
-                        <label class="block text-[8px] font-bold text-slate-400 uppercase mb-0.5">Reason</label>
-                        <input type="text" v-model="logForm.reason" placeholder="Forgot to biometric tap..."
-                          class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded p-1 text-base sm:text-[10px] outline-none text-slate-800 dark:text-slate-200" />
-                      </div>
-                    </div>
-
-                    <button @click="triggerLogSubmit" :disabled="logLoading"
-                      class="w-full py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded font-bold text-[10px] tracking-wider uppercase transition-colors flex items-center justify-center gap-1">
-                      <span v-if="logLoading"
-                        class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                      Submit Log Adjustment
-                    </button>
-                    <p v-if="logError" class="text-[9.5px] text-red-500 font-semibold mt-1">{{ logError }}</p>
-                  </div>
-
-                  <div v-else
-                    class="flex items-center gap-2.5 p-2 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-900/50">
-                    <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div>
-                      <h4 class="font-bold text-[11px]">Adjustment Request Queued</h4>
-                      <p class="text-[9px] leading-snug">Timesheet adjustment sent to approval manager.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 11. Timekeeping Roster Validation anomalies -->
-                <div v-if="msg.type === 'roster-validation'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <div v-for="anom in mockAnomalies" :key="anom.id"
-                    class="bg-red-50/50 dark:bg-red-950/15 border border-red-200/50 dark:border-red-900/30 p-2 rounded-xl text-[10px] flex items-start gap-2">
-                    <svg class="w-4 h-4 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor"
-                      viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <div>
-                      <span class="font-bold text-red-650 dark:text-red-400 block">{{ anom.employee }}</span>
-                      <span class="text-[8.5px] text-slate-500">{{ anom.issue }} — Shift: {{ anom.shift }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 12. Payroll Run status -->
-                <div v-if="msg.type === 'payroll-run'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2.5">
-                  <div class="bg-slate-50 dark:bg-slate-900 p-2.5 rounded-xl text-[11px] space-y-1.5">
-                    <div class="flex justify-between font-bold"><span>Run Phase:</span><span
-                        class="text-cyan-500">Computation Verification</span></div>
-                    <div class="flex justify-between"><span>Total Employees:</span><span>246 active</span></div>
-                    <div class="flex justify-between"><span>Payroll Cycle:</span><span>June 15 - June 30, 2026</span>
-                    </div>
-
-                    <div class="pt-1">
-                      <div class="flex justify-between text-[9px] font-bold text-slate-450 mb-1">
-                        <span>Computing progress:</span>
-                        <span>85% (209/246)</span>
-                      </div>
-                      <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                        <div class="bg-cyan-500 h-full rounded-full" style="width: 85%"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 13. Payroll Contributions details -->
-                <div v-if="msg.type === 'contributions-review'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <table class="w-full text-[10px] text-left">
-                    <thead>
-                      <tr class="border-b dark:border-slate-800 text-slate-400 font-bold">
-                        <th class="pb-1.5">Category</th>
-                        <th class="pb-1.5 text-right">Employer Share</th>
-                        <th class="pb-1.5 text-right">Employee Share</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-850">
-                      <tr>
-                        <td class="py-1">Social Security</td>
-                        <td class="py-1 text-right">$85.00</td>
-                        <td class="py-1 text-right">$42.50</td>
-                      </tr>
-                      <tr>
-                        <td class="py-1">Health Care Insurance</td>
-                        <td class="py-1 text-right">$35.00</td>
-                        <td class="py-1 text-right">$17.50</td>
-                      </tr>
-                      <tr>
-                        <td class="py-1">Mutual Fund Contribution</td>
-                        <td class="py-1 text-right">$20.00</td>
-                        <td class="py-1 text-right">$20.00</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- 14. Admin Roles and Permissions matrix -->
-                <div v-if="msg.type === 'admin-permissions'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <div class="bg-slate-50 dark:bg-slate-900 p-2 rounded-xl space-y-2 text-[10px]">
-                    <div v-for="perm in mockPermissions" :key="perm.role"
-                      class="flex justify-between items-center pb-1.5 border-b border-slate-200/50 dark:border-slate-850 last:border-0 last:pb-0">
-                      <div>
-                        <span class="font-bold text-slate-800 dark:text-white block">{{ perm.role }}</span>
-                        <span class="text-[8px] text-slate-400 uppercase font-semibold">Active module locks: {{
-                          perm.locks }}</span>
-                      </div>
-                      <button @click="triggerPermConfirm(perm.role)"
-                        class="px-2 py-1 bg-slate-900 hover:bg-slate-850 dark:bg-slate-800 text-white font-bold rounded text-[8px]">
-                        Edit Matrix
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 15. Admin audit logs list -->
-                <div v-if="msg.type === 'audit-logs'"
-                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 space-y-2">
-                  <div class="space-y-1.5 max-h-36 overflow-y-auto">
-                    <div v-for="log in mockAuditLogs" :key="log.id"
-                      class="p-1.5 rounded bg-slate-50 dark:bg-slate-900 text-[9px] leading-snug">
-                      <div class="flex justify-between font-bold text-slate-750 dark:text-slate-350">
-                        <span>{{ log.action }}</span>
-                        <span class="text-slate-400">{{ log.time }}</span>
-                      </div>
-                      <p class="text-slate-500 font-semibold mt-0.5">User ID: {{ log.user }} • {{ log.details }}</p>
-                    </div>
-                  </div>
+                <!-- A self-service card whose data never loaded says so, rather
+                     than silently vanishing or — as it used to — rendering a
+                     hardcoded shift week and a $1,314.50 payslip. -->
+                <div v-if="isSelfServiceCard(msg.type) && !hasSelfServiceData(msg.type)"
+                  class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/80 flex items-start gap-1.5 text-[10px] italic text-slate-500 dark:text-slate-400">
+                  <svg class="w-3 h-3 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>{{ cardDataError || 'No data is on record for you yet, so the summary card is not shown.' }}</span>
                 </div>
 
                 <!-- ========================================================== -->
@@ -908,21 +345,22 @@
         <!-- Role-based Adaptive Quick Actions Panel -->
         <div ref="quickActionsContainer" @mousedown="startDrag" @mousemove="onDrag" @mouseup="endDrag"
           @mouseleave="endDrag" @wheel="onWheel"
-          class="px-4 py-2 bg-slate-50/50 dark:bg-slate-950/20 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto scrollbar-none whitespace-nowrap cursor-grab active:cursor-grabbing">
+          class="px-4 py-2 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-150/80 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto scrollbar-none whitespace-nowrap cursor-grab active:cursor-grabbing">
           <button v-for="act in currentQuickActions" :key="act.id" @click="handleQuickAction(act.action)"
-            class="px-3 py-1 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-750 border border-slate-200/50 dark:border-slate-700/50 hover:border-slate-300 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 rounded-full text-[10px] font-semibold transition-all shadow-sm">
+            :disabled="isLoading"
+            class="px-3 py-1 bg-white hover:bg-slate-50 dark:bg-slate-850 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-750 text-slate-700 dark:text-slate-200 rounded-full text-[10px] font-semibold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed">
             {{ act.label }}
           </button>
         </div>
 
         <!-- Chat Input Footer -->
         <form @submit.prevent="handleSend"
-          class="p-3 border-t border-slate-150/70 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/20 flex gap-2">
+          class="p-3 border-t border-slate-150/80 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 flex gap-2">
           <input v-model="inputMsg" type="text" placeholder="Type a message or policy question..."
-            class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-base sm:text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-100"
+            class="flex-1 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-750 rounded-xl px-3 py-2 text-base sm:text-xs focus:ring-1 focus:ring-cyan-500 outline-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             :disabled="isLoading" />
           <button type="submit"
-            class="px-4 bg-linear-to-tr from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1 shadow-md hover:shadow-cyan-500/10"
+            class="px-4 bg-linear-to-tr from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1 shadow-md hover:shadow-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="isLoading || !inputMsg.trim()">
             <svg class="w-4 h-4 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -933,44 +371,41 @@
       </div>
     </Transition>
 
-    <!-- Secure Action Confirmation Dialog Portal -->
-    <div v-if="confirmDialog.visible"
-      class="fixed inset-0 z-10001 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div
-        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-5 shadow-2xl transform animate-in zoom-in-95 duration-200">
-        <div class="flex items-start gap-3">
-          <div class="p-2 bg-amber-500/10 rounded-xl text-amber-500">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div>
-            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Verify Action Authorization</h4>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              {{ confirmDialog.prompt }}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex gap-3 justify-end mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <button @click="cancelConfirm"
-            class="px-3.5 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-650 dark:text-slate-350 rounded font-semibold text-xs transition-colors">
-            Cancel
-          </button>
-          <button @click="approveConfirm"
-            class="px-3.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded font-bold text-xs transition-colors shadow-md shadow-cyan-500/10">
-            Authorize Change
-          </button>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, nextTick, watch, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
 import { useHRMSChatbot } from './script/useHRMSChatbot';
+import StatusBadge from '@/src/components/StatusBadge.vue';
+
+const router = useRouter();
+
+const handleChatClick = (e) => {
+  const link = e.target.closest('a[data-nav-link]');
+  if (link) {
+    const routePath = link.getAttribute('data-nav-link') || link.getAttribute('href');
+    if (routePath && routePath.startsWith('/')) {
+      e.preventDefault();
+      router.push(routePath);
+    }
+  }
+};
+
+// Subcomponents
+import LeaveFormCard from './components/forms/LeaveFormCard.vue';
+import ChangeShiftFormCard from './components/forms/ChangeShiftFormCard.vue';
+import OvertimeFormCard from './components/forms/OvertimeFormCard.vue';
+import BusinessTripFormCard from './components/forms/BusinessTripFormCard.vue';
+import AdjustmentFormCard from './components/forms/AdjustmentFormCard.vue';
+
+import LeaveBalanceCard from './components/cards/LeaveBalanceCard.vue';
+import AttendanceSummaryCard from './components/cards/AttendanceSummaryCard.vue';
+import PendingApprovalsCard from './components/cards/PendingApprovalsCard.vue';
+import AttendanceLogsCard from './components/cards/AttendanceLogsCard.vue';
+import RosterScheduleCard from './components/cards/RosterScheduleCard.vue';
+import PayslipCard from './components/cards/PayslipCard.vue';
 
 const {
   isOpen,
@@ -983,11 +418,30 @@ const {
   currentPortalName,
   roleBadgeClass,
   currentRoleLabel,
+  messages,
   getFilteredMessages,
   sendMessage,
+  retryMessage,
   handleQuickAction,
-  clearChat
+  clearChat,
+  saveHistory
 } = useHRMSChatbot();
+
+/**
+ * The three cards fed by the dashboard endpoints rather than by a tool payload.
+ * They render only for the signed-in user; the backend withholds the card type
+ * when a tool was asked about someone else.
+ */
+const SELF_SERVICE_CARDS = ['roster', 'payslip', 'attendance-summary'];
+
+const isSelfServiceCard = (type) => SELF_SERVICE_CARDS.includes(type);
+
+const hasSelfServiceData = (type) => {
+  if (type === 'roster') return rosterSchedule.value.length > 0;
+  if (type === 'payslip') return !!employeePayslip.value;
+  if (type === 'attendance-summary') return !!employeeAttendance.value;
+  return false;
+};
 
 const inputMsg = ref('');
 const chatContainer = ref(null);
@@ -1025,9 +479,10 @@ const onWheel = (e) => {
 
 // Submits inputs
 const handleSend = () => {
-  if (!inputMsg.value.trim()) return;
+  if (isLoading.value || !inputMsg.value.trim()) return;
   const txt = inputMsg.value;
   inputMsg.value = '';
+  fetchShiftScheduleData();
   sendMessage(txt);
 };
 
@@ -1040,35 +495,16 @@ const shiftOptions = ref([
   { id: 4, text: 'Night Shift (10:00 PM - 07:00 AM)' }
 ]);
 
+const leaveTypeOptions = ref([]);
+const leaveTypesLoading = ref(false);
+
 // Employee Dynamic Attendance Summary, Weekly Roster, and Payslip
-const employeeAttendance = ref({
-  shift_start: '08:00 AM',
-  shift_end: '05:00 PM',
-  is_clocked_in: false,
-  worked_hours: '0h 0m',
-  total_hours: '8h',
-  progress_percent: 0,
-  time_in_log: null,
-  time_out_log: null,
-  shift_type: 'Regular',
-  working_day: true
-});
+const employeeAttendance = ref(null);
+const employeePayslip = ref(null);
+const rosterSchedule = ref([]);
 
-const employeePayslip = ref({
-  pay_period: 'June 01 - June 15, 2026',
-  basic_salary: 1250.00,
-  allowances: 150.00,
-  deductions: 85.50,
-  net_pay: 1314.50
-});
-
-const rosterSchedule = ref([
-  { day: 'Mon', shift: '08:00 AM - 05:00 PM', off: false },
-  { day: 'Tue', shift: '08:00 AM - 05:00 PM', off: false },
-  { day: 'Wed', shift: '08:00 AM - 05:00 PM', off: false },
-  { day: 'Thu', shift: 'Off-duty Roster', off: true },
-  { day: 'Fri', shift: '08:00 AM - 05:00 PM', off: false }
-]);
+// Set when the lazy fetch behind the self-service cards fails
+const cardDataError = ref('');
 
 const getCurrentWeekEvents = (events) => {
   if (!events || !events.length) return [];
@@ -1109,15 +545,48 @@ const getCurrentWeekEvents = (events) => {
 };
 
 const fetchShiftScheduleData = async () => {
+  leaveTypesLoading.value = true;
   try {
-    const res = await window.http.get('api/employee/shift_schedule');
+    const res = await window.http.get('/api/employee/shift_schedule', {
+      params: { _t: Date.now() }
+    });
     if (res.data) {
       if (res.data.options && res.data.options.shift) {
         shiftOptions.value = res.data.options.shift;
+        messages.value.forEach((m) => {
+          if (m.type === 'changeshift-form' && m.formData && !m.formData.new_shift_id) {
+            m.formData.new_shift_id = res.data.options.shift[0]?.id ?? null;
+          }
+        });
       }
       if (res.data.cutoff_period && res.data.cutoff_period.id) {
         activePayPeriodId.value = res.data.cutoff_period.id;
       }
+      
+      const accountLeaves = Array.isArray(res.data.leaves)
+        ? [...res.data.leaves]
+        : (res.data.leaves?.data ? [...res.data.leaves.data] : []);
+
+      const hasLWOP = accountLeaves.some((l) => l.idleave === 3 || l.leavetype?.toLowerCase().includes('without pay') || l.leavetype?.toLowerCase().includes('lwop'));
+      if (!hasLWOP) {
+        accountLeaves.push({
+          idleave: 3,
+          leavetype: 'Leave Without Pay (LWOP)',
+          entitle: 0,
+          used: 0,
+          pending: 0,
+          balance: 0,
+          isUnpaid: true,
+          color: '#525050'
+        });
+      }
+
+      leaveTypeOptions.value = accountLeaves;
+      messages.value.forEach((m) => {
+        if (m.type === 'leave-form' && m.formData && !m.formData.idleave) {
+          m.formData.idleave = accountLeaves[0]?.idleave ?? null;
+        }
+      });
       if (res.data.schedule && res.data.schedule.length) {
         const weekEvents = getCurrentWeekEvents(res.data.schedule);
         if (weekEvents.length) {
@@ -1127,6 +596,9 @@ const fetchShiftScheduleData = async () => {
     }
   } catch (err) {
     console.warn('Failed to load shift schedule data in chatbot:', err);
+    cardDataError.value = 'Your schedule could not be loaded right now.';
+  } finally {
+    leaveTypesLoading.value = false;
   }
 };
 
@@ -1143,316 +615,21 @@ const fetchDashboardData = async () => {
     }
   } catch (err) {
     console.warn('Failed to load dashboard attendance data in chatbot:', err);
+    cardDataError.value = 'Your attendance and payslip data could not be loaded right now.';
+  }
+};
+
+const handleFormSubmitted = async (msg) => {
+  saveHistory();
+  if (msg.type === 'leave-form') {
+    await fetchShiftScheduleData();
   }
 };
 
 onMounted(() => {
-  // Data fetched lazily when chatbot is opened
+  fetchShiftScheduleData();
+  fetchDashboardData();
 });
-
-// 1. Leave Form State & Submission
-const leaveSubmitted = ref(false);
-const leaveLoading = ref(false);
-const leaveError = ref('');
-const leaveForm = ref({
-  type: 'Sick Leave',
-  start: new Date().toISOString().split('T')[0],
-  end: new Date().toISOString().split('T')[0],
-  reason: ''
-});
-
-const triggerLeaveSubmit = async () => {
-  leaveError.value = '';
-  leaveLoading.value = true;
-  try {
-    const idleave = leaveForm.value.type === 'Vacation Leave' ? 2 : (leaveForm.value.type === 'Sick Leave' ? 1 : 3);
-
-    // Generate dates range
-    const start = new Date(leaveForm.value.start);
-    const end = new Date(leaveForm.value.end);
-    const items = [];
-    let curr = new Date(start);
-    while (curr <= end) {
-      items.push({
-        start: curr.toISOString().split('T')[0],
-        idleave: idleave,
-        idshift: 1,
-        period: 1,
-        stime: '08:00',
-        etime: '17:00',
-        reghrs: 8,
-        days: 1,
-        idpayperiod: activePayPeriodId.value || 1
-      });
-      curr.setDate(curr.getDate() + 1);
-    }
-
-    const payload = {
-      data: items,
-      additional: {
-        type: 'leave',
-        remarks: leaveForm.value.reason
-      }
-    };
-
-    const res = await window.http.post('/api/employee/submit_application', payload);
-    if (res.status === 200 || res.status === 201) {
-      leaveSubmitted.value = true;
-    } else {
-      leaveError.value = res.data?.message || 'Submission failed.';
-    }
-  } catch (err) {
-    leaveError.value = err.response?.data?.message || 'Error submitting leave request.';
-  } finally {
-    leaveLoading.value = false;
-  }
-};
-
-// 2. Change Shift Form State & Submission
-const changeShiftSubmitted = ref(false);
-const changeShiftLoading = ref(false);
-const changeShiftError = ref('');
-const changeShiftForm = ref({
-  date: new Date().toISOString().split('T')[0],
-  old_shift_id: 1,
-  new_shift_id: 2,
-  reason: ''
-});
-
-const triggerChangeShiftSubmit = async () => {
-  changeShiftError.value = '';
-  changeShiftLoading.value = true;
-  try {
-    const payload = {
-      data: [
-        {
-          start: changeShiftForm.value.date,
-          oldshift: changeShiftForm.value.old_shift_id,
-          newshift: changeShiftForm.value.new_shift_id,
-          idpayperiod: activePayPeriodId.value || 1
-        }
-      ],
-      additional: {
-        type: 'cs',
-        remarks: changeShiftForm.value.reason
-      }
-    };
-    const res = await window.http.post('/api/employee/submit_application', payload);
-    if (res.status === 200 || res.status === 201) {
-      changeShiftSubmitted.value = true;
-    } else {
-      changeShiftError.value = res.data?.message || 'Submission failed.';
-    }
-  } catch (err) {
-    changeShiftError.value = err.response?.data?.message || 'Error submitting Shift Change request.';
-  } finally {
-    changeShiftLoading.value = false;
-  }
-};
-
-// 3. Overtime Form State & Submission
-const overtimeSubmitted = ref(false);
-const overtimeLoading = ref(false);
-const overtimeError = ref('');
-const overtimeForm = ref({
-  date: new Date().toISOString().split('T')[0],
-  start_time: '18:00',
-  end_time: '21:00',
-  reason: ''
-});
-
-const triggerOvertimeSubmit = async () => {
-  overtimeError.value = '';
-  overtimeLoading.value = true;
-  try {
-    const payload = {
-      data: {
-        dfrom: overtimeForm.value.date,
-        dto: overtimeForm.value.date,
-        stime: overtimeForm.value.start_time,
-        etime: overtimeForm.value.end_time,
-        idshift: 1,
-        idpayperiod: activePayPeriodId.value || 1,
-        reghrs: 0.00
-      },
-      additional: {
-        type: 'ot',
-        remarks: overtimeForm.value.reason
-      }
-    };
-    const res = await window.http.post('/api/employee/submit_application', payload);
-    if (res.status === 200 || res.status === 201) {
-      overtimeSubmitted.value = true;
-    } else {
-      overtimeError.value = res.data?.message || 'Submission failed.';
-    }
-  } catch (err) {
-    overtimeError.value = err.response?.data?.message || 'Error submitting Overtime request.';
-  } finally {
-    overtimeLoading.value = false;
-  }
-};
-
-// 4. Business Trip Form State & Submission
-const businessTripSubmitted = ref(false);
-const businessTripLoading = ref(false);
-const businessTripError = ref('');
-const businessTripForm = ref({
-  date: new Date().toISOString().split('T')[0],
-  start_time: '08:00',
-  end_time: '17:00',
-  type: 'Client Visit',
-  reason: ''
-});
-
-const triggerBusinessTripSubmit = async () => {
-  businessTripError.value = '';
-  businessTripLoading.value = true;
-  try {
-    const payload = {
-      data: [
-        {
-          start: businessTripForm.value.date,
-          idshift: 1,
-          stime: businessTripForm.value.start_time,
-          ftime: businessTripForm.value.end_time,
-          reghrs: 8,
-          idpayperiod: activePayPeriodId.value || 1
-        }
-      ],
-      additional: {
-        type: 'obt',
-        remarks: businessTripForm.value.reason,
-        obt_type: businessTripForm.value.type
-      }
-    };
-    const res = await window.http.post('/api/employee/submit_application', payload);
-    if (res.status === 200 || res.status === 201) {
-      businessTripSubmitted.value = true;
-    } else {
-      businessTripError.value = res.data?.message || 'Submission failed.';
-    }
-  } catch (err) {
-    businessTripError.value = err.response?.data?.message || 'Error submitting Business Trip request.';
-  } finally {
-    businessTripLoading.value = false;
-  }
-};
-
-// 5. Logs Adjustment State & Submission
-const logSubmitted = ref(false);
-const logLoading = ref(false);
-const logError = ref('');
-const logForm = ref({
-  date: new Date().toISOString().split('T')[0],
-  type: 'Time In',
-  time: '08:00',
-  reason: ''
-});
-
-const triggerLogSubmit = async () => {
-  logError.value = '';
-  logLoading.value = true;
-  try {
-    const timein = logForm.value.type === 'Time In' || logForm.value.type === 'Both' ? logForm.value.time : '00:00:00';
-    const timeout = logForm.value.type === 'Time Out' || logForm.value.type === 'Both' ? logForm.value.time : '00:00:00';
-
-    const payload = {
-      data: [
-        {
-          start: logForm.value.date,
-          timein: timein,
-          timeout: timeout,
-          idshift: 1,
-          hrs: 8,
-          idpayperiod: activePayPeriodId.value || 1
-        }
-      ],
-      additional: {
-        type: 'aa',
-        remarks: logForm.value.reason
-      }
-    };
-    const res = await window.http.post('/api/employee/submit_application', payload);
-    if (res.status === 200 || res.status === 201) {
-      logSubmitted.value = true;
-    } else {
-      logError.value = res.data?.message || 'Submission failed.';
-    }
-  } catch (err) {
-    logError.value = err.response?.data?.message || 'Error submitting Log Adjustment request.';
-  } finally {
-    logLoading.value = false;
-  }
-};
-
-// Payslips download
-const payslipDownloadState = ref('idle');
-const triggerPayslipDownload = () => {
-  payslipDownloadState.value = 'loading';
-  setTimeout(() => {
-    payslipDownloadState.value = 'complete';
-  }, 1800);
-};
-
-// Policy faq toggler
-const openPolicyIndex = ref(null);
-const togglePolicy = (index) => {
-  openPolicyIndex.value = openPolicyIndex.value === index ? null : index;
-};
-
-// Employee lookup key search
-const employeeSearchKey = ref('');
-const filteredMockEmployees = computed(() => {
-  const query = employeeSearchKey.value.toLowerCase().trim();
-  if (!query) return mockEmployees;
-  return mockEmployees.filter(emp =>
-    emp.name.toLowerCase().includes(query) ||
-    emp.role.toLowerCase().includes(query) ||
-    emp.dept.toLowerCase().includes(query)
-  );
-});
-
-// Confirmation overlay Dialog state
-const confirmDialog = ref({
-  visible: false,
-  prompt: '',
-  onAccept: null
-});
-
-const triggerApprovalConfirm = (id, action) => {
-  confirmDialog.value = {
-    visible: true,
-    prompt: `You are about to securely ${action} this employee application request. This operation will write to the timesheet audit logs. Continue?`,
-    onAccept: () => {
-      const idx = mockApprovals.value.findIndex(a => a.id === id);
-      if (idx !== -1) {
-        mockApprovals.value[idx].status = action === 'approve' ? 'approved' : 'rejected';
-      }
-    }
-  };
-};
-
-const triggerPermConfirm = (role) => {
-  confirmDialog.value = {
-    visible: true,
-    prompt: `Modify the default authorization locks and permission matrix for "${role}"? This alters access parameters globally.`,
-    onAccept: () => {
-      alert(`Permission adjustments simulated successfully for ${role}.`);
-    }
-  };
-};
-
-const cancelConfirm = () => {
-  confirmDialog.value.visible = false;
-};
-
-const approveConfirm = () => {
-  if (confirmDialog.value.onAccept) {
-    confirmDialog.value.onAccept();
-  }
-  confirmDialog.value.visible = false;
-};
 
 // Toggle chatbot drawer visibility
 const toggleChat = () => {
@@ -1475,19 +652,211 @@ watch(isOpen, (newVal) => {
   }
 });
 
-// Auto scroll behavior when messages arrive
-watch(getFilteredMessages, () => {
+/** Initialize or fill defaults for any form message card */
+const ensureMsgFormData = (msg) => {
+  if (!msg) return;
+  if (!msg.formData) {
+    const today = new Date().toISOString().split('T')[0];
+    if (msg.type === 'leave-form') {
+      msg.formData = {
+        idleave: leaveTypeOptions.value[0]?.idleave ?? null,
+        start: today,
+        end: today,
+        reason: '',
+        file: null,
+        fileName: ''
+      };
+      // Always fetch live leave credits/balances from backend
+      fetchShiftScheduleData();
+    } else if (msg.type === 'changeshift-form') {
+      msg.formData = {
+        date: today,
+        new_shift_id: shiftOptions.value[0]?.id ?? null,
+        reason: ''
+      };
+      if (!shiftOptions.value.length && !leaveTypesLoading.value) {
+        fetchShiftScheduleData();
+      }
+    } else if (msg.type === 'overtime-form') {
+      msg.formData = {
+        date: today,
+        start_time: '18:00',
+        end_time: '21:00',
+        reason: ''
+      };
+    } else if (msg.type === 'businesstrip-form') {
+      msg.formData = {
+        date: today,
+        type: 'Client Visit',
+        start_time: '08:00',
+        end_time: '17:00',
+        reason: '',
+        file: null,
+        fileName: ''
+      };
+    } else if (msg.type === 'adjustment-form') {
+      msg.formData = {
+        date: today,
+        timein: '',
+        timeout: '',
+        reason: '',
+        file: null,
+        fileName: ''
+      };
+    }
+  } else {
+    if (msg.type === 'leave-form') {
+      if (!msg.submitted) {
+        fetchShiftScheduleData();
+      }
+      if (!msg.formData.idleave && leaveTypeOptions.value.length) {
+        msg.formData.idleave = leaveTypeOptions.value[0]?.idleave ?? null;
+      }
+    } else if (msg.type === 'changeshift-form') {
+      if (!shiftOptions.value.length && !leaveTypesLoading.value) {
+        fetchShiftScheduleData();
+      } else if (!msg.formData.new_shift_id && shiftOptions.value.length) {
+        msg.formData.new_shift_id = shiftOptions.value[0]?.id ?? null;
+      }
+    }
+  }
+};
+
+// Auto scroll behavior when messages arrive & ensure per-message form data is initialized
+watch(getFilteredMessages, (msgs) => {
   nextTick(() => {
     if (chatContainer.value) {
       chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
     }
   });
-}, { deep: true });
 
-// Formatter to support markdown style bolding
+  if (Array.isArray(msgs)) {
+    msgs.forEach((m) => {
+      if (m && m.type && m.type.endsWith('-form')) {
+        ensureMsgFormData(m);
+      }
+    });
+  }
+}, { immediate: true, deep: true });
+
+// Formatter: converts markdown-style text into structured HTML.
+// Handles bullet lists (* item), bold (**text**), italic (*text*), and line breaks.
+/**
+ * Render the assistant's markdown into the chat bubble.
+ *
+ * The result goes through v-html, and the model routinely echoes values that
+ * came from the database (employee names, incident titles), so EVERYTHING is
+ * HTML-escaped before any markup is added. Without that, an incident titled
+ * `<img src=x onerror=...>` executes in the browser of every user who asks the
+ * assistant to list incidents.
+ *
+ * Supports the subset the model is instructed to emit (see CopilotInstructions):
+ * headings, `-`/`*`/`•` and numbered lists, pipe tables, bold, italic, `code`.
+ */
 const parseMessageText = (text) => {
   if (!text) return '';
-  return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+
+  // Escape first, then add our own markup — model-supplied tags stay inert.
+  const inlineFormat = (str) =>
+    escapeHtml(str)
+      .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-900 font-mono text-[10px]">$1</code>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*(?!\s)([^*]+?)(?<!\s)\*(?!\*)/g, '$1<em>$2</em>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" data-nav-link="$2" class="text-cyan-600 dark:text-cyan-400 font-semibold underline underline-offset-2 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors inline-flex items-center gap-0.5 cursor-pointer">$1 <svg class="w-2.5 h-2.5 inline-block shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a>');
+
+  const lines = text.split('\n');
+  const output = [];
+  let listItems = [];
+
+  const flushList = () => {
+    if (!listItems.length) return;
+    output.push(`<ul class="mt-2 mb-1 space-y-1">${listItems.join('')}</ul>`);
+    listItems = [];
+  };
+
+  const pushItem = (marker, content) =>
+    listItems.push(
+      `<li class="flex items-start gap-2 text-[11px] leading-snug bg-slate-50 dark:bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-200/60 dark:border-slate-700/80">` +
+      marker +
+      `<span>${inlineFormat(content)}</span>` +
+      `</li>`
+    );
+
+  const isRow = (l) => /^\|.*\|$/.test(l);
+  const isDivider = (l) => /^\|[\s:|-]+\|$/.test(l);
+  const cells = (l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    // Pipe table — a header row followed by a |---|---| divider.
+    if (isRow(line) && isDivider((lines[i + 1] || '').trim())) {
+      flushList();
+
+      const header = cells(line);
+      const body = [];
+      let j = i + 2;
+      while (j < lines.length && isRow(lines[j].trim()) && !isDivider(lines[j].trim())) {
+        body.push(cells(lines[j].trim()));
+        j++;
+      }
+      i = j - 1;
+
+      const head = header.map((h) => `<th class="text-left font-bold py-1.5 pr-3 whitespace-nowrap text-slate-800 dark:text-slate-100">${inlineFormat(h)}</th>`).join('');
+      const rows = body.map((r) =>
+        `<tr class="border-t border-slate-200/70 dark:border-slate-750/80">` +
+        r.map((c) => `<td class="py-1.5 pr-3 align-top whitespace-nowrap text-slate-700 dark:text-slate-200">${inlineFormat(c)}</td>`).join('') +
+        `</tr>`
+      ).join('');
+
+      // Narrow bubble: the table scrolls rather than forcing the page to.
+      output.push(
+        `<div class="mt-2.5 mb-1 overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-900/90 px-3 py-2 shadow-xs">` +
+        `<table class="w-full text-[10.5px] leading-snug"><thead>${head ? `<tr>${head}</tr>` : ''}</thead><tbody>${rows}</tbody></table>` +
+        `</div>`
+      );
+      continue;
+    }
+
+    // Heading
+    const heading = line.match(/^#{1,4}\s+(.+)/);
+    if (heading) {
+      flushList();
+      output.push(`<p class="mt-2 mb-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${inlineFormat(heading[1])}</p>`);
+      continue;
+    }
+
+    // Bullet — the model emits "-" at least as often as "*".
+    const bullet = line.match(/^[-*•]\s+(.+)/);
+    if (bullet) {
+      pushItem('<span class="mt-1 w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span>', bullet[1]);
+      continue;
+    }
+
+    // Numbered item
+    const numbered = line.match(/^(\d{1,2})[.)]\s+(.+)/);
+    if (numbered) {
+      pushItem(`<span class="mt-px text-[10px] font-black text-cyan-500 shrink-0 tabular-nums">${numbered[1]}.</span>`, numbered[2]);
+      continue;
+    }
+
+    flushList();
+
+    if (line === '') {
+      output.push('<div class="h-1"></div>');
+    } else {
+      output.push(`<p class="leading-relaxed">${inlineFormat(line)}</p>`);
+    }
+  }
+
+  flushList();
+
+  return output.join('');
 };
 
 // Quick action pills by role
@@ -1498,6 +867,7 @@ const actionsByRole = {
     { id: 2, label: 'Apply Change Shift', action: 'apply_changeshift' },
     { id: 3, label: 'Apply Overtime', action: 'apply_overtime' },
     { id: 4, label: 'Apply Business Trip', action: 'apply_businesstrip' },
+    { id: 9, label: 'Fix Attendance Log', action: 'apply_adjustment' },
     { id: 5, label: 'Leave Balance', action: 'leave_balance' },
     { id: 6, label: 'Attendance Summary', action: 'attendance_summary' },
     { id: 7, label: 'My Schedule', action: 'my_schedule' },
@@ -1506,23 +876,27 @@ const actionsByRole = {
   // Manager
   2: [
     { id: 1, label: 'Pending Approvals', action: 'pending_approvals' },
-    { id: 2, label: 'Team Attendance', action: 'team_attendance' },
-    { id: 3, label: 'Team Leave Requests', action: 'team_leaves' },
-    { id: 4, label: 'Overtime Requests', action: 'overtime_requests' }
+    { id: 2, label: 'Approve Requests', action: 'approve_requests' },
+    { id: 3, label: 'Team Attendance', action: 'team_attendance' },
+    { id: 4, label: 'Team Leave Requests', action: 'team_leaves' },
+    { id: 5, label: 'Overtime Requests', action: 'overtime_requests' }
   ],
   // HR
   4: [
-    { id: 1, label: 'Employee Lookup', action: 'employee_lookup' },
-    { id: 2, label: 'Leave Monitoring', action: 'leave_monitoring' },
-    { id: 3, label: 'Incident Reports', action: 'incident_reports' },
-    { id: 4, label: 'Policy Search', action: 'policy_search' }
+    { id: 1, label: 'Pending Approvals', action: 'pending_approvals' },
+    { id: 2, label: 'Approve Requests', action: 'approve_requests' },
+    { id: 3, label: 'Employee Lookup', action: 'employee_lookup' },
+    { id: 4, label: 'Leave Monitoring', action: 'leave_monitoring' },
+    { id: 5, label: 'Incident Reports', action: 'incident_reports' }
   ],
   // Timekeeping
   5: [
-    { id: 1, label: 'Missing Logs Form', action: 'missing_logs' },
-    { id: 2, label: 'Timesheet Adjustments', action: 'attendance_adjustments' },
-    { id: 3, label: 'Roster Overlaps', action: 'duty_roster_val' },
-    { id: 4, label: 'Rules Verification', action: 'attendance_validation' }
+    { id: 1, label: 'Pending Approvals', action: 'pending_approvals' },
+    { id: 2, label: 'Approve Requests', action: 'approve_requests' },
+    { id: 3, label: 'Daily Attendance Logs', action: 'attendance_logs' },
+    { id: 4, label: 'Timesheet Summary', action: 'timesheet_summary' },
+    { id: 5, label: 'Shift & Duty Roster', action: 'duty_roster' },
+    { id: 6, label: 'Missing Biometric Logs', action: 'missing_logs' }
   ],
   // Payroll
   6: [
@@ -1547,74 +921,6 @@ const actionsByRole = {
 };
 
 const currentQuickActions = computed(() => actionsByRole[activeRole.value] || actionsByRole[3]);
-
-// Helper styles for approvals
-const getApprovalStatusClass = (status) => {
-  if (status === 'approved') return 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
-  if (status === 'rejected') return 'bg-red-500/10 text-red-500 border border-red-500/20';
-  return 'bg-amber-500/10 text-amber-500 border border-amber-500/20 animate-pulse';
-};
-
-// Static mock data definitions
-const mockLeaveBalances = [
-  { name: 'Vacation', value: 12, total: 15, color: 'text-cyan-500' },
-  { name: 'Sick', value: 8, total: 10, color: 'text-indigo-500' },
-  { name: 'Emergency', value: 5, total: 5, color: 'text-blue-500' }
-];
-
-const mockRoster = [
-  { day: 'Mon', shift: '08:00 AM - 05:00 PM', off: false },
-  { day: 'Tue', shift: '08:00 AM - 05:00 PM', off: false },
-  { day: 'Wed', shift: '08:00 AM - 05:00 PM', off: false },
-  { day: 'Thu', shift: 'Off-duty Roster', off: true },
-  { day: 'Fri', shift: '08:00 AM - 05:00 PM', off: false }
-];
-
-const mockPolicies = [
-  { q: 'How is Sick Leave validated?', a: 'Sick leaves extending beyond 2 consecutive days require a certified medical practitioner note submitted via the HR portal within 48 hours of return.' },
-  { q: 'What is the cutoff for timesheets?', a: 'Timesheets automatically finalize on the 15th and 30th of each calendar month. Adjustments must be requested at least 24 hours prior.' },
-  { q: 'Are overtime rates standard?', a: 'Regular overtime pays 1.25x the hourly rate. Rest days or holidays pay 1.3x to 2.0x, subject to validation by the department lead.' }
-];
-
-const mockChartData = [
-  { day: 'M', val: 95 },
-  { day: 'T', val: 92 },
-  { day: 'W', val: 98 },
-  { day: 'T', val: 90 },
-  { day: 'F', val: 96 }
-];
-
-const mockEmployees = [
-  { id: 1, name: 'Jane Watson', role: 'Staff Developer', dept: 'Engineering', status: 'Active' },
-  { id: 2, name: 'Robert Downey', role: 'Lead QA Engineer', dept: 'Quality Assurance', status: 'Active' },
-  { id: 3, name: 'Peter Parker', role: 'Associate Designer', dept: 'Creative', status: 'On Leave' }
-];
-
-const mockIncidents = [
-  { id: 1, code: 'INC-2026-08', title: 'Unauthorized Biometrics Shift Bypass', reporter: 'Sys Guard', severity: 'High', status: 'Unassigned' },
-  { id: 2, code: 'INC-2026-11', title: 'Overtime Clock-in Discrepancy', reporter: 'TK Daemon', severity: 'Medium', status: 'Investigating' }
-];
-
-const mockAnomalies = [
-  { id: 1, employee: 'Tony Stark', issue: 'Missing Time-out Log', shift: '08:00 - 17:00' },
-  { id: 2, employee: 'Bruce Banner', issue: 'Overlapping Shift Assignment', shift: 'Night Duty / Double Standby' }
-];
-
-const mockPermissions = [
-  { role: 'Employee', locks: '4 modules restricted' },
-  { role: 'Manager', locks: '2 modules restricted' },
-  { role: 'HR Officer', locks: '1 module restricted' }
-];
-
-const mockAuditLogs = [
-  { id: 1, action: 'Role Override Trigger', user: 'Admin-7', time: '10:14', details: 'Authorized dev switcher override config' },
-  { id: 2, action: 'Leave System Sync', user: 'AI-Daemon', time: '09:45', details: 'Recomputed leave balance vectors for June run' }
-];
-
-const mockApprovals = ref([
-  { id: 101, employee: 'Peter Parker', type: 'Vacation Leave', details: '2 days (June 28-29)', status: 'pending' },
-  { id: 102, employee: 'Bruce Banner', type: 'Overtime Request', details: '3 hours (June 24)', status: 'pending' }
-]);
 </script>
 
 <style scoped>
@@ -1626,19 +932,5 @@ const mockApprovals = ref([
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  100% {
-    transform: translateX(250%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 1.8s infinite linear;
 }
 </style>

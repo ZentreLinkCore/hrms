@@ -3,7 +3,7 @@
 namespace App\Mcp\Tools;
 
 use App\Models\Account;
-use App\Models\AccountLeave;
+use App\Handlers\AccountLeave\HandleAccountLeave;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
@@ -29,32 +29,38 @@ class LeaveBalanceTool extends HrmsTool
             return ['error' => 'Account not found'];
         }
 
-        $balances = AccountLeave::where('idacct', $account->id)->get();
-        if ($balances->isEmpty()) {
-            return [
-                'Sick Leave' => ['entitle' => 10, 'balance' => 10],
-                'Vacation Leave' => ['entitle' => 15, 'balance' => 15],
-                'Emergency Leave' => ['entitle' => 5, 'balance' => 5],
-            ];
+        // Reuses the query behind /api/employee/shift_schedule and the Leave
+        // Credits page. This used to read `account_leaves` directly and report
+        // `$bal->balance` — a column that does not exist on that table, so every
+        // balance came back as 0 — and it mapped idleave 1/2/3 to hardcoded names,
+        // which is wrong on both counts: there are 21 active leave types, and
+        // idleave 3 is "Leave Without Pay", not Emergency Leave (that is 9).
+        // A balance is entitlement minus approved and pending usage; only this
+        // query knows that.
+        $leaves = HandleAccountLeave::getLeaves($account->id)['data'] ?? [];
+
+        if (empty($leaves)) {
+            return ['error' => 'No leave credits are on record for this employee.'];
         }
 
         $res = [];
-        foreach ($balances as $bal) {
-            $leaveTypeName = 'Leave';
-            if ($bal->idleave === 1) {
-                $leaveTypeName = 'Sick Leave';
-            } elseif ($bal->idleave === 2) {
-                $leaveTypeName = 'Vacation Leave';
-            } elseif ($bal->idleave === 3) {
-                $leaveTypeName = 'Emergency Leave';
+
+        foreach ($leaves as $leave) {
+            $name = $leave['leavetype'] ?? null;
+
+            if (empty($name)) {
+                continue;
             }
-            $res[$leaveTypeName] = [
-                'entitle' => (float) $bal->entitle,
-                'balance' => (float) $bal->balance,
+
+            $res[$name] = [
+                'entitle' => (float) ($leave['entitle'] ?? 0),
+                'used' => (float) ($leave['used'] ?? 0),
+                'pending' => (float) ($leave['pending'] ?? 0),
+                'balance' => (float) ($leave['balance'] ?? 0),
             ];
         }
 
-        return $res;
+        return $res ?: ['error' => 'No leave credits are on record for this employee.'];
     }
 
     /**

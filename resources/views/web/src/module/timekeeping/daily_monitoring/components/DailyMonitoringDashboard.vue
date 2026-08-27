@@ -103,24 +103,34 @@
           <div 
             v-for="alert in store.exceptionsList.value" 
             :key="alert.id" 
-            class="flex items-start gap-4 p-4 rounded-xl border transition-colors duration-150"
+            class="flex items-start gap-3.5 p-4 rounded-xl border transition-colors duration-150"
             :class="alert.severity === 'danger' 
               ? 'bg-rose-50/20 dark:bg-rose-950/10 border-rose-200/40 dark:border-rose-900/20' 
               : 'bg-amber-50/20 dark:bg-amber-950/10 border-amber-200/40 dark:border-amber-900/20'"
           >
-            <div 
-              class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-              :class="alert.severity === 'danger' ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-600' : 'bg-amber-100 dark:bg-amber-900/30 text-amber-600'"
-            >
-              <i :class="alert.severity === 'danger' ? 'mdi mdi-alert-circle' : 'mdi mdi-alert'"></i>
+            <!-- Employee Avatar / Initials via useInitialProfile -->
+            <div class="relative shrink-0">
+              <div 
+                class="w-9 h-9 rounded-xl overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs shadow-xs border"
+                :class="alert.severity === 'danger' 
+                  ? 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 border-rose-200/60 dark:border-rose-800/40' 
+                  : 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/40'"
+              >
+                <img v-if="hasCustomProfile(alert.profile)" class="w-full h-full object-cover" :src="getProfileImage(alert.profile)" :alt="alert.fullname" />
+                <span v-else>{{ getInitials(alert.fullname) }}</span>
+              </div>
             </div>
+
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">
-                  {{ alert.fullname }} <span class="font-normal text-slate-500 dark:text-slate-400">({{ alert.empid }})</span>
-                </h3>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                    {{ alert.fullname }}
+                  </h3>
+                  <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">({{ alert.empid }})</span>
+                </div>
                 <span 
-                  class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md"
+                  class="text-[9px] font-black uppercase px-2 py-0.5 rounded-md shrink-0"
                   :class="alert.severity === 'danger' ? 'bg-rose-100/50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-amber-100/50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'"
                 >
                   {{ alert.issue_type }}
@@ -169,7 +179,7 @@
             </div>
             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
               <div 
-                class="h-full rounded-full transition-all duration-300 bg-blue-600 bg-gradient-to-r from-blue-600 to-indigo-600"
+                class="h-full rounded-full transition-all duration-300 bg-blue-600 bg-linear-to-r from-blue-600 to-indigo-600"
                 :style="{ width: `${(dept.present / dept.total) * 100}%` }"
               ></div>
             </div>
@@ -182,6 +192,9 @@
 
 <script setup>
 import EmptyState from "@/src/components/EmptyState.vue";
+import { useInitialProfile } from "@/src/composables/useInitialProfile";
+
+const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
 
 const props = defineProps({
   store: {

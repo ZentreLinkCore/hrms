@@ -5,7 +5,7 @@ const routes: RouteRecordRaw[] = [
         path: "hr/incident-report",
         name: "hr_incident_report",
         component: () => import("../pages/IncidentReport.vue"),
-        meta: { title: "Incident Report" },
+        meta: { title: "Incident Report", chatbot: true },
     },
 ];
 

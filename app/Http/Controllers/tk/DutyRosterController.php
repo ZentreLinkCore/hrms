@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\tk;
 
 use App\Http\Controllers\Controller;
+use App\Queries\Team\GetManagedEmployeesQuery;
 use Illuminate\Http\Request;
 use App\Queries\Shift\GetDutyRosterQuery;
 use App\Handlers\Shift\SaveShiftAssignmentHandler;
@@ -51,30 +52,8 @@ class DutyRosterController extends Controller
             if ($request->input('team_only')) {
                 $userId = Auth::id();
 
-                $allUnits = DB::table('units')
-                    ->where('status', 1)
-                    ->select('id', 'idunder', 'idhead')
-                    ->get()
-                    ->keyBy('id');
-
-                $directUnitIds = $allUnits
-                    ->where('idhead', $userId)
-                    ->pluck('id')
-                    ->toArray();
-
-                $allManagedUnitIds = [];
-                $queue = $directUnitIds;
-
-                while (!empty($queue)) {
-                    foreach ($queue as $uid) {
-                        $allManagedUnitIds[] = $uid;
-                    }
-                    $children = $allUnits
-                        ->whereIn('idunder', $queue)
-                        ->pluck('id')
-                        ->toArray();
-                    $queue = array_diff($children, $allManagedUnitIds);
-                }
+                // Units directly headed by this user plus every descendant unit.
+                $allManagedUnitIds = GetManagedEmployeesQuery::managedUnitIds((int) $userId);
 
                 $employeesQuery->whereIn('vw_accounts_details.unit_id', $allManagedUnitIds);
             }
@@ -360,37 +339,17 @@ class DutyRosterController extends Controller
         try {
             $userId = Auth::id();
 
-            $allUnits = DB::table('units')
-                ->where('status', 1)
-                ->where('id', '!=', 1)
-                ->select('id', 'idunder', 'idhead', 'name')
-                ->get()
-                ->keyBy('id');
+            // Unit 1 (the company root) is excluded from the traversal entirely,
+            // as it was before this was extracted — it is not a selectable department.
+            $allManagedUnitIds = GetManagedEmployeesQuery::managedUnitIds((int) $userId, [
+                'exclude_unit_ids' => [1],
+            ]);
 
-            $directUnitIds = $allUnits
-                ->where('idhead', $userId)
-                ->pluck('id')
-                ->toArray();
-
-            // Recursively collect all descendant unit IDs
-            $allManagedUnitIds = [];
-            $queue = $directUnitIds;
-
-            while (!empty($queue)) {
-                foreach ($queue as $uid) {
-                    $allManagedUnitIds[] = $uid;
-                }
-                $children = $allUnits
-                    ->whereIn('idunder', $queue)
-                    ->pluck('id')
-                    ->toArray();
-                $queue = array_diff($children, $allManagedUnitIds);
-            }
-
-            $departments = $allUnits
+            $departments = DB::table('units')
                 ->whereIn('id', $allManagedUnitIds)
+                ->select('id', 'name')
+                ->get()
                 ->map(fn($u) => ['id' => $u->id, 'name' => $u->name])
-                ->values()
                 ->sortBy('name')
                 ->values();
 
