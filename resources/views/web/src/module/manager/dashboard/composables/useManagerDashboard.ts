@@ -3,19 +3,23 @@ import { storeToRefs } from 'pinia';
 import { useManagerDashboardStore } from '../store/dashboard.store';
 
 /**
- * Thin composable wrapper over the manager dashboard store.
- * Exposes reactive state via storeToRefs and triggers initialization on mount.
+ * Composable wrapper over the manager dashboard store.
+ * Exposes reactive state via storeToRefs and triggers initialize on mount.
  */
 export function useManagerDashboard() {
     const store = useManagerDashboardStore();
 
-    onMounted(() => store.initialize());
+    onMounted(() => {
+        store.initialize();
+    });
 
     return {
         ...storeToRefs(store),
         initialize: store.initialize,
         refresh: store.refresh,
-        fetchPendingApprovals: store.fetchPendingApprovals,
+        fetchSummary: store.fetchSummary,
+        fetchAnalytics: store.fetchAnalytics,
+        submitApproval: store.submitApproval,
         markAnnouncementRead: store.markAnnouncementRead,
     };
 }

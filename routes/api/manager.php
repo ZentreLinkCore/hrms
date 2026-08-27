@@ -4,11 +4,20 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\manager\ApprovalRequestController;
 use App\Http\Controllers\manager\MyTeamController;
 use App\Http\Controllers\manager\ManagementReportsController;
+use App\Http\Controllers\manager\ManagerDashboardController;
+use App\Http\Controllers\employee\AnnouncementController;
 
 /*
 | Manager portal routes — loaded from routes/api.php inside the
 | auth:sanctum group under the `manager` prefix (URLs: /api/manager/...).
 */
+
+// Manager Dashboard (spec §4.5)
+Route::get('/dashboard/summary',   [ManagerDashboardController::class, 'getSummary']);
+Route::get('/dashboard/analytics', [ManagerDashboardController::class, 'getAnalytics']);
+
+// Announcement read-state — same controller the employee portal uses (Decision 8, Option B)
+Route::post('/announcements/{id}/read', [AnnouncementController::class, 'markAsRead']);
 
 Route::get('/getApprovalRequest', [ApprovalRequestController::class, 'index']);
 Route::post('/approveRequest', [ApprovalRequestController::class, 'store']);

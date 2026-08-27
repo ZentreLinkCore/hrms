@@ -2,57 +2,18 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { useDashboardApi } from '../api/dashboard.api';
 import type {
-    DashboardSummary,
+    DashboardSummaryResponse,
+    DashboardAnalyticsResponse,
     ApprovalStat,
     AttendanceStat,
     PendingApproval,
     Holiday,
     Announcement,
+    Department,
+    ApprovalAlias,
+    DashboardPeriod,
+    DashboardAlertItem,
 } from '../types/types.dashboard';
-
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-
-const MOCK_SUMMARY: DashboardSummary = {
-    teamSize: 24,
-    formattedPeriod: 'Jun 16 – Jun 30, 2026',
-    approvalStats: { pending: 7, approved: 18, declined: 3 },
-    attendance: { total: 24, present: 19, late: 3, absent: 1, leave: 1 },
-};
-
-const MOCK_PENDING: PendingApproval[] = [
-    { id: 1042, type: 'leave', str_type: 'Leave Application', employee_name: 'Maria Santos', empid: 'EMP-2018', date: 'Jun 28, 2026', sub_text: '1 day', reason: 'Family event', status: 0 },
-    { id: 1039, type: 'ot', str_type: 'Overtime', employee_name: 'John Dela Cruz', empid: 'EMP-2041', date: 'Jun 27, 2026', sub_text: '2 hrs', reason: 'Project deadline', status: 0 },
-    { id: 1035, type: 'cs', str_type: 'Change Shift', employee_name: 'Ana Reyes', empid: 'EMP-2093', date: 'Jun 26, 2026', sub_text: 'PM shift', reason: 'Medical appointment', status: 0 },
-    { id: 1031, type: 'obt', str_type: 'Official Business Trip', employee_name: 'Carlos Lim', empid: 'EMP-2110', date: 'Jun 25, 2026', sub_text: '4 hrs', reason: 'Client visit', status: 0 },
-    { id: 1028, type: 'aa', str_type: 'Attendance Adjustment', employee_name: 'Lisa Tan', empid: 'EMP-2156', date: 'Jun 24, 2026', sub_text: '08:15 – 17:00', reason: 'Forgot to clock in', status: 0 },
-];
-
-const MOCK_HOLIDAYS: Holiday[] = [
-    { title: 'Independence Day', monthname: 'Jun', day: '12', type: 'Regular Holiday' },
-    { title: 'Company Foundation Day', monthname: 'Jul', day: '15', type: 'Special Non-Working' },
-    { title: 'National Heroes Day', monthname: 'Aug', day: '25', type: 'Regular Holiday' },
-];
-
-const MOCK_ANNOUNCEMENTS: Announcement[] = [
-    {
-        id: 1, title: 'Q3 Performance Review Cycle Opens',
-        summary: 'Managers are reminded to complete team evaluations by July 15.',
-        content: '<p>The Q3 performance review cycle is now open.</p>',
-        category: 'HR', importance: 'High', published_at: 'Jun 28, 2026',
-        pinned: true, read: false,
-        author: { name: 'HR Department', role: 'Human Resources' }, attachments: [],
-    },
-    {
-        id: 2, title: 'Updated Leave Filing Guidelines',
-        summary: 'New cutoff rules for leave applications effective July 1.',
-        content: '<p>Please review the updated leave filing guidelines on the employee portal.</p>',
-        category: 'Policy', importance: 'Normal', published_at: 'Jun 25, 2026',
-        pinned: false, read: true,
-        author: { name: 'People Ops', role: 'HR' }, attachments: [],
-    },
-];
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Laravel SPA fallback returns HTML with 200 — axios won't throw. */
 function isHtmlResponse(value: unknown): boolean {
@@ -61,125 +22,232 @@ function isHtmlResponse(value: unknown): boolean {
     return trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html');
 }
 
-function extractArray<T>(payload: unknown): T[] | null {
-    if (payload == null || isHtmlResponse(payload)) return null;
-    if (Array.isArray(payload)) return payload as T[];
-    if (typeof payload === 'object' && Array.isArray((payload as Record<string, unknown>).data)) {
-        return (payload as Record<string, unknown>).data as T[];
-    }
-    return null;
-}
-
 function extractObject<T>(payload: unknown): T | null {
     if (payload == null || isHtmlResponse(payload)) return null;
     if (typeof payload === 'object' && !Array.isArray(payload)) return payload as T;
     return null;
 }
 
-// ─── Store ────────────────────────────────────────────────────────────────────
-
 export const useManagerDashboardStore = defineStore('managerDashboard', () => {
     const api = useDashboardApi();
 
-    // State
+    // ─── State ──────────────────────────────────────────────────────────────
     const isLoading = ref(false);
-    const isLoadingApprovals = ref(false);
-    const isLoadingAnnouncements = ref(false);
+    const isRefreshing = ref(false);
+    const isLoadingAnalytics = ref(false);
+    const isSubmitting = ref(false);
 
-    const summary = ref<DashboardSummary>({ ...MOCK_SUMMARY });
-    const pendingApprovals = ref<PendingApproval[]>([...MOCK_PENDING]);
-    const holidays = ref<Holiday[]>([...MOCK_HOLIDAYS]);
-    const announcements = ref<Announcement[]>([...MOCK_ANNOUNCEMENTS]);
+    const error = ref<string | null>(null);
+    const analyticsError = ref<string | null>(null);
 
-    // Computed
-    const formattedPeriod = computed(() => summary.value.formattedPeriod || '');
-    const teamSize = computed(() => summary.value.teamSize || 0);
-    const approvalStats = computed<ApprovalStat>(() =>
-        summary.value.approvalStats || { pending: 0, approved: 0, declined: 0 }
-    );
-    const attendanceStats = computed<AttendanceStat>(() =>
-        summary.value.attendance || { total: 0, present: 0, late: 0, absent: 0, leave: 0 }
-    );
-    const nextHoliday = computed<Holiday | null>(() =>
-        holidays.value.length > 0 ? holidays.value[0] : null
+    const summary = ref<DashboardSummaryResponse | null>(null);
+    const analytics = ref<DashboardAnalyticsResponse | null>(null);
+
+    const filters = ref<{ date: string; unitId: string | number }>({
+        date: '',
+        unitId: 'all',
+    });
+
+    // ─── Computed Getters ───────────────────────────────────────────────────
+    const period = computed<DashboardPeriod | null>(() => summary.value?.period ?? null);
+    const formattedPeriod = computed(() => summary.value?.period?.formatted || '');
+    const periodNotice = computed(() => summary.value?.period_notice || null);
+    const teamSize = computed(() => summary.value?.metrics?.teamSize ?? 0);
+    const hasTeam = computed(() => teamSize.value > 0);
+
+    const approvalStats = computed<ApprovalStat>(
+        () =>
+            summary.value?.metrics?.approvalStats ?? {
+                pending: 0,
+                approved: 0,
+                declined: 0,
+            },
     );
 
-    // Actions
+    const approvedCount = computed(() => approvalStats.value.approved ?? 0);
+    const declinedCount = computed(() => approvalStats.value.declined ?? 0);
+
+    const attendanceStats = computed<AttendanceStat>(
+        () =>
+            summary.value?.attendance ?? {
+                total: 0,
+                present: 0,
+                late: 0,
+                absent: 0,
+                leave: 0,
+            },
+    );
+
+    const pendingApprovals = computed<PendingApproval[]>(
+        () => summary.value?.pendingApprovals ?? [],
+    );
+
+    const actionableApprovals = computed<PendingApproval[]>(() =>
+        pendingApprovals.value.filter((a) => a.pending === 1),
+    );
+
+    const pendingActionCount = computed(() => actionableApprovals.value.length);
+
+    const holidays = computed<Holiday[]>(() => summary.value?.holidays ?? []);
+    const nextHoliday = computed<Holiday | null>(() => (holidays.value.length > 0 ? holidays.value[0] : null));
+
+    const announcements = computed<Announcement[]>(
+        () => summary.value?.announcements ?? [],
+    );
+
+    const departments = computed<Department[]>(
+        () => summary.value?.departments ?? [],
+    );
+
+    const alerts = computed<DashboardAlertItem[]>(
+        () => analytics.value?.alerts ?? [],
+    );
+
+    const lastUpdated = computed(() => summary.value?.lastUpdated || '');
+
+    // Aliases for convenience in views
+    const summaryError = computed(() => error.value);
+    const isAnalyticsLoading = computed(() => isLoadingAnalytics.value);
+
+    // ─── Actions ────────────────────────────────────────────────────────────
+
+    /** First-paint summary payload */
     async function fetchSummary(): Promise<void> {
         isLoading.value = true;
+        error.value = null;
         try {
-            const data = extractObject<DashboardSummary>(await api.getDashboardSummary());
-            if (data) summary.value = { ...summary.value, ...data };
-        } catch {
-            // Keep mock data when API is unavailable
+            const raw = await api.getSummary(filters.value);
+            const data = extractObject<DashboardSummaryResponse>(raw);
+            if (data) {
+                summary.value = data;
+            } else {
+                error.value = 'Received invalid response from server.';
+            }
+        } catch (err: any) {
+            error.value = err?.response?.data?.message || err?.message || 'Failed to load manager dashboard.';
         } finally {
             isLoading.value = false;
         }
     }
 
-    async function fetchPendingApprovals(): Promise<void> {
-        isLoadingApprovals.value = true;
+    /** Deferred year-to-date team analytics (non-blocking) */
+    async function fetchAnalytics(): Promise<void> {
+        isLoadingAnalytics.value = true;
+        analyticsError.value = null;
         try {
-            const list = extractArray<PendingApproval>(await api.getPendingApprovals());
-            if (list) pendingApprovals.value = list;
-        } catch {
-            pendingApprovals.value = [...MOCK_PENDING];
+            const raw = await api.getAnalytics(filters.value);
+            const data = extractObject<DashboardAnalyticsResponse>(raw);
+            if (data) {
+                analytics.value = data;
+            } else {
+                analyticsError.value = 'Received invalid analytics data from server.';
+            }
+        } catch (err: any) {
+            analyticsError.value =
+                err?.response?.data?.message || err?.message || 'Failed to load team analytics.';
         } finally {
-            isLoadingApprovals.value = false;
+            isLoadingAnalytics.value = false;
         }
     }
 
-    async function fetchHolidays(): Promise<void> {
-        try {
-            const list = extractArray<Holiday>(await api.getHolidays());
-            if (list) holidays.value = list;
-        } catch {
-            holidays.value = [...MOCK_HOLIDAYS];
-        }
-    }
-
-    async function fetchAnnouncements(): Promise<void> {
-        isLoadingAnnouncements.value = true;
-        try {
-            const list = extractArray<Announcement>(await api.getAnnouncements());
-            if (list) announcements.value = list;
-        } catch {
-            announcements.value = [...MOCK_ANNOUNCEMENTS];
-        } finally {
-            isLoadingAnnouncements.value = false;
-        }
-    }
-
+    /** First-paint initialize (AC-14: summary paints first, analytics is deferred) */
     async function initialize(): Promise<void> {
-        await Promise.all([
-            fetchSummary(),
-            fetchPendingApprovals(),
-            fetchHolidays(),
-            fetchAnnouncements(),
-        ]);
+        await fetchSummary();
+        // Fire deferred analytics non-blocking
+        fetchAnalytics();
     }
 
+    /** Refresh control (AC-23: awaits both summary and analytics) */
     async function refresh(): Promise<void> {
-        await initialize();
+        isRefreshing.value = true;
+        try {
+            await Promise.allSettled([fetchSummary(), fetchAnalytics()]);
+        } finally {
+            isRefreshing.value = false;
+        }
     }
 
+    /** Submit single or bulk approval action (AC-6, AC-7, AC-18) */
+    async function submitApproval(
+        items: Array<{ id: number; alias: ApprovalAlias }>,
+        status: 1 | 2,
+        cancelReason = '',
+    ): Promise<{ success: boolean; message?: string }> {
+        if (isSubmitting.value || items.length === 0) {
+            return { success: false, message: 'Request in progress or empty selection.' };
+        }
+        isSubmitting.value = true;
+        try {
+            const result = await api.submitApproval(items, status, cancelReason);
+            // Refresh dashboard data to sync counts and lists
+            await fetchSummary();
+            return {
+                success: result?.success !== false,
+                message: result?.message || (status === 1 ? 'Approved successfully.' : 'Declined successfully.'),
+            };
+        } catch (err: any) {
+            return {
+                success: false,
+                message: err?.response?.data?.message || err?.message || 'Failed to process approval action.',
+            };
+        } finally {
+            isSubmitting.value = false;
+        }
+    }
+
+    /** Mark announcement read (AC-15) */
     async function markAnnouncementRead(id: number): Promise<void> {
-        const item = announcements.value.find((a) => a.id === id);
-        if (item) item.read = true;
+        if (summary.value) {
+            const item = summary.value.announcements.find((a) => a.id === id);
+            if (item) item.read = true;
+        }
         try {
             await api.markAnnouncementRead(id);
         } catch {
-            // noop for test-design
+            // Non-blocking catch
         }
     }
 
     return {
         // State
-        isLoading, isLoadingApprovals, isLoadingAnnouncements,
-        summary, pendingApprovals, holidays, announcements,
+        isLoading,
+        isRefreshing,
+        isLoadingAnalytics,
+        isAnalyticsLoading,
+        isSubmitting,
+        error,
+        summaryError,
+        analyticsError,
+        summary,
+        analytics,
+        filters,
+
         // Computed
-        formattedPeriod, teamSize, approvalStats, attendanceStats, nextHoliday,
+        period,
+        formattedPeriod,
+        periodNotice,
+        teamSize,
+        hasTeam,
+        approvalStats,
+        approvedCount,
+        declinedCount,
+        attendanceStats,
+        pendingApprovals,
+        actionableApprovals,
+        pendingActionCount,
+        holidays,
+        nextHoliday,
+        announcements,
+        departments,
+        alerts,
+        lastUpdated,
+
         // Actions
-        initialize, refresh, fetchPendingApprovals, markAnnouncementRead,
+        initialize,
+        refresh,
+        fetchSummary,
+        fetchAnalytics,
+        submitApproval,
+        markAnnouncementRead,
     };
 });
