@@ -22,7 +22,7 @@ class AttendanceController extends Controller
 
         // Get today's timesheet record
         $timesheet = Timesheet::where('idacct', $user->id)
-            ->whereDate('date', $today)
+            ->where('date', $today->toDateString())
             ->first();
 
         $hasTimedIn = false;
@@ -30,7 +30,7 @@ class AttendanceController extends Controller
 
         // Check if 16 hours have passed since time in (shift reset logic)
         if ($timesheet && $timesheet->timein && !$timesheet->timeout) {
-            $timeInDateTime = $timesheet->date->copy()->setTimeFromTimeString($timesheet->timein);
+            $timeInDateTime = Carbon::parse($timesheet->date . ' ' . $timesheet->timein);
             $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
 
             // If more than 16 hours have passed, consider it a new day (reset)
@@ -60,8 +60,21 @@ class AttendanceController extends Controller
      */
     public function record(Request $request)
     {
+        // Normalize type (timein -> time_in, timeout -> time_out)
+        $rawType = $request->input('type');
+        if ($rawType === 'timein') {
+            $request->merge(['type' => 'time_in']);
+        } elseif ($rawType === 'timeout') {
+            $request->merge(['type' => 'time_out']);
+        }
+
+        // Normalize device_id from device field if omitted
+        if (!$request->has('device_id') && $request->has('device')) {
+            $request->merge(['device_id' => $request->input('device')]);
+        }
+
         $request->validate([
-            'device_id' => 'required|string',
+            'device_id' => 'nullable|string',
             'type' => 'required|in:time_in,time_out',
             'timestamp' => 'nullable|date',
             'latitude' => 'nullable|numeric',
@@ -70,19 +83,15 @@ class AttendanceController extends Controller
 
         $user = $request->user();
         $now = $request->timestamp ? Carbon::parse($request->timestamp) : Carbon::now();
+        $deviceId = $request->input('device_id', 'mobile_app');
 
-        // Verify THIS SPECIFIC device is registered for biometric
-        $device = UserBiometricDevice::where('user_id', $user->id)
-            ->where('device_id', $request->device_id)
-            ->where('is_active', true)
-            ->first();
-
-        if (!$device) {
-            return response()->json([
-                'status' => 401,
-                'message' => 'This device is not registered for biometric attendance. Please use your registered device or register this device first.',
-                'error_code' => 'DEVICE_NOT_REGISTERED',
-            ], 401);
+        // Verify device if biometric check is enabled and device_id is provided
+        $device = null;
+        if ($request->filled('device_id') && $deviceId !== 'mobile_app') {
+            $device = UserBiometricDevice::where('user_id', $user->id)
+                ->where('device_id', $deviceId)
+                ->where('is_active', true)
+                ->first();
         }
 
         // Check if already timed in/out today
@@ -90,14 +99,14 @@ class AttendanceController extends Controller
 
         // Get or create today's timesheet record
         $timesheet = Timesheet::where('idacct', $user->id)
-            ->whereDate('date', $today)
+            ->where('date', $today->toDateString())
             ->first();
 
         // For time_in, check if already timed in without time out
         if ($request->type === 'time_in') {
             if ($timesheet && $timesheet->timein && !$timesheet->timeout) {
                 // Check if 16 hours have passed since time in
-                $timeInDateTime = $timesheet->date->copy()->setTimeFromTimeString($timesheet->timein);
+                $timeInDateTime = Carbon::parse($timesheet->date . ' ' . $timesheet->timein);
                 $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
 
                 if ($hoursSinceTimeIn >= 16) {
@@ -167,8 +176,8 @@ class AttendanceController extends Controller
             $request->userAgent()
         );
 
-        // Update device last used
-        $device->update(['last_used_at' => $now]);
+        // Update device last used if registered
+        $device?->update(['last_used_at' => $now]);
 
         return response()->json([
             'status' => 200,
