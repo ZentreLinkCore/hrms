@@ -7,6 +7,7 @@ import type {
     LocationsResponse,
     DepartmentOption,
     DepartmentsResponse,
+    PayPeriodOption,
     ShiftAssignment,
     SaveShiftResult,
     PublishResult,
@@ -16,7 +17,7 @@ import type {
 
 // Re-export for backward compatibility
 export type {
-    ShiftOption, LocationOption, DepartmentOption, DepartmentsResponse, ShiftAssignment,
+    ShiftOption, LocationOption, DepartmentOption, DepartmentsResponse, PayPeriodOption, ShiftAssignment,
     RosterEmployee, RosterData, Pagination, RosterResponse,
     SchedulerMetrics, ShiftsResponse, LocationsResponse,
     SaveShiftResult, PublishResult, ParseRosterResult,
@@ -28,6 +29,19 @@ export type {
 
 export function useStaffSchedulerApi() {
     return {
+        getPayPeriods: async (year?: string): Promise<{
+            periods: PayPeriodOption[];
+            years?: string[];
+            selected_year?: string;
+            current_period?: PayPeriodOption;
+            current_period_id?: number;
+        }> => {
+            const response = await http.get('api/timekeeping/timesheet-closing/periods', {
+                params: year ? { year } : {}
+            });
+            return response.data;
+        },
+
         getRosterData: async (params: RosterFilterParams = {}): Promise<RosterResponse> => {
             const response = await http.get('api/timekeeping/duty-roster', { params });
             return response.data;

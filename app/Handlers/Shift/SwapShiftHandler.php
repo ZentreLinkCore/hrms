@@ -4,6 +4,8 @@ namespace App\Handlers\Shift;
 
 use App\Handlers\Handler;
 use App\Actions\Shift\ResolveShiftForDateAction;
+use App\Actions\Shift\AssertRosterUnlockedAction;
+use App\Actions\Shift\AssertRosterWritableByAction;
 use App\Models\AccountDetailVW;
 use App\Models\RosterDraft;
 use App\Models\PayPeriod;
@@ -22,8 +24,18 @@ class SwapShiftHandler extends Handler
             throw new \Exception("One or both employees could not be resolved.");
         }
 
-        $idacct1 = $employee1->id;
-        $idacct2 = $employee2->id;
+        $idacct1 = (int) $employee1->id;
+        $idacct2 = (int) $employee2->id;
+
+        if ($idacct1 === $idacct2 && $date1 === $date2) {
+            return true;
+        }
+
+        // 1.1 Server-side guards: Authorization & Roster lock check for BOTH sides (AC-6, AC-28)
+        AssertRosterWritableByAction::execute($idacct1);
+        AssertRosterWritableByAction::execute($idacct2);
+        AssertRosterUnlockedAction::execute($idacct1, $date1);
+        AssertRosterUnlockedAction::execute($idacct2, $date2);
 
         // 2. Resolve effective shift IDs (Draft/Pending/Approved — mirrors what the grid shows)
         $shiftId1 = ResolveShiftForDateAction::execute($idacct1, $date1);
@@ -33,7 +45,11 @@ class SwapShiftHandler extends Handler
             throw new \Exception("Could not resolve current shift for one or both employees.");
         }
 
-        $filedBy = Auth::id();
+        if ((int) $shiftId1 === (int) $shiftId2 && $date1 === $date2) {
+            return true;
+        }
+
+        $filedBy = Auth::id() ?: 1;
 
         // 3. Resolve pay periods
         $pp1 = PayPeriod::where('period_start', '<=', $date1)->where('period_end', '>=', $date1)->first();

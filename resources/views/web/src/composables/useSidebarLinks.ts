@@ -245,6 +245,7 @@ export function useSidebarLinks() {
             { name: "Timesheet Processing", icon: "fas fa-clock", route: "/timekeeping/timesheet-processing" },
             { name: "Final Pay Processing", icon: "fas fa-money-check-alt", route: "/timekeeping/final-pay-processing" },
             { name: "Timesheet Closing", icon: "fas fa-folder", route: "/timekeeping/timesheet-closing" },
+            { name: "Duty Roster", icon: "fas fa-calendar-alt", route: "/timekeeping/duty-roster" },
             { name: "Leave Conversion", icon: "fas fa-calendar-alt", route: "/timekeeping/leave-conversion" },
           ]
         },

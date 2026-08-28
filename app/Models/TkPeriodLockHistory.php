@@ -10,10 +10,19 @@ class TkPeriodLockHistory extends Model
 
     protected $fillable = [
         'idpayperiod',
+        'idunit',
         'action',
         'comments',
         'created_by'
     ];
+
+    /**
+     * Get the unit associated with this lock history entry
+     */
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'idunit', 'id');
+    }
 
     /**
      * Get the account that performed the action

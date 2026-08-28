@@ -135,18 +135,22 @@ class ApprovalRequestController extends Controller
                         );
                     }
 
-                    // 3. Period lock check (AC-16)
+                    // 3. Period / Roster lock check (AC-5, AC-16)
                     $recordDate = $record->date ?? ($record->sdate ?? null);
                     if (!empty($recordDate)) {
-                        $isLocked = PayPeriod::where('period_start', '<=', $recordDate)
-                            ->where('period_end', '>=', $recordDate)
-                            ->where('tk_process_status', 1)
-                            ->exists();
+                        if ($alias === 'cs' && !empty($record->idacct)) {
+                            \App\Actions\Shift\AssertRosterUnlockedAction::execute((int) $record->idacct, (string) $recordDate);
+                        } else {
+                            $isLocked = PayPeriod::where('period_start', '<=', $recordDate)
+                                ->where('period_end', '>=', $recordDate)
+                                ->where('tk_process_status', 1)
+                                ->exists();
 
-                        if ($isLocked) {
-                            throw new \Illuminate\Http\Exceptions\HttpResponseException(
-                                response()->json(['message' => 'Cannot submit roster changes for a locked pay period.'], 422)
-                            );
+                            if ($isLocked) {
+                                throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                                    response()->json(['message' => 'Cannot submit roster changes for a locked pay period.'], 422)
+                                );
+                            }
                         }
                     }
 

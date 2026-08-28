@@ -24,37 +24,50 @@ class SaveBulkRosterHandler extends Handler
         $count = 0;
         $errors = [];
 
-        DB::transaction(function () use ($schedules, &$count, &$errors) {
-            foreach ($schedules as $index => $item) {
-                // Skip rows flagged as error
-                if (($item['status'] ?? '') === 'error') {
-                    continue;
-                }
+        // 1. Resolve and validate all valid rows up-front for atomic batch rejection (AC-7, AC-44)
+        $validatedRows = [];
+        foreach ($schedules as $index => $item) {
+            if (($item['status'] ?? '') === 'error') {
+                continue;
+            }
 
-                $empIdentifier = $item['employeeId'] ?? $item['empId'] ?? null;
-                $date = $item['date'] ?? null;
+            $empIdentifier = $item['employeeId'] ?? $item['empId'] ?? null;
+            $date = $item['date'] ?? null;
 
-                if (!$empIdentifier || !$date) {
-                    continue;
-                }
+            if (!$empIdentifier || !$date) {
+                continue;
+            }
 
-                $employee = AccountDetailVW::where('id', $empIdentifier)
-                    ->orWhere('empid', $empIdentifier)
-                    ->first();
+            $employee = AccountDetailVW::where('id', $empIdentifier)
+                ->orWhere('empid', $empIdentifier)
+                ->first();
 
-                if (!$employee) {
-                    $errors[] = "Row #" . ($index + 1) . ": Employee {$empIdentifier} not found.";
-                    continue;
-                }
+            if (!$employee) {
+                $errors[] = "Row #" . ($index + 1) . ": Employee {$empIdentifier} not found.";
+                continue;
+            }
 
-                SaveShiftAssignmentHandler::execute($employee->id, $date, [
+            // Up-front guards (will throw immediately and abort entire transaction if any row is locked or unauthorized)
+            \App\Actions\Shift\AssertRosterWritableByAction::execute($employee->id);
+            \App\Actions\Shift\AssertRosterUnlockedAction::execute($employee->id, $date);
+
+            $validatedRows[] = [
+                'employee_id' => $employee->id,
+                'date'        => $date,
+                'shift_data'  => [
                     'shiftCode' => $item['shiftCode'] ?? 'MORN',
                     'shiftName' => $item['shiftName'] ?? '',
                     'location'  => $item['location'] ?? 'Main Office',
                     'notes'     => $item['notes'] ?? 'Bulk imported via Roster Uploader',
                     'status'    => 'Draft',
-                ]);
+                ]
+            ];
+        }
 
+        // 2. Persist in database transaction
+        DB::transaction(function () use ($validatedRows, &$count) {
+            foreach ($validatedRows as $row) {
+                SaveShiftAssignmentHandler::execute($row['employee_id'], $row['date'], $row['shift_data']);
                 $count++;
             }
         });

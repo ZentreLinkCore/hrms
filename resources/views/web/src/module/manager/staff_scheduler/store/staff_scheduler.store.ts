@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, computed, watch } from 'vue';
+import { useToast } from 'vue-toastification';
 import { useStaffSchedulerApi } from '../api/staff_scheduler.api';
 import { confirmAlert } from '@/src/utils/confirmAlert';
 import type {
@@ -8,6 +9,7 @@ import type {
     ShiftOption,
     LocationOption,
     DepartmentOption,
+    PayPeriodOption,
     SchedulerMetrics,
     ShiftAssignment,
     Pagination,
@@ -18,6 +20,7 @@ import type {
 
 export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () => {
     const api = useStaffSchedulerApi();
+    const toast = useToast();
 
     // Loading & Error
     const isLoading = ref(false);
@@ -43,13 +46,11 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
         return `${year}-${month}-${day}`;
     }
 
-    // Calendar
-    const activeDate = ref(formatDateToYMD(new Date()));
-    const viewMode = ref(localStorage.getItem('staff_scheduler_view_mode') || 'week');
+    // Pay Periods State
+    const periodsList = ref<PayPeriodOption[]>([]);
+    const selectedPeriod = ref<PayPeriodOption | null>(null);
 
-    watch(viewMode, (newMode) => { localStorage.setItem('staff_scheduler_view_mode', newMode); });
-
-    // Pagination
+    // Calendar & Pagination
     const currentPage = ref(1);
     const entriesPerPage = ref(10);
     const pagination = ref<Pagination>({ current_page: 1, last_page: 1, total: 0, per_page: 10 });
@@ -75,80 +76,138 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     // Notifications
     const notifications = ref<ToastNotification[]>([]);
 
-    function triggerToast(message: string, type = 'success'): void {
-        const id = Date.now() + Math.random().toString(36).substring(2, 9);
-        notifications.value.push({ id, message, type });
-        setTimeout(() => {
-            notifications.value = notifications.value.filter((n) => n.id !== id);
-        }, 3000);
+    function triggerToast(message: string, type: 'success' | 'error' | 'info' | 'warning' | string = 'success'): void {
+        if (type === 'error') {
+            toast.error(message);
+        } else if (type === 'info') {
+            toast.info(message);
+        } else if (type === 'warning') {
+            toast.warning(message);
+        } else {
+            toast.success(message);
+        }
     }
 
-    // Computed — active period column dates
+    // Computed — active period column dates from selected pay period cutoff
     const activePeriodDays = computed<string[]>(() => {
-        const parts = activeDate.value.split('-').map(Number);
-        const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
-        if (viewMode.value === 'month') {
-            const year = baseDate.getFullYear();
-            const month = baseDate.getMonth();
-            const numDays = new Date(year, month + 1, 0).getDate();
-            return Array.from({ length: numDays }, (_, i) => {
-                const dd = String(i + 1).padStart(2, '0');
-                const mm = String(month + 1).padStart(2, '0');
-                return `${year}-${mm}-${dd}`;
-            });
+        if (!selectedPeriod.value?.period_start || !selectedPeriod.value?.period_end) {
+            return [];
         }
-        // Weekly — 7 days from Sunday of current week
-        const dayOfWeek = baseDate.getDay();
-        const sunday = new Date(baseDate);
-        sunday.setDate(baseDate.getDate() - dayOfWeek);
-        return Array.from({ length: 7 }, (_, i) => {
-            const temp = new Date(sunday);
-            temp.setDate(sunday.getDate() + i);
-            return formatDateToYMD(temp);
-        });
+        const startParts = selectedPeriod.value.period_start.split('-').map(Number);
+        const endParts = selectedPeriod.value.period_end.split('-').map(Number);
+        const startDate = new Date(startParts[0], startParts[1] - 1, startParts[2]);
+        const endDate = new Date(endParts[0], endParts[1] - 1, endParts[2]);
+
+        const days: string[] = [];
+        const curr = new Date(startDate);
+        while (curr <= endDate) {
+            days.push(formatDateToYMD(curr));
+            curr.setDate(curr.getDate() + 1);
+        }
+        return days;
     });
 
     const activePeriodLabel = computed<string>(() => {
-        const parts = activeDate.value.split('-').map(Number);
-        const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
-        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-        const short  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        if (viewMode.value === 'month') return `${months[baseDate.getMonth()]} ${baseDate.getFullYear()}`;
-        const days = activePeriodDays.value;
-        if (!days.length) return '';
-        const p1 = days[0].split('-').map(Number);
-        const p2 = days[days.length - 1].split('-').map(Number);
-        const first = new Date(p1[0], p1[1] - 1, p1[2]);
-        const last  = new Date(p2[0], p2[1] - 1, p2[2]);
-        if (first.getMonth() === last.getMonth()) {
-            return `${short[first.getMonth()]} ${first.getDate()} – ${last.getDate()}, ${first.getFullYear()}`;
-        }
-        return `${short[first.getMonth()]} ${first.getDate()} – ${short[last.getMonth()]} ${last.getDate()}, ${first.getFullYear()}`;
+        if (!selectedPeriod.value?.period_start || !selectedPeriod.value?.period_end) return '';
+        const formatShortDate = (dateStr: string) => {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        };
+        return `${formatShortDate(selectedPeriod.value.period_start)} — ${formatShortDate(selectedPeriod.value.period_end)}`;
     });
 
     // Search debounce
     let searchTimeout: ReturnType<typeof setTimeout> | null = null;
     watch(searchQuery, (newVal) => {
         if (searchTimeout) clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => { debouncedSearchQuery.value = newVal; }, 300);
+        searchTimeout = setTimeout(() => {
+            debouncedSearchQuery.value = newVal;
+            currentPage.value = 1;
+            fetchRosterData();
+            fetchMetricsData();
+        }, 300);
     });
 
-    // Re-fetch on filter or calendar changes
-    watch(
-        [debouncedSearchQuery, selectedDepartment, activeDate, viewMode, currentPage, entriesPerPage],
-        () => { fetchRosterData(); fetchMetricsData(); }
-    );
-    watch([debouncedSearchQuery, selectedDepartment], () => { currentPage.value = 1; });
+    // Re-fetch on department filter change
+    watch(selectedDepartment, () => {
+        currentPage.value = 1;
+        fetchRosterData();
+        fetchMetricsData();
+    });
+
+    // Re-fetch on page change
+    watch(currentPage, () => {
+        fetchRosterData();
+    });
+
+    // Re-fetch on entries per page change
+    watch(entriesPerPage, () => {
+        currentPage.value = 1;
+        fetchRosterData();
+    });
 
     // Fetch Actions
+    async function fetchPeriods(): Promise<void> {
+        try {
+            const res = await api.getPayPeriods();
+            periodsList.value = res.periods || [];
+            if (periodsList.value.length > 0 && !selectedPeriod.value) {
+                let currentPeriod: PayPeriodOption | undefined = undefined;
+
+                if (res.current_period) {
+                    currentPeriod = periodsList.value.find(p => p.id === res.current_period!.id) || res.current_period;
+                } else if (res.current_period_id) {
+                    currentPeriod = periodsList.value.find(p => p.id === res.current_period_id);
+                }
+
+                if (!currentPeriod) {
+                    const today = formatDateToYMD(new Date());
+                    currentPeriod = periodsList.value.find(p => p.period_start <= today && p.period_end >= today);
+                }
+
+                if (!currentPeriod) {
+                    const openPeriods = periodsList.value.filter(p => p.tk_process_status === 0);
+                    if (openPeriods.length > 0) {
+                        currentPeriod = openPeriods.sort((a, b) => a.period_start.localeCompare(b.period_start))[0];
+                    }
+                }
+
+                if (!currentPeriod) {
+                    currentPeriod = periodsList.value[0];
+                }
+                selectedPeriod.value = currentPeriod;
+            }
+        } catch (err) {
+            console.error('Error loading pay periods:', err);
+        }
+    }
+
+    function selectPeriod(periodOrId: PayPeriodOption | number | string): void {
+        if (!periodOrId) return;
+        let found: PayPeriodOption | undefined;
+        if (typeof periodOrId === 'object' && periodOrId.id) {
+            found = periodOrId;
+        } else {
+            found = periodsList.value.find(p => p.id === Number(periodOrId));
+        }
+        if (found && found.id !== selectedPeriod.value?.id) {
+            selectedPeriod.value = found;
+            currentPage.value = 1;
+            fetchRosterData();
+            fetchMetricsData();
+        }
+    }
+
     async function fetchRosterData(): Promise<void> {
+        if (!selectedPeriod.value) return;
         isLoading.value = true; isError.value = false;
         try {
             const res = await api.getRosterData({
                 search: debouncedSearchQuery.value,
                 department: selectedDepartment.value,
-                startDate: activePeriodDays.value[0],
-                endDate: activePeriodDays.value[activePeriodDays.value.length - 1],
+                startDate: activePeriodDays.value[0] || selectedPeriod.value.period_start,
+                endDate: activePeriodDays.value[activePeriodDays.value.length - 1] || selectedPeriod.value.period_end,
                 page: currentPage.value,
                 entries: entriesPerPage.value,
                 team_only: 1,
@@ -164,13 +223,19 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     }
 
     async function fetchMetricsData(): Promise<void> {
+        if (!selectedPeriod.value) return;
         try {
-            metrics.value = await api.getMetrics({ date: activeDate.value, team_only: 1 });
+            metrics.value = await api.getMetrics({
+                startDate: selectedPeriod.value.period_start,
+                endDate: selectedPeriod.value.period_end,
+                team_only: 1
+            });
         } catch (err) { console.error('Error loading metrics:', err); }
     }
 
     async function fetchMetadata(): Promise<void> {
         try {
+            await fetchPeriods();
             const [sRes, lRes, dRes] = await Promise.all([
                 api.getShifts(),
                 api.getLocations(),
@@ -182,26 +247,11 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
         } catch (err) { console.error('Error loading metadata:', err); }
     }
 
-    // Navigation
-    function navigateNext(): void {
-        const parts = activeDate.value.split('-').map(Number);
-        const d = new Date(parts[0], parts[1] - 1, parts[2]);
-        viewMode.value === 'week' ? d.setDate(d.getDate() + 7) : d.setMonth(d.getMonth() + 1);
-        activeDate.value = formatDateToYMD(d);
-    }
-    function navigatePrev(): void {
-        const parts = activeDate.value.split('-').map(Number);
-        const d = new Date(parts[0], parts[1] - 1, parts[2]);
-        viewMode.value === 'week' ? d.setDate(d.getDate() - 7) : d.setMonth(d.getMonth() - 1);
-        activeDate.value = formatDateToYMD(d);
-    }
-    function navigateToday(): void { activeDate.value = formatDateToYMD(new Date()); }
-
     // Modal / Panel
     function openAddModal(emp: RosterEmployee | null = null, date = ''): void {
         editForm.value = {
             employeeId: emp ? emp.id : (employees.value[0]?.id || ''),
-            date: date || activeDate.value,
+            date: date || activePeriodDays.value[0] || '',
             shiftName: 'Morning Shift', location: 'Main Office', notes: '', status: 'Draft',
         };
         isAddModalOpen.value = true;
@@ -230,8 +280,11 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
                 isAddModalOpen.value = false; closeShiftDetails();
                 await fetchRosterData(); await fetchMetricsData();
             }
-        } catch (e) { console.error(e); triggerToast('Failed to assign shift.', 'error'); }
-        finally { isLoading.value = false; }
+        } catch (e: any) {
+            console.error(e);
+            const msg = e?.response?.data?.message || e?.message || 'Failed to assign shift.';
+            triggerToast(msg, 'error');
+        } finally { isLoading.value = false; }
     }
 
     async function handleDeleteShift(employeeId: string | number, date: string): Promise<void> {
@@ -251,8 +304,11 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
                 triggerToast('Shift assignment deleted.', 'info');
                 closeShiftDetails(); await fetchRosterData(); await fetchMetricsData();
             }
-        } catch (e) { console.error(e); triggerToast('Failed to delete shift.', 'error'); }
-        finally { isLoading.value = false; }
+        } catch (e: any) {
+            console.error(e);
+            const msg = e?.response?.data?.message || e?.message || 'Failed to delete shift.';
+            triggerToast(msg, 'error');
+        } finally { isLoading.value = false; }
     }
 
     function handleDragStart(employeeId: string | number, date: string, shift: ShiftAssignment | null): DragPayload {
@@ -273,8 +329,11 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
                 triggerToast(`Swapped shifts between ${e1?.name || sourceEmpId} and ${e2?.name || targetEmpId}.`, 'success');
                 await fetchRosterData(); await fetchMetricsData();
             }
-        } catch (e) { console.error(e); triggerToast('Failed to swap schedules.', 'error'); }
-        finally { isLoading.value = false; }
+        } catch (e: any) {
+            console.error(e);
+            const msg = e?.response?.data?.message || e?.message || 'Failed to swap schedules.';
+            triggerToast(msg, 'error');
+        } finally { isLoading.value = false; }
     }
 
     async function publishRoster(): Promise<void> {
@@ -296,8 +355,11 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
                 triggerToast(`${count} schedule(s) submitted for approval.`, 'success');
                 await fetchRosterData(); await fetchMetricsData();
             }
-        } catch (e) { console.error(e); triggerToast('Error submitting roster for approval.', 'error'); }
-        finally { isLoading.value = false; }
+        } catch (e: any) {
+            console.error(e);
+            const msg = e?.response?.data?.message || e?.message || 'Error submitting roster for approval.';
+            triggerToast(msg, 'error');
+        } finally { isLoading.value = false; }
     }
 
     function exportRoster(): void { triggerToast('Roster file downloaded successfully.', 'success'); }
@@ -305,13 +367,13 @@ export const useStaffSchedulerStore = defineStore('managerStaffScheduler', () =>
     return {
         isLoading, isError, errorMessage,
         employees, roster, shiftsList, locationOptions, departmentsList, metrics,
-        activeDate, viewMode, currentPage, pagination,
+        periodsList, selectedPeriod, selectPeriod, fetchPeriods,
+        currentPage, pagination,
         searchQuery, selectedDepartment, selectedShiftType, selectedStatus,
         isSidePanelOpen, selectedShiftDetails, selectedShiftEmployee, selectedShiftDate,
         isAddModalOpen, editForm, notifications,
         activePeriodDays, activePeriodLabel,
         triggerToast, fetchMetadata, fetchRosterData, fetchMetricsData,
-        navigateNext, navigatePrev, navigateToday,
         openAddModal, openShiftDetails, closeShiftDetails,
         handleSaveShift, handleDeleteShift, handleDragStart, handleDrop,
         publishRoster, exportRoster,

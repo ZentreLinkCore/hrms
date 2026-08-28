@@ -95,7 +95,17 @@
                 {{ (emp.name || 'EM').substring(0, 2) }}
               </div>
               <div class="min-w-0 flex-1">
-                <div class="text-xs font-black text-slate-800 dark:text-white truncate">{{ emp.name }}</div>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-xs font-black text-slate-800 dark:text-white truncate">{{ emp.name }}</span>
+                  <span
+                    v-if="emp.is_locked"
+                    class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 shrink-0"
+                    title="Unit roster is locked for this pay period"
+                  >
+                    <i class="mdi mdi-lock text-[10px]"></i>
+                    Locked
+                  </span>
+                </div>
                 <div class="text-[9px] text-slate-400 dark:text-slate-500 font-extrabold uppercase mt-0.5 truncate">
                   {{ emp.empid || emp.id }} • {{ emp.position || 'Team Member' }}
                 </div>

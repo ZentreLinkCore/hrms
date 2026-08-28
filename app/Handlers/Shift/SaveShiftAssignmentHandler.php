@@ -4,6 +4,8 @@ namespace App\Handlers\Shift;
 
 use App\Handlers\Handler;
 use App\Actions\Shift\ResolveShiftForDateAction;
+use App\Actions\Shift\AssertRosterUnlockedAction;
+use App\Actions\Shift\AssertRosterWritableByAction;
 use App\Models\AccountDetailVW;
 use App\Models\Shift;
 use App\Models\RosterDraft;
@@ -27,6 +29,10 @@ class SaveShiftAssignmentHandler extends Handler
 
         $idacct  = $employee->id;
         $filedBy = Auth::id();
+
+        // 1.1 Server-side guards: Authorization & Roster lock check (AC-3, AC-28)
+        AssertRosterWritableByAction::execute($idacct);
+        AssertRosterUnlockedAction::execute($idacct, $date);
 
         // 2. Resolve target shift ID
         $shiftId = self::resolveShiftId($shiftData);

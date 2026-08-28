@@ -232,6 +232,8 @@ class DutyRosterController extends Controller
                 'updatedAssignment' => $updated
             ], 200);
 
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -265,6 +267,8 @@ class DutyRosterController extends Controller
                 'message' => 'Shifts swapped successfully.'
             ], 200);
 
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -306,6 +310,8 @@ class DutyRosterController extends Controller
                 'message' => 'Shift assignment removed successfully.'
             ], 200);
 
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -428,6 +434,143 @@ class DutyRosterController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error importing bulk schedules: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * Get Roster Unit Lock Status & Summary Metrics for a Pay Period
+     * GET api/timekeeping/duty-roster/lock-status
+     */
+    public function lockStatus(Request $request)
+    {
+        try {
+            \App\Actions\Access\AssertPortalAccessAction::execute('tk_portal_access');
+            $data = \App\Queries\Shift\GetRosterLockStatusQuery::execute($request->all());
+            return response()->json($data, 200);
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error retrieving lock status: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get active organizational units list with employee headcounts
+     * GET api/timekeeping/duty-roster/units
+     */
+    public function units(Request $request)
+    {
+        try {
+            $units = \App\Models\Unit::where('status', 1)
+                ->where('id', '!=', 1)
+                ->where('name', '!=', 'Startup Builder')
+                ->select('id', 'name', 'idunder')
+                ->orderBy('name', 'asc')
+                ->get();
+
+            $headcounts = AccountDetailVW::where('status', 1)
+                ->whereNotNull('unit_id')
+                ->select('unit_id', DB::raw('count(*) as count'))
+                ->groupBy('unit_id')
+                ->pluck('count', 'unit_id')
+                ->toArray();
+
+            $mapped = $units->map(function ($u) use ($headcounts) {
+                return [
+                    'id'        => (int) $u->id,
+                    'name'      => $u->name,
+                    'idunder'   => $u->idunder ? (int) $u->idunder : null,
+                    'headcount' => $headcounts[$u->id] ?? 0,
+                ];
+            });
+
+            return response()->json($mapped, 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error retrieving units: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Get Roster Lock Audit Trail History
+     * GET api/timekeeping/duty-roster/lock-history
+     */
+    public function lockHistory(Request $request)
+    {
+        try {
+            \App\Actions\Access\AssertPortalAccessAction::execute('tk_portal_access');
+            $params = $request->all();
+            if (!isset($params['idunit'])) {
+                $params['idunit'] = 'all';
+            }
+
+            $history = \App\Queries\Timesheet\GetPeriodLockHistoryQuery::execute($params);
+            return response()->json($history, 200);
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error retrieving lock history: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Lock Duty Roster for one or multiple units
+     * POST api/timekeeping/duty-roster/lock
+     */
+    public function lock(Request $request)
+    {
+        $request->validate([
+            'unit_ids'   => 'required|array',
+            'period_key' => 'required|string',
+            'comments'   => 'nullable|string|max:500',
+        ]);
+
+        try {
+            \App\Actions\Access\AssertPortalAccessAction::execute('tk_portal_access');
+            $params = $request->all();
+            $params['user_id'] = Auth::id();
+
+            $result = \App\Handlers\Shift\LockRosterUnitHandler::execute($params);
+            return response()->json($result, 200);
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
+     * Unlock Duty Roster for one or multiple units
+     * POST api/timekeeping/duty-roster/unlock
+     */
+    public function unlock(Request $request)
+    {
+        $request->validate([
+            'unit_ids'   => 'required|array',
+            'period_key' => 'required|string',
+            'comments'   => 'nullable|string|max:500',
+        ]);
+
+        try {
+            \App\Actions\Access\AssertPortalAccessAction::execute('tk_portal_access');
+            $params = $request->all();
+            $params['user_id'] = Auth::id();
+
+            $result = \App\Handlers\Shift\UnlockRosterUnitHandler::execute($params);
+            return response()->json($result, 200);
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage()
             ], 422);
         }
     }

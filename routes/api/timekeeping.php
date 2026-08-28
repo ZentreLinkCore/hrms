@@ -62,12 +62,18 @@ Route::get('/timesheet-closing/history', [TimesheetProcessingController::class, 
 Route::post('/timesheet-closing/lock', [TimesheetProcessingController::class, 'lockPeriod']);
 Route::post('/timesheet-closing/unlock', [TimesheetProcessingController::class, 'unlockPeriod']);
 
-// Duty Roster Dashboard Routes
+// Duty Roster Dashboard & Lock Console Routes
 Route::get('/duty-roster', [DutyRosterController::class, 'index']);
+Route::get('/duty-roster/periods', [TimesheetProcessingController::class, 'periods']);
 Route::get('/duty-roster/metrics', [DutyRosterController::class, 'metrics']);
 Route::get('/duty-roster/shifts', [DutyRosterController::class, 'getShifts']);
 Route::get('/duty-roster/locations', [DutyRosterController::class, 'getLocations']);
 Route::get('/duty-roster/departments', [DutyRosterController::class, 'getDepartments']);
+Route::get('/duty-roster/lock-status', [DutyRosterController::class, 'lockStatus']);
+Route::get('/duty-roster/units', [DutyRosterController::class, 'units']);
+Route::get('/duty-roster/lock-history', [DutyRosterController::class, 'lockHistory']);
+Route::post('/duty-roster/lock', [DutyRosterController::class, 'lock']);
+Route::post('/duty-roster/unlock', [DutyRosterController::class, 'unlock']);
 Route::post('/duty-roster/save', [DutyRosterController::class, 'store']);
 Route::post('/duty-roster/swap', [DutyRosterController::class, 'swap']);
 Route::post('/duty-roster/delete', [DutyRosterController::class, 'destroy']);

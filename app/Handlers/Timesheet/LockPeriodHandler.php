@@ -6,8 +6,10 @@ use App\Handlers\Handler;
 use App\Models\PayPeriod;
 use App\Models\TimesheetSummary;
 use App\Models\TkPeriodLockHistory;
+use App\Handlers\Shift\SyncRosterLockForPeriodHandler;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 class LockPeriodHandler extends Handler
 {
@@ -42,26 +44,31 @@ class LockPeriodHandler extends Handler
             throw new Exception("Target pay period not found.");
         }
 
-        // Update PayPeriod process status
-        $payPeriod->update([
-            'tk_process_status' => 1,
-            'tk_process_idacct' => $userId,
-            'tk_process_date' => Carbon::now()
-        ]);
-
-        // Bulk lock all summaries for this period
-        TimesheetSummary::where('idpayperiod', $payPeriod->id)
-            ->update([
-                'is_locked' => 1
+        DB::transaction(function () use ($payPeriod, $userId, $comments) {
+            // Update PayPeriod process status
+            $payPeriod->update([
+                'tk_process_status' => 1,
+                'tk_process_idacct' => $userId,
+                'tk_process_date'   => Carbon::now()
             ]);
 
-        // Add history log
-        TkPeriodLockHistory::create([
-            'idpayperiod' => $payPeriod->id,
-            'action' => 'Locked',
-            'comments' => $comments ?: 'Closed period for payroll.',
-            'created_by' => $userId
-        ]);
+            // Bulk lock all summaries for this period
+            TimesheetSummary::where('idpayperiod', $payPeriod->id)
+                ->update([
+                    'is_locked' => 1
+                ]);
+
+            // Add history log for timesheet period lock
+            TkPeriodLockHistory::create([
+                'idpayperiod' => $payPeriod->id,
+                'action'      => 'Locked',
+                'comments'    => $comments ?: 'Closed period for payroll.',
+                'created_by'  => $userId
+            ]);
+
+            // Auto-sync duty roster unit locks (AC-17, AC-25)
+            SyncRosterLockForPeriodHandler::execute($payPeriod->id, $userId, true, $comments);
+        });
 
         return true;
     }
