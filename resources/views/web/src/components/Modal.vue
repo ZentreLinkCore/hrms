@@ -71,10 +71,11 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['update:show']);
+const emit = defineEmits(['update:show', 'close']);
 
 function close() {
   emit('update:show', false);
+  emit('close');
 }
 
 function onKeydown(e) {

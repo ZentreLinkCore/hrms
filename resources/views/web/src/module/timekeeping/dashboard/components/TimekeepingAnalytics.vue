@@ -25,7 +25,7 @@
       <!-- Quick Actions / Reports Links -->
       <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
         <router-link
-          :to="{ name: 'tk_applications_duty_roster' }"
+          :to="{ name: 'tk_duty_roster' }"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-750 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 transition-colors shadow-2xs"
         >
           <i class="mdi mdi-calendar-month text-sm text-blue-500"></i>

@@ -64,7 +64,7 @@
       </router-link>
 
       <!-- 4. Duty Roster -->
-      <router-link :to="{ name: 'tk_applications_duty_roster' }"
+      <router-link :to="{ name: 'tk_duty_roster' }"
         class="group relative p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-750/50 border border-slate-200/60 dark:border-slate-700/60 hover:bg-white dark:hover:bg-slate-800 hover:border-sky-400 dark:hover:border-sky-500 hover:shadow-md transition-all duration-200 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-sky-500/10 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">

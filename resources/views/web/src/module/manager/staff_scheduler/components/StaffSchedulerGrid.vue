@@ -137,10 +137,10 @@
                 draggedOverCell === `${emp.id}-${date}` ? 'bg-rose-500/10 border-2 border-dashed border-rose-500 z-10' : '',
                 isToday(date) ? 'bg-rose-500/2 dark:bg-rose-950/5' : ''
               ]"
-              @dragover.prevent
-              @dragenter.prevent="draggedOverCell = `${emp.id}-${date}`"
-              @dragleave="draggedOverCell = null"
-              @drop="onDrop($event, emp.id, date)"
+              @dragover.prevent="onDragOver($event, emp.id, date)"
+              @dragenter.prevent="onDragEnter($event, emp.id, date)"
+              @dragleave="onDragLeave($event)"
+              @drop.prevent="onDrop($event, emp.id, date)"
             >
               <!-- Shift Card -->
               <div
@@ -390,18 +390,40 @@ function onDragStart(event, employeeId, date, shift, emp) {
     return;
   }
   event.dataTransfer.effectAllowed = "move";
-  event.dataTransfer.setData("application/json", JSON.stringify({ employeeId, date, shift }));
+  const payload = JSON.stringify({ employeeId, date, shift });
+  event.dataTransfer.setData("text/plain", payload);
+  try {
+    event.dataTransfer.setData("application/json", payload);
+  } catch (_) {}
   emit("drag-start", employeeId, date, shift);
 }
 
+function onDragOver(event, employeeId, date) {
+  event.preventDefault();
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = "move";
+  }
+  draggedOverCell.value = `${employeeId}-${date}`;
+}
+
+function onDragEnter(event, employeeId, date) {
+  event.preventDefault();
+  draggedOverCell.value = `${employeeId}-${date}`;
+}
+
+function onDragLeave(event) {
+  draggedOverCell.value = null;
+}
+
 function onDrop(event, employeeId, date) {
+  event.preventDefault();
   draggedOverCell.value = null;
   const targetEmp = props.employees.find(e => e.id === employeeId);
   if (isCellLocked(targetEmp, date)) {
     return;
   }
   try {
-    const rawData = event.dataTransfer.getData("application/json");
+    const rawData = event.dataTransfer.getData("application/json") || event.dataTransfer.getData("text/plain");
     if (rawData) {
       const source = JSON.parse(rawData);
       const sourceEmp = props.employees.find(e => e.id === source.employeeId);
@@ -515,6 +537,8 @@ function getStatusBadgeClass(status) {
   min-height: 72px;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
+  -webkit-user-drag: element;
+  user-select: none;
 }
 
 .shift-card:active {
