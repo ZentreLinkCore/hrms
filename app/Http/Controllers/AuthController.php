@@ -38,6 +38,7 @@ class AuthController extends Controller
                 'email'=>$request->email,
                 'password'=>Hash::make($request->password),
                 'role_access'=>2,
+                'status'=>1,
             ]);
             
             if(!empty($account)){
@@ -74,7 +75,7 @@ class AuthController extends Controller
     
     public function login(Request $request) {        
         $validator = Validator::make($request->all(), [
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
         
@@ -83,38 +84,62 @@ class AuthController extends Controller
                 'validation_errors'=>$validator->messages(),
             ], 422);
         }else{
-            $account = Account::where('email', $request->email)->first();
+            $identifier = trim($request->email);
+            $account = Account::where('email', $identifier)
+                ->orWhere('empid', $identifier)
+                ->first();
             
             if(!$account || !Hash::check($request->password, $account->password)) {
                 return response()->json([
                     'status'=>401,
                     'message'=>'Invalid Credentials',
                 ], 401);
-            }else{
-                $token = $account->createToken($account->email.'_Token')->plainTextToken;
-
-                // Establish a browser session for stateful (cookie-based) frontends.
-                // Non-stateful callers (e.g. the native mobile app) get no session
-                // middleware at all, so $request->session() would throw for them.
-                if ($request->hasSession()) {
-                    Auth::guard('web')->login($account);
-                    $request->session()->regenerate();
-                }
-
-                // Check if user has registered biometric device
-                $hasBiometric = UserBiometricDevice::where('user_id', $account->id)
-                    ->where('is_active', true)
-                    ->exists();
-
-                return response()->json([
-                    'status' => 200,
-                    'email' => $account->email,
-                    'token' => $token,
-                    'role' => $account->role_access,
-                    'biometric_registered' => $hasBiometric,
-                    'message' => 'Logged In Successfully',
-                ], 200);
             }
+
+            // Check if account has been deactivated
+            if(isset($account->status) && (int)$account->status === 0) {
+                return response()->json([
+                    'status'=>401,
+                    'message'=>'Account has been deactivated. Please contact your HR administrator.',
+                ], 401);
+            }
+
+            $tokenName = $request->filled('device_name') 
+                ? $request->device_name . '_' . time()
+                : $account->email . '_Token';
+
+            $token = $account->createToken($tokenName)->plainTextToken;
+
+            // Establish a browser session for stateful (cookie-based) frontends.
+            // Non-stateful callers (e.g. the native mobile app) get no session
+            // middleware at all, so $request->session() would throw for them.
+            if ($request->hasSession()) {
+                Auth::guard('web')->login($account);
+                $request->session()->regenerate();
+            }
+
+            // Check if user has registered biometric device
+            $hasBiometric = UserBiometricDevice::where('user_id', $account->id)
+                ->where('is_active', true)
+                ->exists();
+
+            return response()->json([
+                'status' => 200,
+                'email' => $account->email,
+                'token' => $token,
+                'role' => $account->role_access,
+                'biometric_registered' => $hasBiometric,
+                'message' => 'Logged In Successfully',
+                'user' => [
+                    'id' => $account->id,
+                    'email' => $account->email,
+                    'empid' => $account->empid,
+                    'fname' => $account->fname,
+                    'lname' => $account->lname,
+                    'role_access' => $account->role_access,
+                    'status' => $account->status,
+                ],
+            ], 200);
         }
     }
     
