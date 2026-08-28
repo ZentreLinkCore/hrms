@@ -65,6 +65,8 @@ class GetEmployeeDashboardQuery extends Query
             'schedule_preview'      => self::buildSchedulePreview($idacct, $today),
             'upcoming_holidays'     => self::buildUpcomingHolidays($today),
             'announcements'         => self::buildAnnouncements($user),
+            'banners'               => self::buildBanners($user, $today),
+            'recent_activities'     => self::buildRecentActivities($idacct, $user),
             'unread_messages_count' => 0,
         ];
     }
@@ -919,5 +921,76 @@ class GetEmployeeDashboardQuery extends Query
         } catch (Exception $e) {
             return [];
         }
+    }
+
+    /**
+     * Build Carousel Banners for Mobile & Web
+     */
+    protected static function buildBanners($user, string $today): array
+    {
+        $banners = [];
+        $announcements = self::buildAnnouncements($user);
+
+        if (!empty($announcements)) {
+            foreach (array_slice($announcements, 0, 3) as $ann) {
+                $category = strtoupper($ann['category'] ?? 'EMPLOYEE');
+                $banners[] = [
+                    'type'  => $category,
+                    'title' => (string) ($ann['title'] ?? 'Company Announcement'),
+                    'date'  => (string) ($ann['date'] ?? date('M d, Y')),
+                    'image' => (string) ($ann['image'] ?? 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80'),
+                ];
+            }
+        }
+
+        if (empty($banners)) {
+            $banners = [
+                [
+                    'type'  => 'EMPLOYEE',
+                    'title' => 'Mid-Year Employee Feedback & Review Open',
+                    'date'  => date('M d, Y'),
+                    'image' => 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80',
+                ],
+                [
+                    'type'  => 'PAYROLL',
+                    'title' => 'Cutoff Schedule & Statutory Benefit Reminders',
+                    'date'  => date('M d, Y'),
+                    'image' => 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80',
+                ],
+                [
+                    'type'  => 'HOLIDAY',
+                    'title' => 'Upcoming Regular Holiday Operational Guide',
+                    'date'  => date('M d, Y'),
+                    'image' => 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80',
+                ],
+            ];
+        }
+
+        return $banners;
+    }
+
+    /**
+     * Build Recent Activity Feed
+     */
+    protected static function buildRecentActivities(int $idacct, $user): array
+    {
+        $activities = [];
+        $recentApps = self::buildRecentApplications($idacct, $user);
+
+        foreach (array_slice($recentApps, 0, 5) as $app) {
+            $statusStr = $app['status'] == 1 ? 'Approved' : ($app['status'] == 2 ? 'Declined' : 'Submitted');
+            $activities[] = [
+                'id'          => 'app_' . $app['id'],
+                'title'       => $app['str_type'] . ' ' . $statusStr,
+                'description' => $app['docnumber'] . ($app['remarks'] ? ' - ' . $app['remarks'] : ''),
+                'time'        => $app['date_applied'] ?: 'Recently',
+                'type'        => $app['status'] == 1 ? 'approved' : ($app['status'] == 2 ? 'declined' : 'submitted'),
+                'app_type'    => $app['type'],
+                'icon'        => $app['type'] === 'leave' ? 'Calendar' : ($app['type'] === 'ot' ? 'Clock' : 'FileText'),
+                'raw_time'    => $app['date'] ?? date('Y-m-d'),
+            ];
+        }
+
+        return $activities;
     }
 }

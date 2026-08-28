@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum']]
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->prepend(\App\Http\Middleware\HandleCorsMiddleware::class);
         $middleware->statefulApi();
         $middleware->validateCsrfTokens(except: [
             'api/*',
