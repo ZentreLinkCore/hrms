@@ -17,6 +17,14 @@ export interface DepartmentOption {
     name: string;
 }
 
+export interface PayPeriodOption {
+    id: number;
+    period_start: string;
+    period_end: string;
+    tk_process_status?: number;
+    [key: string]: unknown;
+}
+
 export interface ShiftAssignment {
     shiftName: string;
     location: string;

@@ -4,19 +4,20 @@
       
       <!-- 1. Header (Breadcrumb, Search & Filters Toolbar) -->
       <StaffSchedulerHeader
-        v-model:viewMode="viewMode"
-        v-model:searchQuery="searchQuery"
-        v-model:selectedDepartment="selectedDepartment"
-        v-model:selectedShiftType="selectedShiftType"
-        :active-date="activeDate"
+        :periods-list="periodsList"
+        :selected-period="selectedPeriod"
         :active-period-days="activePeriodDays"
         :active-period-label="activePeriodLabel"
+        :search-query="searchQuery"
+        :selected-department="selectedDepartment"
+        :selected-shift-type="selectedShiftType"
         :shifts-list="shiftsList"
         :departments-list="departmentsList"
         :employees="employees"
-        @prev="navigatePrev"
-        @next="navigateNext"
-        @today="navigateToday"
+        @select-period="selectPeriod"
+        @update:search-query="searchQuery = $event"
+        @update:selected-department="selectedDepartment = $event"
+        @update:selected-shift-type="selectedShiftType = $event"
         @export="exportRoster"
         @publish="publishRoster"
       />
@@ -37,7 +38,7 @@
         @drop-shift="handleDrop"
         @inspect-shift="openShiftDetails"
         @add-shift-at="openAddModal"
-        @refetch="navigateToday"
+        @refetch="fetchRosterData"
         @page-changed="currentPage = $event"
       />
     </div>
@@ -151,48 +152,6 @@
         </div>
       </div>
     </Modal>
-
-    <!-- 6. Notifications Toast Container (Top Center - clear of Chatbot drawer and FAB) -->
-    <div class="fixed top-6 left-1/2 -translate-x-1/2 z-99999 flex flex-col items-center gap-2.5 max-w-md w-full pointer-events-none px-4">
-      <TransitionGroup
-        enter-active-class="transform ease-out duration-300 transition"
-        enter-from-class="translate-y-[-16px] opacity-0 scale-95"
-        enter-to-class="translate-y-0 opacity-100 scale-100"
-        leave-active-class="transition ease-in duration-200"
-        leave-from-class="opacity-100 scale-100"
-        leave-to-class="opacity-0 scale-95"
-      >
-        <div
-          v-for="toast in notifications"
-          :key="toast.id"
-          class="toast-alert pointer-events-auto transform shadow-xl backdrop-blur-md"
-          :class="[
-            toast.type === 'success' ? 'bg-white/95 dark:bg-slate-800/95 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300' :
-            toast.type === 'error' ? 'bg-white/95 dark:bg-slate-800/95 border border-rose-500/40 text-rose-700 dark:text-rose-300' :
-            'bg-white/95 dark:bg-slate-800/95 border border-teal-500/40 text-teal-700 dark:text-teal-300'
-          ]"
-        >
-          <div
-            class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-            :class="[
-              toast.type === 'success' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400' :
-              toast.type === 'error' ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400' :
-              'bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400'
-            ]"
-          >
-            <i
-              class="mdi text-base leading-none"
-              :class="[
-                toast.type === 'success' ? 'mdi-check-circle' :
-                toast.type === 'error' ? 'mdi-alert-circle' :
-                'mdi-information'
-              ]"
-            ></i>
-          </div>
-          <span class="text-xs font-bold leading-snug tracking-tight text-slate-800 dark:text-slate-100">{{ toast.message }}</span>
-        </div>
-      </TransitionGroup>
-    </div>
   </div>
 </template>
 
@@ -215,8 +174,9 @@ const {
   locationOptions,
   departmentsList,
   metrics,
-  activeDate,
-  viewMode,
+  periodsList,
+  selectedPeriod,
+  selectPeriod,
   currentPage,
   pagination,
   searchQuery,
@@ -232,9 +192,7 @@ const {
   activePeriodDays,
   activePeriodLabel,
   triggerToast,
-  navigateNext,
-  navigatePrev,
-  navigateToday,
+  fetchRosterData,
   openAddModal,
   openShiftDetails,
   closeShiftDetails,

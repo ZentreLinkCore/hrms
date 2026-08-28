@@ -10,18 +10,18 @@ import { useStaffSchedulerStore } from '../store/staff_scheduler.store';
 export function useStaffScheduler() {
     const store = useStaffSchedulerStore();
 
-    onMounted(() => {
-        store.fetchMetadata();
-        store.fetchRosterData();
-        store.fetchMetricsData();
+    onMounted(async () => {
+        await store.fetchMetadata();
+        await store.fetchRosterData();
+        await store.fetchMetricsData();
     });
 
     return {
         ...storeToRefs(store),
         triggerToast: store.triggerToast,
-        navigateNext: store.navigateNext,
-        navigatePrev: store.navigatePrev,
-        navigateToday: store.navigateToday,
+        selectPeriod: store.selectPeriod,
+        fetchPeriods: store.fetchPeriods,
+        fetchRosterData: store.fetchRosterData,
         openAddModal: store.openAddModal,
         openShiftDetails: store.openShiftDetails,
         closeShiftDetails: store.closeShiftDetails,

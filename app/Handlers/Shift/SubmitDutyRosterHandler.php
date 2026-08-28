@@ -7,6 +7,7 @@ use App\Models\RosterDraft;
 use App\Models\AppChangeShift;
 use App\Models\PayPeriod;
 use App\Actions\Approver\ResolveApproverListAction;
+use App\Actions\Shift\AssertRosterUnlockedAction;
 use Illuminate\Support\Facades\DB;
 use Exception;
 
@@ -37,14 +38,9 @@ class SubmitDutyRosterHandler extends Handler
             ];
         }
 
-        // 2. Check if any date falls in a locked pay period
-        $isLocked = PayPeriod::where(function ($q) use ($startDate, $endDate) {
-            $q->where('period_start', '<=', $endDate)
-              ->where('period_end', '>=', $startDate);
-        })->where('tk_process_status', 1)->exists();
-
-        if ($isLocked) {
-            throw new Exception("Cannot submit roster changes for a locked pay period.");
+        // 2. Validate roster lock status for each draft item (AC-4)
+        foreach ($drafts as $draft) {
+            AssertRosterUnlockedAction::execute((int) $draft->idacct, (string) $draft->date);
         }
 
         // 3. Resolve approver matrix once for this manager

@@ -43,12 +43,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/src/module/timekeeping/applications/pages/cancelled_applications/CancelledApplications.vue'),
     meta: { title: 'Cancelled Applications' }
   },
-  {
-    path: 'timekeeping/applications/duty-roster',
-    name: 'tk_applications_duty_roster',
-    component: () => import('@/src/module/timekeeping/applications/pages/duty_roster/DutyRoster.vue'),
-    meta: { title: 'Duty Roster' }
-  },
 ];
 
 export default routes;

@@ -7,7 +7,7 @@
 
     <!-- Header Banner -->
     <HeaderBanner portal="timekeeping" :breadcrumbs="breadcrumbs" title="Timekeeping Applications Portal"
-      description="Submit, track, and manage employee timekeeping requests — process change shift schedules, overtime claims, leave applications, log sheet adjustments, official business trips, and duty rosters."
+      description="Submit, track, and manage employee timekeeping requests — process change shift schedules, overtime claims, leave applications, log sheet adjustments and official business trips"
       icon-class="mdi-file-document-edit-outline">
       <template #actions>
         <div class="flex flex-col items-end gap-3">
@@ -38,7 +38,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Applications</p>
-            <h3 class="mt-1 text-2xl font-black text-slate-900 dark:text-white">7 Modules</h3>
+            <h3 class="mt-1 text-2xl font-black text-slate-900 dark:text-white">{{ tkapplication.length }} Modules</h3>
           </div>
           <div
             class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800/40">
@@ -56,7 +56,7 @@
             <h3 class="mt-1 text-2xl font-black text-teal-600 dark:text-teal-400">Tracking</h3>
           </div>
           <div
-            class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 border border-teal-200/50 dark:border-teal-800/40">
+            class="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:teal-400 border border-teal-200/50 dark:border-teal-800/40">
             <i class="mdi mdi-account-edit-outline text-2xl"></i>
           </div>
         </div>
@@ -84,7 +84,7 @@
         class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm hover:shadow-md transition-all duration-300">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leaves & Roster</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Leaves & Requests</p>
             <h3 class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">Management</h3>
           </div>
           <div
@@ -92,7 +92,7 @@
             <i class="mdi mdi-calendar-remove-outline text-2xl"></i>
           </div>
         </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Leaves & shift duty roster</p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Leaves & cancelled applications</p>
       </div>
     </div>
 
@@ -108,62 +108,55 @@
             ? 'bg-blue-600 text-white shadow-sm dark:bg-blue-600'
             : 'bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
         ]">
-          <i :class="['mdi', cat.icon, 'text-sm']"></i>
+          <i class="mdi text-base" :class="cat.icon"></i>
           <span>{{ cat.label }}</span>
-          <span :class="[
-            'rounded-full px-2 py-0.5 text-[10px] font-black',
-            activeCategory === cat.id
-              ? 'bg-white/20 text-white'
-              : 'bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200'
-          ]">
+          <span
+            class="ml-1 rounded-full px-2 py-0.5 text-[10px] font-black"
+            :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-300'">
             {{ getCategoryCount(cat.id) }}
           </span>
         </button>
       </div>
 
       <!-- Search Input -->
-      <div class="relative min-w-60 max-w-xs">
-        <i class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-        <input v-model="searchQuery" type="text" placeholder="Search timekeeping applications..."
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 pl-10 pr-9 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all duration-200" />
+      <div class="relative w-full md:w-72">
+        <i class="mdi mdi-magnify absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+        <input v-model="searchQuery" type="text" placeholder="Search application modules..."
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 pl-9 pr-8 py-2 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 transition-all" />
         <button v-if="searchQuery" @click="searchQuery = ''"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
-          <i class="mdi mdi-close-circle text-sm"></i>
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i class="mdi mdi-close text-sm"></i>
         </button>
       </div>
     </div>
 
-    <!-- Modules Grid -->
-    <div v-if="filteredModules.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
-      <div v-for="(module, index) in filteredModules" :key="index"
-        class="group relative flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm hover:shadow-lg hover:border-blue-500/50 dark:hover:border-blue-500/50 hover:-translate-y-1 transition-all duration-300">
-        <!-- Featured Badge -->
-        <div v-if="module.featured"
-          class="absolute -top-2.5 right-4 inline-flex items-center gap-1 rounded-full bg-linear-to-r from-amber-500 to-orange-500 px-3 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-md">
-          <i class="mdi mdi-star text-xs"></i>
-          Featured
-        </div>
-
+    <!-- Application Cards Grid -->
+    <div v-if="filteredModules.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div v-for="module in filteredModules" :key="module.name"
+        class="group relative flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-300">
+        
         <div>
-          <!-- Card Header & Icon -->
-          <div class="flex items-start justify-between gap-4">
-            <div :class="[
-              'flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border shadow-sm group-hover:scale-105 transition-transform duration-300',
-              module.colorClasses
-            ]">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border" :class="module.colorClasses">
               <i :class="[module.icon, 'text-2xl']"></i>
             </div>
-
-            <span
-              class="rounded-full bg-slate-100 dark:bg-slate-700/60 px-2.5 py-1 text-[10px] font-bold text-slate-600 dark:text-slate-300">
-              {{ module.categoryLabel }}
-            </span>
+            <div class="flex items-center gap-2">
+              <span v-if="module.featured"
+                class="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/50">
+                <i class="mdi mdi-star text-xs"></i>
+                Popular
+              </span>
+              <span
+                class="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-700 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                {{ module.categoryLabel }}
+              </span>
+            </div>
           </div>
 
           <!-- Module Title & Description -->
           <div class="mt-4">
-            <h4
-              class="text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <h4 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
               {{ module.name }}
             </h4>
             <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -171,10 +164,10 @@
             </p>
           </div>
 
-          <!-- Feature Tags -->
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            <span v-for="(tag, tIdx) in module.tags" :key="tIdx"
-              class="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-700/50 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+          <!-- Tags -->
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            <span v-for="tag in module.tags" :key="tag"
+              class="rounded-lg bg-slate-50 dark:bg-slate-900/60 px-2 py-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-700/60">
               {{ tag }}
             </span>
           </div>
@@ -231,7 +224,7 @@ const categories = [
   { id: "all", label: "All Applications", icon: "mdi-view-grid-outline" },
   { id: "shifts_logs", label: "Shifts & Logs", icon: "mdi-account-edit-outline" },
   { id: "overtime_travel", label: "Overtime & Travel", icon: "mdi-clock-edit-outline" },
-  { id: "leaves_roster", label: "Leaves & Rosters", icon: "mdi-calendar-remove-outline" }
+  { id: "leaves_requests", label: "Leaves & Requests", icon: "mdi-calendar-remove-outline" }
 ];
 
 const tkapplication = [
@@ -281,8 +274,8 @@ const tkapplication = [
   },
   {
     name: "Leaves",
-    category: "leaves_roster",
-    categoryLabel: "Leaves & Rosters",
+    category: "leaves_requests",
+    categoryLabel: "Leaves & Requests",
     icon: "mdi mdi-calendar-remove-outline",
     path: "/timekeeping/applications/leaves",
     featured: true,
@@ -292,25 +285,14 @@ const tkapplication = [
   },
   {
     name: "Cancelled Applications",
-    category: "leaves_roster",
-    categoryLabel: "Leaves & Rosters",
+    category: "leaves_requests",
+    categoryLabel: "Leaves & Requests",
     icon: "mdi mdi-timer-cancel-outline",
     path: "/timekeeping/applications/cancelled-applications",
     featured: false,
     description: "Review cancelled requests, check withdrawal approvals, or process revocations for active pending applications.",
     colorClasses: "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/50",
     tags: ["Withdrawals", "Pending Cancellation", "Audit History", "Revoked Requests"]
-  },
-  {
-    name: "Duty Roster",
-    category: "leaves_roster",
-    categoryLabel: "Leaves & Rosters",
-    icon: "mdi mdi-table-clock",
-    path: "/timekeeping/applications/duty-roster",
-    featured: false,
-    description: "View calendar schedule assignments, configure team shift rotations, or audit duty roster summaries.",
-    colorClasses: "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/50",
-    tags: ["Shift Rotation", "Team Calendar", "Roster Summary", "Schedule Matrix"]
   }
 ];
 

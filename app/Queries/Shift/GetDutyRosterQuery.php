@@ -11,6 +11,9 @@ use App\Models\AppChangeShift;
 use App\Models\RosterDraft;
 use App\Models\Timesheet;
 use App\Models\AppLeave;
+use App\Models\PayPeriod;
+use App\Models\RosterUnitLock;
+use App\Models\Unit;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -50,25 +53,31 @@ class GetDutyRosterQuery extends Query
         if (!empty($params['department']) && $params['department'] !== 'all') {
             $deptId = (int) $params['department'];
 
-            // Recursively collect the selected unit + all its descendants
+            // Recursively collect the selected unit + all its descendants (AC-39)
             $allUnitsForDept = DB::table('units')
                 ->where('status', 1)
                 ->select('id', 'idunder')
-                ->get()
-                ->keyBy('id');
+                ->get();
+
+            $unitsMap = [];
+            foreach ($allUnitsForDept as $u) {
+                $pId = $u->idunder ? (int) $u->idunder : 0;
+                $unitsMap[$pId][] = (int) $u->id;
+            }
 
             $deptUnitIds = [];
             $queue = [$deptId];
 
             while (!empty($queue)) {
-                foreach ($queue as $uid) {
-                    $deptUnitIds[] = $uid;
+                $current = array_shift($queue);
+                $deptUnitIds[] = $current;
+                if (!empty($unitsMap[$current])) {
+                    foreach ($unitsMap[$current] as $childId) {
+                        if (!in_array($childId, $deptUnitIds) && !in_array($childId, $queue)) {
+                            $queue[] = $childId;
+                        }
+                    }
                 }
-                $children = $allUnitsForDept
-                    ->whereIn('idunder', $queue)
-                    ->pluck('id')
-                    ->toArray();
-                $queue = array_diff($children, $deptUnitIds);
             }
 
             $employeesQuery->whereIn('vw_accounts_details.unit_id', $deptUnitIds);
@@ -92,18 +101,46 @@ class GetDutyRosterQuery extends Query
         }
         $employeeIds = $employees->pluck('id')->toArray();
 
+        // Resolve pay periods covering this date range and unit locks
+        $payPeriods = PayPeriod::where('period_start', '<=', $endDate)
+            ->where('period_end', '>=', $startDate)
+            ->get();
+        $payPeriodIds = $payPeriods->pluck('id')->toArray();
+        $isAnyPeriodClosed = $payPeriods->contains(fn($p) => (int)$p->tk_process_status === 1);
+
+        $lockedUnitIds = RosterUnitLock::whereIn('idpayperiod', $payPeriodIds)
+            ->where('is_locked', 1)
+            ->pluck('idunit')
+            ->toArray();
+
+        $allUnits = Unit::where('status', 1)->select('id', 'idunder')->get()->keyBy('id');
+        $isUnitLocked = function($unitId) use ($lockedUnitIds, $allUnits, $isAnyPeriodClosed) {
+            if ($isAnyPeriodClosed) return true;
+            if (!$unitId) return false;
+            $curr = (int) $unitId;
+            while ($curr) {
+                if (in_array($curr, $lockedUnitIds)) return true;
+                $unitObj = $allUnits->get($curr);
+                $curr = ($unitObj && $unitObj->idunder != $curr && $unitObj->idunder) ? (int)$unitObj->idunder : null;
+            }
+            return false;
+        };
+
         // 3. Map employees to frontend expectations
         $formattedEmployees = [];
         foreach ($employees as $emp) {
             $formattedEmployees[] = [
-                'id' => $emp->empid, // UI matches employeeId by empid string
-                'db_id' => $emp->id,
-                'empid' => $emp->empid,
-                'name' => $emp->fullname,
-                'avatar' => $emp->profile ?? '',
+                'id'         => (int) $emp->id,
+                'db_id'      => (int) $emp->id,
+                'empid'      => $emp->empid,
+                'fullname'   => $emp->fullname,
+                'name'       => $emp->fullname,
+                'avatar'     => $emp->profile ?? '',
+                'unit_id'    => $emp->unit_id ? (int) $emp->unit_id : null,
                 'department' => $emp->unit ?? '',
-                'position' => $emp->position ?? '',
-                'location' => $emp->site ?? 'Main Office',
+                'position'   => $emp->position ?? '',
+                'location'   => (is_string($emp->site) && !is_numeric($emp->site) && $emp->site) ? $emp->site : 'Main Office',
+                'is_locked'  => $isUnitLocked($emp->unit_id),
             ];
         }
 
@@ -162,6 +199,7 @@ class GetDutyRosterQuery extends Query
             $empRoster = [];
             $empId = $emp->id;
             $empEmpid = $emp->empid;
+            $empLocked = $isUnitLocked($emp->unit_id);
 
             // Get specific collections
             $empJob        = $accountJobs->get($empId);
@@ -181,7 +219,7 @@ class GetDutyRosterQuery extends Query
                         'shiftName' => 'On Leave',
                         'shiftCode' => 'LEAV',
                         'timeRange' => 'Off Duty',
-                        'location' => $emp->site ?? 'Main Office',
+                        'location' => 'On Leave',
                         'status' => $statusStr,
                         'supervisor' => 'HR Department',
                         'notes' => $leave->remarks ?? 'Approved Leave',
@@ -275,6 +313,10 @@ class GetDutyRosterQuery extends Query
                             ]
                         ];
                     }
+                }
+
+                if ($shiftDetails) {
+                    $shiftDetails['is_locked'] = $empLocked;
                 }
 
                 $empRoster[$dateStr] = $shiftDetails;

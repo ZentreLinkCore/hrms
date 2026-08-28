@@ -104,9 +104,19 @@
                 >
                   {{ emp.name.charAt(0) }}{{ emp.name.split(' ')[1]?.charAt(0) || '' }}
                 </div>
-                <div class="min-w-0">
-                  <div class="text-xs font-black text-slate-900 dark:text-white truncate" :title="emp.name">
-                    {{ emp.name }}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-xs font-black text-slate-900 dark:text-white truncate" :title="emp.name">
+                      {{ emp.name }}
+                    </span>
+                    <span
+                      v-if="emp.is_locked"
+                      class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 shrink-0"
+                      title="Unit duty roster is locked for this pay period"
+                    >
+                      <i class="mdi mdi-lock text-[10px]"></i>
+                      Locked
+                    </span>
                   </div>
                   <div class="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5 font-bold tracking-wide uppercase">
                     {{ emp.id }}
@@ -135,13 +145,16 @@
               <!-- Shift Card -->
               <div
                 v-if="roster[emp.id]?.[date]"
-                draggable="true"
-                class="shift-card flex flex-col justify-between p-2.5 rounded-xl border transition-all duration-200 cursor-grab active:cursor-grabbing hover:shadow-md hover:-translate-y-0.5 min-h-20"
-                :class="getShiftCardClass(roster[emp.id][date].shiftCode)"
-                @dragstart="onDragStart($event, emp.id, date, roster[emp.id][date])"
+                :draggable="!isCellLocked(emp, date)"
+                class="shift-card flex flex-col justify-between p-2.5 rounded-xl border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 min-h-20"
+                :class="[
+                  getShiftCardClass(roster[emp.id][date].shiftCode),
+                  isCellLocked(emp, date) ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
+                ]"
+                @dragstart="onDragStart($event, emp.id, date, roster[emp.id][date], emp)"
                 @click="$emit('inspect-shift', emp, date, roster[emp.id][date])"
               >
-                <!-- Row 1: Icon + Shift Title + Dot Indicator -->
+                <!-- Row 1: Icon + Shift Title + Dot/Lock Indicator -->
                 <div class="flex items-center justify-between gap-1.5 min-w-0">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <i class="mdi text-sm shrink-0" :class="getShiftIcon(roster[emp.id][date].shiftCode)"></i>
@@ -150,6 +163,14 @@
                     </span>
                   </div>
                   <span
+                    v-if="isCellLocked(emp, date)"
+                    class="inline-flex items-center text-amber-500 shrink-0"
+                    title="Locked: Unit roster is locked for this pay period"
+                  >
+                    <i class="mdi mdi-lock text-xs"></i>
+                  </span>
+                  <span
+                    v-else
                     class="w-1.5 h-1.5 rounded-full shrink-0"
                     :class="getShiftDotClass(roster[emp.id][date].shiftCode)"
                   ></span>
@@ -179,10 +200,17 @@
               <!-- Empty Slot -->
               <div
                 v-else
-                class="empty-slot flex flex-col items-center justify-center p-2 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 hover:border-rose-500 dark:hover:border-rose-500 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 transition-all duration-200 cursor-pointer min-h-20 group"
-                @click="$emit('add-shift-at', emp, date)"
+                class="empty-slot flex flex-col items-center justify-center p-2 rounded-xl border border-dashed transition-all duration-200 min-h-20 group"
+                :class="isCellLocked(emp, date)
+                  ? 'border-slate-200/60 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 cursor-not-allowed opacity-60'
+                  : 'border-slate-200 dark:border-slate-700 hover:border-rose-500 dark:hover:border-rose-500 hover:bg-rose-50/20 dark:hover:bg-rose-950/20 cursor-pointer'"
+                @click="!isCellLocked(emp, date) && $emit('add-shift-at', emp, date)"
               >
-                <div class="flex items-center gap-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                <div v-if="isCellLocked(emp, date)" class="flex items-center gap-1 text-[10px] font-bold text-slate-400">
+                  <i class="mdi mdi-lock text-xs text-amber-500"></i>
+                  <span class="uppercase tracking-wider text-[9px] font-black">Locked</span>
+                </div>
+                <div v-else class="flex items-center gap-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
                   <i class="mdi mdi-plus-circle-outline text-sm group-hover:scale-110 transition-transform"></i>
                   <span class="uppercase tracking-wider text-[9px] font-black">Assign</span>
                 </div>
@@ -205,7 +233,16 @@
               {{ emp.name.charAt(0) }}{{ emp.name.split(' ')[1]?.charAt(0) || '' }}
             </div>
             <div>
-              <h4 class="text-xs font-black text-slate-800 dark:text-white">{{ emp.name }}</h4>
+              <div class="flex items-center gap-1.5">
+                <h4 class="text-xs font-black text-slate-800 dark:text-white">{{ emp.name }}</h4>
+                <span
+                  v-if="emp.is_locked"
+                  class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 shrink-0"
+                >
+                  <i class="mdi mdi-lock text-[10px]"></i>
+                  Locked
+                </span>
+              </div>
               <p class="text-[10px] text-slate-500 mt-0.5 font-bold">{{ emp.position }} • {{ emp.department }}</p>
             </div>
           </div>
@@ -231,7 +268,7 @@
               roster[emp.id]?.[date] ? getShiftCardClass(roster[emp.id][date].shiftCode) : 'border-dashed border-rose-200 bg-rose-50 dark:bg-rose-950/30 dark:border-rose-900/40 text-rose-700 dark:text-rose-400',
               isToday(date) ? 'ring-1 ring-rose-500' : ''
             ]"
-            @click="roster[emp.id]?.[date] ? $emit('inspect-shift', emp, date, roster[emp.id][date]) : $emit('add-shift-at', emp, date)"
+            @click="roster[emp.id]?.[date] ? $emit('inspect-shift', emp, date, roster[emp.id][date]) : (!isCellLocked(emp, date) && $emit('add-shift-at', emp, date))"
           >
             <div>
               <span class="font-extrabold text-slate-500 dark:text-slate-400 mr-1.5">{{ formatDayName(date) }} {{ formatDayNumber(date) }}:</span>
@@ -239,9 +276,15 @@
                 <i class="mdi" :class="getShiftIcon(roster[emp.id][date].shiftCode)"></i>
                 {{ roster[emp.id][date].shiftName }}
               </span>
+              <span v-else-if="isCellLocked(emp, date)" class="font-bold text-[11px] text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+                <i class="mdi mdi-lock text-xs"></i> Locked
+              </span>
               <span v-else class="font-semibold italic text-[11px] text-rose-500">Missing Schedule</span>
             </div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 font-bold">
+              <span v-if="isCellLocked(emp, date)" class="inline-flex items-center text-amber-500 mr-1" title="Locked">
+                <i class="mdi mdi-lock text-xs"></i>
+              </span>
               <span>{{ roster[emp.id]?.[date] ? roster[emp.id][date].location : 'No Location' }}</span>
               <span
                 v-if="roster[emp.id]?.[date]?.status"
@@ -334,8 +377,18 @@ function isMobileEmpCollapsed(empId) {
   return collapsedMobileEmployees.value[empId] === true;
 }
 
+function isCellLocked(emp, date) {
+  if (emp?.is_locked) return true;
+  if (props.roster[emp?.id]?.[date]?.is_locked) return true;
+  return false;
+}
+
 // Drag actions
-function onDragStart(event, employeeId, date, shift) {
+function onDragStart(event, employeeId, date, shift, emp) {
+  if (isCellLocked(emp, date) || shift?.is_locked) {
+    event.preventDefault();
+    return;
+  }
   event.dataTransfer.effectAllowed = "move";
   event.dataTransfer.setData("application/json", JSON.stringify({ employeeId, date, shift }));
   emit("drag-start", employeeId, date, shift);
@@ -343,10 +396,18 @@ function onDragStart(event, employeeId, date, shift) {
 
 function onDrop(event, employeeId, date) {
   draggedOverCell.value = null;
+  const targetEmp = props.employees.find(e => e.id === employeeId);
+  if (isCellLocked(targetEmp, date)) {
+    return;
+  }
   try {
     const rawData = event.dataTransfer.getData("application/json");
     if (rawData) {
       const source = JSON.parse(rawData);
+      const sourceEmp = props.employees.find(e => e.id === source.employeeId);
+      if (isCellLocked(sourceEmp, source.date)) {
+        return;
+      }
       emit("drop-shift", source.employeeId, source.date, employeeId, date);
     }
   } catch (err) {

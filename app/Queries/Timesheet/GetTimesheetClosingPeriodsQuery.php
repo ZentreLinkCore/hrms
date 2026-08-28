@@ -40,10 +40,14 @@ class GetTimesheetClosingPeriodsQuery extends Query
             ? HandlePayPeriodQuery::rawTimesheetPeriods($year)
             : self::allPeriodsForYear($year);
 
+        $currentPayPeriod = HandlePayPeriodQuery::current_payperiod();
+
         return [
             'periods' => $periods,
             'years' => $years,
-            'selected_year' => $year
+            'selected_year' => $year,
+            'current_period' => $currentPayPeriod,
+            'current_period_id' => $currentPayPeriod ? (int) $currentPayPeriod->id : null,
         ];
     }
 

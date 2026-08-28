@@ -38,6 +38,18 @@
           </div>
         </div>
 
+        <!-- Locked Schedule Notice Banner -->
+        <div
+          v-if="details?.is_locked || employee?.is_locked"
+          class="flex items-center gap-2.5 p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-xl text-amber-800 dark:text-amber-300 text-xs font-semibold"
+        >
+          <i class="mdi mdi-lock text-lg text-amber-600 dark:text-amber-400 shrink-0"></i>
+          <div>
+            <span class="font-black uppercase tracking-wider block text-[10px] text-amber-700 dark:text-amber-400">Roster Locked</span>
+            <span>This duty roster schedule is locked for this pay period. Modifications and schedule changes are disabled.</span>
+          </div>
+        </div>
+
         <!-- Detail / Info Mode -->
         <div v-if="!isEditing" class="space-y-4">
           <div class="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/80">
@@ -129,9 +141,9 @@
 
       <!-- Action Footer -->
       <div class="shrink-0 px-6 py-4 border-t border-slate-100 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-900/40 flex items-center justify-between gap-3">
-        <!-- Delete Button (Only visible if the schedule on that date is in Draft status) -->
+        <!-- Delete Button (Only visible if the schedule on that date is in Draft status and NOT locked) -->
         <button
-          v-if="details?.status === 'Draft'"
+          v-if="details?.status === 'Draft' && !details?.is_locked && !employee?.is_locked"
           type="button"
           class="flex items-center gap-1.5 px-4 py-2 border border-rose-200 hover:bg-rose-50 dark:border-rose-900/50 dark:hover:bg-rose-950/30 rounded-xl text-xs font-black text-rose-600 dark:text-rose-400 transition-all active:scale-95 cursor-pointer"
           @click="handleDelete"
@@ -152,9 +164,9 @@
             Cancel
           </button>
           
-          <!-- Primary Actions (Edit vs Save) -->
+          <!-- Primary Actions (Edit vs Save vs Locked) -->
           <button
-            v-if="!isEditing"
+            v-if="!isEditing && !details?.is_locked && !employee?.is_locked"
             type="button"
             class="flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600 text-white rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer shadow-xs"
             @click="startEditing"
@@ -163,7 +175,7 @@
             <span>Edit Schedule</span>
           </button>
           <button
-            v-else
+            v-else-if="isEditing"
             type="button"
             class="flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
             @click="handleSave"
@@ -171,6 +183,13 @@
             <i class="mdi mdi-content-save-outline text-sm"></i>
             <span>Save Changes</span>
           </button>
+          <span
+            v-else-if="details?.is_locked || employee?.is_locked"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700"
+          >
+            <i class="mdi mdi-lock text-xs text-amber-500"></i>
+            <span>Locked</span>
+          </span>
         </div>
       </div>
     </template>
