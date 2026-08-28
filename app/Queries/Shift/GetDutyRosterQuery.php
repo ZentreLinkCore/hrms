@@ -105,8 +105,11 @@ class GetDutyRosterQuery extends Query
         $payPeriods = PayPeriod::where('period_start', '<=', $endDate)
             ->where('period_end', '>=', $startDate)
             ->get();
-        $payPeriodIds = $payPeriods->pluck('id')->toArray();
-        $isAnyPeriodClosed = $payPeriods->contains(fn($p) => (int)$p->tk_process_status === 1);
+        $targetPeriod = $payPeriods->firstWhere('period_start', $startDate) 
+            ?? $payPeriods->firstWhere('period_end', $endDate) 
+            ?? $payPeriods->first();
+        $payPeriodIds = $targetPeriod ? [$targetPeriod->id] : $payPeriods->pluck('id')->toArray();
+        $isAnyPeriodClosed = $targetPeriod ? ((int)$targetPeriod->tk_process_status === 1) : false;
 
         $lockedUnitIds = RosterUnitLock::whereIn('idpayperiod', $payPeriodIds)
             ->where('is_locked', 1)
