@@ -21,9 +21,31 @@ return [
 
     'allowed_origins' => env('CORS_ALLOWED_ORIGINS') 
         ? explode(',', env('CORS_ALLOWED_ORIGINS')) 
-        : ['http://localhost:3000', 'http://localhost:3001'],
+        : [
+            'http://localhost:8081',
+            'http://localhost:8082',
+            'http://localhost:8080',
+            'http://localhost:3000',
+            'http://localhost:3001',
+            'http://localhost:5173',
+            'http://127.0.0.1:8081',
+            'http://127.0.0.1:8000',
+            'http://zentre.hrms.test',
+            'http://192.168.5.66:8081',
+            'http://192.168.5.66:8000',
+            'http://192.168.5.66',
+        ],
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        '#^http://localhost:\d+$#',
+        '#^http://127\.0\.0\.1:\d+$#',
+        '#^https?://192\.168\.\d+\.\d+(:\d+)?$#',
+        '#^https?://10\.\d+\.\d+\.\d+(:\d+)?$#',
+        '#^https?://172\.(1[6-9]|2[0-9]|3[0-1])\.\d+\.\d+(:\d+)?$#',
+        '#^exp://.*$#',
+        '#^http://.*\.test$#',
+        '#^https://.*\.test$#',
+    ],
 
     'allowed_headers' => ['*'],
 
