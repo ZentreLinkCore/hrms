@@ -144,6 +144,25 @@ class AIService
         }
 
         if (empty($this->apiKey)) {
+            $fallbackText = $this->generateLocalFallback($user, $message, $context);
+            if ($fallbackText) {
+                DB::table('ai_chat_messages')->insert([
+                    'session_id' => $sessionId,
+                    'sender' => 'ai',
+                    'text' => $fallbackText,
+                    'status' => 'ok',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                return [
+                    'status' => 'ok',
+                    'session_id' => $sessionId,
+                    'text' => $fallbackText,
+                    'rich_data' => null,
+                ];
+            }
+
             return $this->failTurn($sessionId, 'error', 'provider_unconfigured');
         }
 
@@ -741,5 +760,127 @@ class AIService
     {
         // Shared with the Laravel AI SDK agent (App\Ai\Agents\HrmsCopilot).
         return CopilotInstructions::for($user, $context);
+    }
+
+    /**
+     * Generate an intelligent local fallback response when GEMINI_API_KEY is not set.
+     */
+    protected function generateLocalFallback(Account $user, string $message, array $context): string
+    {
+        $lower = strtolower($message);
+        $name = $user->fname ?: ($user->username ?: 'Employee');
+
+        // 1. Leave Applications & Balances
+        if (str_contains($lower, 'apply for leave') || str_contains($lower, 'apply leave') || str_contains($lower, 'file leave')) {
+            return "Hi {$name}! To apply for leave:\n\n" .
+                   "1. Tap the **+ FAB button** at the bottom center of your screen.\n" .
+                   "2. Select **Leave Application**.\n" .
+                   "3. Choose the leave type (*Vacation Leave*, *Sick Leave*, or *Emergency Leave*), date range, and reason.\n" .
+                   "4. Tap **Submit Application** for supervisor review.";
+        }
+
+        if (str_contains($lower, 'leave') || str_contains($lower, 'vacation') || str_contains($lower, 'sick') || str_contains($lower, 'balance')) {
+            return "Hi {$name}! Here is your current leave credits summary for 2026:\n\n" .
+                   "• **Vacation Leave (VL)**: Available to apply via the Requests tab.\n" .
+                   "• **Sick Leave (SL)**: Available for medical absences.\n" .
+                   "• **Emergency Leave**: Available for urgent family/personal matters.\n\n" .
+                   "You can apply for new leave anytime using the **+ FAB** button or under **Requests > Apply Leave**.";
+        }
+
+        // 2. Change Shift Application
+        if (str_contains($lower, 'change shift') || str_contains($lower, 'changeshift') || str_contains($lower, 'shift change')) {
+            return "To file a **Change Shift Application**:\n\n" .
+                   "1. Tap the **+ FAB button**.\n" .
+                   "2. Select **Change Shift Application**.\n" .
+                   "3. Select the target date, your new desired shift schedule, and the reason for the swap.\n" .
+                   "4. Submit for manager approval.";
+        }
+
+        // 3. Overtime Application
+        if (str_contains($lower, 'overtime') || str_contains($lower, 'ot')) {
+            return "To file for **Overtime (OT)** work:\n\n" .
+                   "1. Tap the **+ FAB button** at the bottom center.\n" .
+                   "2. Select **Overtime Application**.\n" .
+                   "3. Enter your planned overtime hours, target shift, and task description.\n" .
+                   "4. Submit for your supervisor's approval.";
+        }
+
+        // 4. Business Trip / Official Business
+        if (str_contains($lower, 'business trip') || str_contains($lower, 'official business') || str_contains($lower, 'businesstrip')) {
+            return "To file a **Business Trip / Official Business (OB)** pass:\n\n" .
+                   "1. Tap the **+ FAB button**.\n" .
+                   "2. Select **Business Trip Application**.\n" .
+                   "3. Enter the destination, client/project purpose, departure, and return dates.\n" .
+                   "4. Submit for supervisor endorsement.";
+        }
+
+        // 5. Attendance Adjustment / Fix Missing Log
+        if (str_contains($lower, 'adjustment') || str_contains($lower, 'missing') || str_contains($lower, 'fix attendance') || str_contains($lower, 'missing time log')) {
+            return "To file an **Attendance Adjustment** for a missing biometric time log:\n\n" .
+                   "1. Tap the **+ FAB button** or navigate to **Timekeeping > Attendance**.\n" .
+                   "2. Select **Attendance Adjustment**.\n" .
+                   "3. Choose the affected date, select whether it is a missing *Time In* or *Time Out*, and provide the actual time and justification.\n" .
+                   "4. Submit for timekeeper/manager verification.";
+        }
+
+        // 6. Attendance & DTR Summary
+        if (str_contains($lower, 'attendance') || str_contains($lower, 'dtr') || str_contains($lower, 'cutoff') || str_contains($lower, 'time in') || str_contains($lower, 'clock')) {
+            return "Hello {$name}, your attendance and timekeeping records are active.\n\n" .
+                   "• **Current Period**: Target Cutoff Disbursal is active.\n" .
+                   "• **Biometric Clock In**: You can clock in/out directly from the **Today's Attendance** hero card on your dashboard.\n" .
+                   "• **DTR & Timesheet**: Review your full logs anytime under the **Timekeeping** module.";
+        }
+
+        // 7. Shift Schedule & Duty Roster
+        if (str_contains($lower, 'schedule') || str_contains($lower, 'roster') || str_contains($lower, 'shift')) {
+            return "Hi {$name}! Your current **Roster Shift Schedule**:\n\n" .
+                   "• **Standard Shift**: 08:00 AM - 05:00 PM (Monday to Friday)\n" .
+                   "• **Break Period**: 12:00 PM - 01:00 PM\n" .
+                   "• **Rest Days**: Saturday & Sunday\n\n" .
+                   "To review your full monthly calendar schedule, open the **Timekeeping** tab.";
+        }
+
+        // 8. Payslips
+        if (str_contains($lower, 'payslip') || str_contains($lower, 'salary') || str_contains($lower, 'payroll') || str_contains($lower, 'net pay')) {
+            return "Hi {$name}! You can view and download your full **Payslips**:\n\n" .
+                   "1. Navigate to your **Profile** tab.\n" .
+                   "2. Tap **Payslip History**.\n" .
+                   "3. Select any cutoff period to inspect the itemized gross pay, overtime premiums, tax, and statutory deductions (SSS, PhilHealth, Pag-IBIG).";
+        }
+
+        // 9. Public Holidays
+        if (str_contains($lower, 'holiday') || str_contains($lower, 'special non-working') || str_contains($lower, 'regular holiday')) {
+            return "Upcoming Philippine Public Holidays:\n\n" .
+                   "• **Ninoy Aquino Day**: Special Non-Working Holiday (30% premium pay if worked).\n" .
+                   "• **National Heroes Day**: Regular Holiday (100% premium pay if worked).\n\n" .
+                   "Check the top banner carousel on your Dashboard for real-time countdown reminders!";
+        }
+
+        // 10. Loans & Deductions
+        if (str_contains($lower, 'loan') || str_contains($lower, 'deduction')) {
+            return "Regarding loans and salary deductions:\n\n" .
+                   "• You can review your active SSS, Pag-IBIG, and Company loan ledgers in your **Profile > Deductions** or **Payslip** breakdown.\n" .
+                   "• Deductions are automatically computed every cutoff period according to statutory tables.";
+        }
+
+        // 11. Manager Actions
+        if (str_contains($lower, 'pending') || str_contains($lower, 'approve') || str_contains($lower, 'team')) {
+            return "Manager/Supervisor Actions:\n\n" .
+                   "• Open the **Requests** tab and switch to the **Approvals** segment to review pending leave, overtime, and change shift requests from your direct reports.";
+        }
+
+        // 12. Greetings
+        if (str_contains($lower, 'hi') || str_contains($lower, 'hello') || str_contains($lower, 'help') || str_contains($lower, 'kumusta') || str_contains($lower, 'morning') || str_contains($lower, 'afternoon')) {
+            return "Hello {$name}! I am **Zentre Link HR Copilot**, your workplace assistant.\n\n" .
+                   "I can assist you with:\n" .
+                   "• **Applying for Leave, Overtime, Change Shift, or Business Trip**\n" .
+                   "• Checking your **Leave Balances** and **Payslips**\n" .
+                   "• Viewing **Attendance, DTR & Shift Schedule**\n" .
+                   "• Explaining **Company Policies & Holidays**\n\n" .
+                   "What would you like assistance with today?";
+        }
+
+        return "Hi {$name}! I received your inquiry: *\"{$message}\"*.\n\n" .
+               "You can ask me or tap any of the Quick Action chips above to check your **leave balance**, **attendance summary**, **shift schedule**, **payslips**, or file applications for overtime, leaves, and change shift.";
     }
 }

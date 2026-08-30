@@ -224,8 +224,13 @@ router.beforeEach(async (to, _from, next) => {
             let portalAccess = getFromCache(portalAccessKey);
 
             if (!portalAccess) {
-                portalAccess = await authStore.portalAccess();
-                saveToCache(portalAccessKey, portalAccess);
+                try {
+                    portalAccess = await authStore.portalAccess();
+                    saveToCache(portalAccessKey, portalAccess);
+                } catch {
+                    await authStore.clearAuth();
+                    return next({ name: "login" });
+                }
             }
 
             if (

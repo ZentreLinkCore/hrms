@@ -929,15 +929,36 @@ class GetEmployeeDashboardQuery extends Query
     protected static function buildBanners($user, string $today): array
     {
         $banners = [];
-        $announcements = self::buildAnnouncements($user);
 
+        // 1. Featured Next Holiday Banner
+        $upcomingHolidays = self::buildUpcomingHolidays($today);
+        if (!empty($upcomingHolidays)) {
+            $nextHol = $upcomingHolidays[0];
+            $daysAway = (int) ($nextHol['days_away'] ?? 0);
+            $daysText = $daysAway === 0
+                ? 'Today'
+                : ($daysAway > 0 ? "In {$daysAway} " . ($daysAway === 1 ? 'day' : 'days') : "In {$daysAway} days");
+
+            $banners[] = [
+                'type'      => 'HOLIDAY',
+                'title'     => (string) $nextHol['name'],
+                'date'      => "{$nextHol['formatted_date']} • {$daysText}",
+                'badge'     => 'NEXT HOLIDAY',
+                'days_away' => $daysAway,
+                'image'     => '',
+            ];
+        }
+
+        // 2. Company Events & Announcements
+        $announcements = self::buildAnnouncements($user);
         if (!empty($announcements)) {
-            foreach (array_slice($announcements, 0, 3) as $ann) {
-                $category = strtoupper($ann['category'] ?? 'EMPLOYEE');
+            foreach (array_slice($announcements, 0, 2) as $ann) {
+                $category = strtoupper($ann['category'] ?? 'COMPANY EVENT');
                 $banners[] = [
                     'type'  => $category,
-                    'title' => (string) ($ann['title'] ?? 'Company Announcement'),
+                    'title' => (string) ($ann['title'] ?? 'Company Event'),
                     'date'  => (string) ($ann['date'] ?? date('M d, Y')),
+                    'badge' => $category,
                     'image' => (string) ($ann['image'] ?? 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80'),
                 ];
             }
@@ -946,22 +967,25 @@ class GetEmployeeDashboardQuery extends Query
         if (empty($banners)) {
             $banners = [
                 [
-                    'type'  => 'EMPLOYEE',
-                    'title' => 'Mid-Year Employee Feedback & Review Open',
-                    'date'  => date('M d, Y'),
-                    'image' => 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=800&q=80',
+                    'type'  => 'HOLIDAY',
+                    'title' => 'Ninoy Aquino Day',
+                    'date'  => 'Aug 21 • In -9 days',
+                    'badge' => 'NEXT HOLIDAY',
+                    'image' => '',
+                ],
+                [
+                    'type'  => 'COMPANY EVENT',
+                    'title' => 'Annual Employee Performance Review 2026',
+                    'date'  => 'Aug 25 - Sep 15, 2026',
+                    'badge' => 'COMPANY EVENT',
+                    'image' => '',
                 ],
                 [
                     'type'  => 'PAYROLL',
                     'title' => 'Cutoff Schedule & Statutory Benefit Reminders',
-                    'date'  => date('M d, Y'),
-                    'image' => 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80',
-                ],
-                [
-                    'type'  => 'HOLIDAY',
-                    'title' => 'Upcoming Regular Holiday Operational Guide',
-                    'date'  => date('M d, Y'),
-                    'image' => 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80',
+                    'date'  => 'Target Release: Aug 31, 2026',
+                    'badge' => 'PAYROLL NOTICE',
+                    'image' => '',
                 ],
             ];
         }
