@@ -27,6 +27,7 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 // Biometric Auth Routes (public - no auth required)
 Route::prefix('biometric')->group(function () {
     Route::post('/register', [BiometricController::class, 'register']);
+    Route::post('/verify-password', [BiometricController::class, 'verifyPassword'])->middleware('throttle:login');
     Route::post('/authenticate', [BiometricController::class, 'authenticate']);
     Route::post('/authenticate-device', [BiometricController::class, 'authenticateByDevice']);
     Route::post('/check-status', [BiometricController::class, 'checkStatus']);

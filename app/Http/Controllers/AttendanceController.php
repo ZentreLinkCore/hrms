@@ -92,6 +92,17 @@ class AttendanceController extends Controller
                 ->where('device_id', $deviceId)
                 ->where('is_active', true)
                 ->first();
+
+            // Enforce 60-second cooldown per registered device to prevent accidental double-clocking
+            if ($device && $device->last_used_at) {
+                $secondsSinceLastPunch = Carbon::parse($device->last_used_at)->diffInSeconds(Carbon::now());
+                if ($secondsSinceLastPunch < 60) {
+                    return response()->json([
+                        'status'  => 400,
+                        'message' => 'Please wait a moment before recording another punch.',
+                    ], 400);
+                }
+            }
         }
 
         // Check if already timed in/out today
@@ -128,6 +139,17 @@ class AttendanceController extends Controller
                     'status' => 400,
                     'message' => 'Cannot time out without timing in first.',
                 ], 400);
+            }
+
+            // Enforce minimum 60-second shift duration to prevent accidental immediate time out
+            if ($timesheet->date_in && $timesheet->timein) {
+                $timeInDateTime = Carbon::parse($timesheet->date_in . ' ' . $timesheet->timein);
+                if ($timeInDateTime->diffInSeconds($now) < 60) {
+                    return response()->json([
+                        'status' => 400,
+                        'message' => 'Please wait a moment before recording Time Out.',
+                    ], 400);
+                }
             }
         }
 
@@ -169,7 +191,7 @@ class AttendanceController extends Controller
         // Log the biometric action
         BiometricAuthLog::logAction(
             $user->id,
-            $request->device_id,
+            $deviceId,
             'attendance_' . $request->type,
             null,
             $request->ip(),
