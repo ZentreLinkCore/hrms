@@ -120,4 +120,13 @@ class Account extends Authenticatable
     {
         return (int)$this->role_access;
     }
+
+    /**
+     * Accessor for full name.
+     */
+    public function getNameAttribute(): ?string
+    {
+        $fullName = trim(($this->fname ?? '') . ' ' . ($this->lname ?? ''));
+        return $fullName !== '' ? $fullName : null;
+    }
 }

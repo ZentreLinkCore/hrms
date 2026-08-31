@@ -153,6 +153,52 @@ class BiometricController extends Controller
     }
 
     /**
+     * Verify account password only — used as Setup Wizard Step 1 gate.
+     * No device is created or modified. Returns 200 on valid credentials,
+     * 401 on invalid password, 404 if the account does not exist.
+     */
+    public function verifyPassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email'    => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status'  => 422,
+                'message' => 'Validation failed',
+                'errors'  => $validator->messages(),
+            ], 422);
+        }
+
+        $account = Account::where('email', $request->email)->first();
+
+        if (!$account || !Hash::check($request->password, $account->password)) {
+            if ($account) {
+                BiometricAuthLog::logAction(
+                    $account->id,
+                    $request->input('device_id', 'setup_wizard'),
+                    'login_failed',
+                    'Invalid password during biometric setup wizard Step 1',
+                    $request->ip(),
+                    $request->userAgent()
+                );
+            }
+
+            return response()->json([
+                'status'  => 401,
+                'message' => 'Invalid email or password',
+            ], 401);
+        }
+
+        return response()->json([
+            'status'  => 200,
+            'message' => 'Password verified',
+        ], 200);
+    }
+
+    /**
      * Authenticate using biometric (device verification)
      */
     public function authenticate(Request $request)

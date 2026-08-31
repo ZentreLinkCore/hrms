@@ -38,7 +38,7 @@ class BiometricAuthLog extends Model
      */
     public static function logAction(
         int $userId,
-        string $deviceId,
+        ?string $deviceId,
         string $action,
         ?string $failureReason = null,
         ?string $ipAddress = null,
@@ -46,7 +46,7 @@ class BiometricAuthLog extends Model
     ): self {
         return self::create([
             'user_id' => $userId,
-            'device_id' => $deviceId,
+            'device_id' => $deviceId ?: 'unspecified',
             'action' => $action,
             'failure_reason' => $failureReason,
             'ip_address' => $ipAddress,
