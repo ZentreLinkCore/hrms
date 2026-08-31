@@ -18,9 +18,11 @@ class BiometricController extends Controller
      */
     public function register(Request $request)
     {
+        $authUser = auth('sanctum')->user();
+
         $validator = Validator::make($request->all(), [
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => [$authUser ? 'nullable' : 'required', 'email'],
+            'password' => [$authUser ? 'nullable' : 'required', 'string'],
             'device_id' => ['required', 'string', 'max:255'],
             'device_name' => ['nullable', 'string', 'max:255'],
             'device_platform' => ['required', 'in:ios,android,web'],
@@ -35,8 +37,8 @@ class BiometricController extends Controller
             ], 422);
         }
 
-        // Find user by email
-        $account = Account::where('email', $request->email)->first();
+        // Find user either by Sanctum auth session or email
+        $account = $authUser ?: Account::where('email', $request->email)->first();
 
         if (!$account) {
             return response()->json([
@@ -45,21 +47,23 @@ class BiometricController extends Controller
             ], 404);
         }
 
-        // Verify password
-        if (!Hash::check($request->password, $account->password)) {
-            BiometricAuthLog::logAction(
-                $account->id,
-                $request->device_id,
-                'login_failed',
-                'Invalid password during biometric registration',
-                $request->ip(),
-                $request->userAgent()
-            );
+        // Verify password only when registering from unauthenticated state
+        if (!$authUser) {
+            if (!$request->filled('password') || !Hash::check($request->password, $account->password)) {
+                BiometricAuthLog::logAction(
+                    $account->id,
+                    $request->device_id,
+                    'login_failed',
+                    'Invalid password during biometric registration',
+                    $request->ip(),
+                    $request->userAgent()
+                );
 
-            return response()->json([
-                'status' => 401,
-                'message' => 'Invalid password',
-            ], 401);
+                return response()->json([
+                    'status' => 401,
+                    'message' => 'Invalid password',
+                ], 401);
+            }
         }
 
         // Check if device is already registered
@@ -114,9 +118,31 @@ class BiometricController extends Controller
             $request->userAgent()
         );
 
+        // Create auth token for seamless authentication
+        $token = $account->createToken($account->email . '_BiometricToken')->plainTextToken;
+
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($account);
+            $request->session()->regenerate();
+        }
+
         return response()->json([
             'status' => 200,
             'message' => 'Biometric registered successfully',
+            'token' => $token,
+            'email' => $account->email,
+            'name' => $account->name,
+            'role' => $account->role_access,
+            'biometric_registered' => true,
+            'user' => [
+                'id' => $account->id,
+                'email' => $account->email,
+                'empid' => $account->empid,
+                'fname' => $account->fname,
+                'lname' => $account->lname,
+                'role_access' => $account->role_access,
+                'status' => $account->status,
+            ],
             'device' => [
                 'id' => $device->id,
                 'device_id' => $device->device_id,
@@ -206,6 +232,16 @@ class BiometricController extends Controller
             'email' => $account->email,
             'token' => $token,
             'role' => $account->role_access,
+            'biometric_registered' => true,
+            'user' => [
+                'id' => $account->id,
+                'email' => $account->email,
+                'empid' => $account->empid,
+                'fname' => $account->fname,
+                'lname' => $account->lname,
+                'role_access' => $account->role_access,
+                'status' => $account->status,
+            ],
         ], 200);
     }
 
@@ -357,6 +393,15 @@ class BiometricController extends Controller
             'token' => $token,
             'role' => $account->role_access,
             'biometric_registered' => true,
+            'user' => [
+                'id' => $account->id,
+                'email' => $account->email,
+                'empid' => $account->empid,
+                'fname' => $account->fname,
+                'lname' => $account->lname,
+                'role_access' => $account->role_access,
+                'status' => $account->status,
+            ],
         ], 200);
     }
 
