@@ -5,9 +5,15 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Timesheet;
+use App\Models\Timelog;
 use App\Models\AccountJob;
 use App\Models\UserBiometricDevice;
 use App\Models\BiometricAuthLog;
+use App\Models\Shift;
+use App\Models\PayPeriod;
+use App\Models\Holiday;
+use App\Models\AppChangeShift;
+use App\Handlers\Shift\HandleShiftSchedule;
 use Carbon\Carbon;
 
 class AttendanceController extends Controller
@@ -20,38 +26,204 @@ class AttendanceController extends Controller
         $user = $request->user();
         $today = Carbon::today();
 
-        // Get today's timesheet record
+        // 1. Look for today's timesheet that HAS timein recorded
         $timesheet = Timesheet::where('idacct', $user->id)
-            ->where('date', $today->toDateString())
+            ->where(function ($q) use ($today) {
+                $q->where('date', $today->toDateString())
+                  ->orWhere('date_in', $today->toDateString());
+            })
+            ->whereNotNull('timein')
+            ->orderBy('id', 'desc')
             ->first();
 
-        $hasTimedIn = false;
+        // 2. If none for today, look for any open unclosed shift from within 16 hours
+        if (!$timesheet) {
+            $timesheet = Timesheet::where('idacct', $user->id)
+                ->whereNotNull('timein')
+                ->whereNull('timeout')
+                ->orderBy('date', 'desc')
+                ->orderBy('id', 'desc')
+                ->first();
+        }
+
+        // 3. If still none, check today's empty timesheet record (if any)
+        if (!$timesheet) {
+            $timesheet = Timesheet::where('idacct', $user->id)
+                ->where('date', $today->toDateString())
+                ->orderBy('id', 'desc')
+                ->first();
+        }
+
+        $formattedTimeIn = null;
+        if ($timesheet && !empty($timesheet->timein)) {
+            $formattedTimeIn = date('h:i A', strtotime($timesheet->timein));
+        }
+
+        $formattedTimeOut = null;
+        if ($timesheet && !empty($timesheet->timeout)) {
+            $formattedTimeOut = date('h:i A', strtotime($timesheet->timeout));
+        }
+
+        $hasTimedIn = !empty($formattedTimeIn);
+        $hasTimedOut = !empty($formattedTimeOut);
         $needsReset = false;
 
         // Check if 16 hours have passed since time in (shift reset logic)
-        if ($timesheet && $timesheet->timein && !$timesheet->timeout) {
-            $timeInDateTime = Carbon::parse($timesheet->date . ' ' . $timesheet->timein);
+        if ($hasTimedIn && !$hasTimedOut && $timesheet && !empty($timesheet->timein)) {
+            $rawDate = $timesheet->date_in ?? $timesheet->date;
+            $datePart = $rawDate ? Carbon::parse($rawDate)->toDateString() : $today->toDateString();
+            $timePart = date('H:i:s', strtotime($timesheet->timein));
+            $timeInDateTime = Carbon::parse($datePart . ' ' . $timePart);
             $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
 
             // If more than 16 hours have passed, consider it a new day (reset)
             if ($hoursSinceTimeIn >= 16) {
                 $needsReset = true;
                 $hasTimedIn = false; // Allow time in for new day
-            } else {
-                $hasTimedIn = true;
             }
+        }
+
+        // 1. Resolve Holiday Status (First Priority)
+        $month = (int)$today->format('m');
+        $day = (int)$today->format('d');
+
+        $holiday = Holiday::whereDate('date', $today->toDateString())
+            ->orWhere(function ($q) use ($month, $day) {
+                $q->whereMonth('date', $month)
+                  ->whereDay('date', $day);
+            })
+            ->leftJoin('holiday_type', 'holidays.idtype', '=', 'holiday_type.id')
+            ->select('holidays.*', 'holiday_type.type as holiday_type_name')
+            ->first();
+
+        // 2. Resolve Shift Information
+        $approvedChangeShift = AppChangeShift::where('idacct', $user->id)
+            ->where('date', $today->toDateString())
+            ->where('status', 1)
+            ->first();
+
+        $accountJob = AccountJob::where('idacct', $user->id)->first();
+        $baseShiftId = $approvedChangeShift ? $approvedChangeShift->newshiftid : ($accountJob?->wshift ?? 0);
+        $shift = $baseShiftId ? Shift::find($baseShiftId) : null;
+
+        $isRestday = $shift && (
+            strtolower($shift->type ?? '') === 'restday' ||
+            strtolower($shift->schedtype ?? '') === 'restday'
+        );
+
+        // Aug 31 is National Heroes Day in the Philippines (Regular Holiday)
+        $isPhNationalHoliday = ($month === 8 && $day === 31);
+
+        if ($holiday || $isPhNationalHoliday) {
+            $rawType = $holiday?->holiday_type_name ?: ($holiday?->idtype ? Holiday::getTypeString($holiday->idtype) : 'Regular');
+            $holidayTypeLabel = str_contains(strtolower($rawType), 'holiday') ? $rawType : "{$rawType} Holiday";
+            $holidayName = $holiday?->name ?? ($isPhNationalHoliday ? 'National Heroes Day' : $holidayTypeLabel);
+
+            $shiftInfo = [
+                'name' => $holidayName,
+                'shift_type' => $holidayTypeLabel,
+                'start_time' => null,
+                'end_time' => null,
+                'is_restday' => (bool)$isRestday,
+                'is_holiday' => true,
+                'holiday_name' => $holidayName,
+                'holiday_type' => $holidayTypeLabel,
+            ];
+        } elseif ($isRestday) {
+            $shiftInfo = [
+                'name' => 'Rest Day',
+                'shift_type' => 'Restday',
+                'start_time' => null,
+                'end_time' => null,
+                'is_restday' => true,
+                'is_holiday' => false,
+                'holiday_name' => null,
+                'holiday_type' => null,
+            ];
         } else {
-            $hasTimedIn = $timesheet && $timesheet->timein !== null;
+            $shiftInfo = [
+                'name' => $shift?->type ?? 'Work Shift',
+                'shift_type' => $shift?->schedtype ?? ($shift?->type ?? 'Regular'),
+                'start_time' => $shift?->stime ? Carbon::parse($shift->stime)->format('h:i A') : '08:00 AM',
+                'end_time' => $shift?->ftime ? Carbon::parse($shift->ftime)->format('h:i A') : '05:00 PM',
+                'is_restday' => false,
+                'is_holiday' => false,
+                'holiday_name' => null,
+                'holiday_type' => null,
+            ];
+        }
+
+        // 3. Resolve Active Cutoff Period
+        $payPeriod = PayPeriod::where('period_start', '<=', $today->toDateString())
+            ->where('period_end', '>=', $today->toDateString())
+            ->first();
+
+        if (!$payPeriod) {
+            $payPeriod = PayPeriod::where('status', 0)->orderBy('period_start', 'asc')->first()
+                ?? PayPeriod::orderByDesc('id')->first();
+        }
+
+        $cutoffFormatted = $payPeriod
+            ? Carbon::parse($payPeriod->period_start)->format('M d') . ' - ' . Carbon::parse($payPeriod->period_end)->format('M d, Y')
+            : Carbon::now()->startOfMonth()->format('M 01') . ' - ' . Carbon::now()->endOfMonth()->format('M d, Y');
+
+        $cutoffInfo = [
+            'formatted' => $cutoffFormatted,
+            'paydate' => $payPeriod?->paydate ? Carbon::parse($payPeriod->paydate)->format('M d, Y') : null,
+        ];
+
+        // 4. Calculate Worked Hours and Shift Progress
+        $workedHours = '0h 0m';
+        $progressPercent = 0;
+
+        if ($timesheet && !empty($timesheet->timein)) {
+            $timeInStr = date('H:i:s', strtotime($timesheet->timein));
+            $timeInParsed = Carbon::parse($timeInStr);
+
+            if (!empty($timesheet->timeout)) {
+                $timeOutStr = date('H:i:s', strtotime($timesheet->timeout));
+                $timeOutParsed = Carbon::parse($timeOutStr);
+                $diffMins = $timeInParsed->diffInMinutes($timeOutParsed);
+            } else {
+                $nowParsed = Carbon::parse(Carbon::now()->toTimeString());
+                $diffMins = $timeInParsed->diffInMinutes($nowParsed);
+            }
+
+            $hrs = floor($diffMins / 60);
+            $mins = $diffMins % 60;
+            $workedHours = "{$hrs}h {$mins}m";
+
+            $expectedMinutes = ($shift && $shift->reghrs) ? ($shift->reghrs * 60) : 480;
+            $progressPercent = min(100, (int)round(($diffMins / max(1, $expectedMinutes)) * 100));
+        }
+
+        // 5. Check if user has active biometric device registered
+        $deviceId = $request->header('X-Device-Id') ?? $request->input('device_id');
+        $isDeviceRegistered = false;
+        if ($deviceId) {
+            $isDeviceRegistered = UserBiometricDevice::where('user_id', $user->id)
+                ->where('device_id', $deviceId)
+                ->where('is_active', true)
+                ->exists();
+        } else {
+            $isDeviceRegistered = UserBiometricDevice::where('user_id', $user->id)
+                ->where('is_active', true)
+                ->exists();
         }
 
         return response()->json([
             'status' => 200,
             'has_timed_in' => $hasTimedIn,
             'needs_reset' => $needsReset,
-            'time_in' => $timesheet && $timesheet->timein ? Carbon::parse($timesheet->timein)->format('h:i A') : null,
-            'time_out' => $timesheet && $timesheet->timeout ? Carbon::parse($timesheet->timeout)->format('h:i A') : null,
+            'is_device_registered' => $isDeviceRegistered,
+            'time_in' => $formattedTimeIn,
+            'time_out' => $formattedTimeOut,
             'time_in_raw' => $timesheet?->timein,
             'time_out_raw' => $timesheet?->timeout,
+            'shift_info' => $shiftInfo,
+            'cutoff_info' => $cutoffInfo,
+            'worked_hours' => $workedHours,
+            'progress_percent' => $progressPercent,
         ], 200);
     }
 
@@ -85,7 +257,19 @@ class AttendanceController extends Controller
         $now = $request->timestamp ? Carbon::parse($request->timestamp) : Carbon::now();
         $deviceId = $request->input('device_id', 'mobile_app');
 
-        // Verify device if biometric check is enabled and device_id is provided
+        // 1. Enforce biometric device registration requirement
+        $hasAnyActiveBiometric = UserBiometricDevice::where('user_id', $user->id)
+            ->where('is_active', true)
+            ->exists();
+
+        if (!$hasAnyActiveBiometric) {
+            return response()->json([
+                'status'  => 403,
+                'message' => 'Biometric authentication is not enrolled for your account. Please register your biometric device first.',
+            ], 403);
+        }
+
+        // 2. If a specific hardware device_id is provided, verify it is enrolled & active
         $device = null;
         if ($request->filled('device_id') && $deviceId !== 'mobile_app') {
             $device = UserBiometricDevice::where('user_id', $user->id)
@@ -93,8 +277,15 @@ class AttendanceController extends Controller
                 ->where('is_active', true)
                 ->first();
 
+            if (!$device) {
+                return response()->json([
+                    'status'  => 403,
+                    'message' => 'This device is not enrolled for biometric punches. Please complete biometric setup on this device first.',
+                ], 403);
+            }
+
             // Enforce 60-second cooldown per registered device to prevent accidental double-clocking
-            if ($device && $device->last_used_at) {
+            if ($device->last_used_at) {
                 $secondsSinceLastPunch = Carbon::parse($device->last_used_at)->diffInSeconds(Carbon::now());
                 if ($secondsSinceLastPunch < 60) {
                     return response()->json([
@@ -108,16 +299,42 @@ class AttendanceController extends Controller
         // Check if already timed in/out today
         $today = Carbon::today();
 
-        // Get or create today's timesheet record
-        $timesheet = Timesheet::where('idacct', $user->id)
-            ->where('date', $today->toDateString())
-            ->first();
+        // Get or create today's timesheet record (or active unclosed shift)
+        if ($request->type === 'time_out') {
+            $timesheet = Timesheet::where('idacct', $user->id)
+                ->whereNotNull('timein')
+                ->whereNull('timeout')
+                ->orderBy('id', 'desc')
+                ->first();
+
+            if (!$timesheet) {
+                $timesheet = Timesheet::where('idacct', $user->id)
+                    ->where(function ($q) use ($today) {
+                        $q->where('date', $today->toDateString())
+                          ->orWhere('date_in', $today->toDateString());
+                    })
+                    ->whereNotNull('timein')
+                    ->orderBy('id', 'desc')
+                    ->first();
+            }
+        } else {
+            $timesheet = Timesheet::where('idacct', $user->id)
+                ->where(function ($q) use ($today) {
+                    $q->where('date', $today->toDateString())
+                      ->orWhere('date_in', $today->toDateString());
+                })
+                ->orderBy('id', 'desc')
+                ->first();
+        }
 
         // For time_in, check if already timed in without time out
         if ($request->type === 'time_in') {
             if ($timesheet && $timesheet->timein && !$timesheet->timeout) {
                 // Check if 16 hours have passed since time in
-                $timeInDateTime = Carbon::parse($timesheet->date . ' ' . $timesheet->timein);
+                $rawDate = $timesheet->date_in ?? $timesheet->date;
+                $datePart = $rawDate ? Carbon::parse($rawDate)->toDateString() : $today->toDateString();
+                $timePart = date('H:i:s', strtotime($timesheet->timein));
+                $timeInDateTime = Carbon::parse($datePart . ' ' . $timePart);
                 $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
 
                 if ($hoursSinceTimeIn >= 16) {
@@ -141,13 +358,32 @@ class AttendanceController extends Controller
                 ], 400);
             }
 
-            // Enforce minimum 60-second shift duration to prevent accidental immediate time out
-            if ($timesheet->date_in && $timesheet->timein) {
-                $timeInDateTime = Carbon::parse($timesheet->date_in . ' ' . $timesheet->timein);
-                if ($timeInDateTime->diffInSeconds($now) < 60) {
+            // Enforce Minimum Half-Shift Policy (4 hours / 240 minutes minimum before Time Out is permitted)
+            if ($timesheet->timein) {
+                $rawDate = $timesheet->date_in ?? $timesheet->date;
+                $datePart = $rawDate ? Carbon::parse($rawDate)->toDateString() : $today->toDateString();
+                $timePart = date('H:i:s', strtotime($timesheet->timein));
+                $timeInDateTime = Carbon::parse($datePart . ' ' . $timePart);
+
+                $minutesPassed = $timeInDateTime->diffInMinutes($now);
+                
+                // Get shift regular hours (default 8 hours, so half-shift is 4 hours / 240 minutes)
+                $accountJob = AccountJob::where('idacct', $user->id)->first();
+                $shift = $accountJob && $accountJob->wshift ? Shift::find($accountJob->wshift) : null;
+                $halfShiftHours = ($shift && $shift->reghrs) ? ((float)$shift->reghrs / 2) : 4.0;
+                $minRequiredMinutes = (int)round($halfShiftHours * 60);
+
+                if ($minutesPassed < $minRequiredMinutes) {
+                    $remainingMinutes = $minRequiredMinutes - $minutesPassed;
+                    $remHours = floor($remainingMinutes / 60);
+                    $remMins = $remainingMinutes % 60;
+                    $remainingText = $remHours > 0 
+                        ? "{$remHours}h {$remMins}m" 
+                        : "{$remMins} minute(s)";
+
                     return response()->json([
                         'status' => 400,
-                        'message' => 'Please wait a moment before recording Time Out.',
+                        'message' => "Attendance Policy: Time Out is only permitted after completing at least {$halfShiftHours} hours (Half-Shift). Please wait {$remainingText}.",
                     ], 400);
                 }
             }
@@ -174,6 +410,7 @@ class AttendanceController extends Controller
         }
 
         // Update time in or time out
+        $isUpdatingPreviousOut = false;
         if ($request->type === 'time_in') {
             $timesheet->update([
                 'date_in' => $now->toDateString(),
@@ -181,11 +418,25 @@ class AttendanceController extends Controller
                 'locationin' => $location,
             ]);
         } else {
+            $isUpdatingPreviousOut = !empty($timesheet->timeout);
             $timesheet->update([
                 'date_out' => $now->toDateString(),
                 'timeout' => $now->toTimeString(),
                 'locationout' => $location,
             ]);
+        }
+
+        // Also sync to timelogs table for SubHRMS compatibility
+        try {
+            Timelog::create([
+                'idacct' => $user->id,
+                'work_date' => $now->toDateString(),
+                'work_time' => $now->toTimeString(),
+                'time_type' => $request->type === 'time_in' ? 'timein' : 'timeout',
+                'ip_address' => $request->ip(),
+            ]);
+        } catch (\Throwable $e) {
+            // Non-blocking log sync
         }
 
         // Log the biometric action
@@ -201,13 +452,22 @@ class AttendanceController extends Controller
         // Update device last used if registered
         $device?->update(['last_used_at' => $now]);
 
+        $formattedTime = date('h:i A', strtotime($now->toTimeString()));
+        $formattedDate = date('M d, Y', strtotime($now->toDateString()));
+        $message = $request->type === 'time_in'
+            ? 'Time In recorded successfully (' . $formattedTime . ').'
+            : ($isUpdatingPreviousOut
+                ? 'Time Out updated to ' . $formattedTime . ' (Last Out).'
+                : 'Time Out recorded successfully (' . $formattedTime . ').');
+
         return response()->json([
             'status' => 200,
-            'message' => $request->type === 'time_in' ? 'Time In recorded successfully' : 'Time Out recorded successfully',
+            'message' => $message,
             'record' => [
                 'type' => $request->type,
-                'time' => $now->format('h:i A'),
-                'date' => $now->format('Y-m-d'),
+                'time' => $formattedTime,
+                'date' => $formattedDate,
+                'is_updated' => $isUpdatingPreviousOut,
             ],
         ], 200);
     }
