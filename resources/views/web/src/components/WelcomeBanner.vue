@@ -76,7 +76,7 @@
         </div>
       </div>
 
-      <!-- Right side: clock + next holiday/statistic -->
+      <!-- Right side: clock -->
       <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch gap-3 shrink-0">
         <!-- Live clock -->
         <div class="flex flex-col items-center justify-center py-3 px-5 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 shadow-inner min-w-[180px]">
@@ -86,27 +86,6 @@
           </span>
           <span :class="['text-[11px] font-medium mt-1', colorClasses.textTint]">{{ currentDate }}</span>
         </div>
-
-        <!-- Next holiday / custom statistic card -->
-        <slot name="right-card">
-          <!-- Render default holiday card if holiday is provided -->
-          <div
-            v-if="holiday"
-            class="flex items-center gap-3 py-3 px-4 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 min-w-[180px]"
-          >
-            <div class="w-10 h-10 rounded-lg bg-white/15 flex flex-col items-center justify-center shrink-0">
-              <span :class="['text-[8px] font-bold uppercase leading-none', colorClasses.textTint]">{{ holiday.monthname || holiday.month }}</span>
-              <span class="text-sm font-bold font-mono leading-none text-white mt-0.5">{{ holiday.day }}</span>
-            </div>
-            <div class="min-w-0">
-              <p :class="['text-[10px] font-semibold uppercase tracking-wide', colorClasses.textTint]">Next Holiday</p>
-              <p class="text-xs font-bold text-white truncate">{{ holiday.title }}</p>
-              <p v-if="daysUntilHoliday !== null" :class="['text-[10px] mt-0.5', colorClasses.textTint]">
-                {{ daysUntilHoliday === 0 ? 'Today!' : daysUntilHoliday === 1 ? 'Tomorrow' : `In ${daysUntilHoliday} days` }}
-              </p>
-            </div>
-          </div>
-        </slot>
       </div>
     </div>
   </div>
@@ -132,20 +111,11 @@ export interface BadgeItem {
   type?: 'default' | 'amber' | string;
 }
 
-export interface HolidayProps {
-  title: string;
-  date: string;
-  month?: string;
-  monthname?: string;
-  day?: string | number;
-}
-
 export interface WelcomeBannerProps {
   user?: UserProps | null;
   portal?: 'employee' | 'manager' | 'hr' | 'timekeeping' | 'payroll' | 'admin' | string;
   title?: string;
   badges?: BadgeItem[];
-  holiday?: HolidayProps | null;
 }
 
 const props = withDefaults(defineProps<WelcomeBannerProps>(), {
@@ -153,7 +123,6 @@ const props = withDefaults(defineProps<WelcomeBannerProps>(), {
   portal: 'employee',
   title: '',
   badges: () => [],
-  holiday: null
 });
 
 const { getInitials, getProfileImage, hasCustomProfile } = useInitialProfile();
@@ -253,17 +222,6 @@ const portalIconClass = computed(() => {
     admin: 'mdi mdi-shield-account-outline',
   };
   return map[props.portal] || 'mdi mdi-calendar-clock-outline';
-});
-
-// Days until holiday countdown
-const daysUntilHoliday = computed(() => {
-  if (!props.holiday || !props.holiday.date) return null;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const holidayDate = new Date(props.holiday.date);
-  holidayDate.setHours(0, 0, 0, 0);
-  const diffTime = holidayDate.getTime() - today.getTime();
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 });
 
 // Default badges fallback per portal

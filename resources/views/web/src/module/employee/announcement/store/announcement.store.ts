@@ -19,6 +19,7 @@ export const useAnnouncementStore = defineStore("employeeAnnouncement", () => {
     const api = useAnnouncementApi();
 
     const announcements = ref<AnnouncementItem[]>([]);
+    const holidays = ref<any[]>([]);
     const isLoading = ref(false);
     const searchQuery = ref("");
     const selectedCategory = ref("All");
@@ -30,6 +31,7 @@ export const useAnnouncementStore = defineStore("employeeAnnouncement", () => {
     const categories = computed(() => getAnnouncementCategories(announcements.value));
     const unreadCount = computed(() => getAnnouncementUnreadCount(announcements.value));
     const pinnedCount = computed(() => announcements.value.filter((item) => item.pinned).length);
+
     const filteredAnnouncements = computed(() =>
         filterAndSortAnnouncements(
             announcements.value,
@@ -38,6 +40,19 @@ export const useAnnouncementStore = defineStore("employeeAnnouncement", () => {
             selectedSort.value,
         ),
     );
+
+    const filteredHolidays = computed(() => {
+        let list = [...holidays.value];
+        if (searchQuery.value.trim()) {
+            const query = searchQuery.value.toLowerCase().trim();
+            list = list.filter((h) =>
+                (h.name || h.title || '').toLowerCase().includes(query) ||
+                (h.formatted_date || h.date || '').toLowerCase().includes(query) ||
+                (h.type || '').toLowerCase().includes(query)
+            );
+        }
+        return list;
+    });
 
     function initViewMode() {
         const savedMode = localStorage.getItem(ANNOUNCEMENT_VIEW_MODE_KEY);
@@ -54,12 +69,25 @@ export const useAnnouncementStore = defineStore("employeeAnnouncement", () => {
     async function fetchAnnouncements() {
         isLoading.value = true;
         try {
-            const response = await api.getAnnouncements();
-            announcements.value = response.data || [];
+            const [annResponse, holData] = await Promise.all([
+                api.getAnnouncements(),
+                api.getUpcomingHolidays(),
+            ]);
+            announcements.value = annResponse.data || [];
+            holidays.value = holData || [];
         } catch (error) {
-            console.error("Failed to fetch announcements:", error);
+            console.error("Failed to fetch announcements or holidays:", error);
         } finally {
             isLoading.value = false;
+        }
+    }
+
+    async function fetchHolidays() {
+        try {
+            const holData = await api.getUpcomingHolidays();
+            holidays.value = holData || [];
+        } catch (error) {
+            console.error("Failed to fetch holidays:", error);
         }
     }
 
@@ -122,6 +150,7 @@ export const useAnnouncementStore = defineStore("employeeAnnouncement", () => {
 
     return {
         announcements,
+        holidays,
         isLoading,
         searchQuery,
         selectedCategory,
@@ -133,9 +162,11 @@ export const useAnnouncementStore = defineStore("employeeAnnouncement", () => {
         unreadCount,
         pinnedCount,
         filteredAnnouncements,
+        filteredHolidays,
         initViewMode,
         toggleViewMode,
         fetchAnnouncements,
+        fetchHolidays,
         markAsRead,
         markAllAsRead,
         openDetails,

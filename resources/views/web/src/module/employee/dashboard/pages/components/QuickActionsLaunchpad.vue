@@ -14,7 +14,7 @@
         </div>
       </div>
 
-      <!-- 8 Tiles Grid (All 8 visible at a glance without tab clutter) -->
+      <!-- 8 Tiles Grid (Matches Mobile App Items with Descriptive Subtitles) -->
       <div class="grid grid-cols-2 gap-2 mt-3">
         <router-link
           v-for="action in allTiles"
@@ -72,6 +72,7 @@ interface ActionTile {
   iconPath: string;
 }
 
+// Exactly matches Mobile App items & icons with rich descriptive subtitles
 const allTiles: ActionTile[] = [
   {
     id: 'leave',
@@ -80,73 +81,22 @@ const allTiles: ActionTile[] = [
     categoryTag: 'Leave',
     path: '/employee/timekeeping-applications',
     query: { type: 'leave' },
-    bgClass: 'bg-teal-50 dark:bg-teal-950/60 border-teal-200 dark:border-teal-800/60',
-    textClass: 'text-teal-600 dark:text-teal-400',
+    bgClass: 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/60',
+    textClass: 'text-blue-600 dark:text-blue-400',
+    // Calendar Icon
     iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
   },
   {
     id: 'overtime',
     title: 'Apply Overtime',
-    subtitle: 'Regular / Rest day OT',
+    subtitle: 'Regular & rest day OT',
     categoryTag: 'OT',
     path: '/employee/timekeeping-applications',
     query: { type: 'overtime' },
     bgClass: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800/60',
     textClass: 'text-amber-600 dark:text-amber-400',
+    // Clock Icon
     iconPath: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
-  },
-  {
-    id: 'shift',
-    title: 'Change Shift',
-    subtitle: 'Roster / Schedule swap',
-    categoryTag: 'Shift',
-    path: '/employee/timekeeping-applications',
-    query: { type: 'change_shift' },
-    bgClass: 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800/60',
-    textClass: 'text-blue-600 dark:text-blue-400',
-    iconPath: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4'
-  },
-  {
-    id: 'logsheet',
-    title: 'Log Sheet (AA)',
-    subtitle: 'Missed time-in / time-out',
-    categoryTag: 'Logs',
-    path: '/employee/timekeeping-applications',
-    query: { type: 'attendance_adjustment' },
-    bgClass: 'bg-purple-50 dark:bg-purple-950/60 border-purple-200 dark:border-purple-800/60',
-    textClass: 'text-purple-600 dark:text-purple-400',
-    iconPath: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
-  },
-  {
-    id: 'businesstrip',
-    title: 'Business Trip (OBT)',
-    subtitle: 'Official business travel',
-    categoryTag: 'Travel',
-    path: '/employee/timekeeping-applications',
-    query: { type: 'official_business' },
-    bgClass: 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800/60',
-    textClass: 'text-indigo-600 dark:text-indigo-400',
-    iconPath: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
-  },
-  {
-    id: 'benefit',
-    title: 'Benefit Claim',
-    subtitle: 'Medical, dental & wellness',
-    categoryTag: 'Claim',
-    path: '/employee/compensation-benefits',
-    bgClass: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/60',
-    textClass: 'text-rose-600 dark:text-rose-400',
-    iconPath: 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z'
-  },
-  {
-    id: 'loan',
-    title: 'Apply Loan',
-    subtitle: 'Company emergency loan',
-    categoryTag: 'Finance',
-    path: '/employee/loans',
-    bgClass: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/60',
-    textClass: 'text-emerald-600 dark:text-emerald-400',
-    iconPath: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'
   },
   {
     id: 'payslip',
@@ -154,9 +104,66 @@ const allTiles: ActionTile[] = [
     subtitle: 'View earnings & tax report',
     categoryTag: 'Payroll',
     path: '/employee/payslip',
-    bgClass: 'bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800/60',
-    textClass: 'text-cyan-600 dark:text-cyan-400',
-    iconPath: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+    bgClass: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/60',
+    textClass: 'text-emerald-600 dark:text-emerald-400',
+    // Wallet Icon
+    iconPath: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'
+  },
+  {
+    id: 'history',
+    title: 'Attendance History',
+    subtitle: 'Logs & daily time records',
+    categoryTag: 'History',
+    path: '/employee/timesheet-details',
+    bgClass: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800/60',
+    textClass: 'text-rose-600 dark:text-rose-400',
+    // RotateCcw / History Icon
+    iconPath: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15'
+  },
+  {
+    id: 'status',
+    title: 'Application Status',
+    subtitle: 'Track approval progress',
+    categoryTag: 'Status',
+    path: '/employee/application-status',
+    bgClass: 'bg-purple-50 dark:bg-purple-950/60 border-purple-200 dark:border-purple-800/60',
+    textClass: 'text-purple-600 dark:text-purple-400',
+    // List / ClipboardList Icon
+    iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'
+  },
+  {
+    id: 'calendar',
+    title: 'Work Calendar',
+    subtitle: 'Shift schedule & roster',
+    categoryTag: 'Schedule',
+    path: '/employee/calendar',
+    bgClass: 'bg-teal-50 dark:bg-teal-950/60 border-teal-200 dark:border-teal-800/60',
+    textClass: 'text-teal-600 dark:text-teal-400',
+    // CalendarDays Icon
+    iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zM9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01'
+  },
+  {
+    id: 'loans',
+    title: 'Loans & Ledgers',
+    subtitle: 'View active loan balances',
+    categoryTag: 'Finance',
+    path: '/employee/loans',
+    bgClass: 'bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800/60',
+    textClass: 'text-orange-600 dark:text-orange-400',
+    // CreditCard Icon
+    iconPath: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'
+  },
+  {
+    id: 'holidays',
+    title: 'Upcoming Holidays',
+    subtitle: 'Philippine regular & special',
+    categoryTag: 'Holidays',
+    path: '/employee/announcement',
+    query: { tab: 'holidays' },
+    bgClass: 'bg-pink-50 dark:bg-pink-950/60 border-pink-200 dark:border-pink-800/60',
+    textClass: 'text-pink-600 dark:text-pink-400',
+    // Sun / Holidays Icon
+    iconPath: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z'
   }
 ];
 </script>

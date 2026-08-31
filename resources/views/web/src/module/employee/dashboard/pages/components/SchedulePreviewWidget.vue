@@ -217,13 +217,28 @@ const props = defineProps<{
 }>();
 
 const displayHolidays = computed(() => {
-  if (props.holidays && props.holidays.length > 0) {
-    return props.holidays;
-  }
-  if (props.nextHoliday) {
-    return [props.nextHoliday];
-  }
-  return [];
+  const allHolidays = props.holidays && props.holidays.length > 0
+    ? props.holidays
+    : (props.nextHoliday ? [props.nextHoliday] : []);
+
+  if (!allHolidays.length) return [];
+
+  const now = new Date();
+  const currentMonthIndex = now.getMonth();
+  const currentYear = now.getFullYear();
+
+  // Filter strictly to holidays occurring in the current month
+  return allHolidays.filter((h) => {
+    if (!h.date) return false;
+    const cleanDate = h.date.split(' ')[0];
+    const parts = cleanDate.split('-');
+    if (parts.length === 3) {
+      const hYear = parseInt(parts[0], 10);
+      const hMonth = parseInt(parts[1], 10) - 1;
+      return hYear === currentYear && hMonth === currentMonthIndex;
+    }
+    return false;
+  });
 });
 
 const formatHolidayDate = (dateStr?: string) => {

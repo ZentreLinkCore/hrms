@@ -23,15 +23,32 @@
         :latest-payslip="latestPayslip"
       />
 
-      <!-- 3. Asymmetric 12-Column Responsive Operational Grid -->
+      <!-- 3. Primary Operational Focus Row: Live Attendance Tracker + Highlights Banner Carousel (Side by Side) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Live Attendance & Shift Tracker (7 Cols on Large Screens) -->
+        <div class="lg:col-span-7 xl:col-span-7">
+          <AttendanceTrackerCard
+            :attendance="attendance"
+            class="h-full"
+          />
+        </div>
+
+        <!-- Announcements & Highlights Banner Carousel (5 Cols on Large Screens) -->
+        <div class="lg:col-span-5 xl:col-span-5">
+          <AnnouncementsWidget
+            :banners="resolvedBanners"
+            :announcements="announcements"
+            :unread-count="unreadAnnouncementsCount"
+            @select-announcement="openAnnouncement"
+            class="h-full"
+          />
+        </div>
+      </div>
+
+      <!-- 4. Lower Operational Grid (8 cols Left / 4 cols Right) -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <!-- Left Column (8 of 12 Columns on Desktop) -->
         <div class="xl:col-span-8 space-y-6">
-          <!-- Live Attendance & Shift Tracker -->
-          <AttendanceTrackerCard
-            :attendance="attendance"
-          />
-
           <!-- Recent Applications Approval Pipeline Feed -->
           <RecentApplicationsTable
             :applications="recentApplications"
@@ -58,13 +75,6 @@
             :schedule="schedulePreview"
             :holidays="upcomingHolidays"
             :next-holiday="nextUpcomingHoliday"
-          />
-
-          <!-- Company Announcements & Broadcasts Feed -->
-          <AnnouncementsWidget
-            :announcements="announcements"
-            :unread-count="unreadAnnouncementsCount"
-            @select-announcement="openAnnouncement"
           />
         </aside>
       </div>
@@ -121,6 +131,8 @@ const {
   upcomingHolidays,
   nextUpcomingHoliday,
   announcements,
+  banners,
+  resolvedBanners,
   unreadAnnouncementsCount,
   showAppModal,
   selectedApp,

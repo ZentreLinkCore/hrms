@@ -13,9 +13,22 @@ export function useAnnouncementApi() {
      */
     getAnnouncements: async (): Promise<{ data: AnnouncementItem[] }> => {
       const response = await http.get('api/employee/announcements');
-      // axiosInstance returns AxiosResponse — unwrap .data here; the inner `data` array
-      // matches the AnnouncementItem[] shape the store/composable expects.
       return response.data;
+    },
+
+    /**
+     * Fetch list of upcoming company and national holidays.
+     * GET /api/employee/dashboard
+     */
+    getUpcomingHolidays: async (): Promise<any[]> => {
+      try {
+        const response = await http.get('api/employee/dashboard');
+        return response.data?.data?.upcoming_holidays || response.data?.upcoming_holidays || [];
+      } catch (err) {
+        console.warn('Failed to fetch holidays from dashboard, trying holidays endpoint', err);
+        const res = await http.get('api/timekeeping/holidays');
+        return res.data?.data || res.data || [];
+      }
     },
 
     /**
@@ -37,4 +50,3 @@ export function useAnnouncementApi() {
     },
   };
 }
-

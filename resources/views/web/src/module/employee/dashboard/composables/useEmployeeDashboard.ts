@@ -5,6 +5,7 @@ import {
   DashboardResponse,
   RecentApplicationItem,
   AnnouncementItem,
+  BannerItem,
   EmployeeUser,
   CutoffPeriod,
   AttendanceToday,
@@ -105,6 +106,7 @@ export function useEmployeeDashboard() {
   const schedulePreview = ref<ScheduleDayPreview[]>([]);
   const upcomingHolidays = ref<HolidayItem[]>([]);
   const announcements = ref<AnnouncementItem[]>([]);
+  const banners = ref<BannerItem[]>([]);
   const unreadMessagesCount = ref<number>(0);
 
   // Application Details Modal State
@@ -139,6 +141,79 @@ export function useEmployeeDashboard() {
 
   const nextUpcomingHoliday = computed(() => {
     return upcomingHolidays.value.length > 0 ? upcomingHolidays.value[0] : null;
+  });
+
+  // Dynamic Banners combining API banners, holiday, and company announcements matching app
+  const resolvedBanners = computed<BannerItem[]>(() => {
+    let list: BannerItem[] = [];
+    if (banners.value && banners.value.length > 0) {
+      list = [...banners.value];
+    } else {
+      if (upcomingHolidays.value.length > 0) {
+        const hol = upcomingHolidays.value[0];
+        const daysAway = hol.days_away ?? 0;
+        const daysText = daysAway === 0
+          ? 'Today'
+          : (daysAway > 0 ? `In ${daysAway} ${daysAway === 1 ? 'day' : 'days'}` : `In ${daysAway} days`);
+        const badge = daysAway === 0 ? "TODAY'S HOLIDAY" : (daysAway === 1 ? "TOMORROW'S HOLIDAY" : "NEXT HOLIDAY");
+        list.push({
+          type: 'HOLIDAY',
+          title: hol.name,
+          date: `${hol.formatted_date} • ${daysText}`,
+          badge: badge,
+        });
+      }
+      if (announcements.value.length > 0) {
+        announcements.value.forEach((ann) => {
+          list.push({
+            id: ann.id,
+            type: (ann.category || 'COMPANY EVENT').toUpperCase(),
+            title: ann.title,
+            date: ann.published_at || 'Company Notice',
+            badge: (ann.category || 'COMPANY EVENT').toUpperCase(),
+            rawAnnouncement: ann,
+          });
+        });
+      }
+    }
+
+    // Always guarantee at least 2 banners so the carousel has items to slide between
+    if (list.length === 1) {
+      list.push({
+        type: 'PAYROLL',
+        title: 'Upcoming Payroll Cutoff & Disbursal Notice',
+        date: cutoffPeriod.value?.paydate ? `Target Release: ${cutoffPeriod.value.paydate}` : 'Target Release: End of Period',
+        badge: 'PAYROLL NOTICE',
+      });
+      list.push({
+        type: 'COMPANY EVENT',
+        title: 'Annual Performance & Compliance Review',
+        date: 'Company Notice',
+        badge: 'COMPANY NOTICE',
+      });
+    } else if (list.length === 0) {
+      list = [
+        {
+          type: 'HOLIDAY',
+          title: 'Upcoming Philippine Regular & Special Holidays',
+          date: 'Schedule Preview',
+          badge: 'NEXT HOLIDAY',
+        },
+        {
+          type: 'PAYROLL',
+          title: 'Upcoming Payroll Cutoff & Disbursal Notice',
+          date: 'Target Release: End of Period',
+          badge: 'PAYROLL NOTICE',
+        },
+        {
+          type: 'COMPANY EVENT',
+          title: 'Annual Performance & Compliance Review',
+          date: 'Company Notice',
+          badge: 'COMPANY NOTICE',
+        },
+      ];
+    }
+    return list;
   });
 
   const lastUpdatedFormatted = computed(() => {
@@ -197,7 +272,8 @@ export function useEmployeeDashboard() {
     ytdSummary.value = data.ytd_summary;
     schedulePreview.value = data.schedule_preview;
     upcomingHolidays.value = data.upcoming_holidays;
-    announcements.value = data.announcements;
+    announcements.value = data.announcements || [];
+    banners.value = data.banners || [];
     unreadMessagesCount.value = data.unread_messages_count;
   };
 
@@ -274,6 +350,8 @@ export function useEmployeeDashboard() {
     upcomingHolidays,
     nextUpcomingHoliday,
     announcements,
+    banners,
+    resolvedBanners,
     unreadAnnouncementsCount,
     unreadMessagesCount,
     // Modals

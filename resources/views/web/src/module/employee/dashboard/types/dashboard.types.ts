@@ -165,6 +165,17 @@ export interface AnnouncementItem {
   attachments?: AnnouncementAttachment[];
 }
 
+export interface BannerItem {
+  id?: number;
+  type: string;
+  title: string;
+  date: string;
+  badge?: string;
+  image?: string;
+  days_away?: number;
+  rawAnnouncement?: AnnouncementItem;
+}
+
 export interface DashboardResponse {
   user: EmployeeUser;
   cutoff_period: CutoffPeriod;
@@ -176,5 +187,7 @@ export interface DashboardResponse {
   schedule_preview: ScheduleDayPreview[];
   upcoming_holidays: HolidayItem[];
   announcements: AnnouncementItem[];
+  banners?: BannerItem[];
   unread_messages_count: number;
 }
+

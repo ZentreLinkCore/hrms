@@ -870,21 +870,18 @@ class GetEmployeeDashboardQuery extends Query
      */
     protected static function buildUpcomingHolidays(string $today): array
     {
-        $currentMonthStart = date('Y-m-01', strtotime($today));
-        $currentMonthEnd = date('Y-m-t', strtotime($today));
-
-        // Fetch all holidays for this month
+        // Fetch upcoming holidays starting from today onwards
         $holidays = Holiday::select('id', 'name', 'date', 'idtype')
-            ->whereBetween('date', [$currentMonthStart, $currentMonthEnd])
+            ->where('date', '>=', $today)
             ->orderBy('date', 'asc')
+            ->limit(10)
             ->get();
 
-        // If no holidays found in current month, fetch next upcoming holidays
+        // If no future holidays found in current year, fetch the next upcoming holidays
         if ($holidays->isEmpty()) {
             $holidays = Holiday::select('id', 'name', 'date', 'idtype')
-                ->where('date', '>=', $today)
                 ->orderBy('date', 'asc')
-                ->limit(3)
+                ->limit(5)
                 ->get();
         }
 
@@ -894,14 +891,19 @@ class GetEmployeeDashboardQuery extends Query
             $cleanDate = date('Y-m-d', $timestamp);
             $formattedDate = date('M d, Y', $timestamp);
             $daysAway = (int) round((strtotime($cleanDate) - strtotime($today)) / (60 * 60 * 24));
-            $type = ($h->idtype == 1) ? 'Regular' : 'Special Non-Working';
+            $type = ($h->idtype == 1) ? 'Regular Holiday' : 'Special Non-Working Holiday';
+            $isSpecial = ($h->idtype != 1);
 
             $list[] = [
                 'id'             => (int) $h->id,
                 'name'           => (string) $h->name,
+                'title'          => (string) $h->name,
                 'date'           => $cleanDate,
                 'formatted_date' => $formattedDate,
+                'month'          => date('M', $timestamp),
+                'day'            => date('d', $timestamp),
                 'type'           => $type,
+                'is_special'     => $isSpecial,
                 'days_away'      => $daysAway,
                 'days_remaining' => $daysAway,
             ];
@@ -938,12 +940,13 @@ class GetEmployeeDashboardQuery extends Query
             $daysText = $daysAway === 0
                 ? 'Today'
                 : ($daysAway > 0 ? "In {$daysAway} " . ($daysAway === 1 ? 'day' : 'days') : "In {$daysAway} days");
+            $badge = $daysAway === 0 ? "TODAY'S HOLIDAY" : ($daysAway === 1 ? "TOMORROW'S HOLIDAY" : "NEXT HOLIDAY");
 
             $banners[] = [
                 'type'      => 'HOLIDAY',
                 'title'     => (string) $nextHol['name'],
                 'date'      => "{$nextHol['formatted_date']} • {$daysText}",
-                'badge'     => 'NEXT HOLIDAY',
+                'badge'     => $badge,
                 'days_away' => $daysAway,
                 'image'     => '',
             ];
@@ -964,29 +967,20 @@ class GetEmployeeDashboardQuery extends Query
             }
         }
 
-        if (empty($banners)) {
-            $banners = [
-                [
-                    'type'  => 'HOLIDAY',
-                    'title' => 'Ninoy Aquino Day',
-                    'date'  => 'Aug 21 • In -9 days',
-                    'badge' => 'NEXT HOLIDAY',
-                    'image' => '',
-                ],
-                [
-                    'type'  => 'COMPANY EVENT',
-                    'title' => 'Annual Employee Performance Review 2026',
-                    'date'  => 'Aug 25 - Sep 15, 2026',
-                    'badge' => 'COMPANY EVENT',
-                    'image' => '',
-                ],
-                [
-                    'type'  => 'PAYROLL',
-                    'title' => 'Cutoff Schedule & Statutory Benefit Reminders',
-                    'date'  => 'Target Release: Aug 31, 2026',
-                    'badge' => 'PAYROLL NOTICE',
-                    'image' => '',
-                ],
+        if (count($banners) < 2) {
+            $banners[] = [
+                'type'  => 'PAYROLL',
+                'title' => 'Upcoming Payroll Cutoff & Disbursal Notice',
+                'date'  => 'Target Release: ' . date('M d, Y', strtotime('+5 days')),
+                'badge' => 'PAYROLL NOTICE',
+                'image' => '',
+            ];
+            $banners[] = [
+                'type'  => 'COMPANY EVENT',
+                'title' => 'Annual Performance & Compliance Review',
+                'date'  => date('M d, Y', strtotime('+14 days')),
+                'badge' => 'COMPANY NOTICE',
+                'image' => '',
             ];
         }
 
