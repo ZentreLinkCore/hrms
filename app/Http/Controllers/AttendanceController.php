@@ -25,6 +25,7 @@ class AttendanceController extends Controller
     {
         $user = $request->user();
         $today = Carbon::today();
+        $yesterday = Carbon::yesterday();
 
         // 1. Look for today's timesheet that HAS timein recorded
         $timesheet = Timesheet::where('idacct', $user->id)
@@ -36,9 +37,15 @@ class AttendanceController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
-        // 2. If none for today, look for any open unclosed shift from within 16 hours
+        // 2. If none for today, look for any open unclosed shift from yesterday or today (within 16-24 hours)
         if (!$timesheet) {
             $timesheet = Timesheet::where('idacct', $user->id)
+                ->where(function ($q) use ($today, $yesterday) {
+                    $q->where('date', $today->toDateString())
+                      ->orWhere('date', $yesterday->toDateString())
+                      ->orWhere('date_in', $today->toDateString())
+                      ->orWhere('date_in', $yesterday->toDateString());
+                })
                 ->whereNotNull('timein')
                 ->whereNull('timeout')
                 ->orderBy('date', 'desc')
@@ -113,6 +120,7 @@ class AttendanceController extends Controller
 
         // Aug 31 is National Heroes Day in the Philippines (Regular Holiday)
         $isPhNationalHoliday = ($month === 8 && $day === 31);
+        $isWorkingDay = !$holiday && !$isPhNationalHoliday && !$isRestday;
 
         if ($holiday || $isPhNationalHoliday) {
             $rawType = $holiday?->holiday_type_name ?: ($holiday?->idtype ? Holiday::getTypeString($holiday->idtype) : 'Regular');
@@ -128,6 +136,7 @@ class AttendanceController extends Controller
                 'is_holiday' => true,
                 'holiday_name' => $holidayName,
                 'holiday_type' => $holidayTypeLabel,
+                'is_working_day' => false,
             ];
         } elseif ($isRestday) {
             $shiftInfo = [
@@ -139,6 +148,7 @@ class AttendanceController extends Controller
                 'is_holiday' => false,
                 'holiday_name' => null,
                 'holiday_type' => null,
+                'is_working_day' => false,
             ];
         } else {
             $shiftInfo = [
@@ -150,6 +160,7 @@ class AttendanceController extends Controller
                 'is_holiday' => false,
                 'holiday_name' => null,
                 'holiday_type' => null,
+                'is_working_day' => true,
             ];
         }
 
@@ -216,6 +227,9 @@ class AttendanceController extends Controller
             'has_timed_in' => $hasTimedIn,
             'needs_reset' => $needsReset,
             'is_device_registered' => $isDeviceRegistered,
+            'is_holiday' => (bool)($holiday || $isPhNationalHoliday),
+            'is_restday' => (bool)$isRestday,
+            'is_working_day' => (bool)$isWorkingDay,
             'time_in' => $formattedTimeIn,
             'time_out' => $formattedTimeOut,
             'time_in_raw' => $timesheet?->timein,
