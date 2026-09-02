@@ -162,14 +162,20 @@ class GetEmployeeDashboardQuery extends Query
         $reghrs = isset($todayShift['reghrs']) ? (float) $todayShift['reghrs'] : 8.0;
 
         $isRestdayFlg = ($shiftType === 'Restday');
-        $isHolidayTodayFlg = !empty($holiday);
+
+        $todayHoliday = null;
+        if ($holiday instanceof \Illuminate\Support\Collection) {
+            $todayHoliday = $holiday->get($today);
+        } elseif (is_array($holiday)) {
+            $todayHoliday = $holiday[$today] ?? null;
+        }
+
+        $isHolidayTodayFlg = !empty($todayHoliday);
         $workingDay = true;
         $holidayName = null;
 
-        if ($isHolidayTodayFlg && isset($holiday[0]['name'])) {
-            $holidayName = $holiday[0]['name'];
-        } elseif ($isHolidayTodayFlg && isset($holiday[0]['title'])) {
-            $holidayName = $holiday[0]['title'];
+        if ($isHolidayTodayFlg) {
+            $holidayName = $todayHoliday['name'] ?? $todayHoliday['title'] ?? null;
         }
 
         if ($isRestdayFlg || $isHolidayTodayFlg) {
