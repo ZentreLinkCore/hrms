@@ -14,6 +14,7 @@ use App\Models\PayPeriod;
 use App\Models\Holiday;
 use App\Models\AppChangeShift;
 use App\Handlers\Shift\HandleShiftSchedule;
+use App\Actions\Shift\ResolveShiftForDateAction;
 use Carbon\Carbon;
 
 class AttendanceController extends Controller
@@ -96,17 +97,11 @@ class AttendanceController extends Controller
             ->select('holidays.*', 'holiday_type.type as holiday_type_name')
             ->first();
 
-        // 2. Resolve Shift Information
-        $approvedChangeShift = AppChangeShift::where('idacct', $user->id)
-            ->where('date', $today->toDateString())
-            ->where('status', 1)
-            ->first();
+        // 2. Resolve Shift Information via ResolveShiftForDateAction (mirrors duty roster priority: ChangeShift > Day Column > wshift)
+        $resolvedShiftId = ResolveShiftForDateAction::execute($user->id, $today->toDateString());
+        $shift = $resolvedShiftId ? Shift::find($resolvedShiftId) : null;
 
-        $accountJob = AccountJob::where('idacct', $user->id)->first();
-        $baseShiftId = $approvedChangeShift ? $approvedChangeShift->newshiftid : ($accountJob?->wshift ?? 0);
-        $shift = $baseShiftId ? Shift::find($baseShiftId) : null;
-
-        $isRestday = $shift && (
+        $isRestday = !$shift || $resolvedShiftId === 1 || (
             strtolower($shift->type ?? '') === 'restday' ||
             strtolower($shift->schedtype ?? '') === 'restday'
         );
@@ -368,8 +363,8 @@ class AttendanceController extends Controller
                 $minutesPassed = $timeInDateTime->diffInMinutes($now);
                 
                 // Get shift regular hours (default 8 hours, so half-shift is 4 hours / 240 minutes)
-                $accountJob = AccountJob::where('idacct', $user->id)->first();
-                $shift = $accountJob && $accountJob->wshift ? Shift::find($accountJob->wshift) : null;
+                $resolvedShiftId = $timesheet->idshift ?: ResolveShiftForDateAction::execute($user->id, $today->toDateString());
+                $shift = $resolvedShiftId ? Shift::find($resolvedShiftId) : null;
                 $halfShiftHours = ($shift && $shift->reghrs) ? ((float)$shift->reghrs / 2) : 4.0;
                 $minRequiredMinutes = (int)round($halfShiftHours * 60);
 
@@ -391,9 +386,7 @@ class AttendanceController extends Controller
 
         // Create or update timesheet record
         if (!$timesheet) {
-            // Get shift from accountjob
-            $accountJob = AccountJob::where('idacct', $user->id)->first();
-            $shiftId = $accountJob?->wshift ?? 0;
+            $shiftId = ResolveShiftForDateAction::execute($user->id, $now->toDateString());
 
             $timesheet = Timesheet::create([
                 'idacct' => $user->id,
