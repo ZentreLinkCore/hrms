@@ -149,6 +149,8 @@ class BuildScheduleQuery extends Query
                 'start' => $aa['start'],
                 'end' => $aa['end'],
                 'break' => $shift->break ?? null,
+                'h_flag' => $aa['h_flag'] ?? 0,
+                'description' => $aa['description'] ?? null,
             ];
         }, $adjustedCalendar);
     }
