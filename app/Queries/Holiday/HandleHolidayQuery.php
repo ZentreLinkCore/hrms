@@ -34,6 +34,33 @@ class HandleHolidayQuery extends Query
 
         return $data;
     }
+
+    public static function getAllHolidays()
+    {
+        $firstDate = date('Y-01-01', strtotime('-1 year'));
+        $lastDate = date('Y-12-31', strtotime('+1 year'));
+
+        $holidays = Holiday::select('holidays.id', 'holidays.name', 'holidays.date', 'holiday_type.type')
+            ->whereBetween('holidays.date', [$firstDate, $lastDate])
+            ->leftJoin('holiday_type', 'holidays.idtype', '=', 'holiday_type.id')
+            ->orderBy('holidays.date', 'asc')
+            ->get();
+
+        $data = array();
+        foreach ($holidays as $holiday) {
+            $data[] = array(
+                'id' => $holiday->id,
+                'title' => $holiday->name,
+                'date' => $holiday->date,
+                'type' => $holiday->type,
+                'dayname' => date('l', strtotime($holiday->date)),
+                'monthname' => date('M', strtotime($holiday->date)),
+                'day' => date('d', strtotime($holiday->date)),
+            );
+        }
+
+        return $data;
+    }
     
     private static $holidayCache = [];
 

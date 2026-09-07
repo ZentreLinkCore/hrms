@@ -22,41 +22,48 @@ class GetFiledApplicationsQuery extends Query
             return $records->map(function ($record) use ($title, $backgroundColor, $type) {
                 if ($type == 'timesheet') {
                     $title = $record['title'];
-                    $start = $record['date'];
-                    $end = $record['date'];
+                    $start = substr((string) $record['date'], 0, 10);
+                    $end = substr((string) $record['date'], 0, 10);
 
-                    $extendedProps = [];
+                    $extendedProps = [
+                        'isApplication' => false,
+                        'type' => 'timesheet',
+                    ];
                 } else {
-                    $icon = match ($record->status) {
+                    $status = (int) (is_array($record) ? ($record['status'] ?? 0) : ($record->status ?? 0));
+                    $icon = match ($status) {
                         1 => 'text-success',
                         2 => 'text-danger',
-                        0 => 'text-warning',
+                        default => 'text-warning',
                     };
 
                     if ($type == 'ot') {
-                        $start = $record->date_from;
-                        $end = $record->date_to;
+                        $rawStart = is_array($record) ? ($record['date_from'] ?? $record['date'] ?? '') : ($record->date_from ?? $record->date ?? '');
+                        $rawEnd = is_array($record) ? ($record['date_to'] ?? $record['date'] ?? $rawStart) : ($record->date_to ?? $record->date ?? $rawStart);
                     } else {
-                        $start = $end = $record->date;
+                        $rawStart = $rawEnd = is_array($record) ? ($record['date'] ?? '') : ($record->date ?? '');
                     }
+                    $start = substr((string) $rawStart, 0, 10);
+                    $end = substr((string) ($rawEnd ?: $rawStart), 0, 10);
 
                     $extendedProps = [
-                        'id' => $record->id,
-                        'docnumber' => $record->docnumber,
-                        'remarks' => $record->remarks,
+                        'id' => is_array($record) ? ($record['id'] ?? null) : ($record->id ?? null),
+                        'docnumber' => is_array($record) ? ($record['docnumber'] ?? null) : ($record->docnumber ?? null),
+                        'remarks' => is_array($record) ? ($record['remarks'] ?? null) : ($record->remarks ?? null),
                         'isApplication' => true,
-                        'status' => $record->status,
+                        'status' => $status,
                         'type' => $type,
                         'icon' => '<span class="icon-xs mdi mdi-circle ' . $icon . ' me-1"></span>',
                     ];
 
-                    if ($type == 'cs' && isset($record->type) && $record->type) {
-                        $extendedProps['newshift'] = $record->type;
+                    $recType = is_array($record) ? ($record['type'] ?? null) : ($record->type ?? null);
+                    if ($type == 'cs' && !empty($recType)) {
+                        $extendedProps['newshift'] = $recType;
                     }
 
-                    if ($type == 'leave' && isset($record->type) && $record->type) {
-                        $title = $record['type'];
-                        $backgroundColor = $record['color'];
+                    if ($type == 'leave' && !empty($recType)) {
+                        $title = $recType;
+                        $backgroundColor = is_array($record) ? ($record['color'] ?? $backgroundColor) : ($record->color ?? $backgroundColor);
                     }
                 }
 
@@ -64,6 +71,7 @@ class GetFiledApplicationsQuery extends Query
                     'title' => $title,
                     'start' => $start,
                     'end' => $end,
+                    'type' => $type,
                     'backgroundColor' => $backgroundColor,
                     'extendedProps' => $extendedProps,
                 ];

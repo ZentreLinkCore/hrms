@@ -25,8 +25,9 @@ class SubmitLeaveApplicationHandler extends Handler
         }
 
         foreach ($items as $item) {
+            $itemDate = $item['start'] ?? $item['date'] ?? null;
             $exists = AppLeave::where('idacct', $idacct)
-                ->where('date', $item['start'] ?? null)
+                ->where('date', $itemDate)
                 ->whereIn('status', [0, 1])
                 ->exists();
 
@@ -48,7 +49,7 @@ class SubmitLeaveApplicationHandler extends Handler
                     'idacct' => $idacct,
                     'idleave' => $item['idleave'] ?? ($additional['idleave'] ?? 1),
                     'idshift' => $item['idshift'] ?? 0,
-                    'date' => $item['start'] ?? null,
+                    'date' => $item['start'] ?? $item['date'] ?? null,
                     'idtimeleavetype' => $item['period'] ?? 1,
                     'stime' => $item['stime'] ?? null,
                     'etime' => $item['etime'] ?? null,

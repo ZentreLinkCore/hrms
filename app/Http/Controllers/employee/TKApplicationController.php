@@ -54,13 +54,13 @@ class TKApplicationController extends Controller
                 'options' => $options,
                 'app_stat' => GetApplicationStatusSummaryQuery::forAccount(Auth::id()),
                 'leaves' => HandleAccountLeave::getLeaves(Auth::id()),
-                'holidays' => HandleHolidayQuery::getHolidaysOfTheMonth(),
+                'holidays' => HandleHolidayQuery::getAllHolidays(),
                 'cutoff_period' => HandlePayPeriodQuery::current_payperiod(),
                 'application_status' => HandleApplicationStatus::getApplicationStatus(Auth::id()),
             ];
 
             return response()->json($data);
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
     }
@@ -190,13 +190,25 @@ class TKApplicationController extends Controller
                 'file' => $request->hasFile('file') ? $request->file('file') : null,
             ];
 
-            $response = match ($additional['type'] ?? null) {
+            $rawType = $additional['type'] ?? null;
+            $appType = match ($rawType) {
+                'change-shift', 'cs' => 'cs',
+                'attendance-adjustment', 'aa' => 'aa',
+                'overtime', 'ot' => 'ot',
+                'official-business', 'obt' => 'obt',
+                'leave' => 'leave',
+                default => throw new Exception('Unknown application type: ' . $rawType),
+            };
+
+            $additional['type'] = $appType;
+            $params['additional'] = $additional;
+
+            $response = match ($appType) {
                 'cs' => SubmitChangeShiftApplicationHandler::execute($params),
                 'aa' => SubmitAttendanceAdjustmentApplicationHandler::execute($params),
                 'ot' => SubmitOvertimeApplicationHandler::execute($params),
                 'obt' => SubmitOfficialBusinessTripApplicationHandler::execute($params),
                 'leave' => SubmitLeaveApplicationHandler::execute($params),
-                default => throw new Exception('Unknown application type.'),
             };
 
             return response()->json($response, 200);
@@ -229,19 +241,34 @@ class TKApplicationController extends Controller
                 'leave' => 'Leave application',
             ];
 
-            $modelClass = match ($request['type']) {
+            $cancelType = match ($request['type']) {
+                'change-shift', 'cs' => 'cs',
+                'attendance-adjustment', 'aa' => 'aa',
+                'overtime', 'ot' => 'ot',
+                'official-business', 'obt' => 'obt',
+                'leave' => 'leave',
+                default => throw new Exception('Invalid application type or request.'),
+            };
+
+            $modelClass = match ($cancelType) {
                 'cs' => AppChangeShift::class,
                 'aa' => AppAdjustment::class,
                 'ot' => AppOvertime::class,
                 'obt' => AppOfficialBusinessTrip::class,
                 'leave' => AppLeave::class,
-                default => throw new Exception('Invalid application type or request.'),
             };
 
-            $modelClass::where('id', $request['id'])->delete();
+            $deleted = $modelClass::where('id', $request['id'])
+                ->where('idacct', Auth::id())
+                ->where('status', 0)
+                ->delete();
+
+            if (!$deleted) {
+                throw new Exception('Application not found or cannot be cancelled.');
+            }
 
             return response()->json([
-                'message' => $labels[$request['type']] . ' cancelled successfully.',
+                'message' => $labels[$cancelType] . ' cancelled successfully.',
             ], 200);
         } catch (Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);

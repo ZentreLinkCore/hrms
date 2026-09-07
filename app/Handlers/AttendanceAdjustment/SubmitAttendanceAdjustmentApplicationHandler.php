@@ -25,8 +25,9 @@ class SubmitAttendanceAdjustmentApplicationHandler extends Handler
         }
 
         foreach ($items as $item) {
+            $itemDate = $item['start'] ?? $item['date'] ?? null;
             $exists = AppAdjustment::where('idacct', $idacct)
-                ->where('date', $item['start'] ?? null)
+                ->where('date', $itemDate)
                 ->whereIn('status', [0, 1])
                 ->exists();
 
@@ -50,7 +51,7 @@ class SubmitAttendanceAdjustmentApplicationHandler extends Handler
                     'docnumber' => $docnumber,
                     'idacct' => $idacct,
                     'idshift' => $item['idshift'] ?? 0,
-                    'date' => $item['start'] ?? null,
+                    'date' => $item['start'] ?? $item['date'] ?? null,
                     'stime' => $timein,
                     'etime' => $timeout,
                     'hrs' => $item['hrs'] ?? 0.00,
