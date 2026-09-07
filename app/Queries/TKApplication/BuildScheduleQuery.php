@@ -25,7 +25,15 @@ class BuildScheduleQuery extends Query
     // Builds the filing-form preview (per §5 Date-Click Filing Flow / generate_schedule route).
     public static function generate(array $params): array
     {
-        $type = $params['type'] ?? null;
+        $rawType = $params['type'] ?? null;
+        $type = match ($rawType) {
+            'change-shift', 'cs' => 'cs',
+            'attendance-adjustment', 'aa' => 'aa',
+            'overtime', 'ot' => 'ot',
+            'official-business', 'obt' => 'obt',
+            'leave' => 'leave',
+            default => throw new Exception('Unknown schedule type: ' . $rawType),
+        };
         $idacct = $params['idacct'] ?? Auth::id();
 
         // Ensure approval matrix is configured for this account before generating schedule
@@ -47,7 +55,6 @@ class BuildScheduleQuery extends Query
             'obt' => self::forOfficialBusinessTrip($calendar, $period),
             'ot' => self::forOvertime($calendar, $period, $params, $idacct),
             'leave' => self::forLeave($calendar, $period, $params, $idacct),
-            default => throw new Exception('Unknown schedule type.'),
         };
 
         $response = [
@@ -174,7 +181,8 @@ class BuildScheduleQuery extends Query
         $shiftIds = array_column($calendar, 'idshift');
         $shifts = Shift::where('id', $shiftIds[0])->first();
 
-        $checkAAFileApprove = HandleAttendanceAdjustmentQuery::checkApproved($params['date'], $userId);
+        $dateVal = is_array($params['date'] ?? null) ? ($params['date']['startDate'] ?? null) : ($params['date'] ?? null);
+        $checkAAFileApprove = HandleAttendanceAdjustmentQuery::checkApproved($dateVal, $userId);
 
         $account = AccountJob::where('idacct', $userId)->first();
 
@@ -193,36 +201,39 @@ class BuildScheduleQuery extends Query
                 $etime = $checkAAFileApprove['etime'];
             }
         } else {
-            $checkTimeLogs = HandleTimesheetLogs::checkTimeLogs($params['date']['startDate'], $userId, 'ot');
+            $checkTimeLogs = HandleTimesheetLogs::checkTimeLogs($dateVal, $userId, 'ot');
 
-            if (empty($checkTimeLogs)) {
-                // If checking logs fails (e.g. advance filing), fallback to shift end time
-                $stime = $shifts['ftime'] ?? '17:00:00';
-                $etime = '20:00:00';
+            if (empty($checkTimeLogs) || empty($checkTimeLogs['timelogs']) || (empty($checkTimeLogs['timelogs']['timein']) && empty($checkTimeLogs['timelogs']['timeout']))) {
+                // No attendance logs on record: do not fabricate overtime hours
+                $stime = $shifts['ftime'] ?? '00:00:00';
+                $etime = $shifts['ftime'] ?? '00:00:00';
             } else {
                 if ($shiftIds[0] != 1) {
                     if (($account['joblvlid'] ?? 1) < 8 && $calendar[0]['h_flag'] == 1) {
-                        $stime = $checkTimeLogs['timelogs']['stime'] ?? '17:00:00';
-                        $etime = $checkTimeLogs['timelogs']['timeout'] ?? '20:00:00';
+                        $stime = $checkTimeLogs['timelogs']['stime'] ?? '00:00:00';
+                        $etime = $checkTimeLogs['timelogs']['timeout'] ?? '00:00:00';
                     } else {
-                        $stime = $checkTimeLogs['timelogs']['ftime'] ?? '17:00:00';
-                        $etime = $checkTimeLogs['timelogs']['timeout'] ?? '20:00:00';
+                        $stime = $checkTimeLogs['timelogs']['ftime'] ?? '00:00:00';
+                        $etime = $checkTimeLogs['timelogs']['timeout'] ?? '00:00:00';
                     }
                 } elseif ($shiftIds[0] == 1) {
-                    $stime = $checkTimeLogs['timelogs']['timein'] ?? '17:00:00';
-                    $etime = $checkTimeLogs['timelogs']['timeout'] ?? '20:00:00';
+                    $stime = $checkTimeLogs['timelogs']['timein'] ?? '00:00:00';
+                    $etime = $checkTimeLogs['timelogs']['timeout'] ?? '00:00:00';
                 }
             }
         }
+
+        $dfrom = is_array($params['date'] ?? null) ? ($params['date']['startDate'] ?? $dateVal) : $dateVal;
+        $dto = is_array($params['date'] ?? null) ? ($params['date']['endDate'] ?? $dfrom) : $dfrom;
 
         return [
             'idpayperiod' => $period['id'],
             'idshift' => $shiftIds[0] ?? 1,
             'title' => $calendar[0]['title'] ?? 'Overtime',
-            'dfrom' => $params['date']['startDate'],
-            'dto' => $params['date']['endDate'],
-            'stime' => $stime ?? '17:00:00',
-            'etime' => $etime ?? '20:00:00',
+            'dfrom' => $dfrom,
+            'dto' => $dto,
+            'stime' => $stime ?? '00:00:00',
+            'etime' => $etime ?? '00:00:00',
             'reghrs' => $shifts['reghrs'] ?? 8,
             'eto_stat' => (($account['joblvlid'] ?? 1) < 8) ? 1 : 0,
         ];

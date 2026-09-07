@@ -23,8 +23,13 @@ class SubmitOvertimeApplicationHandler extends Handler
             throw new Exception('Cannot submit application: No approval matrix configured for this employee. Please contact HR.');
         }
 
+        $dfrom = $items['dfrom'] ?? $items['date'] ?? $items['start'] ?? null;
+        $dto = $items['dto'] ?? $items['date'] ?? $items['end'] ?? $dfrom;
+        $items['dfrom'] = $dfrom;
+        $items['dto'] = $dto;
+
         $exists = AppOvertime::where('idacct', $idacct)
-            ->where('date_from', $items['dfrom'] ?? null)
+            ->where('date_from', $dfrom)
             ->whereIn('status', [0, 1])
             ->exists();
 
@@ -34,16 +39,16 @@ class SubmitOvertimeApplicationHandler extends Handler
 
         $planhrs = CalculateOvertimePlanHoursAction::execute($items);
 
-        $details = DB::transaction(function () use ($items, $additional, $approverList, $planhrs, $idacct) {
+        $details = DB::transaction(function () use ($items, $additional, $approverList, $planhrs, $idacct, $dfrom, $dto) {
             $docnumber = 'OT' . $idacct . strtotime(now());
 
             $saveOvertime = AppOvertime::create([
                 'docnumber' => $docnumber,
                 'idacct' => $idacct,
                 'idshift' => $items['idshift'] ?? 0,
-                'date' => $items['dfrom'] ?? null,
-                'date_from' => $items['dfrom'] ?? null,
-                'date_to' => $items['dto'] ?? null,
+                'date' => $dfrom,
+                'date_from' => $dfrom,
+                'date_to' => $dto,
                 'stime' => $items['stime'] ?? null,
                 'etime' => $items['etime'] ?? null,
                 'planhrs' => $planhrs,

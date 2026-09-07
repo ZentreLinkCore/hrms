@@ -23,8 +23,9 @@ class SubmitOfficialBusinessTripApplicationHandler extends Handler
         }
 
         foreach ($items as $item) {
+            $itemDate = $item['start'] ?? $item['date'] ?? null;
             $exists = AppOfficialBusinessTrip::where('idacct', $idacct)
-                ->where('date', $item['start'] ?? null)
+                ->where('date', $itemDate)
                 ->whereIn('status', [0, 1])
                 ->exists();
 
@@ -45,7 +46,7 @@ class SubmitOfficialBusinessTripApplicationHandler extends Handler
                     'docnumber' => $docnumber,
                     'idacct' => $idacct,
                     'idshift' => $item['idshift'] ?? 0,
-                    'date' => $item['start'] ?? null,
+                    'date' => $item['start'] ?? $item['date'] ?? null,
                     'stime' => $item['stime'] ?? null,
                     'etime' => $item['ftime'] ?? null,
                     'obt_type' => $additional['obt_type'] ?? ($additional['type'] ?? 'Meeting'),

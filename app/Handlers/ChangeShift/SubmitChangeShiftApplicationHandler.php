@@ -23,8 +23,9 @@ class SubmitChangeShiftApplicationHandler extends Handler
         }
 
         foreach ($items as $item) {
+            $itemDate = $item['start'] ?? $item['date'] ?? null;
             $exists = AppChangeShift::where('idacct', $idacct)
-                ->where('date', $item['start'] ?? null)
+                ->where('date', $itemDate)
                 ->whereIn('status', [0, 1])
                 ->exists();
 
@@ -46,7 +47,7 @@ class SubmitChangeShiftApplicationHandler extends Handler
                     'idacct' => $idacct,
                     'oldshiftid' => $item['oldshift'] ?? 0,
                     'newshiftid' => $item['newshift'] ?? 0,
-                    'date' => $item['start'] ?? null,
+                    'date' => $item['start'] ?? $item['date'] ?? null,
                     'remarks' => $additional['remarks'] ?? null,
                     'idpayperiod' => $item['idpayperiod'] ?? 0,
                     'approvers' => json_encode($approverList),
