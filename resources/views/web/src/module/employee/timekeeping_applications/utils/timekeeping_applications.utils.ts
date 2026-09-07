@@ -11,62 +11,134 @@ export const APP_TYPES = {
 
 export const TYPE_LABELS: Record<EmployeeApplicationType, string> = {
     [APP_TYPES.CS]: "Change Shift",
-    [APP_TYPES.AA]: "Missed Logs",
+    [APP_TYPES.AA]: "Attendance Adjustment",
     [APP_TYPES.OT]: "Overtime",
     [APP_TYPES.OBT]: "Official Business Trip",
-    [APP_TYPES.LEAVE]: "Leave Application",
+    [APP_TYPES.LEAVE]: "Leave",
 };
 
 export const STATUS_PENDING = 0;
 
-// Type Selector Modal — one card per filing type (date-click filing flow)
+// Type Selector Modal — one card per filing type (matches mobile app NewApplicationModal.tsx)
 export const APPLICATION_TYPE_OPTIONS: ApplicationTypeOption[] = [
-    {
-        type: APP_TYPES.LEAVE,
-        label: TYPE_LABELS[APP_TYPES.LEAVE],
-        description: "Request for paid or unpaid time off.",
-        icon: "mdi mdi-calendar-minus",
-        color: "yellow",
-    },
     {
         type: APP_TYPES.CS,
         label: TYPE_LABELS[APP_TYPES.CS],
-        description: "Modify your scheduled work hours.",
+        description: "Request to change your work schedule",
         icon: "mdi mdi-swap-horizontal",
         color: "blue",
-    },
-    {
-        type: APP_TYPES.OT,
-        label: TYPE_LABELS[APP_TYPES.OT],
-        description: "File additional hours worked beyond your shift.",
-        icon: "mdi mdi-account-clock-outline",
-        color: "purple",
+        gradient: "from-[#2563EB] to-[#3B82F6]",
     },
     {
         type: APP_TYPES.AA,
         label: TYPE_LABELS[APP_TYPES.AA],
-        description: "Correct a missed or incorrect time log.",
-        icon: "mdi mdi-clock-alert-outline",
-        color: "pink",
+        description: "Correct missing or incorrect attendance logs",
+        icon: "mdi mdi-clock-outline",
+        color: "cyan",
+        gradient: "from-[#0891B2] to-[#22D3EE]",
+    },
+    {
+        type: APP_TYPES.OT,
+        label: TYPE_LABELS[APP_TYPES.OT],
+        description: "Apply for overtime work approval",
+        icon: "mdi mdi-account-clock-outline",
+        color: "amber",
+        gradient: "from-[#CB793A] to-[#D97706]",
     },
     {
         type: APP_TYPES.OBT,
         label: TYPE_LABELS[APP_TYPES.OBT],
-        description: "Log approved off-site work engagements.",
+        description: "Request for official business travel",
         icon: "mdi mdi-briefcase-outline",
-        color: "green",
+        color: "purple",
+        gradient: "from-[#8B5CF6] to-[#A78BFA]",
+    },
+    {
+        type: APP_TYPES.LEAVE,
+        label: TYPE_LABELS[APP_TYPES.LEAVE],
+        description: "Apply for vacation, sick, or other leave",
+        icon: "mdi mdi-calendar-blank-outline",
+        color: "rose",
+        gradient: "from-[#DC2626] to-[#F87171]",
     },
 ];
 
 // Shared color-legend classes for the 5 filing types — full Tailwind class names are
-// kept literal here (rather than built at runtime) so the JIT scanner picks them up.
-// Reused by ApplicationTypeSelectorModal and the dashboard's Quick Filing widget.
-export const APPLICATION_TYPE_COLOR_STYLES: Record<string, { bg: string; iconBg: string; iconText: string; selectedBorder: string; hoverBorder: string }> = {
-    yellow: { bg: "bg-amber-50/60 dark:bg-amber-900/10", iconBg: "bg-amber-100 dark:bg-amber-900/40", iconText: "text-amber-600 dark:text-amber-400", selectedBorder: "border-amber-500 dark:border-amber-400", hoverBorder: "hover:border-amber-300 dark:hover:border-amber-700" },
-    blue: { bg: "bg-blue-50/60 dark:bg-blue-900/10", iconBg: "bg-blue-100 dark:bg-blue-900/40", iconText: "text-blue-600 dark:text-blue-400", selectedBorder: "border-blue-500 dark:border-blue-400", hoverBorder: "hover:border-blue-300 dark:hover:border-blue-700" },
-    purple: { bg: "bg-purple-50/60 dark:bg-purple-900/10", iconBg: "bg-purple-100 dark:bg-purple-900/40", iconText: "text-purple-600 dark:text-purple-400", selectedBorder: "border-purple-500 dark:border-purple-400", hoverBorder: "hover:border-purple-300 dark:hover:border-purple-700" },
-    pink: { bg: "bg-pink-50/60 dark:bg-pink-900/10", iconBg: "bg-pink-100 dark:bg-pink-900/40", iconText: "text-pink-600 dark:text-pink-400", selectedBorder: "border-pink-500 dark:border-pink-400", hoverBorder: "hover:border-pink-300 dark:hover:border-pink-700" },
-    green: { bg: "bg-emerald-50/60 dark:bg-emerald-900/10", iconBg: "bg-emerald-100 dark:bg-emerald-900/40", iconText: "text-emerald-600 dark:text-emerald-400", selectedBorder: "border-emerald-500 dark:border-emerald-400", hoverBorder: "hover:border-emerald-300 dark:hover:border-emerald-700" },
+// kept literal here so the JIT scanner picks them up.
+export const APPLICATION_TYPE_COLOR_STYLES: Record<string, { bg: string; iconBg: string; iconText: string; gradient: string; accentColor: string; selectedBorder: string; hoverBorder: string }> = {
+    blue: {
+        bg: "bg-blue-50/60 dark:bg-blue-950/20",
+        iconBg: "bg-gradient-to-br from-[#2563EB] to-[#3B82F6]",
+        iconText: "text-white",
+        gradient: "from-[#2563EB] to-[#3B82F6]",
+        accentColor: "#2563EB",
+        selectedBorder: "border-blue-500 dark:border-blue-400",
+        hoverBorder: "hover:border-blue-400 dark:hover:border-blue-500",
+    },
+    cyan: {
+        bg: "bg-cyan-50/60 dark:bg-cyan-950/20",
+        iconBg: "bg-gradient-to-br from-[#0891B2] to-[#22D3EE]",
+        iconText: "text-white",
+        gradient: "from-[#0891B2] to-[#22D3EE]",
+        accentColor: "#0891B2",
+        selectedBorder: "border-cyan-500 dark:border-cyan-400",
+        hoverBorder: "hover:border-cyan-400 dark:hover:border-cyan-500",
+    },
+    amber: {
+        bg: "bg-amber-50/60 dark:bg-amber-950/20",
+        iconBg: "bg-gradient-to-br from-[#CB793A] to-[#D97706]",
+        iconText: "text-white",
+        gradient: "from-[#CB793A] to-[#D97706]",
+        accentColor: "#D97706",
+        selectedBorder: "border-amber-500 dark:border-amber-400",
+        hoverBorder: "hover:border-amber-400 dark:hover:border-amber-500",
+    },
+    purple: {
+        bg: "bg-purple-50/60 dark:bg-purple-950/20",
+        iconBg: "bg-gradient-to-br from-[#8B5CF6] to-[#A78BFA]",
+        iconText: "text-white",
+        gradient: "from-[#8B5CF6] to-[#A78BFA]",
+        accentColor: "#8B5CF6",
+        selectedBorder: "border-purple-500 dark:border-purple-400",
+        hoverBorder: "hover:border-purple-400 dark:hover:border-purple-500",
+    },
+    rose: {
+        bg: "bg-rose-50/60 dark:bg-rose-950/20",
+        iconBg: "bg-gradient-to-br from-[#DC2626] to-[#F87171]",
+        iconText: "text-white",
+        gradient: "from-[#DC2626] to-[#F87171]",
+        accentColor: "#DC2626",
+        selectedBorder: "border-rose-500 dark:border-rose-400",
+        hoverBorder: "hover:border-rose-400 dark:hover:border-rose-500",
+    },
+    // Backwards-compatible aliases
+    yellow: {
+        bg: "bg-amber-50/60 dark:bg-amber-950/20",
+        iconBg: "bg-gradient-to-br from-[#CB793A] to-[#D97706]",
+        iconText: "text-white",
+        gradient: "from-[#CB793A] to-[#D97706]",
+        accentColor: "#D97706",
+        selectedBorder: "border-amber-500 dark:border-amber-400",
+        hoverBorder: "hover:border-amber-300 dark:hover:border-amber-700",
+    },
+    pink: {
+        bg: "bg-cyan-50/60 dark:bg-cyan-950/20",
+        iconBg: "bg-gradient-to-br from-[#0891B2] to-[#22D3EE]",
+        iconText: "text-white",
+        gradient: "from-[#0891B2] to-[#22D3EE]",
+        accentColor: "#0891B2",
+        selectedBorder: "border-cyan-500 dark:border-cyan-400",
+        hoverBorder: "hover:border-cyan-300 dark:hover:border-cyan-700",
+    },
+    green: {
+        bg: "bg-emerald-50/60 dark:bg-emerald-950/20",
+        iconBg: "bg-gradient-to-br from-[#10B981] to-[#34D399]",
+        iconText: "text-white",
+        gradient: "from-[#10B981] to-[#34D399]",
+        accentColor: "#10B981",
+        selectedBorder: "border-emerald-500 dark:border-emerald-400",
+        hoverBorder: "hover:border-emerald-300 dark:hover:border-emerald-700",
+    },
 };
 
 // Status (0=Pending, 1=Approved, 2=Declined) badge/dot classes — shared by activity feeds.

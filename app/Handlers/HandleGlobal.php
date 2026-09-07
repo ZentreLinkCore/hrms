@@ -133,14 +133,18 @@ class HandleGlobal extends Handler
     }
 
     public static function getFilterShift(){
-        $shift = DB::table('shift')->select('id', 'type')->get();
+        $shift = DB::table('shift')->select('id', 'type', 'stime', 'ftime', 'code')->get();
 
         $filterShift = [];
         if(!empty($shift)){
             foreach($shift as $type){
                 $filterShift[] = array(
                     'id' => $type->id,
-                    'text' => $type->type
+                    'text' => $type->type,
+                    'name' => $type->type,
+                    'time_in' => $type->stime,
+                    'time_out' => $type->ftime,
+                    'code' => $type->code,
                 );
             }
         }
