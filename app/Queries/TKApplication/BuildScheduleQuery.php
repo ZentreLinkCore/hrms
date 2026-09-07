@@ -116,6 +116,8 @@ class BuildScheduleQuery extends Query
                 'title' => $cs['title'],
                 'start' => $cs['start'],
                 'end' => $cs['end'],
+                'h_flag' => $cs['h_flag'] ?? 0,
+                'description' => $cs['description'] ?? null,
             ];
         }
 

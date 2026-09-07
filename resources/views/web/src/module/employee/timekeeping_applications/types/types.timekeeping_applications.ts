@@ -74,7 +74,8 @@ export interface ApplicationTypeOption {
     label: string;
     description: string;
     icon: string;
-    color: "yellow" | "blue" | "purple" | "pink" | "green";
+    color: string;
+    gradient?: string;
 }
 
 export interface ApplicationDraft {

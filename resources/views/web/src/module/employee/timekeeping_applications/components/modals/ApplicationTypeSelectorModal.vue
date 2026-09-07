@@ -2,27 +2,30 @@
     <Modal :show="show" @update:show="handleCancel" dialog-class="max-w-2xl">
         <div class="flex flex-col bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-2xl" style="max-height: 90vh;">
 
-            <!-- ── Sleek Dark Header ────────────────── -->
+            <!-- ── Sleek Dark Header (Mirrors Mobile Filing Header & Modal) ────────────────── -->
             <div class="relative shrink-0 px-6 pt-5 pb-4 bg-slate-900 text-white border-b border-slate-800">
                 <div class="relative flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
+                    <div class="flex items-center gap-3.5 min-w-0">
                         <div
-                            class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
-                            :class="isManager ? 'bg-red-500/20 border-red-500/30 text-red-400' : 'bg-teal-500/20 border-teal-500/30 text-teal-400'"
+                            class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white shadow-sm transition-transform duration-200"
+                            :class="step === 1 ? (isManager ? 'bg-gradient-to-br from-rose-600 to-red-600' : 'bg-slate-800 border border-slate-700 text-slate-300') : activeGradientClass"
                         >
-                            <i class="mdi mdi-file-document-edit text-xl"></i>
+                            <i class="text-xl" :class="step === 1 ? 'mdi mdi-file-document-edit-outline' : (selectedOption?.icon || 'mdi mdi-file-document-edit')"></i>
                         </div>
                         <div class="min-w-0">
                             <h3 class="text-lg font-bold text-white tracking-tight truncate">
-                                {{ step === 1 ? (isManager ? 'File Application on Behalf' : 'File Application') : selectedOption?.label }}
+                                {{ step === 1 ? (isManager ? 'File Application on Behalf' : 'New Application') : selectedOption?.label }}
                             </h3>
                             <p class="text-xs text-slate-400 mt-0.5 flex items-center gap-1.5 font-medium truncate">
-                                <i :class="['mdi mdi-calendar-check text-sm leading-none', isManager ? 'text-red-400' : 'text-teal-400']"></i>
-                                <span v-if="currentEmployee" class="truncate font-semibold text-slate-300 mr-1">
-                                    {{ currentEmployee.fullname || currentEmployee.name }} ({{ currentEmployee.empid }}):
-                                </span>
-                                <span>Selected Date:</span>
-                                <strong :class="isManager ? 'text-red-300 font-semibold' : 'text-teal-300 font-semibold'">{{ formattedDate || 'Select in next step' }}</strong>
+                                <span v-if="step === 1">What would you like to apply for?</span>
+                                <template v-else>
+                                    <i class="mdi mdi-calendar-check text-sm leading-none" :style="{ color: activeAccentColor }"></i>
+                                    <span v-if="currentEmployee" class="truncate font-semibold text-slate-300 mr-1">
+                                        {{ currentEmployee.fullname || currentEmployee.name }} ({{ currentEmployee.empid }}):
+                                    </span>
+                                    <span>Selected Date:</span>
+                                    <strong class="font-semibold" :style="{ color: activeAccentColor }">{{ readableDateRange }}</strong>
+                                </template>
                             </p>
                         </div>
                     </div>
@@ -37,28 +40,28 @@
                     <div v-for="s in 2" :key="s" class="flex items-center gap-2" :class="s === 1 ? '' : 'flex-1'">
                         <div class="flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-black shrink-0 transition-all"
                             :class="step >= s
-                                ? (isManager ? 'bg-red-500 text-white shadow-sm shadow-red-500/30' : 'bg-teal-500 text-white shadow-sm shadow-teal-500/30')
+                                ? (isManager ? 'bg-red-500 text-white shadow-sm shadow-red-500/30' : 'bg-blue-600 text-white shadow-sm shadow-blue-500/30')
                                 : 'bg-slate-800 text-slate-400'">
                             <i v-if="step > s" class="mdi mdi-check text-xs leading-none"></i>
                             <span v-else>{{ s }}</span>
                         </div>
                         <span class="text-[11px] font-bold uppercase tracking-wider shrink-0"
-                            :class="step >= s ? (isManager ? 'text-red-300' : 'text-teal-300') : 'text-slate-500'">
+                            :class="step >= s ? (isManager ? 'text-red-300' : 'text-blue-300') : 'text-slate-500'">
                             {{ s === 1 ? (isManager ? 'Select Member & Type' : 'Select Type') : 'Fill Details' }}
                         </span>
                         <div v-if="s === 1" class="flex-1 h-0.5 rounded-full bg-slate-800 overflow-hidden">
                             <div class="h-full transition-all duration-300"
-                                :class="[isManager ? 'bg-red-500' : 'bg-teal-500', step > 1 ? 'w-full' : 'w-0']"></div>
+                                :class="[isManager ? 'bg-red-500' : 'bg-blue-600', step > 1 ? 'w-full' : 'w-0']"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- ── Scrollable Body ─────────────────────── -->
-            <div class="flex-1 overflow-y-auto min-h-0 scrollbar px-6 py-5 bg-white dark:bg-slate-900">
+            <div class="flex-1 overflow-y-auto min-h-0 scrollbar px-6 py-5 bg-slate-50/60 dark:bg-slate-950/50">
                 <!-- Manager Mode: Team Member Selector Banner -->
                 <div v-if="isManager" class="mb-4">
-                    <div v-if="!currentEmployee" class="p-4 rounded-2xl border border-red-200 dark:border-red-950/80 bg-red-50/40 dark:bg-red-950/20 space-y-2">
+                    <div v-if="!currentEmployee" class="p-4 rounded-2xl border border-red-200 dark:border-red-900/60 bg-red-50/60 dark:bg-red-950/40 space-y-2">
                         <label class="text-[10px] font-black uppercase tracking-wider text-red-700 dark:text-red-400 flex items-center gap-1.5">
                             <i class="mdi mdi-account-search text-base"></i> Select Team Member
                         </label>
@@ -72,7 +75,7 @@
                             @update:model-value="onEmployeeSelectChange"
                         />
                     </div>
-                    <div v-else class="flex items-center justify-between p-3 rounded-xl border border-red-200/80 dark:border-red-900/50 bg-red-50/60 dark:bg-red-950/20">
+                    <div v-else class="flex items-center justify-between p-3 rounded-xl border border-red-200/80 dark:border-red-900/60 bg-red-50/60 dark:bg-red-950/30">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-8 h-8 rounded-full bg-red-600 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
                                 {{ (currentEmployee.fullname || currentEmployee.name || 'E').slice(0, 2).toUpperCase() }}
@@ -93,87 +96,108 @@
 
                     <!-- STEP 1: Select Type / Choose Leave Type -->
                     <div v-if="step === 1" key="step1">
-                        <!-- 1A: Choose Application Type -->
+                        <!-- 1A: Choose Application Type (Mirrors Mobile NewApplicationModal cards) -->
                         <div v-if="!selectedType || selectedType !== 'leave'">
-                            <h4 class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
-                                Choose Application Type
-                            </h4>
+                            <div class="flex items-center justify-between mb-3.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1.5 h-4 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">
+                                        Choose Application Type
+                                    </h4>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                    Select a request type to continue
+                                </span>
+                            </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <button v-for="option in typeOptions" :key="option.type" type="button"
                                     @click="selectType(option.type)"
-                                    class="relative text-left p-4 rounded-xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] cursor-pointer"
-                                    :class="[
-                                        COLOR_STYLES[option.color].bg,
-                                        'border-slate-200 dark:border-slate-800',
-                                        isManager
-                                            ? (!currentEmployee ? 'hover:border-red-400 dark:hover:border-red-500' : 'hover:border-red-500 dark:hover:border-red-500 hover:ring-2 hover:ring-red-500/20')
-                                            : 'hover:border-teal-500 dark:hover:border-teal-500 hover:ring-2 hover:ring-teal-500/20'
-                                    ]">
+                                    class="group relative text-left p-4 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-750 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98] cursor-pointer shadow-2xs">
+                                    
                                     <span v-if="filedTypes.includes(option.type)"
-                                        class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-800/90 text-teal-300 text-[8px] font-bold uppercase tracking-wide">
+                                        class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[8.5px] font-bold uppercase tracking-wider border border-emerald-300 dark:border-emerald-600/60 shadow-2xs">
                                         Filed
                                     </span>
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110 shadow-2xs"
-                                            :class="COLOR_STYLES[option.color].iconBg">
-                                            <i class="text-xl leading-none" :class="[option.icon, COLOR_STYLES[option.color].iconText]"></i>
+
+                                    <div class="flex items-center gap-3.5">
+                                        <!-- Vibrant Gradient Icon Badge (Matches Mobile NewApplicationModal) -->
+                                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 text-white ring-1 ring-white/20"
+                                            :class="option.gradient">
+                                            <i class="text-xl leading-none" :class="option.icon"></i>
                                         </div>
+                                        
                                         <div class="min-w-0 flex-1">
-                                            <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ option.label }}</p>
-                                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5 line-clamp-1">{{ option.description }}</p>
+                                            <p class="text-sm font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                                {{ option.label }}
+                                            </p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-300 leading-snug mt-0.5 line-clamp-1 group-hover:text-slate-600 dark:group-hover:text-slate-200">
+                                                {{ option.description }}
+                                            </p>
                                         </div>
-                                        <i class="mdi mdi-chevron-right text-slate-400 text-lg shrink-0"></i>
+
+                                        <i class="mdi mdi-chevron-right text-slate-400 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white text-xl shrink-0 transition-all group-hover:translate-x-1"></i>
                                     </div>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- 1B: Choose Leave Type (Before entering Step 2 details form) -->
+                        <!-- 1B: Choose Leave Type (Step 1 Sub-flow) -->
                         <div v-else class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <h4 class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                                    <i :class="['mdi mdi-calendar-multiselect text-sm', isManager ? 'text-red-500' : 'text-teal-500']"></i>
-                                    Choose Leave Type
-                                </h4>
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1.5 h-4 rounded-full bg-rose-500"></span>
+                                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                                        <i class="mdi mdi-calendar-multiselect text-sm text-rose-500"></i>
+                                        Choose Leave Type
+                                    </h4>
+                                </div>
                                 <button type="button" @click="selectedType = null"
-                                    :class="['text-xs font-semibold hover:underline flex items-center gap-1 cursor-pointer', isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400']">
-                                    <i class="mdi mdi-arrow-left text-xs"></i> Back
+                                    class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1 cursor-pointer">
+                                    <i class="mdi mdi-arrow-left text-xs"></i> Back to Types
                                 </button>
                             </div>
 
-                            <div
-                                class="rounded-2xl border overflow-hidden shadow-2xs bg-white dark:bg-slate-900"
-                                :class="isManager ? 'border-red-100 dark:border-red-900/40' : 'border-teal-100 dark:border-teal-900/40'"
-                            >
-                                <div v-if="isLoadingLeaveCredits" class="p-4 space-y-2">
-                                    <div v-for="n in 3" :key="n" class="h-12 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+                            <div class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-xs bg-white dark:bg-slate-800">
+                                <div v-if="isLoadingLeaveCredits" class="p-4 space-y-2.5">
+                                    <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
                                 </div>
-                                <div v-else class="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
+                                <div v-else class="divide-y divide-slate-100 dark:divide-slate-700 max-h-72 overflow-y-auto scrollbar">
                                     <button v-for="credit in leaveCredits" :key="credit.idleave" type="button" @click="selectLeaveCredit(credit)"
-                                        class="w-full flex items-center justify-between gap-3 px-4 py-3.5 transition-all text-left group cursor-pointer"
-                                        :class="isManager ? 'hover:bg-red-50/60 dark:hover:bg-red-950/20' : 'hover:bg-teal-50/60 dark:hover:bg-teal-950/20'"
-                                    >
+                                        class="w-full flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-rose-50/50 dark:hover:bg-slate-700/60 transition-all text-left group cursor-pointer">
                                         <div class="min-w-0">
-                                            <p class="text-xs font-bold text-slate-800 dark:text-slate-100 transition-colors truncate"
-                                                :class="isManager ? 'group-hover:text-red-600 dark:group-hover:text-red-400' : 'group-hover:text-teal-600 dark:group-hover:text-teal-400'"
-                                            >{{ credit.leavetype }}</p>
-                                            <p class="text-[10.5px] text-slate-400">Pending: {{ credit.pending }} · Used: {{ credit.used }}</p>
+                                            <p class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors truncate">
+                                                {{ credit.leavetype }}
+                                            </p>
+                                            <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">
+                                                Pending: <strong class="text-slate-700 dark:text-slate-200">{{ credit.pending || 0 }}</strong> · 
+                                                Used: <strong class="text-slate-700 dark:text-slate-200">{{ credit.used || 0 }}</strong> · 
+                                                Entitled: <strong class="text-slate-700 dark:text-slate-200">{{ credit.entitle || 0 }}</strong>
+                                            </p>
                                         </div>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <span class="text-xs font-semibold text-slate-400">Balance:</span>
-                                            <span class="text-sm font-black px-2.5 py-0.5 rounded-full"
+                                            <span class="text-xs font-semibold text-slate-400 dark:text-slate-400">Balance:</span>
+                                            <span class="text-xs font-black px-2.5 py-1 rounded-full"
                                                 :class="credit.balance > 0
-                                                    ? (isManager ? 'bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-red-400 border border-red-200/60 dark:border-red-800/40' : 'bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/40')
-                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-400'">
-                                                {{ credit.balance }}
+                                                    ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60'
+                                                    : 'bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-600'">
+                                                {{ credit.balance }} day(s)
                                             </span>
+                                            <i class="mdi mdi-chevron-right text-slate-400 dark:text-slate-400 group-hover:text-slate-600 dark:group-hover:text-white text-lg"></i>
                                         </div>
                                     </button>
 
                                     <button type="button" @click="selectLeaveCredit({ idleave: 3, leavetype: 'Leave Without Pay', balance: 999 })"
-                                        class="w-full flex items-center gap-2 px-4 py-3.5 hover:bg-amber-50/60 dark:hover:bg-amber-950/20 transition-all text-left text-amber-700 dark:text-amber-400 group cursor-pointer">
-                                        <i class="mdi mdi-hand-pointing-right text-base"></i>
-                                        <span class="text-xs font-bold">Apply Leave Without Pay (LWOP)</span>
+                                        class="w-full flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-amber-50/70 dark:hover:bg-amber-950/30 transition-all text-left text-amber-700 dark:text-amber-300 border-t border-slate-100 dark:border-slate-700 bg-amber-50/30 dark:bg-amber-950/20 group cursor-pointer">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                                <i class="mdi mdi-hand-pointing-right text-base"></i>
+                                            </div>
+                                            <div>
+                                                <span class="text-xs font-bold block text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-300">Apply Leave Without Pay (LWOP)</span>
+                                                <span class="text-[10.5px] text-amber-600 dark:text-amber-400">Unpaid time off request</span>
+                                            </div>
+                                        </div>
+                                        <i class="mdi mdi-chevron-right text-amber-500 dark:text-amber-400 text-lg"></i>
                                     </button>
                                 </div>
                             </div>
@@ -182,249 +206,417 @@
 
                     <!-- STEP 2: Details & Filing Form -->
                     <div v-else key="step2" class="space-y-4">
-                        <!-- Chosen type recap chip -->
-                        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
+                        
+                        <!-- Chosen Type Recap Chip -->
+                        <div class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xs">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" :class="COLOR_STYLES[selectedOption?.color || 'blue']?.iconBg">
-                                    <i class="text-base leading-none" :class="[selectedOption?.icon, COLOR_STYLES[selectedOption?.color || 'blue']?.iconText]"></i>
+                                <div class="w-9 h-9 rounded-xl bg-gradient-to-br flex items-center justify-center shrink-0 text-white shadow-xs ring-1 ring-white/20"
+                                    :class="activeGradientClass">
+                                    <i class="text-lg leading-none" :class="selectedOption?.icon"></i>
                                 </div>
-                                <div>
-                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ selectedOption?.label }}</p>
-                                    <p class="text-[10px] text-slate-400">Complete application details</p>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ selectedOption?.label }}</p>
+                                    <p class="text-[10.5px] text-slate-500 dark:text-slate-300">Complete application details</p>
                                 </div>
                             </div>
                             <button type="button" @click="step = 1"
-                                :class="['text-[11px] font-semibold hover:underline flex items-center gap-1 shrink-0 cursor-pointer', isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400']">
+                                class="text-xs font-bold hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
+                                :style="{ color: activeAccentColor }">
                                 <i class="mdi mdi-pencil-outline text-xs"></i> Change Type
                             </button>
                         </div>
 
-                        <!-- 1. Date Range Section -->
-                        <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <label class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                                    <i :class="['mdi mdi-calendar-range text-sm', isManager ? 'text-red-500' : 'text-teal-500']"></i>
-                                    Application Date Range
-                                </label>
-                                <span
-                                    class="text-[9px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
-                                    :class="isManager ? 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 border-red-200/60 dark:border-red-800/40' : 'text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 border-teal-200/60 dark:border-teal-800/40'"
-                                >
-                                    <i class="mdi mdi-calendar-clock"></i> {{ totalDays }} {{ totalDays === 1 ? 'Day' : 'Days' }} Selected
-                                </span>
+                        <!-- Filing Guidelines & Policy Banner (Top Notice matching Mobile App) -->
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl border transition-all"
+                            :style="{ backgroundColor: `${activeAccentColor}14`, borderColor: `${activeAccentColor}33` }">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+                                :style="{ backgroundColor: `${activeAccentColor}24`, color: activeAccentColor }">
+                                <i class="mdi mdi-information-outline text-base"></i>
                             </div>
-                            <div class="grid grid-cols-2 gap-3 pt-1">
-                                <div class="relative">
-                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1 flex items-center gap-1">
-                                        <i :class="['mdi mdi-calendar-start', isManager ? 'text-red-500' : 'text-teal-500']"></i> From Date
-                                    </span>
-                                    <v-date-picker v-model:value="startDate" format="YYYY-MM-DD" valueType="format"
-                                        placeholder="Start date"
-                                        :inputClass="['w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 transition-all', isManager ? 'focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20']" />
-                                </div>
-                                <div class="relative">
-                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1 flex items-center gap-1">
-                                        <i :class="['mdi mdi-calendar-end', isManager ? 'text-red-500' : 'text-teal-500']"></i> To Date
-                                    </span>
-                                    <v-date-picker v-model:value="endDate" format="YYYY-MM-DD" valueType="format"
-                                        placeholder="End date"
-                                        :inputClass="['w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 transition-all', isManager ? 'focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20']" />
-                                </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold" :style="{ color: activeAccentColor }">
+                                    Filing Notice & Guidelines
+                                </p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
+                                    Requests are sent directly to your supervisor for review. You can monitor the real-time status under Application Status.
+                                </p>
                             </div>
-                            <p v-if="totalDays > 1" class="text-[10px] font-semibold pt-1 flex items-center gap-1"
-                                :class="isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400'">
-                                <i class="mdi mdi-information-outline text-sm"></i>
-                                This application will cover all <strong>{{ totalDays }} days</strong> ({{ startDate }} → {{ endDate }}).
-                            </p>
                         </div>
 
-                        <!-- 2. Application-Specific Fields -->
-                        
-                        <!-- Change Shift (cs) -->
-                        <div v-if="selectedType === 'cs'"
-                            class="rounded-2xl border overflow-hidden"
-                            :class="isManager ? 'border-red-100 dark:border-red-900/40 bg-gradient-to-b from-red-50/70 to-white dark:from-red-950/20 dark:to-slate-900/40' : 'border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/70 to-white dark:from-teal-950/20 dark:to-slate-900/40'">
+                        <!-- 1. Date Range Recap Card (Mirrors Mobile FilingDateRecapCard.tsx) -->
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="mdi mdi-calendar-range text-base" :style="{ color: activeAccentColor }"></i>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Application Date Range</span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full"
+                                    :style="{ backgroundColor: `${activeAccentColor}18`, color: activeAccentColor }">
+                                    {{ totalDays }} {{ totalDays === 1 ? 'Day' : 'Days' }} Selected
+                                </span>
+                            </div>
 
-                            <!-- Section Header -->
-                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b"
-                                :class="isManager ? 'border-red-100/80 dark:border-red-900/30' : 'border-teal-100/80 dark:border-teal-900/30'">
+                            <!-- Display readable date -->
+                            <div class="pt-0.5">
+                                <p class="text-sm font-bold text-slate-900 dark:text-white">
+                                    {{ readableDateRange }}
+                                </p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-300 mt-0.5">
+                                    {{ totalDays === 1 ? 'Covered schedule day' : `Covers all ${totalDays} days in range` }}
+                                </p>
+                            </div>
+
+                            <!-- Date Inputs -->
+                            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-700">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
+                                        <i class="mdi mdi-calendar-start"></i> From Date
+                                    </label>
+                                    <v-date-picker v-model:value="startDate" format="YYYY-MM-DD" valueType="format"
+                                        placeholder="Start date"
+                                        :inputClass="'w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 transition-all focus:outline-none focus:ring-2'" />
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1 flex items-center gap-1">
+                                        <i class="mdi mdi-calendar-end"></i> To Date
+                                    </label>
+                                    <v-date-picker v-if="selectedType !== 'ot'" v-model:value="endDate" format="YYYY-MM-DD" valueType="format"
+                                        placeholder="End date"
+                                        :inputClass="'w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 transition-all focus:outline-none focus:ring-2'" />
+                                    <div v-else class="px-3 py-2 bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-400 dark:text-slate-400 cursor-not-allowed">
+                                        {{ startDate || 'Single Day Only' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Single-Day Overtime Rule Alert -->
+                            <div v-if="selectedType === 'ot' && totalDays > 1"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-300">
+                                <i class="mdi mdi-alert-circle-outline text-base shrink-0"></i>
+                                <span class="text-[11px] font-semibold">Overtime application is single date only.</span>
+                            </div>
+                        </div>
+
+                        <!-- 2. Leave Credit Balance Selection (for Leave only, Mirrors Mobile LeaveCreditSelector.tsx) -->
+                        <div v-if="selectedType === 'leave' && selectedLeaveCredit"
+                            class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="mdi mdi-calendar-check text-base text-rose-500"></i>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Leave Type</span>
+                                </div>
+                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full"
+                                    :class="selectedLeaveCredit.idleave === 3
+                                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 dark:border dark:border-amber-700/60'
+                                        : (selectedLeaveCredit.balance < totalDays
+                                            ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 dark:border dark:border-rose-700/60'
+                                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 dark:border dark:border-emerald-700/60')">
+                                    {{ selectedLeaveCredit.idleave === 3 ? 'LWOP' : `${selectedLeaveCredit.balance} Day(s) Available` }}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white">{{ selectedLeaveCredit.leavetype }}</p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-300">
+                                        Used: {{ selectedLeaveCredit.used || 0 }} · Pending: {{ selectedLeaveCredit.pending || 0 }}
+                                    </p>
+                                </div>
+                                <button type="button" @click="selectedLeaveCredit = null; step = 1"
+                                    class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1 cursor-pointer">
+                                    <i class="mdi mdi-pencil-outline text-xs"></i> Change Leave Type
+                                </button>
+                            </div>
+                            <div v-if="selectedLeaveCredit.idleave !== 3 && selectedLeaveCredit.balance < totalDays"
+                                class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-300">
+                                <i class="mdi mdi-alert-circle-outline text-base shrink-0"></i>
+                                <span class="text-[11px] font-semibold">Insufficient leave credits. Balance: {{ selectedLeaveCredit.balance }} day(s).</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. Application-Specific Forms (Mirrors Mobile Form Components) -->
+                        
+                        <!-- Change Shift Form (cs) - Exact mobile ChangeShiftForm parity -->
+                        <div v-if="selectedType === 'cs'"
+                            class="rounded-2xl border border-blue-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                            
+                            <!-- 1. Section Header -->
+                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-blue-50 dark:border-slate-700 bg-blue-50/40 dark:bg-slate-800/90">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs"
-                                        :class="isManager ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400' : 'bg-teal-500/10 border-teal-500/20 text-teal-600 dark:text-teal-400'">
-                                        <i class="mdi mdi-swap-horizontal text-lg"></i>
+                                    <div class="w-8 h-8 rounded-full bg-blue-500/15 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                        <i class="mdi mdi-repeat text-base"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">Shift Change Setup</p>
-                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Set the new shift for each day in range</p>
+                                        <p class="text-xs font-bold text-slate-900 dark:text-white">Shift Change Setup</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Set the new schedule for covered dates</p>
                                     </div>
                                 </div>
                                 <button type="button" @click="generateSchedule" :disabled="!startDate || isGenerating"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] font-bold rounded-xl shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
-                                    :class="isManager ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20' : 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20'">
-                                    <i class="mdi text-sm leading-none" :class="isGenerating ? 'mdi-loading mdi-spin' : 'mdi-calendar-sync-outline'"></i>
-                                    <span>{{ isGenerating ? 'Generating...' : 'Generate Schedule' }}</span>
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed bg-blue-100 hover:bg-blue-200 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-[11px] font-semibold rounded-md transition-all shrink-0 cursor-pointer">
+                                    <i class="mdi text-xs leading-none" :class="isGenerating ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
+                                    <span>{{ isGenerating ? 'Loading...' : 'Refresh' }}</span>
                                 </button>
                             </div>
 
+                            <!-- 2. Content Body -->
                             <div class="p-4">
                                 <!-- Empty State -->
-                                <div v-if="!showGeneratedTable"
-                                    class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed bg-white/60 dark:bg-slate-900/30"
-                                    :class="isManager ? 'border-red-200 dark:border-red-900/50' : 'border-teal-200 dark:border-teal-900/50'">
-                                    <div class="w-11 h-11 rounded-full flex items-center justify-center mb-2"
-                                        :class="isManager ? 'bg-red-50 dark:bg-red-950/50 text-red-500' : 'bg-teal-50 dark:bg-teal-950/50 text-teal-500'">
-                                        <i class="mdi mdi-calendar-search text-xl"></i>
+                                <div v-if="!generatedEvents.length"
+                                    class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed border-blue-200 dark:border-slate-700 bg-blue-50/20 dark:bg-slate-850/60">
+                                    <div v-if="isGenerating" class="flex flex-col items-center gap-2 py-2">
+                                        <i class="mdi mdi-loading mdi-spin text-2xl text-blue-600 dark:text-blue-400"></i>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">Loading schedule preview...</p>
                                     </div>
-                                    <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No shift comparison yet</p>
-                                    <p class="text-[10.5px] text-slate-400 mt-0.5 max-w-[240px]">
-                                        Pick a date range above, then tap <strong>Generate Schedule</strong> to preview current vs. new shifts.
-                                    </p>
+                                    <div v-else class="flex flex-col items-center">
+                                        <div class="w-11 h-11 rounded-full bg-blue-500/15 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2.5">
+                                            <i class="mdi mdi-calendar-search text-xl"></i>
+                                        </div>
+                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-0.5">No shift comparison yet</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 max-w-[280px]">
+                                            Tap <button type="button" @click="generateSchedule" class="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">Refresh</button> above to preview current vs. new shifts.
+                                        </p>
+                                    </div>
                                 </div>
 
-                                <!-- Loading Skeleton -->
-                                <div v-else-if="isGenerating" class="space-y-2">
-                                    <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
-                                </div>
-
-                                <!-- Generated Result -->
-                                <div v-else class="space-y-3">
-                                    <!-- Bulk Apply Bar -->
-                                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
-                                        <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                                            :class="isManager ? 'bg-red-50 dark:bg-red-950/50 text-red-500' : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500'">
-                                            <i class="mdi mdi-lightning-bolt-outline text-sm"></i>
-                                        </div>
-                                        <span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 shrink-0 hidden sm:inline">Apply to all:</span>
-                                        <c-select :model-value="newShift" @update:model-value="handleMasterShiftChange"
-                                            :options="shiftOptions" placeholder="Choose a shift for every day" searchable class="flex-1 text-xs" />
-                                    </div>
-
-                                    <!-- Progress -->
-                                    <div class="flex items-center gap-2.5">
-                                        <div class="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                            <div class="h-full transition-all duration-300"
-                                                :class="isManager ? 'bg-red-500' : 'bg-teal-500'"
-                                                :style="{ width: configuredPercent + '%' }"></div>
-                                        </div>
-                                        <span class="text-[10px] font-bold text-slate-400 shrink-0">{{ configuredCount }}/{{ generatedEvents.length }} set</span>
-                                    </div>
-
-                                    <!-- Day Cards -->
-                                    <div class="space-y-2 max-h-60 overflow-y-auto pr-0.5 scrollbar">
-                                        <div v-for="(ev, idx) in generatedEvents" :key="idx"
-                                            class="flex items-center gap-3 p-2.5 rounded-xl border transition-all"
-                                            :class="ev.newshift
-                                                ? (isManager ? 'border-red-200 dark:border-red-800/60 bg-red-50/40 dark:bg-red-950/20' : 'border-teal-200 dark:border-teal-800/60 bg-teal-50/40 dark:bg-teal-950/20')
-                                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40'">
-
-                                            <!-- Date Badge -->
-                                            <div class="flex flex-col items-center justify-center w-11 h-11 rounded-lg shrink-0 transition-colors shadow-2xs"
-                                                :class="ev.newshift
-                                                    ? (isManager ? 'bg-red-600 text-white' : 'bg-teal-600 text-white')
-                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'">
-                                                <span class="text-[8px] font-bold uppercase leading-none">{{ dayNameOf(ev.start) }}</span>
-                                                <span class="text-sm font-black leading-tight">{{ ev.start?.slice(-2) }}</span>
+                                <!-- Active State with Schedule Preview -->
+                                <div v-else class="space-y-3.5">
+                                    <!-- Quick Shift / Apply to All Days Bar -->
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border bg-blue-50/70 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900/50">
+                                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                            <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                                                <i class="mdi mdi-lightning-bolt text-sm"></i>
                                             </div>
-
-                                            <!-- Current -> New -->
-                                            <div class="flex-1 min-w-0 flex items-center gap-2">
-                                                <div class="min-w-0 flex-1">
-                                                    <p class="text-[8px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wide">Current</p>
-                                                    <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 truncate">{{ ev.title }}</p>
-                                                </div>
-                                                <i class="mdi mdi-arrow-right text-slate-300 dark:text-slate-600 shrink-0"></i>
-                                                <div class="min-w-0 flex-1">
-                                                    <p class="text-[8px] font-extrabold uppercase tracking-wide"
-                                                        :class="isManager ? 'text-red-500 dark:text-red-400' : 'text-teal-500 dark:text-teal-400'">New</p>
-                                                    <c-select v-if="!ev.newshift" v-model="ev.newshift" :options="shiftOptions" placeholder="Select" searchable class="w-full text-xs" />
-                                                    <p v-else class="text-[11px] font-bold truncate"
-                                                        :class="isManager ? 'text-red-700 dark:text-red-300' : 'text-teal-700 dark:text-teal-300'">
-                                                        {{ getShiftLabel(ev.newshift) }}
-                                                    </p>
-                                                </div>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100">
+                                                    {{ generatedEvents.length > 1 ? 'Apply to All Days' : 'Quick Shift Selector' }}
+                                                </p>
+                                                <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
+                                                    {{ generatedEvents.length > 1 ? `Batch assign all ${generatedEvents.length} days at once` : 'Quickly set schedule for this date' }}
+                                                </p>
                                             </div>
+                                        </div>
 
-                                            <!-- Clear button -->
-                                            <button v-if="ev.newshift" type="button" @click="ev.newshift = null"
-                                                class="text-slate-300 hover:text-rose-500 p-1 rounded-lg transition-colors shrink-0 cursor-pointer" title="Clear selection">
-                                                <i class="mdi mdi-close-circle text-base leading-none"></i>
+                                        <div class="shrink-0">
+                                            <button type="button" @click="toggleShiftDropdown('bulk', $event)"
+                                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer">
+                                                <i class="mdi mdi-calendar-sync text-sm"></i>
+                                                <span>{{ newShift ? getShiftLabel(newShift) : 'Choose Shift' }}</span>
+                                                <i class="mdi mdi-chevron-down text-sm transition-transform duration-200"
+                                                    :class="{ 'rotate-180': activeDropdownId === 'bulk' }"></i>
                                             </button>
-                                            <div v-else class="w-3 h-3 rounded-full border-2 border-dashed border-slate-300 dark:border-slate-600 shrink-0" title="Pending"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Configuration Progress Bar -->
+                                    <div class="space-y-1.5">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <span class="font-semibold text-slate-600 dark:text-slate-300">Configuration Progress</span>
+                                            <span class="font-bold text-slate-500 dark:text-slate-400">
+                                                {{ configuredCount }}/{{ generatedEvents.length }} set ({{ configuredPercent }}%)
+                                            </span>
+                                        </div>
+                                        <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-300"
+                                                :class="configuredPercent === 100 ? 'bg-emerald-500' : 'bg-blue-600'"
+                                                :style="{ width: `${configuredPercent}%` }"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Stacked Form Cards (Exact 3-Row Layout from Mobile) -->
+                                    <div class="space-y-3">
+                                        <div v-for="(ev, idx) in generatedEvents" :key="`${ev.date || ev.start}-${idx}`"
+                                            class="rounded-xl border p-3.5 transition-all"
+                                            :class="ev.isHoliday
+                                                ? 'border-rose-300 dark:border-rose-900/60 bg-white dark:bg-slate-900/80'
+                                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80'">
+                                            
+                                            <!-- Row 1: Date & Status Banner -->
+                                            <div class="flex items-center justify-between gap-2 mb-3">
+                                                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                                    <!-- Date Badge -->
+                                                    <div class="w-9.5 h-9.5 rounded-lg flex flex-col items-center justify-center shrink-0 border"
+                                                        :class="ev.isHoliday
+                                                            ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400'
+                                                            : 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/50 text-blue-600 dark:text-blue-400'">
+                                                        <span class="text-[9px] font-bold uppercase leading-none">{{ ev.dayName }}</span>
+                                                        <span class="text-sm font-extrabold leading-tight mt-0.5">{{ ev.dayNumber }}</span>
+                                                    </div>
+
+                                                    <!-- Date Info -->
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="flex items-center gap-1.5">
+                                                            <span v-if="ev.isHoliday" class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                                                            <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                                                {{ ev.dayName }}, {{ ev.date || ev.start }}
+                                                            </span>
+                                                        </div>
+                                                        <span class="text-[11px] leading-tight block mt-0.5"
+                                                            :class="ev.isHoliday ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500 dark:text-slate-400'">
+                                                            {{ ev.isHoliday ? (ev.holidayTitle || 'Holiday') : (ev.isRestDay ? 'Scheduled Off' : 'Active Work Day') }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Status and Holiday Badges -->
+                                                <div class="flex items-center gap-1.5 shrink-0">
+                                                    <div v-if="ev.isHoliday"
+                                                        class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[10px] font-bold flex items-center gap-1 border border-rose-200/60 dark:border-rose-800/40">
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                                        <span>Holiday</span>
+                                                    </div>
+
+                                                    <div v-if="ev.newshift"
+                                                        class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold flex items-center gap-1 border border-emerald-200/60 dark:border-emerald-800/40">
+                                                        <i class="mdi mdi-check text-xs font-black"></i>
+                                                        <span>Configured</span>
+                                                    </div>
+                                                    <div v-else
+                                                        class="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 text-[10px] font-bold flex items-center gap-1 border border-amber-200/60 dark:border-amber-800/40">
+                                                        <span>Needs Selection</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Side-by-Side: Current Schedule (Left) & Requested New Shift (Right) -->
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                                                <!-- Left Column: Current Schedule -->
+                                                <div>
+                                                    <div class="flex items-center justify-between mb-1.5 h-4">
+                                                        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                            Current Schedule
+                                                        </span>
+                                                        <div class="px-2 py-0.5 rounded border text-[9.5px] font-bold shrink-0"
+                                                            :class="ev.isRestDay
+                                                                ? 'bg-slate-100 dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-300'
+                                                                : 'bg-white dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200'">
+                                                            {{ ev.isRestDay ? 'Off' : 'Active' }}
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 min-h-[50px]">
+                                                        <div class="flex items-center min-w-0 flex-1 mr-2">
+                                                            <div class="w-6.5 h-6.5 rounded-full bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 mr-2.5 text-xs">
+                                                                <i class="mdi mdi-clock-outline"></i>
+                                                            </div>
+                                                            <div class="min-w-0 flex-1">
+                                                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate leading-tight">
+                                                                    {{ ev.isRestDay ? 'Rest Day' : ev.title }}
+                                                                </p>
+                                                                <p class="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">
+                                                                    {{ ev.isRestDay ? 'Scheduled Off' : 'Current assigned schedule' }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Right Column: Requested New Shift * -->
+                                                <div>
+                                                    <div class="flex items-center justify-between mb-1.5 h-4">
+                                                        <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                                            Requested New Shift <span class="text-rose-500">*</span>
+                                                        </span>
+                                                        <button v-if="ev.newshift" type="button" @click.stop="ev.newshift = null"
+                                                            class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 cursor-pointer">
+                                                            <i class="mdi mdi-close text-xs leading-none"></i>
+                                                            <span>Reset</span>
+                                                        </button>
+                                                    </div>
+
+                                                    <div @click="toggleShiftDropdown(idx, $event)"
+                                                        class="flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer select-none min-h-[50px]"
+                                                        :class="ev.newshift
+                                                            ? 'border-blue-500 dark:border-blue-500 bg-blue-50/70 dark:bg-blue-950/30'
+                                                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:border-blue-400 dark:hover:border-blue-500'">
+                                                        <div class="flex items-center min-w-0 flex-1 mr-2">
+                                                            <div class="w-6.5 h-6.5 rounded-full flex items-center justify-center shrink-0 mr-2.5 text-xs"
+                                                                :class="ev.newshift
+                                                                    ? 'bg-blue-600 text-white shadow-2xs'
+                                                                    : 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'">
+                                                                <i class="mdi mdi-calendar-sync"></i>
+                                                            </div>
+                                                            <div class="min-w-0 flex-1">
+                                                                <p class="text-xs font-bold truncate leading-tight"
+                                                                    :class="ev.newshift ? 'text-blue-700 dark:text-blue-300' : 'text-slate-700 dark:text-slate-300'">
+                                                                    {{ getShiftLabel(ev.newshift) }}
+                                                                </p>
+                                                                <p class="text-[10px] mt-0.5 truncate"
+                                                                    :class="ev.newshift ? 'text-blue-600/80 dark:text-blue-400/80' : 'text-slate-400 dark:text-slate-500'">
+                                                                    {{ getShiftHours(ev.newshift) || 'Choose from available company shifts' }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <i class="mdi mdi-chevron-down text-slate-400 text-sm shrink-0 transition-transform duration-200"
+                                                            :class="{ 'rotate-180 text-blue-600': activeDropdownId === idx }"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Missed Logs (aa) -->
+                        <!-- Attendance Adjustment Form (aa) -->
                         <div v-else-if="selectedType === 'aa'"
-                            class="rounded-2xl border overflow-hidden"
-                            :class="isManager ? 'border-red-100 dark:border-red-900/40 bg-gradient-to-b from-red-50/70 to-white dark:from-red-950/20 dark:to-slate-900/40' : 'border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/70 to-white dark:from-teal-950/20 dark:to-slate-900/40'">
-                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b"
-                                :class="isManager ? 'border-red-100/80 dark:border-red-900/30' : 'border-teal-100/80 dark:border-teal-900/30'">
+                            class="rounded-2xl border border-cyan-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-cyan-50 dark:border-slate-700 bg-cyan-50/40 dark:bg-slate-800/90">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs"
-                                        :class="isManager ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400' : 'bg-teal-500/10 border-teal-500/20 text-teal-600 dark:text-teal-400'">
-                                        <i class="mdi mdi-clock-alert-outline text-lg"></i>
+                                    <div class="w-8 h-8 rounded-lg bg-cyan-100 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                                        <i class="mdi mdi-clock-outline text-lg"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">Time Log Correction</p>
-                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Set the actual time in / out for each day</p>
+                                        <p class="text-xs font-bold text-slate-900 dark:text-white">Time Log Correction</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-300 truncate">Set the actual time in / out for each day</p>
                                     </div>
                                 </div>
                                 <button type="button" @click="generateAaSchedule" :disabled="!startDate || isGeneratingAa"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] font-bold rounded-xl shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
-                                    :class="isManager ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20' : 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20'">
-                                    <i class="mdi text-sm leading-none" :class="isGeneratingAa ? 'mdi-loading mdi-spin' : 'mdi-calendar-sync-outline'"></i>
-                                    <span>{{ isGeneratingAa ? 'Generating...' : 'Generate Schedule' }}</span>
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-bold rounded-xl shadow-xs transition-all shrink-0 cursor-pointer">
+                                    <i class="mdi text-sm leading-none" :class="isGeneratingAa ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
+                                    <span>{{ isGeneratingAa ? 'Loading...' : 'Generate' }}</span>
                                 </button>
                             </div>
 
                             <div class="p-4">
                                 <div v-if="!showAaTable"
-                                    class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed bg-white/60 dark:bg-slate-900/30"
-                                    :class="isManager ? 'border-red-200 dark:border-red-900/50' : 'border-teal-200 dark:border-teal-900/50'">
-                                    <div class="w-11 h-11 rounded-full flex items-center justify-center mb-2"
-                                        :class="isManager ? 'bg-red-50 dark:bg-red-950/50 text-red-500' : 'bg-teal-50 dark:bg-teal-950/50 text-teal-500'">
+                                    class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed border-cyan-200 dark:border-slate-700 bg-cyan-50/20 dark:bg-slate-850/60">
+                                    <div class="w-10 h-10 rounded-full bg-cyan-100 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-2">
                                         <i class="mdi mdi-calendar-search text-xl"></i>
                                     </div>
-                                    <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No time logs yet</p>
-                                    <p class="text-[10.5px] text-slate-400 mt-0.5 max-w-[240px]">
-                                        Pick a date range above, then tap <strong>Generate Schedule</strong> to set the actual time in/out per day.
+                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200">No time logs yet</p>
+                                    <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-[260px]">
+                                        Pick a date range above, then tap <strong>Generate</strong> to set actual time in/out.
                                     </p>
                                 </div>
 
                                 <div v-else-if="isGeneratingAa" class="space-y-2">
-                                    <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+                                    <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
                                 </div>
 
                                 <div v-else class="space-y-2 max-h-64 overflow-y-auto pr-0.5 scrollbar">
                                     <div v-for="(ev, idx) in aaEvents" :key="idx"
                                         class="flex items-center gap-3 p-2.5 rounded-xl border transition-all"
                                         :class="(ev.timein && ev.timeout)
-                                            ? (isManager ? 'border-red-200 dark:border-red-800/60 bg-red-50/40 dark:bg-red-950/20' : 'border-teal-200 dark:border-teal-800/60 bg-teal-50/40 dark:bg-teal-950/20')
-                                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40'">
-                                        <div class="flex flex-col items-center justify-center w-11 h-11 rounded-lg shrink-0 transition-colors shadow-2xs"
-                                            :class="(ev.timein && ev.timeout) ? (isManager ? 'bg-red-600 text-white' : 'bg-teal-600 text-white') : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'">
+                                            ? 'border-cyan-200 dark:border-cyan-800/70 bg-cyan-50/30 dark:bg-slate-800'
+                                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60'">
+                                        <div class="flex flex-col items-center justify-center w-11 h-11 rounded-xl shrink-0 shadow-2xs"
+                                            :class="(ev.timein && ev.timeout) ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">
                                             <span class="text-[8px] font-bold uppercase leading-none">{{ dayNameOf(ev.start) }}</span>
                                             <span class="text-sm font-black leading-tight">{{ ev.start?.slice(-2) }}</span>
                                         </div>
                                         <div class="flex-1 min-w-0 grid grid-cols-3 gap-2 items-end">
                                             <div class="min-w-0">
-                                                <p class="text-[8px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wide mb-0.5">Time In</p>
+                                                <p class="text-[8px] font-extrabold uppercase text-slate-400 tracking-wide mb-0.5">Time In</p>
                                                 <input v-model="ev.timein" type="time"
-                                                    :class="['w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none', isManager ? 'focus:border-red-500' : 'focus:border-teal-500']" />
+                                                    class="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500" />
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="text-[8px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wide mb-0.5">Time Out</p>
+                                                <p class="text-[8px] font-extrabold uppercase text-slate-400 tracking-wide mb-0.5">Time Out</p>
                                                 <input v-model="ev.timeout" type="time"
-                                                    :class="['w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none', isManager ? 'focus:border-red-500' : 'focus:border-teal-500']" />
+                                                    class="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500" />
                                             </div>
                                             <div class="min-w-0 text-right">
-                                                <p class="text-[8px] font-extrabold uppercase tracking-wide mb-0.5"
-                                                    :class="isManager ? 'text-red-500 dark:text-red-400' : 'text-teal-500 dark:text-teal-400'">Hours</p>
-                                                <p class="text-xs font-black font-mono"
-                                                    :class="isManager ? 'text-red-700 dark:text-red-300' : 'text-teal-700 dark:text-teal-300'">{{ aaHours(ev) }}</p>
+                                                <p class="text-[8px] font-extrabold uppercase tracking-wide text-cyan-600 dark:text-cyan-400 mb-0.5">Net Hours</p>
+                                                <p class="text-xs font-black font-mono text-cyan-700 dark:text-cyan-300">{{ aaHours(ev) }}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -432,72 +624,68 @@
                             </div>
                         </div>
 
-                        <!-- Overtime (ot) -->
+                        <!-- Overtime Form (ot) -->
                         <div v-else-if="selectedType === 'ot'"
-                            class="rounded-2xl border overflow-hidden"
-                            :class="isManager ? 'border-red-100 dark:border-red-900/40 bg-gradient-to-b from-red-50/70 to-white dark:from-red-950/20 dark:to-slate-900/40' : 'border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/70 to-white dark:from-teal-950/20 dark:to-slate-900/40'">
-                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b"
-                                :class="isManager ? 'border-red-100/80 dark:border-red-900/30' : 'border-teal-100/80 dark:border-teal-900/30'">
+                            class="rounded-2xl border border-amber-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-amber-50 dark:border-slate-700 bg-amber-50/40 dark:bg-slate-800/90">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs"
-                                        :class="isManager ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400' : 'bg-teal-500/10 border-teal-500/20 text-teal-600 dark:text-teal-400'">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                                         <i class="mdi mdi-account-clock-outline text-lg"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">Overtime Summary</p>
-                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Pulled from shift & time logs</p>
+                                        <p class="text-xs font-bold text-slate-900 dark:text-white">Overtime Computation</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-300 truncate">Expected hours beyond regular shift</p>
                                     </div>
                                 </div>
-                                <button type="button" @click="generateOtSchedule" :disabled="!startDate || isGeneratingOt"
-                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] font-bold rounded-xl shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
-                                    :class="isManager ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20' : 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20'">
-                                    <i class="mdi text-sm leading-none" :class="isGeneratingOt ? 'mdi-loading mdi-spin' : 'mdi-calendar-sync-outline'"></i>
-                                    <span>{{ isGeneratingOt ? 'Generating...' : 'Generate Schedule' }}</span>
+                                <button type="button" @click="generateOtSchedule" :disabled="!startDate || isGeneratingOt || totalDays > 1"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold rounded-xl shadow-xs transition-all shrink-0 cursor-pointer">
+                                    <i class="mdi text-sm leading-none" :class="isGeneratingOt ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
+                                    <span>{{ isGeneratingOt ? 'Loading...' : 'Generate' }}</span>
                                 </button>
                             </div>
 
                             <div class="p-4">
                                 <div v-if="!showOtSummary || otError"
                                     class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed"
-                                    :class="otError ? 'border-rose-200 dark:border-rose-900/50 bg-rose-50/60 dark:bg-rose-950/20' : (isManager ? 'border-red-200 dark:border-red-900/50 bg-white/60 dark:bg-slate-900/30' : 'border-teal-200 dark:border-teal-900/50 bg-white/60 dark:bg-slate-900/30')">
-                                    <div class="w-11 h-11 rounded-full flex items-center justify-center mb-2"
-                                        :class="otError ? 'bg-rose-100 dark:bg-rose-950/50 text-rose-500' : (isManager ? 'bg-red-50 dark:bg-red-950/50 text-red-500' : 'bg-teal-50 dark:bg-teal-950/50 text-teal-500')">
+                                    :class="otError ? 'border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30' : 'border-amber-200 dark:border-slate-700 bg-amber-50/20 dark:bg-slate-850/60'">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center mb-2"
+                                        :class="otError ? 'bg-rose-100 dark:bg-rose-950/50 text-rose-500' : 'bg-amber-100 dark:bg-amber-950/50 text-amber-600'">
                                         <i class="mdi text-xl" :class="otError ? 'mdi-alert-circle-outline' : 'mdi-calendar-search'"></i>
                                     </div>
-                                    <p class="text-xs font-bold" :class="otError ? 'text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'">
+                                    <p class="text-xs font-bold" :class="otError ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'">
                                         {{ otError || 'No overtime summary yet' }}
                                     </p>
-                                    <p v-if="!otError" class="text-[10.5px] text-slate-400 mt-0.5 max-w-[240px]">
-                                        Pick a date (max +1 day range), then tap <strong>Generate Schedule</strong> to pull shift and time logs.
+                                    <p v-if="!otError" class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-[260px]">
+                                        Tap <strong>Generate</strong> to compute expected overtime from regular shift and logs.
                                     </p>
                                 </div>
 
-                                <div v-else-if="isGeneratingOt" class="h-20 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+                                <div v-else-if="isGeneratingOt" class="h-20 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
 
-                                <div v-else-if="otEvent" class="grid grid-cols-3 gap-2.5">
-                                    <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-                                        <p class="text-[8px] font-extrabold uppercase text-slate-400 tracking-wide mb-0.5">Shift</p>
-                                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">{{ otEvent.title }}</p>
-                                    </div>
-                                    <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-                                        <p class="text-[8px] font-extrabold uppercase text-slate-400 tracking-wide mb-0.5">Reference Time</p>
-                                        <p class="text-xs font-bold text-slate-700 dark:text-slate-200 font-mono">{{ formatTimeDisplay(otEvent.stime) }} – {{ formatTimeDisplay(otEvent.etime) }}</p>
-                                    </div>
-                                    <div class="p-2.5 rounded-xl border shadow-2xs"
-                                        :class="otPlanHours < 1
-                                            ? 'bg-rose-50/60 dark:bg-rose-950/30 border-rose-200/70 dark:border-rose-800/50'
-                                            : (isManager ? 'bg-red-50/60 dark:bg-red-950/30 border-red-200/70 dark:border-red-800/50' : 'bg-teal-50/60 dark:bg-teal-950/30 border-teal-200/70 dark:border-teal-800/50')">
-                                        <p class="text-[8px] font-extrabold uppercase tracking-wide mb-0.5" :class="otPlanHours < 1 ? 'text-rose-500' : (isManager ? 'text-red-500' : 'text-teal-500')">Est. OT Hours</p>
-                                        <p class="text-xs font-black font-mono" :class="otPlanHours < 1 ? 'text-rose-700 dark:text-rose-300' : (isManager ? 'text-red-700 dark:text-red-300' : 'text-teal-700 dark:text-teal-300')">{{ otPlanHours }}h</p>
+                                <div v-else-if="otEvent" class="space-y-3">
+                                    <div class="grid grid-cols-3 gap-2.5">
+                                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200/80 dark:border-slate-600">
+                                            <p class="text-[8px] font-extrabold uppercase text-slate-400 dark:text-slate-400 tracking-wide mb-0.5">Shift</p>
+                                            <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ otEvent.title }}</p>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200/80 dark:border-slate-600">
+                                            <p class="text-[8px] font-extrabold uppercase text-slate-400 dark:text-slate-400 tracking-wide mb-0.5">Reference Time</p>
+                                            <p class="text-xs font-bold text-slate-800 dark:text-slate-100 font-mono">{{ formatTimeDisplay(otEvent.stime) }} – {{ formatTimeDisplay(otEvent.etime) }}</p>
+                                        </div>
+                                        <div class="p-2.5 rounded-xl border"
+                                            :class="otPlanHours < 1
+                                                ? 'bg-rose-50/60 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-800/60'
+                                                : 'bg-amber-50/60 dark:bg-amber-950/40 border-amber-200/70 dark:border-amber-800/60'">
+                                            <p class="text-[8px] font-extrabold uppercase tracking-wide mb-0.5" :class="otPlanHours < 1 ? 'text-rose-500' : 'text-amber-600 dark:text-amber-400'">Est. OT Hours</p>
+                                            <p class="text-xs font-black font-mono" :class="otPlanHours < 1 ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'">+{{ otPlanHours }}h</p>
+                                        </div>
                                     </div>
 
-                                    <div v-if="otPlanHours < 1" class="col-span-3 flex items-start gap-1.5 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-800/40">
-                                        <i class="mdi mdi-alert-circle-outline text-rose-500 text-sm shrink-0 mt-px"></i>
-                                        <p class="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400">
-                                            Overtime must be at least 1 hour beyond regular shift hours.
-                                        </p>
+                                    <div v-if="otPlanHours < 1" class="flex items-start gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-300">
+                                        <i class="mdi mdi-alert-circle-outline text-base shrink-0 mt-0.5"></i>
+                                        <span class="text-[11px] font-semibold">Overtime must be at least 1 hour beyond regular shift hours.</span>
                                     </div>
-                                    <p v-else class="col-span-3 text-[10px] text-slate-400 flex items-center gap-1">
+                                    <p v-else class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                                         <i class="mdi mdi-information-outline"></i>
                                         Final overtime hours are recomputed from actual time logs upon submission.
                                     </p>
@@ -505,66 +693,57 @@
                             </div>
                         </div>
 
-                        <!-- Official Business Trip (obt) -->
+                        <!-- Official Business Trip Form (obt) -->
                         <div v-else-if="selectedType === 'obt'" class="space-y-3">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-1.5">Trip Type</label>
-                                <c-select v-model="obtTripType" :options="obtTripTypeOptions" placeholder="Select trip type" searchable class="w-full" />
+                            <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
+                                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Trip Classification</label>
+                                <c-select v-model="obtTripType" :options="obtTripTypeOptions" placeholder="Select trip classification..." searchable class="w-full text-xs" />
                             </div>
 
-                            <div class="rounded-2xl border overflow-hidden"
-                                :class="isManager ? 'border-red-100 dark:border-red-900/40 bg-gradient-to-b from-red-50/70 to-white dark:from-red-950/20 dark:to-slate-900/40' : 'border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/70 to-white dark:from-teal-950/20 dark:to-slate-900/40'">
-                                <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b"
-                                    :class="isManager ? 'border-red-100/80 dark:border-red-900/30' : 'border-teal-100/80 dark:border-teal-900/30'">
+                            <div class="rounded-2xl border border-purple-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                                <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-purple-50 dark:border-slate-700 bg-purple-50/40 dark:bg-slate-800/90">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs"
-                                            :class="isManager ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400' : 'bg-teal-500/10 border-teal-500/20 text-teal-600 dark:text-teal-400'">
+                                        <div class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                                             <i class="mdi mdi-briefcase-outline text-lg"></i>
                                         </div>
                                         <div class="min-w-0">
-                                            <p class="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">Trip Schedule</p>
-                                            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Confirm the covered period for each day</p>
+                                            <p class="text-xs font-bold text-slate-900 dark:text-white">Itinerary Schedule</p>
+                                            <p class="text-[10.5px] text-slate-500 dark:text-slate-300 truncate">Confirm the covered period for each day</p>
                                         </div>
                                     </div>
                                     <button type="button" @click="generateObtSchedule" :disabled="!startDate || isGeneratingObt"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] font-bold rounded-xl shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
-                                        :class="isManager ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20' : 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20'">
-                                        <i class="mdi text-sm leading-none" :class="isGeneratingObt ? 'mdi-loading mdi-spin' : 'mdi-calendar-sync-outline'"></i>
-                                        <span>{{ isGeneratingObt ? 'Generating...' : 'Generate Schedule' }}</span>
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold rounded-xl shadow-xs transition-all shrink-0 cursor-pointer">
+                                        <i class="mdi text-sm leading-none" :class="isGeneratingObt ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
+                                        <span>{{ isGeneratingObt ? 'Loading...' : 'Generate' }}</span>
                                     </button>
                                 </div>
 
                                 <div class="p-4">
                                     <div v-if="!showObtTable"
-                                        class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed bg-white/60 dark:bg-slate-900/30"
-                                        :class="isManager ? 'border-red-200 dark:border-red-900/50' : 'border-teal-200 dark:border-teal-900/50'">
-                                        <div class="w-11 h-11 rounded-full flex items-center justify-center mb-2"
-                                            :class="isManager ? 'bg-red-50 dark:bg-red-950/50 text-red-500' : 'bg-teal-50 dark:bg-teal-950/50 text-teal-500'">
+                                        class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed border-purple-200 dark:border-slate-700 bg-purple-50/20 dark:bg-slate-850/60">
+                                        <div class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-2">
                                             <i class="mdi mdi-calendar-search text-xl"></i>
                                         </div>
-                                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No trip schedule yet</p>
-                                        <p class="text-[10.5px] text-slate-400 mt-0.5 max-w-[240px]">
-                                            Pick a date range above, then tap <strong>Generate Schedule</strong> to set the covered period per day.
+                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-200">No trip schedule yet</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-[260px]">
+                                            Pick a date range above, then tap <strong>Generate</strong> to set covered period.
                                         </p>
                                     </div>
 
                                     <div v-else-if="isGeneratingObt" class="space-y-2">
-                                        <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+                                        <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
                                     </div>
 
                                     <div v-else class="space-y-2 max-h-60 overflow-y-auto pr-0.5 scrollbar">
                                         <div v-for="(ev, idx) in obtEvents" :key="idx"
-                                            class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 transition-all shadow-2xs"
-                                            :class="isManager ? 'hover:border-red-400 dark:hover:border-red-500' : 'hover:border-teal-400 dark:hover:border-teal-500'">
-                                            <div class="flex flex-col items-center justify-center w-11 h-11 rounded-lg shrink-0 text-white shadow-2xs"
-                                                :class="isManager ? 'bg-red-600' : 'bg-teal-600'">
+                                            class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                                            <div class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-purple-600 text-white shrink-0 shadow-2xs">
                                                 <span class="text-[8px] font-bold uppercase leading-none">{{ dayNameOf(ev.start) }}</span>
                                                 <span class="text-sm font-black leading-tight">{{ ev.start ? ev.start.split('T')[0].split(' ')[0].split('-').pop() : '' }}</span>
                                             </div>
                                             <div class="flex-1 min-w-0">
-                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ ev.title }}</p>
-                                                <p class="text-[10.5px] font-bold mt-0.5 font-mono"
-                                                    :class="isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400'">
+                                                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ ev.title }}</p>
+                                                <p class="text-[10.5px] font-bold mt-0.5 font-mono text-purple-600 dark:text-purple-400">
                                                     {{ ev.reghrs }}h · {{ formatTimeDisplay(ev.stime) }} – {{ formatTimeDisplay(ev.ftime) }}
                                                 </p>
                                             </div>
@@ -577,127 +756,155 @@
                             </div>
                         </div>
 
-                        <!-- Leave (leave) -->
-                        <div v-else-if="selectedType === 'leave'" class="space-y-3">
-                            <!-- Leave Credit Info Header Chip -->
-                            <div v-if="selectedLeaveCredit" class="flex items-center justify-between p-3 rounded-xl border"
-                                :class="isManager ? 'border-red-200 dark:border-red-800/60 bg-red-50/50 dark:bg-red-950/20' : 'border-teal-200 dark:border-teal-800/60 bg-teal-50/50 dark:bg-teal-950/20'">
+                        <!-- Leave Breakdown Form (leave) -->
+                        <div v-else-if="selectedType === 'leave'"
+                            class="rounded-2xl border border-rose-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-rose-50 dark:border-slate-700 bg-rose-50/40 dark:bg-slate-800/90">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <i :class="['mdi mdi-check-circle text-lg', isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400']"></i>
+                                    <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                                        <i class="mdi mdi-calendar-blank-outline text-lg"></i>
+                                    </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-black text-slate-800 dark:text-slate-100 truncate">{{ selectedLeaveCredit.leavetype }}</p>
-                                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Balance: <strong>{{ selectedLeaveCredit.balance }}</strong></p>
+                                        <p class="text-xs font-bold text-slate-900 dark:text-white">Leave Breakdown</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-300 truncate">Confirm covered period for each day</p>
                                     </div>
                                 </div>
-                                <button type="button" @click="selectedLeaveCredit = null; step = 1"
-                                    :class="['text-[11px] font-bold hover:underline flex items-center gap-1 shrink-0 cursor-pointer', isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400']">
-                                    <i class="mdi mdi-pencil-outline text-xs"></i> Change Leave Type
+                                <button type="button" @click="generateLeaveSchedule" :disabled="!startDate || isGeneratingLeave"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold rounded-xl shadow-xs transition-all shrink-0 cursor-pointer">
+                                    <i class="mdi text-sm leading-none" :class="isGeneratingLeave ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
+                                    <span>{{ isGeneratingLeave ? 'Loading...' : 'Generate' }}</span>
                                 </button>
                             </div>
 
-                            <!-- Generated Leave Schedule Card -->
-                            <div class="rounded-2xl border overflow-hidden shadow-2xs"
-                                :class="isManager ? 'border-red-100 dark:border-red-900/40 bg-gradient-to-b from-red-50/70 to-white dark:from-red-950/20 dark:to-slate-900/40' : 'border-teal-100 dark:border-teal-900/40 bg-gradient-to-b from-teal-50/70 to-white dark:from-teal-950/20 dark:to-slate-900/40'">
-                                <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b"
-                                    :class="isManager ? 'border-red-100/80 dark:border-red-900/30' : 'border-teal-100/80 dark:border-teal-900/30'">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs"
-                                            :class="isManager ? 'bg-red-500/10 border-red-500/20 text-red-600 dark:text-red-400' : 'bg-teal-500/10 border-teal-500/20 text-teal-600 dark:text-teal-400'">
-                                            <i class="mdi mdi-calendar-minus text-lg"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide truncate">Leave Schedule</p>
-                                            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">Confirm the covered period for each day</p>
-                                        </div>
+                            <div class="p-4">
+                                <div v-if="!showLeaveTable"
+                                    class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed border-rose-200 dark:border-slate-700 bg-rose-50/20 dark:bg-slate-850/60">
+                                    <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-2">
+                                        <i class="mdi mdi-calendar-search text-xl"></i>
                                     </div>
-                                    <button type="button" @click="generateLeaveSchedule" :disabled="!startDate || isGeneratingLeave"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] font-bold rounded-xl shadow-sm transition-all active:scale-95 shrink-0 cursor-pointer"
-                                        :class="isManager ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20' : 'bg-teal-600 hover:bg-teal-700 shadow-teal-600/20'">
-                                        <i class="mdi text-sm leading-none" :class="isGeneratingLeave ? 'mdi-loading mdi-spin' : 'mdi-calendar-sync-outline'"></i>
-                                        <span>{{ isGeneratingLeave ? 'Generating...' : 'Generate Schedule' }}</span>
-                                    </button>
-                                </div>
-
-                                <div class="p-4">
-                                    <div v-if="!showLeaveTable"
-                                        class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed bg-white/60 dark:bg-slate-900/30"
-                                        :class="isManager ? 'border-red-200 dark:border-red-900/50' : 'border-teal-200 dark:border-teal-900/50'">
-                                        <div class="w-11 h-11 rounded-full flex items-center justify-center mb-2"
-                                            :class="isManager ? 'bg-red-50 dark:bg-red-950/50 text-red-500' : 'bg-teal-50 dark:bg-teal-950/50 text-teal-500'">
-                                            <i class="mdi mdi-calendar-search text-xl"></i>
-                                        </div>
-                                        <p class="text-xs font-bold text-slate-600 dark:text-slate-300">No leave schedule yet</p>
-                                        <p class="text-[10.5px] text-slate-400 mt-0.5 max-w-[240px]">Tap <strong>Generate Schedule</strong> to set the covered period per day.</p>
-                                    </div>
-
-                                    <div v-else-if="isGeneratingLeave" class="space-y-2">
-                                        <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
-                                    </div>
-
-                                    <div v-else class="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar">
-                                        <div v-for="(ev, idx) in leaveEvents" :key="idx"
-                                            class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 transition-all shadow-2xs"
-                                            :class="isManager ? 'hover:border-red-400 dark:hover:border-red-500' : 'hover:border-teal-400 dark:hover:border-teal-500'">
-                                            <div class="flex flex-col items-center justify-center w-11 h-11 rounded-lg shrink-0 text-white shadow-2xs"
-                                                :class="isManager ? 'bg-red-600' : 'bg-teal-600'">
-                                                <span class="text-[8px] font-bold uppercase leading-none">{{ dayNameOf(ev.start) }}</span>
-                                                <span class="text-sm font-black leading-tight">{{ ev.start ? ev.start.split('T')[0].split(' ')[0].split('-').pop() : '' }}</span>
-                                            </div>
-                                            <div class="flex-1 min-w-0">
-                                                <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ ev.title }}</p>
-                                                <p class="text-[10.5px] font-bold mt-0.5 font-mono"
-                                                    :class="isManager ? 'text-red-600 dark:text-red-400' : 'text-teal-600 dark:text-teal-400'">
-                                                    {{ ev.days }} day(s) · {{ ev.reghrs }}h
-                                                </p>
-                                            </div>
-                                            <div class="w-32 shrink-0">
-                                                <c-select v-model="ev.period" :options="periodOptions" placeholder="Period" class="w-full text-xs" @change="changeLeavePeriod(ev)" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 3. Reason / Description Section -->
-                        <div class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                                <i :class="['mdi mdi-text-box-outline text-sm', isManager ? 'text-red-500' : 'text-teal-500']"></i>
-                                Reason / Justification
-                            </label>
-                            <textarea v-model="reason" rows="3"
-                                :class="['w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none transition-all resize-none shadow-xs', isManager ? 'focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20']"
-                                placeholder="Briefly describe the reason for this application..."></textarea>
-                        </div>
-
-                        <!-- 4. Attachment Section (Hidden for Change Shift 'cs' and Overtime 'ot') -->
-                        <div v-if="selectedType !== 'cs' && selectedType !== 'ot'" class="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <label class="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                                    <i :class="['mdi mdi-paperclip text-sm', isManager ? 'text-red-500' : 'text-teal-500']"></i>
-                                    Supporting Attachment
-                                </label>
-                                <span class="text-[9px] font-semibold text-slate-400">Optional</span>
-                            </div>
-                            <label
-                                class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer transition-all group shadow-xs"
-                                :class="isManager ? 'hover:border-red-500 dark:hover:border-red-500' : 'hover:border-teal-500 dark:hover:border-teal-500'"
-                            >
-                                <div class="w-9 h-9 rounded-xl border flex items-center justify-center shadow-xs shrink-0 group-hover:scale-105 transition-transform"
-                                    :class="isManager ? 'bg-red-50 dark:bg-red-950/60 border-red-200/60 dark:border-red-800/40 text-red-600 dark:text-red-400' : 'bg-teal-50 dark:bg-teal-950/60 border-teal-200/60 dark:border-teal-800/40 text-teal-600 dark:text-teal-400'">
-                                    <i class="mdi mdi-cloud-upload-outline text-lg"></i>
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors truncate"
-                                        :class="isManager ? 'group-hover:text-red-600 dark:group-hover:text-red-400' : 'group-hover:text-teal-600 dark:group-hover:text-teal-400'">
-                                        {{ attachment ? attachment.name : 'Click or drop file to upload' }}
+                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200">No leave schedule yet</p>
+                                    <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-[260px]">
+                                        Tap <strong>Generate</strong> to confirm the covered period per day.
                                     </p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Supports PDF, JPG, PNG up to 10MB</p>
                                 </div>
-                                <button v-if="attachment" type="button" @click.stop.prevent="attachment = null"
-                                    class="text-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer">
+
+                                <div v-else-if="isGeneratingLeave" class="space-y-2">
+                                    <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
+                                </div>
+
+                                <div v-else class="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar">
+                                    <div v-for="(ev, idx) in leaveEvents" :key="idx"
+                                        class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+                                        <div class="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-rose-600 text-white shrink-0 shadow-2xs">
+                                            <span class="text-[8px] font-bold uppercase leading-none">{{ dayNameOf(ev.start) }}</span>
+                                            <span class="text-sm font-black leading-tight">{{ ev.start ? ev.start.split('T')[0].split(' ')[0].split('-').pop() : '' }}</span>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ ev.title }}</p>
+                                            <p class="text-[10.5px] font-bold mt-0.5 font-mono text-rose-600 dark:text-rose-400">
+                                                {{ ev.days }} day(s) · {{ ev.reghrs }}h
+                                            </p>
+                                        </div>
+                                        <div class="w-32 shrink-0">
+                                            <c-select v-model="ev.period" :options="periodOptions" placeholder="Period" class="w-full text-xs" @change="changeLeavePeriod(ev)" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. Reason / Justification Section (App-Tailored with Quick Chips) -->
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                                        :style="{ backgroundColor: `${activeAccentColor}18`, color: activeAccentColor }">
+                                        <i class="mdi mdi-text-box-outline text-base"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Reason / Justification</span>
+                                </div>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                    Required (Min 5 chars)
+                                </span>
+                            </div>
+
+                            <!-- Quick Reason Suggestion Chips (Mobile Ergonomic UX) -->
+                            <div class="flex flex-wrap gap-1.5">
+                                <button v-for="chip in quickReasonChips" :key="chip" type="button"
+                                    @click="reason = chip"
+                                    class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all cursor-pointer"
+                                    :class="reason === chip
+                                        ? 'border-transparent text-white font-bold shadow-xs'
+                                        : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-500 bg-slate-50 dark:bg-slate-700/60'"
+                                    :style="reason === chip ? { backgroundColor: activeAccentColor } : {}">
+                                    {{ chip }}
+                                </button>
+                            </div>
+
+                            <!-- Textarea -->
+                            <textarea v-model="reason" rows="3"
+                                class="w-full px-3.5 py-2.5 bg-slate-50/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 transition-all resize-none shadow-xs"
+                                placeholder="Briefly describe the reason for this application..."></textarea>
+
+                            <!-- Counter & Guidance -->
+                            <div class="flex items-center justify-between pt-0.5 text-[11px]">
+                                <span class="text-slate-500 dark:text-slate-400">Provide sufficient context for supervisor approval.</span>
+                                <span class="font-semibold transition-colors"
+                                    :class="reason.trim().length >= 5 ? 'font-bold' : 'text-slate-400 dark:text-slate-500'"
+                                    :style="reason.trim().length >= 5 ? { color: activeAccentColor } : {}">
+                                    {{ reason.trim().length }} chars
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 5. Supporting Attachment Section (Hidden for Change Shift and Overtime, Mirrors Mobile) -->
+                        <div v-if="selectedType !== 'cs' && selectedType !== 'ot'"
+                            class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                        <i class="mdi mdi-paperclip text-base"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Supporting Attachment</span>
+                                </div>
+                                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                    Optional
+                                </span>
+                            </div>
+
+                            <!-- Attached State Card -->
+                            <div v-if="attachment"
+                                class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600">
+                                <div class="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                        <i class="mdi mdi-file-document-outline text-lg"></i>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ attachment.name }}</p>
+                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400">{{ (attachment.size / 1024).toFixed(1) }} KB · Attached</p>
+                                    </div>
+                                </div>
+                                <button type="button" @click="attachment = null"
+                                    class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
+                                    title="Remove file">
                                     <i class="mdi mdi-trash-can-outline text-base"></i>
                                 </button>
+                            </div>
+
+                            <!-- Empty Upload Dropzone -->
+                            <label v-else
+                                class="flex items-center gap-3.5 px-4 py-3 bg-slate-50/50 dark:bg-slate-900/60 border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 rounded-xl cursor-pointer transition-all group">
+                                <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:scale-105 transition-transform shrink-0">
+                                    <i class="mdi mdi-cloud-upload-outline text-xl"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-bold text-slate-700 dark:text-slate-200">
+                                        Click or drop file to upload
+                                    </p>
+                                    <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Supports PDF, JPG, PNG up to 5MB
+                                    </p>
+                                </div>
                                 <input type="file" accept="image/*,application/pdf" class="hidden" @change="handleFileChange" />
                             </label>
                         </div>
@@ -706,25 +913,23 @@
             </div>
 
             <!-- ── Actions Footer ─────────────────────────── -->
-            <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 shrink-0">
+            <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
                 <button v-if="step === 2" @click="step = 1" type="button"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-all shadow-xs active:scale-95 cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all cursor-pointer">
                     <i class="mdi mdi-arrow-left text-sm leading-none"></i>
                     <span>Back to Types</span>
                 </button>
 
                 <div class="flex items-center gap-2.5 ml-auto">
                     <button @click="handleCancel" type="button"
-                        class="px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer">
+                        class="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer">
                         Cancel
                     </button>
                     <button v-if="step === 2" @click="handleProceed" type="button" :disabled="isProceedDisabled"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold rounded-xl transition-all shadow-md active:scale-95 cursor-pointer"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-extrabold rounded-xl transition-all shadow-md active:scale-95 cursor-pointer text-white"
                         :class="isProceedDisabled
-                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed shadow-none'
-                            : (isManager
-                                ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-red-500/25'
-                                : 'bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white shadow-teal-500/25')">
+                            ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed shadow-none'
+                            : `bg-gradient-to-r ${activeGradientClass} hover:opacity-95 shadow-sm`">
                         <i class="mdi mdi-send text-sm leading-none"></i>
                         <span>Submit Application</span>
                     </button>
@@ -732,10 +937,82 @@
             </div>
         </div>
     </Modal>
+
+    <!-- Shift Selection Dropdown (Anchored directly to clicked design) -->
+    <Teleport to="body">
+        <div
+            v-if="activeDropdownId !== null"
+            ref="dropdownRef"
+            class="fixed z-[99999] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+            :style="dropdownStyle"
+            @click.stop
+        >
+            <!-- Dropdown Header / Search -->
+            <div class="p-2 border-b border-slate-100 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/80">
+                <div class="relative flex items-center">
+                    <i class="mdi mdi-magnify absolute left-2.5 text-slate-400 dark:text-slate-500 text-sm pointer-events-none"></i>
+                    <input
+                        ref="dropdownSearchInput"
+                        v-model="shiftDropdownSearch"
+                        type="text"
+                        placeholder="Search shift by name or time..."
+                        class="w-full pl-8 pr-7 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                    />
+                    <button
+                        v-if="shiftDropdownSearch"
+                        type="button"
+                        @click="shiftDropdownSearch = ''"
+                        class="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    >
+                        <i class="mdi mdi-close-circle text-xs leading-none"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Shift Options Scrollable List -->
+            <div class="max-h-60 overflow-y-auto overscroll-contain p-1.5 space-y-1 scrollbar" @scroll.stop>
+                <div
+                    v-for="opt in filteredShiftDropdownOptions"
+                    :key="opt.id"
+                    @click="selectShiftFromDropdown(opt.id)"
+                    class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg cursor-pointer transition-all select-none"
+                    :class="isOptionActive(opt.id)
+                        ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-800/80 shadow-2xs'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-transparent'"
+                >
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs truncate leading-tight" :class="isOptionActive(opt.id) ? 'font-bold' : 'font-medium'">
+                            {{ opt.name }}
+                        </p>
+                        <p v-if="opt.time_in && opt.time_out" class="text-[10.5px] mt-0.5 flex items-center gap-1"
+                            :class="isOptionActive(opt.id) ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 dark:text-slate-400'">
+                            <i class="mdi mdi-clock-outline text-[11px] leading-none"></i>
+                            <span>{{ formatTimeDisplay(opt.time_in) }} – {{ formatTimeDisplay(opt.time_out) }}</span>
+                        </p>
+                        <p v-else class="text-[10.5px] text-slate-400 dark:text-slate-400 mt-0.5 flex items-center gap-1">
+                            <i class="mdi mdi-bed-clock text-[11px] leading-none"></i>
+                            <span>Scheduled Off</span>
+                        </p>
+                    </div>
+
+                    <div v-if="isOptionActive(opt.id)" class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <i class="mdi mdi-check text-xs font-black"></i>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div v-if="filteredShiftDropdownOptions.length === 0" class="py-5 text-center flex flex-col items-center justify-center">
+                    <i class="mdi mdi-magnify text-slate-400 text-lg mb-1"></i>
+                    <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">No shifts found</p>
+                    <p class="text-[10px] text-slate-400">Try searching another term</p>
+                </div>
+            </div>
+        </div>
+    </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useToast } from 'vue-toastification';
 import Modal from '@/src/components/Modal.vue';
 import { APPLICATION_TYPE_OPTIONS, APPLICATION_TYPE_COLOR_STYLES, setFormattedDate } from '../../utils/timekeeping_applications.utils';
@@ -854,12 +1131,65 @@ const endDate = ref('');
 const reason = ref('');
 const attachment = ref<File | null>(null);
 
+// Quick Reason Suggestion Chips matching Mobile App
+const quickReasonChips = [
+    'Personal Errand',
+    'Emergency Situation',
+    'Medical Appointment',
+    'Transportation Issue',
+    'Family Matter',
+];
+
+// Computed Colors & Gradients for current selection
+const activeAccentColor = computed(() => {
+    if (isManager.value) return '#DC2626';
+    switch (selectedType.value) {
+        case 'cs': return '#2563EB';
+        case 'aa': return '#0891B2';
+        case 'ot': return '#D97706';
+        case 'obt': return '#8B5CF6';
+        case 'leave': return '#DC2626';
+        default: return '#2563EB';
+    }
+});
+
+const activeGradientClass = computed(() => {
+    if (isManager.value) return 'from-red-600 to-rose-600';
+    switch (selectedType.value) {
+        case 'cs': return 'from-[#2563EB] to-[#3B82F6]';
+        case 'aa': return 'from-[#0891B2] to-[#22D3EE]';
+        case 'ot': return 'from-[#CB793A] to-[#D97706]';
+        case 'obt': return 'from-[#8B5CF6] to-[#A78BFA]';
+        case 'leave': return 'from-[#DC2626] to-[#F87171]';
+        default: return 'from-[#2563EB] to-[#3B82F6]';
+    }
+});
+
+const readableDateRange = computed(() => {
+    if (!startDate.value) return '';
+    const formatReadable = (str: string) => {
+        try {
+            const parts = str.split('-');
+            if (parts.length === 3) {
+                const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' });
+            }
+        } catch {}
+        return str;
+    };
+    if (selectedType.value === 'ot' || !endDate.value || startDate.value === endDate.value) {
+        return formatReadable(startDate.value);
+    }
+    return `${formatReadable(startDate.value)} → ${formatReadable(endDate.value)}`;
+});
+
 // Change Shift Fields & Generated Table
 const newShift = ref('');
 const generatedEvents = ref<any[]>([]);
 const isGenerating = ref(false);
 const showGeneratedTable = ref(false);
 const apiShiftOptions = ref<any[]>([]);
+
 
 function dayNameOf(dateStr: string) {
     if (!dateStr) return '';
@@ -888,30 +1218,44 @@ async function generateSchedule() {
             ? await managerApi.generateSchedule(payload)
             : await employeeApi.generateSchedule(payload);
 
-        generatedEvents.value = res.generated_events || [];
+        const rawEvents = res.generated_events || [];
+        const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+        generatedEvents.value = rawEvents.map((ev: any) => {
+            const dateStr = ev.start || ev.date || startDate.value;
+            const d = new Date(`${dateStr}T00:00:00`);
+            const dayOfWeek = isNaN(d.getDay()) ? 0 : d.getDay();
+            const dd = isNaN(d.getDate()) ? dateStr.slice(-2) : String(d.getDate()).padStart(2, '0');
+            const isRest = (ev.title || '').toLowerCase().includes('rest') || ev.className === 'bg-success-subtle';
+            const isHoliday = ev.h_flag === 1 || !!ev.h_flag;
+
+            return {
+                ...ev,
+                date: dateStr,
+                dayName: dayNames[dayOfWeek],
+                dayNumber: dd,
+                title: ev.title || (isRest ? 'Rest Day' : 'Regular Shift'),
+                isRestDay: isRest,
+                isHoliday: isHoliday,
+                holidayTitle: ev.description || (isHoliday ? 'Holiday' : null),
+                newshift: ev.newshift ?? (newShift.value ? newShift.value : null),
+                idpayperiod: ev.idpayperiod,
+                idshift: ev.idshift,
+                oldshift: ev.oldshift ?? ev.idshift,
+                start: ev.start || dateStr,
+                end: ev.end || dateStr,
+            };
+        });
+
         if (res.shifts?.length) apiShiftOptions.value = res.shifts;
-        if (newShift.value) generatedEvents.value.forEach((ev) => { ev.newshift = newShift.value; });
+        if (newShift.value) {
+            generatedEvents.value.forEach((ev) => { ev.newshift = newShift.value; });
+        }
     } catch (err: any) {
         toast.error(err?.response?.data?.message || err?.message || 'Failed to generate schedule.');
     } finally {
         isGenerating.value = false;
     }
-}
-
-function getShiftLabel(val: any) {
-    if (val === null || val === undefined || val === '') return '';
-    const opts = shiftOptions.value || [];
-    for (const opt of opts) {
-        if (typeof opt === 'object' && opt !== null) {
-            const optVal = opt.value ?? opt.id ?? opt;
-            if (optVal === val || optVal == val || opt.label === val || opt.name === val || opt.text === val) {
-                return opt.label || opt.name || opt.text || String(optVal);
-            }
-        } else if (opt === val || opt == val) {
-            return String(opt);
-        }
-    }
-    return String(val);
 }
 
 function handleMasterShiftChange(val: any) {
@@ -923,7 +1267,7 @@ function handleMasterShiftChange(val: any) {
     }
 }
 
-// Missed Logs (aa) Fields
+// Missed Logs / Attendance Adjustment (aa) Fields
 const aaEvents = ref<any[]>([]);
 const isGeneratingAa = ref(false);
 const showAaTable = ref(false);
@@ -952,19 +1296,23 @@ async function generateAaSchedule() {
 
         aaEvents.value = (res.generated_events || []).map((ev: any) => ({ ...ev, timein: '', timeout: '' }));
     } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Failed to generate missed logs schedule.');
+        toast.error(err?.response?.data?.message || err?.message || 'Failed to generate attendance adjustment schedule.');
     } finally {
         isGeneratingAa.value = false;
     }
 }
 
+// Calculates net hours deducting 1-hour lunch break if gross hours > 5 (matching mobile exactly)
 function aaHours(ev: any) {
     if (!ev?.timein || !ev?.timeout) return '0.00';
     const [ih, im] = String(ev.timein).split(':').map(Number);
     const [oh, om] = String(ev.timeout).split(':').map(Number);
     let total = (oh * 60 + om) - (ih * 60 + im);
     if (total < 0) total += 24 * 60;
-    const hours = total / 60 - (ev.break || 0);
+    let hours = total / 60;
+    if (hours > 5) {
+        hours -= 1; // standard 1h lunch deduction
+    }
     return hours > 0 ? hours.toFixed(2) : '0.00';
 }
 
@@ -980,9 +1328,8 @@ async function generateOtSchedule() {
         toast.warning('Please select a team member first.');
         return;
     }
-    const diffDays = (new Date(endDate.value || startDate.value).getTime() - new Date(startDate.value).getTime()) / (1000 * 3600 * 24);
-    if (diffDays > 1) {
-        otError.value = 'Overtime date range cannot exceed 2 days.';
+    if (totalDays.value > 1) {
+        otError.value = 'Overtime application is single date only.';
         return;
     }
     isGeneratingOt.value = true;
@@ -991,7 +1338,7 @@ async function generateOtSchedule() {
     try {
         const payload: any = {
             type: 'ot',
-            date: { startDate: startDate.value, endDate: endDate.value || startDate.value },
+            date: { startDate: startDate.value, endDate: startDate.value },
         };
         if (isManager.value && currentEmployee.value) {
             payload.idacct = currentEmployee.value.id;
@@ -1028,9 +1375,9 @@ const showObtTable = ref(false);
 
 const obtTripTypeOptions = ['Convention', 'Exhibitions', 'Meeting', 'Out of Town', 'Out of Country', 'Product Expo', 'Seminar', 'Training', 'Others'];
 const periodOptions = [
-    { label: 'Whole', value: 1, id: 1, text: 'Whole' },
-    { label: '1st Half', value: 2, id: 2, text: '1st Half' },
-    { label: '2nd Half', value: 3, id: 3, text: '2nd Half' },
+    { label: 'Whole (1.0d)', value: 1, id: 1, text: 'Whole (1.0d)' },
+    { label: '1st Half (0.5d)', value: 2, id: 2, text: '1st Half (0.5d)' },
+    { label: '2nd Half (0.5d)', value: 3, id: 3, text: '2nd Half (0.5d)' },
 ];
 
 async function generateObtSchedule() {
@@ -1110,9 +1457,9 @@ async function fetchLeaveCredits() {
 }
 
 function selectLeaveCredit(credit: any) {
-    const isUnpaid = credit.idleave === 3 || credit.idleave === 34;
+    const isUnpaid = credit.idleave === 3 || credit.idleave === 34 || credit.leavetype?.toLowerCase().includes('without pay');
     if (!isUnpaid && !credit.balance) {
-        toast.warning('No available leave credit.', { timeout: 3000 });
+        toast.warning('No available leave credit. Please select another type or apply for Leave Without Pay (LWOP).', { timeout: 3500 });
         return;
     }
     selectedLeaveCredit.value = credit;
@@ -1172,22 +1519,202 @@ function formatTimeDisplay(t: any) {
     return `${h}:${m} ${ampm}`;
 }
 
+// Normalized Shift Options with rich time & code data
+const normalizedShiftOptions = computed<any[]>(() => {
+    const rawList = apiShiftOptions.value.length
+        ? apiShiftOptions.value
+        : (props.options?.shift?.length
+            ? props.options.shift
+            : [
+                { id: 1, name: 'Morning Shift', code: 'MS', time_in: '06:00:00', time_out: '15:00:00' },
+                { id: 2, name: 'Regular Shift', code: 'RS', time_in: '08:00:00', time_out: '17:00:00' },
+                { id: 3, name: 'Mid Shift', code: 'MD', time_in: '14:00:00', time_out: '23:00:00' },
+                { id: 4, name: 'Night Shift', code: 'NS', time_in: '22:00:00', time_out: '07:00:00' },
+                { id: 5, name: 'Day Off / Rest Day', code: 'OFF', time_in: '', time_out: '' },
+            ]);
+
+    return rawList.map((opt: any) => {
+        if (typeof opt === 'object' && opt !== null) {
+            const id = opt.id ?? opt.value ?? opt.text;
+            const name = opt.name || opt.text || opt.label || String(id);
+            const code = opt.code || '';
+            const time_in = opt.time_in || opt.stime || '';
+            const time_out = opt.time_out || opt.ftime || '';
+            const isOff = name.toLowerCase().includes('off') || name.toLowerCase().includes('rest');
+            const hoursFormatted = (time_in && time_out)
+                ? ` (${formatTimeDisplay(time_in)} – ${formatTimeDisplay(time_out)})`
+                : '';
+            const displayLabel = `${name}${hoursFormatted}`;
+            return {
+                id,
+                value: id,
+                name,
+                label: displayLabel,
+                text: displayLabel,
+                code,
+                time_in,
+                time_out,
+                icon: isOff ? 'mdi mdi-bed-clock' : 'mdi mdi-clock-outline',
+            };
+        }
+        return {
+            id: opt,
+            value: opt,
+            name: String(opt),
+            label: String(opt),
+            text: String(opt),
+            code: '',
+            time_in: '',
+            time_out: '',
+            icon: 'mdi mdi-clock-outline',
+        };
+    });
+});
+
 // Shift options for Change Shift dropdown
-const shiftOptions = computed(() => {
-    if (apiShiftOptions.value.length) return apiShiftOptions.value;
-    if (props.options?.shift?.length) return props.options.shift;
-    return [
-        { label: 'Morning Shift (06:00 AM - 03:00 PM)', value: 'Morning Shift' },
-        { label: 'Regular Shift (08:00 AM - 05:00 PM)', value: 'Regular Shift' },
-        { label: 'Mid Shift (02:00 PM - 11:00 PM)', value: 'Mid Shift' },
-        { label: 'Night Shift (10:00 PM - 07:00 AM)', value: 'Night Shift' },
-        { label: 'Day Off / Rest Day', value: 'Rest Day' },
-    ];
+const shiftOptions = computed(() => normalizedShiftOptions.value);
+
+function getShiftObj(val: any) {
+    if (val === null || val === undefined || val === '') return null;
+    return normalizedShiftOptions.value.find((s) => s.id === val || s.id == val || s.value === val || s.name === val) || null;
+}
+
+function getShiftLabel(val: any) {
+    if (val === null || val === undefined || val === '') return 'Tap to select new shift...';
+    const found = getShiftObj(val);
+    return found ? found.name : String(val);
+}
+
+function getShiftHours(val: any) {
+    const found = getShiftObj(val);
+    if (!found || (!found.time_in && !found.time_out)) return '';
+    const inFormatted = formatTimeDisplay(found.time_in);
+    const outFormatted = formatTimeDisplay(found.time_out);
+    return `Working Hours: ${inFormatted} – ${outFormatted}`;
+}
+
+// Shift Dropdown Anchored State
+const activeDropdownId = ref<number | 'bulk' | null>(null);
+const activeDropdownTargetEl = ref<HTMLElement | null>(null);
+const shiftDropdownSearch = ref('');
+const dropdownStyle = ref<Record<string, string>>({});
+const dropdownRef = ref<HTMLElement | null>(null);
+const dropdownSearchInput = ref<HTMLInputElement | null>(null);
+
+function updateDropdownPosition(event?: Event) {
+    if (activeDropdownId.value === null || !activeDropdownTargetEl.value) return;
+
+    // Do not reposition or close if scroll event came from inside the dropdown list itself
+    if (event && dropdownRef.value && (dropdownRef.value === event.target || dropdownRef.value.contains(event.target as Node))) {
+        return;
+    }
+
+    const rect = activeDropdownTargetEl.value.getBoundingClientRect();
+
+    // If trigger element has scrolled far outside viewport, close the dropdown
+    if (rect.bottom < 40 || rect.top > window.innerHeight - 40) {
+        closeShiftDropdown();
+        return;
+    }
+
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const dropdownHeight = 280;
+    const openAbove = spaceBelow < dropdownHeight && rect.top > spaceBelow;
+    const width = Math.max(rect.width, 280);
+
+    dropdownStyle.value = {
+        position: 'fixed',
+        left: `${Math.max(12, Math.min(rect.left, window.innerWidth - width - 16))}px`,
+        width: `${width}px`,
+        zIndex: '99999',
+        ...(openAbove
+            ? { bottom: `${window.innerHeight - rect.top + 6}px` }
+            : { top: `${rect.bottom + 6}px` }
+        ),
+    };
+}
+
+function toggleShiftDropdown(targetId: number | 'bulk', event: MouseEvent) {
+    if (activeDropdownId.value === targetId) {
+        closeShiftDropdown();
+        return;
+    }
+    activeDropdownId.value = targetId;
+    shiftDropdownSearch.value = '';
+    activeDropdownTargetEl.value = (event.currentTarget as HTMLElement) || (event.target as HTMLElement);
+
+    updateDropdownPosition();
+
+    nextTick(() => {
+        dropdownSearchInput.value?.focus();
+    });
+}
+
+function closeShiftDropdown() {
+    activeDropdownId.value = null;
+    activeDropdownTargetEl.value = null;
+    shiftDropdownSearch.value = '';
+}
+
+function selectShiftFromDropdown(shiftId: any) {
+    if (activeDropdownId.value === 'bulk') {
+        handleMasterShiftChange(shiftId);
+    } else if (typeof activeDropdownId.value === 'number' && generatedEvents.value[activeDropdownId.value]) {
+        generatedEvents.value[activeDropdownId.value].newshift = shiftId;
+    }
+    closeShiftDropdown();
+}
+
+function isOptionActive(shiftId: any) {
+    if (activeDropdownId.value === 'bulk') {
+        return newShift.value === shiftId || newShift.value == shiftId;
+    }
+    if (typeof activeDropdownId.value === 'number' && generatedEvents.value[activeDropdownId.value]) {
+        const cur = generatedEvents.value[activeDropdownId.value].newshift;
+        return cur === shiftId || cur == shiftId;
+    }
+    return false;
+}
+
+const filteredShiftDropdownOptions = computed(() => {
+    const q = shiftDropdownSearch.value.trim().toLowerCase();
+    const list = normalizedShiftOptions.value;
+    if (!q) return list;
+    return list.filter((opt) => {
+        const name = (opt.name || '').toLowerCase();
+        const code = (opt.code || '').toLowerCase();
+        const timeIn = (opt.time_in || '').toLowerCase();
+        const timeOut = (opt.time_out || '').toLowerCase();
+        const formattedIn = formatTimeDisplay(opt.time_in).toLowerCase();
+        const formattedOut = formatTimeDisplay(opt.time_out).toLowerCase();
+        const timeRange = `${timeIn} ${timeOut} ${formattedIn} ${formattedOut}`;
+        return name.includes(q) || code.includes(q) || timeRange.includes(q);
+    });
+});
+
+const handleClickOutside = (event: MouseEvent) => {
+    if (activeDropdownId.value === null) return;
+    const target = event.target as HTMLElement;
+    if (activeDropdownTargetEl.value && activeDropdownTargetEl.value.contains(target)) return;
+    if (dropdownRef.value && dropdownRef.value.contains(target)) return;
+    closeShiftDropdown();
+};
+
+onMounted(() => {
+    document.addEventListener('click', handleClickOutside);
+    window.addEventListener('scroll', updateDropdownPosition, true);
+    window.addEventListener('resize', updateDropdownPosition);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('click', handleClickOutside);
+    window.removeEventListener('scroll', updateDropdownPosition, true);
+    window.removeEventListener('resize', updateDropdownPosition);
 });
 
 const totalDays = computed(() => {
     if (!startDate.value) return 0;
-    if (!endDate.value || startDate.value === endDate.value) return 1;
+    if (selectedType.value === 'ot' || !endDate.value || startDate.value === endDate.value) return 1;
     const start = new Date(startDate.value);
     const end = new Date(endDate.value);
     const diffTime = Math.abs(end.getTime() - start.getTime());
@@ -1200,20 +1727,24 @@ const configuredPercent = computed(() => (generatedEvents.value.length ? Math.ro
 
 const selectedOption = computed(() => typeOptions.find((o) => o.type === selectedType.value) || null);
 const formattedDate = computed(() => (props.date ? setFormattedDate(props.date) : ''));
+
 const isProceedDisabled = computed(() => {
     if (isManager.value && !currentEmployee.value) return true;
-    if (!selectedType.value || !reason.value.trim()) return true;
+    if (!selectedType.value) return true;
+    if (!reason.value.trim() || reason.value.trim().length < 5) return true;
     switch (selectedType.value) {
         case 'cs':
             return !generatedEvents.value.length || generatedEvents.value.some((ev) => !ev.newshift);
         case 'aa':
             return !aaEvents.value.length || aaEvents.value.some((ev) => !ev.timein || !ev.timeout);
         case 'ot':
-            return !otEvent.value || otPlanHours.value < 1;
+            return !otEvent.value || otPlanHours.value < 1 || totalDays.value > 1;
         case 'obt':
             return !obtTripType.value || !obtEvents.value.length || obtEvents.value.some((ev) => !ev.period);
         case 'leave':
-            return !selectedLeaveCredit.value || !leaveEvents.value.length;
+            if (!selectedLeaveCredit.value || !leaveEvents.value.length) return true;
+            if (selectedLeaveCredit.value.idleave !== 3 && selectedLeaveCredit.value.balance < totalDays.value) return true;
+            return false;
         default:
             return false;
     }
@@ -1224,6 +1755,7 @@ function resetGeneratedState() {
     generatedEvents.value = [];
     apiShiftOptions.value = [];
     showGeneratedTable.value = false;
+    closeShiftDropdown();
 
     aaEvents.value = [];
     showAaTable.value = false;
@@ -1242,6 +1774,7 @@ function resetGeneratedState() {
 }
 
 function resetDraft() {
+    closeShiftDropdown();
     step.value = 1;
     selectedType.value = null;
     startDate.value = props.selectedDate?.startDate || props.date || '';
@@ -1259,7 +1792,7 @@ function selectType(type: EmployeeApplicationType) {
     selectedType.value = type;
     if (props.selectedDate?.startDate) {
         startDate.value = props.selectedDate.startDate;
-        endDate.value = props.selectedDate.endDate || props.selectedDate.startDate;
+        endDate.value = type === 'ot' ? props.selectedDate.startDate : (props.selectedDate.endDate || props.selectedDate.startDate);
     } else if (props.date) {
         startDate.value = props.date;
         endDate.value = props.date;
@@ -1274,8 +1807,22 @@ function selectType(type: EmployeeApplicationType) {
 }
 
 watch(startDate, (newVal) => {
-    if (newVal && (!endDate.value || endDate.value < newVal)) {
+    if (selectedType.value === 'ot') {
         endDate.value = newVal;
+    } else if (newVal && (!endDate.value || endDate.value < newVal)) {
+        endDate.value = newVal;
+    }
+    if (selectedType.value === 'cs' && newVal) {
+        generateSchedule();
+    }
+});
+
+watch(selectedType, (newType) => {
+    if (newType === 'ot' && startDate.value) {
+        endDate.value = startDate.value;
+    }
+    if (newType === 'cs' && startDate.value) {
+        generateSchedule();
     }
 });
 
@@ -1289,6 +1836,9 @@ watch(() => props.show, (val) => {
 
         if (props.presetType) {
             selectedType.value = props.presetType;
+            if (props.presetType === 'ot') {
+                endDate.value = sDate;
+            }
             step.value = 2;
         }
     } else {
@@ -1298,7 +1848,16 @@ watch(() => props.show, (val) => {
 
 function handleFileChange(event: Event) {
     const target = event.target as HTMLInputElement;
-    attachment.value = target.files?.[0] || null;
+    const file = target.files?.[0] || null;
+    if (file) {
+        const maxBytes = 5 * 1024 * 1024; // 5MB limit matching mobile
+        if (file.size > maxBytes) {
+            toast.warning('The selected file exceeds the 5MB size limit. Please choose a smaller document or image.');
+            target.value = '';
+            return;
+        }
+    }
+    attachment.value = file;
 }
 
 function handleCancel() {
@@ -1333,7 +1892,7 @@ function handleProceed() {
     emit('proceed', {
         type: selectedType.value,
         startDate: startDate.value,
-        endDate: endDate.value,
+        endDate: selectedType.value === 'ot' ? startDate.value : endDate.value,
         reason: reason.value.trim(),
         attachment: attachment.value,
         submission: buildSubmissionPayload(),
