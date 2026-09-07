@@ -559,64 +559,137 @@
                         <!-- Attendance Adjustment Form (aa) -->
                         <div v-else-if="selectedType === 'aa'"
                             class="rounded-2xl border border-cyan-100 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden shadow-xs">
+                            
+                            <!-- Header (Mirrors mobile AttendanceAdjustmentForm header) -->
                             <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-cyan-50 dark:border-slate-700 bg-cyan-50/40 dark:bg-slate-800/90">
                                 <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-8 h-8 rounded-lg bg-cyan-100 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-                                        <i class="mdi mdi-clock-outline text-lg"></i>
+                                    <div class="w-8 h-8 rounded-full bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                                        <i class="mdi mdi-clock-outline text-base"></i>
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-bold text-slate-900 dark:text-white">Time Log Correction</p>
-                                        <p class="text-[10.5px] text-slate-500 dark:text-slate-300 truncate">Set the actual time in / out for each day</p>
+                                        <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Time Log Correction</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Set the actual time in / out for each day</p>
                                     </div>
                                 </div>
                                 <button type="button" @click="generateAaSchedule" :disabled="!startDate || isGeneratingAa"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-bold rounded-xl shadow-xs transition-all shrink-0 cursor-pointer">
-                                    <i class="mdi text-sm leading-none" :class="isGeneratingAa ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
-                                    <span>{{ isGeneratingAa ? 'Loading...' : 'Generate' }}</span>
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800/60 text-xs font-semibold shadow-2xs transition-all shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i class="mdi text-xs leading-none" :class="isGeneratingAa ? 'mdi-loading mdi-spin' : 'mdi-refresh'"></i>
+                                    <span>{{ isGeneratingAa ? 'Loading...' : 'Refresh' }}</span>
                                 </button>
                             </div>
 
                             <div class="p-4">
-                                <div v-if="!showAaTable"
-                                    class="flex flex-col items-center justify-center text-center py-6 px-4 rounded-xl border border-dashed border-cyan-200 dark:border-slate-700 bg-cyan-50/20 dark:bg-slate-850/60">
+                                <!-- Empty State -->
+                                <div v-if="!showAaTable || aaEvents.length === 0"
+                                    class="flex flex-col items-center justify-center text-center py-8 px-4 rounded-xl border border-dashed border-cyan-200 dark:border-slate-700 bg-cyan-50/20 dark:bg-slate-850/60">
                                     <div class="w-10 h-10 rounded-full bg-cyan-100 dark:bg-cyan-950/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-2">
-                                        <i class="mdi mdi-calendar-search text-xl"></i>
+                                        <i class="mdi mdi-clock-alert-outline text-xl"></i>
                                     </div>
-                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200">No time logs yet</p>
-                                    <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-[260px]">
-                                        Pick a date range above, then tap <strong>Generate</strong> to set actual time in/out.
+                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                        {{ isGeneratingAa ? 'Loading schedule preview...' : 'No attendance logs found for selected dates' }}
+                                    </p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-65">
+                                        {{ isGeneratingAa ? 'Fetching shift records from server...' : 'Pick a date range above, then tap Refresh to preview schedule.' }}
                                     </p>
                                 </div>
 
-                                <div v-else-if="isGeneratingAa" class="space-y-2">
-                                    <div v-for="n in 3" :key="n" class="h-14 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
+                                <!-- Skeleton Loading -->
+                                <div v-else-if="isGeneratingAa" class="space-y-3">
+                                    <div v-for="n in 3" :key="n" class="h-28 rounded-xl bg-slate-100 dark:bg-slate-700/60 animate-pulse"></div>
                                 </div>
 
-                                <div v-else class="space-y-2 max-h-64 overflow-y-auto pr-0.5 scrollbar">
-                                    <div v-for="(ev, idx) in aaEvents" :key="idx"
-                                        class="flex items-center gap-3 p-2.5 rounded-xl border transition-all"
-                                        :class="(ev.timein && ev.timeout)
-                                            ? 'border-cyan-200 dark:border-cyan-800/70 bg-cyan-50/30 dark:bg-slate-800'
-                                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60'">
-                                        <div class="flex flex-col items-center justify-center w-11 h-11 rounded-xl shrink-0 shadow-2xs"
-                                            :class="(ev.timein && ev.timeout) ? 'bg-cyan-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'">
-                                            <span class="text-[8px] font-bold uppercase leading-none">{{ dayNameOf(ev.start) }}</span>
-                                            <span class="text-sm font-black leading-tight">{{ ev.start?.slice(-2) }}</span>
+                                <!-- Day Cards List (Exact layout matching mobile AttendanceAdjustmentForm) -->
+                                <div v-else class="space-y-3">
+                                    <div v-for="(ev, idx) in aaEvents" :key="`${ev.date || ev.start}-${idx}`"
+                                        class="rounded-xl border p-3.5 transition-all"
+                                        :class="ev.isHoliday
+                                            ? 'border-rose-300 dark:border-rose-900/60 bg-white dark:bg-slate-900/80'
+                                            : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80'">
+                                        
+                                        <!-- Row 1: Date & Net Hours -->
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                                <!-- Date Badge -->
+                                                <div class="w-9.5 h-9.5 rounded-lg flex flex-col items-center justify-center shrink-0 border"
+                                                    :class="ev.isHoliday
+                                                        ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400'
+                                                        : 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-900/50 text-cyan-600 dark:text-cyan-400'">
+                                                    <span class="text-[9px] font-bold uppercase leading-none">{{ ev.dayName }}</span>
+                                                    <span class="text-sm font-extrabold leading-tight mt-0.5">{{ ev.dayNumber }}</span>
+                                                </div>
+
+                                                <!-- Date Info -->
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span v-if="ev.isHoliday" class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                                                            {{ ev.dayName }}, {{ ev.date || ev.start }}
+                                                        </span>
+                                                    </div>
+                                                    <span class="text-[11px] leading-tight block mt-0.5"
+                                                        :class="ev.isHoliday ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500 dark:text-slate-400'">
+                                                        {{ ev.isHoliday ? (ev.holidayTitle || 'Holiday') : (ev.title || 'Work Day') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Badges: Holiday & Net Hours Pill -->
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span v-if="ev.isHoliday"
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                                    <span>Holiday</span>
+                                                </span>
+
+                                                <!-- Net Hours Pill -->
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold text-cyan-600 dark:text-cyan-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                                    {{ formatNetHours(ev) }}h Net
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div class="flex-1 min-w-0 grid grid-cols-3 gap-2 items-end">
-                                            <div class="min-w-0">
-                                                <p class="text-[8px] font-extrabold uppercase text-slate-400 tracking-wide mb-0.5">Time In</p>
-                                                <input v-model="ev.timein" type="time"
-                                                    class="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500" />
+
+                                        <!-- Row 2: Interactive Selectable Time Buttons -->
+                                        <div class="grid grid-cols-2 gap-3">
+                                            <!-- Time In Button Box -->
+                                            <div>
+                                                <label class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block mb-1">Time In</label>
+                                                <button type="button"
+                                                    @click="openTimePicker(idx, 'timein')"
+                                                    class="w-full flex items-center justify-between h-[42px] px-3 rounded-xl border transition-all cursor-pointer select-none text-left"
+                                                    :class="ev.timein
+                                                        ? 'border-cyan-300 dark:border-cyan-800/80 bg-cyan-50/50 dark:bg-slate-900 text-slate-800 dark:text-white'
+                                                        : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/80 text-slate-400 hover:border-cyan-400'">
+                                                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                                                        <i class="mdi mdi-clock-outline text-sm leading-none shrink-0"
+                                                            :class="ev.timein ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-400'"></i>
+                                                        <span class="font-mono text-xs truncate"
+                                                            :class="ev.timein ? 'font-bold text-slate-800 dark:text-slate-100' : 'font-medium text-slate-400'">
+                                                            {{ ev.timein ? formatTime12(ev.timein) : 'Select Time' }}
+                                                        </span>
+                                                    </div>
+                                                    <i class="mdi mdi-chevron-down text-slate-400 text-sm shrink-0 ml-1"></i>
+                                                </button>
                                             </div>
-                                            <div class="min-w-0">
-                                                <p class="text-[8px] font-extrabold uppercase text-slate-400 tracking-wide mb-0.5">Time Out</p>
-                                                <input v-model="ev.timeout" type="time"
-                                                    class="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:border-cyan-500" />
-                                            </div>
-                                            <div class="min-w-0 text-right">
-                                                <p class="text-[8px] font-extrabold uppercase tracking-wide text-cyan-600 dark:text-cyan-400 mb-0.5">Net Hours</p>
-                                                <p class="text-xs font-black font-mono text-cyan-700 dark:text-cyan-300">{{ aaHours(ev) }}</p>
+
+                                            <!-- Time Out Button Box -->
+                                            <div>
+                                                <label class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block mb-1">Time Out</label>
+                                                <button type="button"
+                                                    @click="openTimePicker(idx, 'timeout')"
+                                                    class="w-full flex items-center justify-between h-[42px] px-3 rounded-xl border transition-all cursor-pointer select-none text-left"
+                                                    :class="ev.timeout
+                                                        ? 'border-amber-300 dark:border-amber-800/80 bg-amber-50/40 dark:bg-slate-900 text-slate-800 dark:text-white'
+                                                        : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/80 text-slate-400 hover:border-amber-400'">
+                                                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                                                        <i class="mdi mdi-clock-outline text-sm leading-none shrink-0"
+                                                            :class="ev.timeout ? 'text-amber-500' : 'text-slate-400'"></i>
+                                                        <span class="font-mono text-xs truncate"
+                                                            :class="ev.timeout ? 'font-bold text-slate-800 dark:text-slate-100' : 'font-medium text-slate-400'">
+                                                            {{ ev.timeout ? formatTime12(ev.timeout) : 'Select Time' }}
+                                                        </span>
+                                                    </div>
+                                                    <i class="mdi mdi-chevron-down text-slate-400 text-sm shrink-0 ml-1"></i>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -1009,6 +1082,162 @@
             </div>
         </div>
     </Teleport>
+
+    <!-- Interactive Time Picker Modal (Mirrors Mobile TimePickerModal.tsx) -->
+    <Teleport to="body">
+        <div v-if="timePickerConfig.visible"
+            class="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
+            @click.self="closeTimePicker">
+            
+            <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col p-5 animate-in zoom-in-95 duration-150"
+                @click.stop>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between gap-3 mb-3.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9.5 h-9.5 rounded-xl flex items-center justify-center shrink-0 border"
+                            :class="timePickerConfig.targetType === 'timeout'
+                                ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50 text-amber-600 dark:text-amber-400'
+                                : 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-200 dark:border-cyan-900/50 text-cyan-600 dark:text-cyan-400'">
+                            <i class="mdi mdi-clock-outline text-lg"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                                {{ timePickerConfig.title }}
+                            </h4>
+                            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                                {{ timePickerConfig.dateLabel || 'Choose exact schedule hour & minute' }}
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" @click="closeTimePicker"
+                        class="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                        <i class="mdi mdi-close text-base leading-none"></i>
+                    </button>
+                </div>
+
+                <!-- Big Time Display Card with AM/PM Toggle -->
+                <div class="bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 flex flex-col items-center justify-center mb-3">
+                    <div class="flex items-center gap-3.5">
+                        <span class="text-3xl font-extrabold font-mono tracking-wider text-slate-900 dark:text-white">
+                            {{ String(selectedHour).padStart(2, '0') }}:{{ String(selectedMinute).padStart(2, '0') }}
+                        </span>
+
+                        <!-- AM / PM Pill Toggle -->
+                        <div class="flex flex-col gap-1 p-1 bg-slate-200/80 dark:bg-slate-800 rounded-lg">
+                            <button type="button"
+                                @click="selectedAmPm = 'AM'"
+                                class="px-2.5 py-0.5 rounded-md text-[11px] font-black transition-all cursor-pointer"
+                                :class="selectedAmPm === 'AM'
+                                    ? (timePickerConfig.targetType === 'timeout' ? 'bg-amber-500 text-white shadow-2xs' : 'bg-cyan-600 text-white shadow-2xs')
+                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'">
+                                AM
+                            </button>
+                            <button type="button"
+                                @click="selectedAmPm = 'PM'"
+                                class="px-2.5 py-0.5 rounded-md text-[11px] font-black transition-all cursor-pointer"
+                                :class="selectedAmPm === 'PM'
+                                    ? (timePickerConfig.targetType === 'timeout' ? 'bg-amber-500 text-white shadow-2xs' : 'bg-cyan-600 text-white shadow-2xs')
+                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'">
+                                PM
+                            </button>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-2">
+                        24-Hour Format: <strong :class="timePickerConfig.targetType === 'timeout' ? 'text-amber-500' : 'text-cyan-600 dark:text-cyan-400'">{{ timePickerTime24 }}</strong>
+                    </span>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="mb-3">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+                        Quick Presets
+                    </span>
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar">
+                        <button v-for="p in timePickerPresets" :key="p.label"
+                            type="button"
+                            @click="setTimePreset(p.h, p.m, p.ap)"
+                            class="px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0"
+                            :class="(selectedHour === p.h && selectedMinute === p.m && selectedAmPm === p.ap)
+                                ? (timePickerConfig.targetType === 'timeout'
+                                    ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold'
+                                    : 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-300 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300 font-bold')
+                                : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                            {{ p.label }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hour Selector (1 - 12) -->
+                <div class="mb-3">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1.5">
+                        Hour ({{ String(selectedHour).padStart(2, '0') }})
+                    </span>
+                    <div class="grid grid-cols-6 gap-1.5">
+                        <button v-for="h in timePickerHours" :key="h"
+                            type="button"
+                            @click="selectedHour = h"
+                            class="py-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center"
+                            :class="selectedHour === h
+                                ? (timePickerConfig.targetType === 'timeout'
+                                    ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
+                                    : 'bg-cyan-600 text-white border-cyan-600 shadow-2xs')
+                                : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                            {{ String(h).padStart(2, '0') }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Minute Selector & Stepper -->
+                <div class="mb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            Minute ({{ String(selectedMinute).padStart(2, '0') }})
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" @click="adjustPickerMinute(-1)"
+                                class="w-5 h-5 rounded flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+                                <i class="mdi mdi-minus text-xs"></i>
+                            </button>
+                            <button type="button" @click="adjustPickerMinute(1)"
+                                class="w-5 h-5 rounded flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer">
+                                <i class="mdi mdi-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-6 gap-1.5">
+                        <button v-for="m in timePickerMinuteChips" :key="m"
+                            type="button"
+                            @click="selectedMinute = m"
+                            class="py-1.5 rounded-lg border text-xs font-bold transition-all cursor-pointer text-center"
+                            :class="selectedMinute === m
+                                ? (timePickerConfig.targetType === 'timeout'
+                                    ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
+                                    : 'bg-cyan-600 text-white border-cyan-600 shadow-2xs')
+                                : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-300'">
+                            {{ String(m).padStart(2, '0') }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer Buttons -->
+                <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" @click="closeTimePicker"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="button" @click="confirmTimePicker"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white transition-all shadow-xs active:scale-95 cursor-pointer"
+                        :class="timePickerConfig.targetType === 'timeout'
+                            ? 'bg-amber-500 hover:bg-amber-600'
+                            : 'bg-cyan-600 hover:bg-cyan-700'">
+                        <i class="mdi mdi-check text-sm leading-none"></i>
+                        <span>Confirm Time</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -1272,6 +1501,36 @@ const aaEvents = ref<any[]>([]);
 const isGeneratingAa = ref(false);
 const showAaTable = ref(false);
 
+function formatTime12(t24?: string) {
+    if (!t24 || !t24.includes(':')) return 'Select time';
+    const parts = t24.split(':').map(Number);
+    const h = parts[0];
+    const m = parts[1];
+    if (isNaN(h) || isNaN(m)) return t24;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+// Calculates net hours deducting 1-hour lunch break if gross hours > 5 (matching mobile exactly)
+function aaHours(ev: any) {
+    if (!ev?.timein || !ev?.timeout) return '0.00';
+    const [ih, im] = String(ev.timein).split(':').map(Number);
+    const [oh, om] = String(ev.timeout).split(':').map(Number);
+    let total = (oh * 60 + om) - (ih * 60 + im);
+    if (total < 0) total += 24 * 60;
+    let hours = total / 60;
+    if (hours > 5) {
+        hours -= 1; // standard 1h lunch deduction
+    }
+    return hours > 0 ? hours.toFixed(2) : '0.00';
+}
+
+function formatNetHours(ev: any) {
+    const h = parseFloat(aaHours(ev));
+    return isNaN(h) ? '0' : (Number.isInteger(h) ? h.toString() : h.toFixed(1));
+}
+
 async function generateAaSchedule() {
     if (!startDate.value) return;
     if (isManager.value && !currentEmployee.value) {
@@ -1294,7 +1553,34 @@ async function generateAaSchedule() {
             ? await managerApi.generateSchedule(payload)
             : await employeeApi.generateSchedule(payload);
 
-        aaEvents.value = (res.generated_events || []).map((ev: any) => ({ ...ev, timein: '', timeout: '' }));
+        const rawEvents = res.generated_events || [];
+        const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+        aaEvents.value = rawEvents.map((ev: any) => {
+            const dateStr = ev.start || ev.date || startDate.value;
+            const d = new Date(`${dateStr}T00:00:00`);
+            const dayOfWeek = isNaN(d.getDay()) ? 0 : d.getDay();
+            const dd = isNaN(d.getDate()) ? dateStr.slice(-2) : String(d.getDate()).padStart(2, '0');
+            const isRest = (ev.title || '').toLowerCase().includes('rest') || ev.className === 'bg-success-subtle';
+            const isHoliday = ev.h_flag === 1 || !!ev.h_flag;
+
+            return {
+                ...ev,
+                date: dateStr,
+                dayName: dayNames[dayOfWeek],
+                dayNumber: dd,
+                title: ev.title || (isRest ? 'Rest Day' : 'Work Day'),
+                isRestDay: isRest,
+                isHoliday: isHoliday,
+                holidayTitle: ev.description || (isHoliday ? 'Holiday' : null),
+                timein: ev.timein ? String(ev.timein).substring(0, 5) : (isRest ? '' : '08:00'),
+                timeout: ev.timeout ? String(ev.timeout).substring(0, 5) : (isRest ? '' : '17:00'),
+                idpayperiod: ev.idpayperiod,
+                idshift: ev.idshift,
+                start: ev.start || dateStr,
+                end: ev.end || dateStr,
+            };
+        });
     } catch (err: any) {
         toast.error(err?.response?.data?.message || err?.message || 'Failed to generate attendance adjustment schedule.');
     } finally {
@@ -1302,19 +1588,120 @@ async function generateAaSchedule() {
     }
 }
 
-// Calculates net hours deducting 1-hour lunch break if gross hours > 5 (matching mobile exactly)
-function aaHours(ev: any) {
-    if (!ev?.timein || !ev?.timeout) return '0.00';
-    const [ih, im] = String(ev.timein).split(':').map(Number);
-    const [oh, om] = String(ev.timeout).split(':').map(Number);
-    let total = (oh * 60 + om) - (ih * 60 + im);
-    if (total < 0) total += 24 * 60;
-    let hours = total / 60;
-    if (hours > 5) {
-        hours -= 1; // standard 1h lunch deduction
-    }
-    return hours > 0 ? hours.toFixed(2) : '0.00';
+// Time Picker Modal State (Mirrors Mobile TimePickerModal.tsx)
+const timePickerConfig = ref<{
+    visible: boolean;
+    index: number;
+    targetType: 'timein' | 'timeout';
+    initialTime: string;
+    title: string;
+    dateLabel: string;
+}>({
+    visible: false,
+    index: 0,
+    targetType: 'timein',
+    initialTime: '08:00',
+    title: 'Select Time In',
+    dateLabel: '',
+});
+
+const selectedHour = ref(8);
+const selectedMinute = ref(0);
+const selectedAmPm = ref<'AM' | 'PM'>('AM');
+
+function openTimePicker(index: number, targetType: 'timein' | 'timeout') {
+    const ev = aaEvents.value[index];
+    if (!ev) return;
+
+    const initial = targetType === 'timein'
+        ? (ev.timein || '08:00')
+        : (ev.timeout || '17:00');
+
+    let [h, m] = initial.split(':').map(Number);
+    if (isNaN(h)) h = targetType === 'timeout' ? 17 : 8;
+    if (isNaN(m)) m = 0;
+
+    const ampm: 'AM' | 'PM' = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+
+    selectedHour.value = hour12;
+    selectedMinute.value = m;
+    selectedAmPm.value = ampm;
+
+    timePickerConfig.value = {
+        visible: true,
+        index,
+        targetType,
+        initialTime: initial,
+        title: targetType === 'timein' ? 'Select Time In' : 'Select Time Out',
+        dateLabel: `${ev.dayName || ''}, ${ev.date || ev.start || ''}`,
+    };
 }
+
+function closeTimePicker() {
+    timePickerConfig.value.visible = false;
+}
+
+const timePickerTime24 = computed(() => {
+    let h24 = selectedHour.value;
+    if (selectedAmPm.value === 'PM') {
+        h24 = selectedHour.value === 12 ? 12 : selectedHour.value + 12;
+    } else {
+        h24 = selectedHour.value === 12 ? 0 : selectedHour.value;
+    }
+    const hh = String(h24).padStart(2, '0');
+    const mm = String(selectedMinute.value).padStart(2, '0');
+    return `${hh}:${mm}`;
+});
+
+function confirmTimePicker() {
+    const { index, targetType } = timePickerConfig.value;
+    if (aaEvents.value[index]) {
+        if (targetType === 'timein') {
+            aaEvents.value[index].timein = timePickerTime24.value;
+        } else {
+            aaEvents.value[index].timeout = timePickerTime24.value;
+        }
+    }
+    closeTimePicker();
+}
+
+function setTimePreset(h: number, m: number, ap: 'AM' | 'PM') {
+    selectedHour.value = h;
+    selectedMinute.value = m;
+    selectedAmPm.value = ap;
+}
+
+function adjustPickerMinute(delta: number) {
+    let next = selectedMinute.value + delta;
+    if (next >= 60) next = 0;
+    if (next < 0) next = 59;
+    selectedMinute.value = next;
+}
+
+const timePickerPresets = computed(() => {
+    if (timePickerConfig.value.targetType === 'timein') {
+        return [
+            { label: '07:00 AM', h: 7, m: 0, ap: 'AM' as const },
+            { label: '07:30 AM', h: 7, m: 30, ap: 'AM' as const },
+            { label: '08:00 AM', h: 8, m: 0, ap: 'AM' as const },
+            { label: '08:30 AM', h: 8, m: 30, ap: 'AM' as const },
+            { label: '09:00 AM', h: 9, m: 0, ap: 'AM' as const },
+            { label: '10:00 AM', h: 10, m: 0, ap: 'AM' as const },
+        ];
+    }
+    return [
+        { label: '04:00 PM', h: 4, m: 0, ap: 'PM' as const },
+        { label: '04:30 PM', h: 4, m: 30, ap: 'PM' as const },
+        { label: '05:00 PM', h: 5, m: 0, ap: 'PM' as const },
+        { label: '05:30 PM', h: 5, m: 30, ap: 'PM' as const },
+        { label: '06:00 PM', h: 6, m: 0, ap: 'PM' as const },
+        { label: '07:00 PM', h: 7, m: 0, ap: 'PM' as const },
+    ];
+});
+
+const timePickerHours = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const timePickerMinuteChips = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
 
 // Overtime (ot) Fields
 const otEvent = ref<any>(null);
@@ -1775,6 +2162,7 @@ function resetGeneratedState() {
 
 function resetDraft() {
     closeShiftDropdown();
+    closeTimePicker();
     step.value = 1;
     selectedType.value = null;
     startDate.value = props.selectedDate?.startDate || props.date || '';
@@ -1815,6 +2203,9 @@ watch(startDate, (newVal) => {
     if (selectedType.value === 'cs' && newVal) {
         generateSchedule();
     }
+    if (selectedType.value === 'aa' && newVal) {
+        generateAaSchedule();
+    }
 });
 
 watch(selectedType, (newType) => {
@@ -1823,6 +2214,9 @@ watch(selectedType, (newType) => {
     }
     if (newType === 'cs' && startDate.value) {
         generateSchedule();
+    }
+    if (newType === 'aa' && startDate.value) {
+        generateAaSchedule();
     }
 });
 
