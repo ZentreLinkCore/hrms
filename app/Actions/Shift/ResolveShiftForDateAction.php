@@ -30,19 +30,14 @@ class ResolveShiftForDateAction extends Action
      */
     public static function execute($idacct, $date)
     {
-        // 1. Timesheet row
-        $ts = Timesheet::where('idacct', $idacct)->where('date', $date)->first();
-        if ($ts && $ts->idshift) {
-            return (int) $ts->idshift;
-        }
-
-        // 2. roster_draft — manager draft takes edit priority over older app_shift records
+        // 1. roster_draft — manager draft takes edit priority over older app_shift records
         $draft = RosterDraft::where('idacct', $idacct)->where('date', $date)->first();
         if ($draft && $draft->newshiftid) {
             return (int) $draft->newshiftid;
         }
 
-        // 3. Active app_shift — Approved (1) > Pending (0). Skip Disapproved (2) and Draft (3).
+        // 2. Active app_shift — Approved (1) > Pending (0). Skip Disapproved (2) and Draft (3).
+        // Change shift applications override the default timesheet and weekly schedule.
         $change = AppChangeShift::where('idacct', $idacct)
             ->where('date', $date)
             ->whereIn('status', [0, 1])
@@ -50,6 +45,12 @@ class ResolveShiftForDateAction extends Action
             ->first();
         if ($change && $change->newshiftid) {
             return (int) $change->newshiftid;
+        }
+
+        // 3. Timesheet row
+        $ts = Timesheet::where('idacct', $idacct)->where('date', $date)->first();
+        if ($ts && $ts->idshift) {
+            return (int) $ts->idshift;
         }
 
         // 4. AccountJob weekly template — mirrors GetDutyRosterQuery Priority 4 exactly

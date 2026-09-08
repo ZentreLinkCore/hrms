@@ -58,8 +58,8 @@ export const APPLICATION_TYPE_OPTIONS: ApplicationTypeOption[] = [
         label: TYPE_LABELS[APP_TYPES.LEAVE],
         description: "Apply for vacation, sick, or other leave",
         icon: "mdi mdi-calendar-blank-outline",
-        color: "rose",
-        gradient: "from-[#DC2626] to-[#F87171]",
+        color: "green",
+        gradient: "from-[#059669] to-[#10B981]",
     },
 ];
 
@@ -132,12 +132,12 @@ export const APPLICATION_TYPE_COLOR_STYLES: Record<string, { bg: string; iconBg:
     },
     green: {
         bg: "bg-emerald-50/60 dark:bg-emerald-950/20",
-        iconBg: "bg-gradient-to-br from-[#10B981] to-[#34D399]",
+        iconBg: "bg-gradient-to-br from-[#059669] to-[#10B981]",
         iconText: "text-white",
-        gradient: "from-[#10B981] to-[#34D399]",
-        accentColor: "#10B981",
+        gradient: "from-[#059669] to-[#10B981]",
+        accentColor: "#059669",
         selectedBorder: "border-emerald-500 dark:border-emerald-400",
-        hoverBorder: "hover:border-emerald-300 dark:hover:border-emerald-700",
+        hoverBorder: "hover:border-emerald-400 dark:hover:border-emerald-500",
     },
 };
 
@@ -251,3 +251,214 @@ export function buildTypeDetails(app: any, type: EmployeeApplicationType): Timek
 
     return details;
 }
+
+export function formatTimeDisplay(t: any): string {
+    if (!t) return '—';
+    const parts = String(t).split(':');
+    if (parts.length < 2) return String(t);
+    let h = parseInt(parts[0], 10);
+    const m = parts[1];
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 === 0 ? 12 : h % 12;
+    return `${h}:${m} ${ampm}`;
+}
+
+export function dayNameOf(val?: string): string {
+    if (!val) return '';
+    const d = new Date(val.split('T')[0]);
+    return isNaN(d.getDay()) ? '' : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()];
+}
+
+export function parseTimeToMinutes(t: string | null | undefined): number | null {
+    if (!t) return null;
+    const match = String(t).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+    if (!match) return null;
+    let h = parseInt(match[1], 10);
+    const m = parseInt(match[2], 10);
+    const ampm = match[4]?.toUpperCase();
+    if (ampm === 'PM' && h !== 12) h += 12;
+    if (ampm === 'AM' && h === 12) h = 0;
+    return h * 60 + m;
+}
+
+/**
+ * Resolves the real calendar dates for an Overtime start and end time.
+ * Handles overnight shifts, rest days, and shifts that cross midnight.
+ */
+export function resolveOtDates(
+    scheduleDate: string,
+    stime: string,
+    etime: string,
+    shiftStime?: string | null,
+    shiftFtime?: string | null,
+    timein?: string | null,
+    dateIn?: string | null,
+    dateOut?: string | null,
+    backendStartDate?: string | null,
+    backendEndDate?: string | null
+): { startDate: string; endDate: string } {
+    const cleanSchedule = (scheduleDate || '').split(' ')[0].split('T')[0];
+    const baseDate = (dateIn || cleanSchedule).split(' ')[0].split('T')[0];
+
+    const addDays = (dStr: string, days: number) => {
+        const [y, m, d] = dStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        const yr = dt.getFullYear();
+        const mo = String(dt.getMonth() + 1).padStart(2, '0');
+        const da = String(dt.getDate()).padStart(2, '0');
+        return `${yr}-${mo}-${da}`;
+    };
+
+    const sMin = parseTimeToMinutes(stime);
+    const eMin = parseTimeToMinutes(etime);
+    const inMin = parseTimeToMinutes(timein);
+    const shiftStartMin = parseTimeToMinutes(shiftStime);
+    const shiftEndMin = parseTimeToMinutes(shiftFtime);
+
+    if (backendStartDate && backendEndDate) {
+        const cleanBackStart = backendStartDate.split(' ')[0].split('T')[0];
+        const cleanBackEnd = backendEndDate.split(' ')[0].split('T')[0];
+
+        // Safety check: If shift is overnight (e.g. 10 PM - 6 AM) and OT starts in the morning (e.g. 6 AM),
+        // but backendStartDate is still the base schedule date, correct it to the next day.
+        if (
+            shiftStartMin !== null &&
+            shiftEndMin !== null &&
+            shiftEndMin <= shiftStartMin &&
+            sMin !== null &&
+            sMin <= shiftStartMin &&
+            cleanBackStart === cleanSchedule
+        ) {
+            const correctedStart = addDays(cleanSchedule, 1);
+            const correctedEnd = cleanBackEnd === cleanBackStart ? correctedStart : cleanBackEnd;
+            return { startDate: correctedStart, endDate: correctedEnd };
+        }
+        return { startDate: cleanBackStart, endDate: cleanBackEnd };
+    }
+
+    if (!baseDate || !stime || !etime) {
+        return { startDate: baseDate || '', endDate: baseDate || '' };
+    }
+
+    let otStartDate = baseDate;
+
+    // Check if shift crossed midnight before OT started:
+    // e.g. Shift 10:00 PM - 06:00 AM (shiftStart > shiftEnd)
+    // If shift started in late evening and ended next morning, shift end (and thus OT start) is on the next day!
+    if (shiftStartMin !== null && shiftEndMin !== null && shiftEndMin <= shiftStartMin) {
+        if (sMin !== null && sMin <= shiftStartMin) {
+            otStartDate = addDays(baseDate, 1);
+        }
+    } else if (inMin !== null && sMin !== null && sMin <= inMin && (shiftStartMin === null || shiftStartMin > sMin)) {
+        otStartDate = addDays(baseDate, 1);
+    }
+
+    // Check if OT End is next day relative to otStartDate or baseDate
+    let otEndDate = dateOut ? dateOut.split(' ')[0].split('T')[0] : otStartDate;
+    if (new Date(otEndDate).getTime() < new Date(otStartDate).getTime()) {
+        otEndDate = otStartDate;
+    }
+    if (eMin !== null && sMin !== null && eMin < sMin) {
+        otEndDate = addDays(otStartDate, 1);
+    } else if (!dateOut && otStartDate !== baseDate) {
+        otEndDate = otStartDate;
+    }
+
+    return { startDate: otStartDate, endDate: otEndDate };
+}
+
+/**
+ * Formats an Overtime start or end time with date prefix when crossing midnight / next day.
+ * Rule:
+ * If the time's date is different from the schedule date (e.g. next day Sep 02 vs Sep 01),
+ * display: "Sep 02, 2026 01:00 AM" or "Sep 02, 2026 09:00 AM".
+ * If on the same date as the schedule date, display: "11:00 PM" or "06:00 PM".
+ */
+export function formatOtTimeWithDate(
+    timeStr: string | null | undefined,
+    targetDateStr: string | null | undefined,
+    scheduleDateStr: string | null | undefined
+): string {
+    if (!timeStr) return '—';
+
+    // Parse time into HH:mm AM/PM cleanly
+    const match = String(timeStr).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+    let formattedTime = timeStr;
+    if (match) {
+        let h = parseInt(match[1], 10);
+        const m = (match[2] || '00').padStart(2, '0');
+        const ampm = match[4] ? match[4].toUpperCase() : (h >= 12 ? 'PM' : 'AM');
+        h = h % 12 === 0 ? 12 : h % 12;
+        formattedTime = `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+    }
+
+    // Determine if date prefix is needed
+    if (targetDateStr && scheduleDateStr) {
+        const cleanTarget = targetDateStr.split(' ')[0].split('T')[0];
+        const cleanSchedule = scheduleDateStr.split(' ')[0].split('T')[0];
+        if (cleanTarget !== cleanSchedule) {
+            try {
+                const [y, m, d] = cleanTarget.split('-').map(Number);
+                const dateObj = new Date(y, m - 1, d);
+                const datePrefix = dateObj.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: '2-digit',
+                    year: 'numeric',
+                }); // e.g. "Sep 02, 2026"
+                return `${datePrefix} ${formattedTime}`;
+            } catch {}
+        }
+    }
+
+    return formattedTime;
+}
+
+/**
+ * Quick Reason Templates tailored per Application Type
+ */
+export const QUICK_REASONS_BY_TYPE: Record<string, string[]> = {
+    [APP_TYPES.LEAVE]: [
+        'Personal / Vacation',
+        'Medical / Sick Leave',
+        'Family Emergency',
+        'Medical Appointment',
+        'Bereavement',
+    ],
+    [APP_TYPES.OT]: [
+        'Project Deadline',
+        'Urgent Deliverable',
+        'High Workload / Backlog',
+        'System Deployment / Maintenance',
+        'Client Support Request',
+    ],
+    [APP_TYPES.CS]: [
+        'Shift Swap with Peer',
+        'Personal / Family Commitment',
+        'Health / Medical Reason',
+        'Commute / Transit Constraint',
+        'Academic / School Schedule',
+    ],
+    [APP_TYPES.AA]: [
+        'Biometric Device Malfunction',
+        'Forgot to Clock In / Out',
+        'Network / Power Outage',
+        'Official Errand during Punch',
+        'Offsite / Field Assignment',
+    ],
+    [APP_TYPES.OBT]: [
+        'Client Meeting / Presentation',
+        'Site Inspection / Visit',
+        'Branch / Field Audit',
+        'Training / Seminar',
+        'Company Event / Conference',
+    ],
+};
+
+export const DEFAULT_QUICK_REASONS: string[] = [
+    'Personal Errand',
+    'Emergency Situation',
+    'Medical Appointment',
+    'Transportation Issue',
+    'Family Matter',
+];

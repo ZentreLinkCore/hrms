@@ -545,7 +545,7 @@ const getAppTypeIcon = (type) => {
         case 'aa': return 'mdi-alert-circle-outline text-amber-500';
         case 'ot': return 'mdi-clock-fast text-orange-500';
         case 'obt': return 'mdi-airplane text-sky-500';
-        case 'leave': return 'mdi-calendar-remove text-emerald-500';
+        case 'leave': return 'mdi-calendar-blank-outline text-emerald-500';
         default: return 'mdi-file-document-outline text-slate-500';
     }
 };
