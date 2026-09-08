@@ -156,6 +156,9 @@ class MessagesController extends Controller
             return response()->json([
                 'success'      => true,
                 'unread_count' => $totalUnread,
+                'data'         => [
+                    'unread_count' => $totalUnread,
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -239,7 +242,7 @@ class MessagesController extends Controller
             $message = SendMessageHandler::execute([
                 'conversation_id' => $id,
                 'text' => $request->input('text', ''),
-                'reply_to' => $request->input('reply_to'),
+                'reply_to' => $request->input('reply_to_id', $request->input('reply_to')),
                 'attachments' => $request->input('attachments', [])
             ]);
 
