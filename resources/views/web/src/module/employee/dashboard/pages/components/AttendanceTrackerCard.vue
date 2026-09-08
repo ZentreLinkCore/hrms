@@ -21,10 +21,7 @@
           </span>
         </div>
         <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          Shift: {{ attendance.shift_type }} &bull;
-          <span class="text-slate-500 dark:text-slate-400 font-medium">
-            {{ attendance.shift_start ? `${attendance.shift_start} - ${attendance.shift_end}` : 'No scheduled shift' }}
-          </span>
+          Shift: <span class="font-bold text-slate-800 dark:text-slate-200">{{ attendance.shift_type || 'Regular' }}</span>
         </p>
       </div>
 
@@ -48,7 +45,7 @@
         </span>
         <span
           class="text-lg md:text-xl font-black font-mono tracking-tight"
-          :class="attendance.time_in_log ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'"
+          :class="attendance.time_in_log ? 'text-[#CB793A] dark:text-[#E2A35A]' : 'text-slate-400 dark:text-slate-500'"
         >
           {{ attendance.time_in_log || '--:--' }}
         </span>

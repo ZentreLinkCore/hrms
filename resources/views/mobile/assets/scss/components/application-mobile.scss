@@ -5222,6 +5222,8 @@ html:has(.mobile-layout) {
             // Center FAB button
             &.nav-item-center {
                 justify-content: flex-start;
+                -webkit-tap-highlight-color: transparent !important;
+                outline: none !important;
                 
                 .nav-fab {
                     width: 52px;
@@ -5234,6 +5236,9 @@ html:has(.mobile-layout) {
                     margin-top: -28px;
                     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
                     transition: all 0.2s ease;
+                    -webkit-tap-highlight-color: transparent !important;
+                    outline: none !important;
+                    overflow: hidden;
 
                     i {
                         font-size: 22px;

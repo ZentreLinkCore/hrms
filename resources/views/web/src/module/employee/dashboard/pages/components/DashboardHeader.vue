@@ -16,9 +16,9 @@
           <span>Employee Dashboard</span>
           <span
             v-if="attendance.is_clocked_in"
-            class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shadow-sm"
+            class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-[#CB793A]/15 dark:bg-[#CB793A]/25 text-[#9C5A22] dark:text-[#E2A35A] border border-[#CB793A]/30 dark:border-[#E2A35A]/30 shadow-sm"
           >
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-[#CB793A] dark:bg-[#E2A35A] animate-pulse"></span>
             Clocked In ({{ attendance.time_in_log }})
           </span>
         </h1>
@@ -84,9 +84,9 @@ defineEmits<{
 }>();
 
 const bannerBadges = computed(() => {
-  const shiftText = props.attendance?.shift_start && props.attendance?.shift_end
-    ? `Shift: ${props.attendance.shift_start} - ${props.attendance.shift_end}`
-    : (props.attendance?.is_restday ? 'Shift: Rest Day' : (props.attendance?.shift_type ? `Shift: ${props.attendance.shift_type}` : 'Shift: 08:00 AM - 05:00 PM'));
+  const shiftText = props.attendance?.is_restday
+    ? 'Shift: Rest Day'
+    : (props.attendance?.shift_type ? `Shift: ${props.attendance.shift_type}` : 'Shift: Regular');
 
   return [
     { label: props.user?.position || 'Regular Employee', icon: 'user' },
