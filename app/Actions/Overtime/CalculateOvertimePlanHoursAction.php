@@ -5,6 +5,8 @@ namespace App\Actions\Overtime;
 use App\Actions\Action;
 use App\Handlers\Timesheet\HandleTimesheetLogs;
 use App\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
+use App\Actions\Shift\ResolveShiftForDateAction;
+use App\Models\Shift;
 use Illuminate\Support\Facades\Auth;
 use DateTime;
 use Exception;
@@ -13,7 +15,9 @@ class CalculateOvertimePlanHoursAction extends Action
 {
     public static function execute(array $items): float
     {
-        $getTimeLogs = HandleTimesheetLogs::checkTimeLogs($items['dfrom'] ?? null, Auth::id(), 'ot');
+        $targetAcct = $items['idacct'] ?? Auth::id();
+        $dateVal = $items['dfrom'] ?? null;
+        $getTimeLogs = HandleTimesheetLogs::checkTimeLogs($dateVal, $targetAcct, 'ot');
         $logs = $getTimeLogs['timelogs'] ?? null;
 
         // Fall back to an APPROVED attendance adjustment whenever the timesheet
@@ -26,7 +30,7 @@ class CalculateOvertimePlanHoursAction extends Action
         $hasUsableLogs = ! empty($logs) && ! empty($logs['timein']) && ! empty($logs['timeout']);
 
         if (! $hasUsableLogs) {
-            $adjustment = HandleAttendanceAdjustmentQuery::checkAdjustmentLogs($items['dfrom'] ?? null, Auth::id());
+            $adjustment = HandleAttendanceAdjustmentQuery::checkAdjustmentLogs($dateVal, $targetAcct);
 
             if (! empty($adjustment)) {
                 $logs = $adjustment;
@@ -38,6 +42,13 @@ class CalculateOvertimePlanHoursAction extends Action
         $timein  = $logs['timein'] ?? null;
         $timeout = $logs['timeout'] ?? null;
         $ftime   = $logs['ftime'] ?? null;
+
+        // Resolve effective shift (AppChangeShift > RosterDraft > Timesheet > Template)
+        $effectiveShiftId = ResolveShiftForDateAction::execute($targetAcct, $dateVal ?: date('Y-m-d'));
+        $effectiveShift = Shift::find($effectiveShiftId);
+        if ($effectiveShift && !empty($effectiveShift->ftime)) {
+            $ftime = $effectiveShift->ftime;
+        }
 
         // Report what is actually missing. All of these used to fall through to
         // the duration check and surface as "Overtime must be at least 1 hour" —
@@ -57,10 +68,7 @@ class CalculateOvertimePlanHoursAction extends Action
 
         // On Rest Days (idshift = 1, per the employee's roster schedule) there is no
         // "regular" shift portion — the entire worked duration counts as overtime.
-        // Relying only on shift.ftime is not enough because the timesheet row's
-        // joined shift may still carry a real end time even on a rest day, so we
-        // also check the submitted item's roster-derived idshift explicitly.
-        $isRestDayOT = (int) ($items['idshift'] ?? 0) === 1;
+        $isRestDayOT = ($effectiveShiftId === 1) || ((int) ($items['idshift'] ?? 0) === 1);
         $measureFromShiftEnd = ! $isRestDayOT && ! empty($ftime);
         $referenceStartTime = $measureFromShiftEnd ? $ftime : $timein;
 

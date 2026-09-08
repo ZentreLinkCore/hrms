@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use DateTime;
 use DatePeriod;
 use DateInterval;
+use App\Actions\Shift\ResolveShiftForDateAction;
 use Exception;
 
 class BuildScheduleQuery extends Query
@@ -81,20 +82,31 @@ class BuildScheduleQuery extends Query
         $dateArray = iterator_to_array(new DatePeriod($startDate, new DateInterval('P1D'), $endDate));
 
         $holidays = Holiday::getHolidays($calendarDates);
+        $shiftsCache = Shift::all()->keyBy('id');
 
-        return array_map(function ($date) use ($sched, $holidays) {
+        return array_map(function ($date) use ($sched, $holidays, $userId, $shiftsCache) {
             $formattedDate = $date->format('Y-m-d');
             $dayOfWeek = $date->format('l');
             $holidayType = $holidays[$formattedDate]['type'] ?? null;
             $holidayName = $holidays[$formattedDate]['name'] ?? null;
             $holidayFlag = $holidays[$formattedDate]['flag'] ?? 0;
-            $isRestday = ($sched[$dayOfWeek]['type'] ?? '') === 'Restday';
+
+            // Resolve actual effective shift for this date (ChangeShift > RosterDraft > Timesheet > Weekly Template)
+            $effectiveShiftId = ResolveShiftForDateAction::execute($userId, $formattedDate);
+            $effectiveShift = $shiftsCache->get($effectiveShiftId);
+
+            $shiftTitle = $effectiveShift ? $effectiveShift->type : ($sched[$dayOfWeek]['type'] ?? 'Day Shift');
+            if ($effectiveShift && $effectiveShift->id == 1) {
+                $shiftTitle = 'Rest Day';
+            }
+
+            $isRestday = $effectiveShift ? ($effectiveShift->id == 1 || stripos($effectiveShift->type, 'rest') !== false) : (($sched[$dayOfWeek]['type'] ?? '') === 'Restday');
             $bgColor = $holidayFlag == 1 ? '#e63757' : ($isRestday ? '#008080' : '#ea6f4e');
             $className = $holidayFlag == 1 ? 'bg-danger-subtle' : ($isRestday ? 'bg-success-subtle' : 'bg-warning-subtle');
 
             return [
-                'idshift' => $sched[$dayOfWeek]['id'] ?? 0,
-                'title' => $holidayType ?? ($sched[$dayOfWeek]['type'] ?? 'Day Shift'),
+                'idshift' => $effectiveShiftId,
+                'title' => $holidayType ?? $shiftTitle,
                 'start' => $formattedDate,
                 'end' => $formattedDate,
                 'description' => $holidayName,
@@ -182,10 +194,17 @@ class BuildScheduleQuery extends Query
     private static function forOvertime($calendar, $period, $params, $idacct = null)
     {
         $userId = $idacct ?: Auth::id();
-        $shiftIds = array_column($calendar, 'idshift');
-        $shifts = Shift::where('id', $shiftIds[0])->first();
-
         $dateVal = is_array($params['date'] ?? null) ? ($params['date']['startDate'] ?? null) : ($params['date'] ?? null);
+
+        // Effective shift for the target date (mirrors Duty Roster: ChangeShift > RosterDraft > Timesheet > Template)
+        $effectiveShiftId = ResolveShiftForDateAction::execute($userId, $dateVal ?: ($calendar[0]['start'] ?? date('Y-m-d')));
+        $shifts = Shift::where('id', $effectiveShiftId)->first();
+        $shiftIds = [$effectiveShiftId];
+        $shiftTitle = $shifts ? $shifts->type : ($calendar[0]['title'] ?? 'Overtime');
+        if ($shifts && $shifts->id == 1) {
+            $shiftTitle = 'Rest Day';
+        }
+
         $checkAAFileApprove = HandleAttendanceAdjustmentQuery::checkApproved($dateVal, $userId);
 
         $account = AccountJob::where('idacct', $userId)->first();
@@ -193,7 +212,7 @@ class BuildScheduleQuery extends Query
         if (isset($checkAAFileApprove) && $checkAAFileApprove) {
             $shifts = Shift::where('id', $checkAAFileApprove['idshift'])->first();
             if ($shiftIds[0] != 1) {
-                if (($account['joblvlid'] ?? 1) < 8 && $calendar[0]['h_flag'] == 1) {
+                if (($account['joblvlid'] ?? 1) < 8 && ($calendar[0]['h_flag'] ?? 0) == 1) {
                     $stime = $shifts['stime'];
                     $etime = $checkAAFileApprove['etime'];
                 } else {
@@ -213,11 +232,12 @@ class BuildScheduleQuery extends Query
                 $etime = $shifts['ftime'] ?? '00:00:00';
             } else {
                 if ($shiftIds[0] != 1) {
-                    if (($account['joblvlid'] ?? 1) < 8 && $calendar[0]['h_flag'] == 1) {
-                        $stime = $checkTimeLogs['timelogs']['stime'] ?? '00:00:00';
+                    if (($account['joblvlid'] ?? 1) < 8 && ($calendar[0]['h_flag'] ?? 0) == 1) {
+                        $stime = $checkTimeLogs['timelogs']['stime'] ?? $shifts['stime'] ?? '00:00:00';
                         $etime = $checkTimeLogs['timelogs']['timeout'] ?? '00:00:00';
                     } else {
-                        $stime = $checkTimeLogs['timelogs']['ftime'] ?? '00:00:00';
+                        // Regular overtime starts at the end of the shift: use effective shift's ftime
+                        $stime = $shifts['ftime'] ?? $checkTimeLogs['timelogs']['ftime'] ?? '00:00:00';
                         $etime = $checkTimeLogs['timelogs']['timeout'] ?? '00:00:00';
                     }
                 } elseif ($shiftIds[0] == 1) {
@@ -230,14 +250,65 @@ class BuildScheduleQuery extends Query
         $dfrom = is_array($params['date'] ?? null) ? ($params['date']['startDate'] ?? $dateVal) : $dateVal;
         $dto = is_array($params['date'] ?? null) ? ($params['date']['endDate'] ?? $dfrom) : $dfrom;
 
+        $dateIn = $checkTimeLogs['timelogs']['date_in'] ?? $checkTimeLogs['timelogs']['date'] ?? $checkAAFileApprove['date'] ?? $dfrom;
+        $dateOut = $checkTimeLogs['timelogs']['date_out'] ?? null;
+        $actualTimeIn = $checkTimeLogs['timelogs']['timein'] ?? $checkAAFileApprove['timein'] ?? null;
+
+        $toMinutes = function($t) {
+            if (empty($t)) return null;
+            if (preg_match('/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i', (string)$t, $m)) {
+                $h = (int)$m[1];
+                $min = (int)$m[2];
+                $ampm = strtoupper($m[4] ?? '');
+                if ($ampm === 'PM' && $h !== 12) $h += 12;
+                if ($ampm === 'AM' && $h === 12) $h = 0;
+                return $h * 60 + $min;
+            }
+            return null;
+        };
+
+        $sMin = $toMinutes($stime);
+        $eMin = $toMinutes($etime);
+        $inMin = $toMinutes($actualTimeIn);
+        $shiftStartMin = $toMinutes($shifts['stime'] ?? null);
+        $shiftEndMin = $toMinutes($shifts['ftime'] ?? null);
+
+        $otStartDate = $dateIn;
+        // Overnight shift: shift started in evening and ended next morning (e.g. 10:00 PM - 06:00 AM)
+        if ($shiftStartMin !== null && $shiftEndMin !== null && $shiftEndMin <= $shiftStartMin) {
+            if ($sMin !== null && $sMin <= $shiftStartMin) {
+                $otStartDate = date('Y-m-d', strtotime($dateIn . ' +1 day'));
+            }
+        } elseif ($inMin !== null && $sMin !== null && $sMin <= $inMin && ($shiftStartMin === null || $shiftStartMin > $sMin)) {
+            $otStartDate = date('Y-m-d', strtotime($dateIn . ' +1 day'));
+        }
+
+        $otEndDate = !empty($dateOut) ? date('Y-m-d', strtotime($dateOut)) : $otStartDate;
+        if (strtotime($otEndDate) < strtotime($otStartDate)) {
+            $otEndDate = $otStartDate;
+        }
+        if ($eMin !== null && $sMin !== null && $eMin < $sMin) {
+            $otEndDate = date('Y-m-d', strtotime($otStartDate . ' +1 day'));
+        } elseif (empty($dateOut) && $otStartDate !== $dateIn) {
+            $otEndDate = $otStartDate;
+        }
+
         return [
             'idpayperiod' => $period['id'],
             'idshift' => $shiftIds[0] ?? 1,
-            'title' => $calendar[0]['title'] ?? 'Overtime',
+            'title' => $shiftTitle,
             'dfrom' => $dfrom,
             'dto' => $dto,
             'stime' => $stime ?? '00:00:00',
             'etime' => $etime ?? '00:00:00',
+            'ot_start_date' => $otStartDate,
+            'ot_end_date' => $otEndDate,
+            'shift_stime' => $shifts['stime'] ?? null,
+            'shift_ftime' => $shifts['ftime'] ?? null,
+            'timein' => $actualTimeIn,
+            'timeout' => $checkTimeLogs['timelogs']['timeout'] ?? $checkAAFileApprove['timeout'] ?? null,
+            'date_in' => $dateIn,
+            'date_out' => $dateOut,
             'reghrs' => $shifts['reghrs'] ?? 8,
             'eto_stat' => (($account['joblvlid'] ?? 1) < 8) ? 1 : 0,
         ];

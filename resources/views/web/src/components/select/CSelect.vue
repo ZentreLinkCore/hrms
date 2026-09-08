@@ -38,11 +38,16 @@
         class="relative w-full font-sans text-sm leading-normal transition-opacity duration-200" 
         :class="{ 'opacity-50 pointer-events-none cursor-not-allowed': disabled }" 
         ref="selectRef"
+        v-bind="$attrs"
     >
         <!-- Selected Display / Search Input -->
         <div 
-            class="flex items-center justify-between min-h-[40px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg cursor-pointer transition-all duration-200 hover:border-teal-500/50"
-            :class="{ 'border-teal-500 ring-2 ring-teal-500/10 shadow-sm': isOpen }"
+            class="flex items-center justify-between min-h-[40px] cursor-pointer transition-all duration-200 hover:border-teal-500/50"
+            :class="[
+                isOpen ? 'border-teal-500 ring-2 ring-teal-500/10 shadow-sm' : '',
+                !effectiveControlClass.includes('rounded-') ? 'rounded-lg' : '',
+                effectiveControlClass
+            ]"
             @click="toggleDropdown"
         >
             <div class="flex-1 flex items-center flex-wrap px-3 py-1 min-h-[38px] gap-1.5 overflow-hidden">
@@ -204,10 +209,23 @@ const props = defineProps({
     disabled: {
         type: Boolean,
         default: false
+    },
+    controlClass: {
+        type: String,
+        default: ''
+    },
+    inputClass: {
+        type: String,
+        default: ''
     }
 });
 
 const emit = defineEmits(['update:modelValue', 'change', 'clear']);
+
+// Computed control class with default fallback
+const effectiveControlClass = computed(() => {
+    return props.controlClass || props.inputClass || 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800';
+});
 
 // Refs
 const selectRef = ref(null);
