@@ -190,7 +190,7 @@
               @click="activeTab = 1"
             >
               <i class="mdi mdi-calendar-text text-sm"></i>
-              <span>Timesheet</span>
+              <span>Work Hours & Punches</span>
             </button>
             <button
               type="button"
@@ -199,7 +199,7 @@
               @click="activeTab = 2"
             >
               <i class="mdi mdi-clipboard-text-clock-outline text-sm"></i>
-              <span>Applications</span>
+              <span>Filed Requests</span>
             </button>
           </div>
         </div>
