@@ -22,7 +22,8 @@
                 <div class="min-h-0 h-full"
                     :class="!isMobile && showTicketPanel && activeLinkedTicket ? 'col-span-12 lg:col-span-8' : 'col-span-12'">
                     <MessagesChatArea :active-conversation="activeConversation" :chat-messages="chatMessages"
-                        :is-messages-loading="isMessagesLoading" :is-typing="isTyping" :typing-user="typingUser"
+                        :is-messages-loading="isMessagesLoading" :is-loading-older="isLoadingOlder"
+                        :has-more-messages="hasMoreMessages" :is-typing="isTyping" :typing-user="typingUser"
                         :model-value="messageInput" :attachments="attachments" :replying-to="replyingTo"
                         :editing-message="editingMessage" :show-emoji-picker="showEmojiPicker"
                         :show-template-picker="showTemplatePicker" :show-mention-dropdown="showMentionDropdown"
@@ -41,7 +42,7 @@
                         @toggle-emoji="showEmojiPicker = !showEmojiPicker; showTemplatePicker = false;"
                         @toggle-template="showTemplatePicker = !showTemplatePicker; showEmojiPicker = false;"
                         @toggle-mention="showMentionDropdown = !showMentionDropdown" @send="handleSendMessage"
-                        @scroll-bottom="markActiveAsRead" />
+                        @scroll-bottom="markActiveAsRead" @load-older-messages="handleLoadOlderMessages" />
                 </div>
 
                 <!-- Collapsible right ticket panel (Desktop only) -->
@@ -400,6 +401,9 @@ const {
     messageInput,
     isLoading,
     isMessagesLoading,
+    isLoadingOlder,
+    hasMoreMessages,
+    loadOlderMessages,
     isTyping,
     typingUser,
     showNewMessageModal,
@@ -442,6 +446,17 @@ const {
     isReadOnlyConversation,
     markActiveAsRead,
 } = useMessages();
+
+// Infinite scroll: load earlier messages and prepend to list
+const handleLoadOlderMessages = async (callback) => {
+    const older = await loadOlderMessages();
+    if (older && older.length > 0) {
+        chatMessages.value = [...older, ...chatMessages.value];
+        if (callback) await callback(older);
+    } else {
+        if (callback) await callback([]);
+    }
+};
 
 // On mobile: close the ticket panel whenever the active conversation changes.
 // useMessages.js auto-sets showTicketPanel = true when a linked ticket exists,

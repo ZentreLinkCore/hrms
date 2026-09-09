@@ -85,6 +85,7 @@ class SendMessageHandler extends Handler
                 'senderId' => $user->id,
                 'senderAvatar' => $user->pic ? asset('assets/images/profile/' . $user->pic) : null,
                 'time' => $timeStr,
+                'created_at' => $message->created_at ? $message->created_at->toIso8601String() : now()->toIso8601String(),
                 'read' => false,
                 'replyTo' => $message->parent ? [
                     'id' => $message->parent->id,
@@ -120,6 +121,7 @@ class SendMessageHandler extends Handler
             // ── Broadcast: update unread badge + sidebar preview for each member ──
             $conversation = Conversation::with('members')->find($conversationId);
             if ($conversation) {
+                $conversation->touch();
                 // Also update the sender's last_read cache/DB and notify their other sessions/navbar
                 DB::table('conversation_members')->updateOrInsert(
                     ['conversation_id' => $conversationId, 'account_id' => $user->id],

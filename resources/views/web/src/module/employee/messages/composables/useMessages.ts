@@ -39,6 +39,8 @@ export function useMessages() {
   // ─── UI State ──────────────────────────────────────────────────────────────
   const isLoading           = ref(false);
   const isMessagesLoading   = ref(false);
+  const isLoadingOlder      = ref(false);
+  const hasMoreMessages     = ref(false);
   const isTyping            = ref(false);
   const typingUser          = ref('');
   const showNewMessageModal = ref(false);
@@ -296,8 +298,9 @@ export function useMessages() {
     // Fetch messages once via API
     isMessagesLoading.value = true;
     try {
-      const res = await apiRequest.getMessages(conv.id);
-      chatMessages.value = res.data || [];
+      const res = await apiRequest.getMessages(conv.id, { limit: 25 });
+      chatMessages.value = res.data || res.messages || [];
+      hasMoreMessages.value = res.has_more ?? res.hasMore ?? false;
       showTicketPanel.value = !!activeLinkedTicket.value;
     } catch (err) {
       console.error('[useMessages] selectConversation:', err);
@@ -310,6 +313,34 @@ export function useMessages() {
     subscribeToConversationChannel(conv.id);
 
     scrollToBottom();
+  };
+
+  // ─── Load Older Messages (Infinite scroll up) ─────────────────────────────
+  const loadOlderMessages = async (): Promise<MessageItem[]> => {
+    if (isLoadingOlder.value || isMessagesLoading.value || !hasMoreMessages.value || !activeConversation.value) {
+      return [];
+    }
+
+    const confirmed = chatMessages.value.filter(m => m.id && m.id < 1000000000000);
+    if (confirmed.length === 0) return [];
+    const oldestId = confirmed[0]?.id;
+    if (!oldestId) return [];
+
+    isLoadingOlder.value = true;
+    try {
+      const res = await apiRequest.getMessages(activeConversation.value.id, {
+        before_id: oldestId,
+        limit: 25,
+      });
+      const older = res.data || res.messages || [];
+      hasMoreMessages.value = res.has_more ?? res.hasMore ?? false;
+      return older;
+    } catch (err) {
+      console.error('[useMessages] loadOlderMessages:', err);
+      return [];
+    } finally {
+      isLoadingOlder.value = false;
+    }
   };
 
   // ─── Send Message ──────────────────────────────────────────────────────────
@@ -564,6 +595,9 @@ export function useMessages() {
     messageInput,
     isLoading,
     isMessagesLoading,
+    isLoadingOlder,
+    hasMoreMessages,
+    loadOlderMessages,
     isTyping,
     typingUser,
     showNewMessageModal,

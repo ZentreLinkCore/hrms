@@ -41,27 +41,44 @@ class MessagesController extends Controller
             }
 
             $sinceId  = $request->input('since_id');
-            $messages = GetMessagesQuery::execute([
+            $beforeId = $request->input('before_id');
+            $limit    = $request->input('limit', 25);
+
+            $result = GetMessagesQuery::execute([
                 'conversation_id' => $id,
                 'since_id'        => $sinceId,
+                'before_id'       => $beforeId,
+                'limit'           => $limit,
             ]);
 
+            $messages          = $result['messages'] ?? [];
+            $hasMore           = (bool) ($result['has_more'] ?? false);
+            $maxOtherReadId    = (int) ($result['max_other_read_id'] ?? 0);
+
             // Mark conversation as read in Cache and database.
-            // Derive latest ID from the already-fetched array — avoids an extra DB query.
-            if (!empty($messages)) {
-                $latestId = max(array_column($messages, 'id'));
-                DB::table('conversation_members')->updateOrInsert(
-                    ['conversation_id' => $id, 'account_id' => $user->id],
-                    ['last_read_message_id' => $latestId, 'updated_at' => now()]
-                );
-                Cache::put("last_read_{$id}_{$user->id}", $latestId);
-            } elseif ($sinceId) {
-                // Polling returned nothing new — we've already read up to since_id
-                DB::table('conversation_members')->updateOrInsert(
-                    ['conversation_id' => $id, 'account_id' => $user->id],
-                    ['last_read_message_id' => (int) $sinceId, 'updated_at' => now()]
-                );
-                Cache::put("last_read_{$id}_{$user->id}", (int) $sinceId);
+            // Only update read marker for real messages that exist in the database (protects foreign key constraint)
+            if (!empty($messages) && !$beforeId) {
+                $maxIdFromBatch = max(array_column($messages, 'id'));
+                // Verify the message ID actually exists in the messages table
+                $realLatestId = (int) DB::table('messages')
+                    ->where('conversation_id', $id)
+                    ->where('id', '<=', $maxIdFromBatch)
+                    ->max('id');
+
+                if ($realLatestId > 0) {
+                    $currentRead = (int) DB::table('conversation_members')
+                        ->where('conversation_id', $id)
+                        ->where('account_id', $user->id)
+                        ->value('last_read_message_id');
+
+                    if ($realLatestId > $currentRead) {
+                        DB::table('conversation_members')->updateOrInsert(
+                            ['conversation_id' => $id, 'account_id' => $user->id],
+                            ['last_read_message_id' => $realLatestId, 'updated_at' => now()]
+                        );
+                        Cache::put("last_read_{$id}_{$user->id}", $realLatestId);
+                    }
+                }
             }
 
             // Check typing status.
@@ -89,9 +106,15 @@ class MessagesController extends Controller
             }
 
             return response()->json([
-                'success' => true,
-                'data'    => $messages,
-                'typing'  => [
+                'success'      => true,
+                'data'         => $messages,
+                'pagination'   => [
+                    'has_more' => $hasMore,
+                    'per_page' => (int) $limit,
+                ],
+                'has_more'     => $hasMore,
+                'last_read_id' => $maxOtherReadId,
+                'typing'       => [
                     'is_typing' => $isOtherUserTyping,
                     'user'      => $typingUser,
                 ],

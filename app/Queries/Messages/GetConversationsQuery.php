@@ -84,18 +84,33 @@ class GetConversationsQuery extends Query
                 ->pluck('cnt', 'conversation_id');
         }
 
+        // QUERY 4: Get max last_read_message_id of other members per conversation in a single query
+        $otherLastReadMap = DB::table('conversation_members')
+            ->select('conversation_id', DB::raw('MAX(last_read_message_id) as max_read_id'))
+            ->whereIn('conversation_id', $conversationIds)
+            ->where('account_id', '!=', $user->id)
+            ->groupBy('conversation_id')
+            ->pluck('max_read_id', 'conversation_id');
+
         // Map to output — no more per-iteration DB queries
-        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts) {
+        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap) {
             // Role-based visibility override for Manager discussions
             if ($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7])) {
                 return null;
             }
 
-            $lastMessage  = $lastMessages->get($conv->id);
-            $unreadCount  = (int) $unreadCounts->get($conv->id, 0);
+            $lastMessage     = $lastMessages->get($conv->id);
+            $unreadCount     = (int) $unreadCounts->get($conv->id, 0);
+            $lastMessageSent = $lastMessage
+                ? ((int)$lastMessage->sender_id === (int)$user->id)
+                : false;
+            $maxOtherReadId  = (int) $otherLastReadMap->get($conv->id, 0);
+            $lastMessageRead = $lastMessageSent
+                ? ($maxOtherReadId >= $lastMessage->id)
+                : true;
 
             // No unread count if the last message is from self
-            if ($lastMessage && (int)$lastMessage->sender_id === (int)$user->id) {
+            if ($lastMessage && $lastMessageSent) {
                 $unreadCount = 0;
             }
 
@@ -134,10 +149,8 @@ class GetConversationsQuery extends Query
                 'type'            => $conv->type,
                 'avatar'          => $avatar,
                 'lastMessage'     => $lastMessage ? $lastMessage->text : 'No messages yet',
-                'lastMessageSent' => $lastMessage
-                    ? ((int)$lastMessage->sender_id === (int)$user->id)
-                    : false,
-                'lastMessageRead' => true,
+                'lastMessageSent' => $lastMessageSent,
+                'lastMessageRead' => $lastMessageRead,
                 'time'            => $lastMessage
                     ? $lastMessage->created_at->format('h:i A')
                     : 'Just now',
@@ -148,8 +161,15 @@ class GetConversationsQuery extends Query
                 'jobTitle'        => $jobTitle,
                 'department'      => $department,
                 'role'            => $conv->role,
+                'lastMessageTimestamp' => $lastMessage
+                    ? $lastMessage->created_at->timestamp
+                    : ($conv->updated_at ? $conv->updated_at->timestamp : 0),
             ];
-        })->filter()->values()->all();
+        })
+        ->filter()
+        ->sortByDesc('lastMessageTimestamp')
+        ->values()
+        ->all();
     }
 
     private static function initializeDefaultConversations($currentUser)

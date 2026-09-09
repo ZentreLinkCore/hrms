@@ -76,26 +76,43 @@
         </div>
 
         <!-- ── Messages Body ───────────────────────────── -->
-        <div ref="chatContainerRef" @scroll="handleScroll"
-            class="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-4 bg-slate-50/30 dark:bg-slate-900/10 scrollbar">
-
-            <!-- Skeleton loaders -->
-            <template v-if="isMessagesLoading">
-                <div v-for="n in 5" :key="n" class="flex gap-3 animate-pulse"
-                    :class="n % 2 === 0 ? 'justify-end' : 'justify-start'">
-                    <div v-if="n % 2 !== 0" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-700 shrink-0"></div>
-                    <div class="flex flex-col gap-1.5" :class="n % 2 === 0 ? 'items-end' : 'items-start'">
-                        <div class="h-10 rounded-2xl bg-slate-200 dark:bg-slate-700"
-                            :style="{ width: n % 2 === 0 ? '150px' : '210px' }"></div>
-                        <div class="h-2.5 w-12 rounded bg-slate-150 dark:bg-slate-800"></div>
+        <div class="relative flex-1 min-h-0 flex flex-col">
+            <!-- Floating earlier messages pill -->
+            <transition enter-active-class="transition duration-150 ease-out"
+                enter-from-class="opacity-0 -translate-y-2" enter-to-class="opacity-100 translate-y-0"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2">
+                <div v-if="isLoadingOlder"
+                    class="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+                    <div
+                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 shadow-md border border-slate-200/80 dark:border-slate-700/80">
+                        <i class="mdi mdi-loading mdi-spin text-teal-500 text-sm"></i>
+                        <span class="font-medium">Loading earlier messages...</span>
                     </div>
                 </div>
-            </template>
+            </transition>
 
-            <!-- Message list -->
-            <template v-else-if="chatMessages.length > 0">
-                <div v-for="msg in chatMessages" :key="msg.id" class="flex gap-2.5 group"
-                    :class="msg.isSent ? 'justify-end' : 'justify-start'">
+            <div ref="chatContainerRef" @scroll="handleScroll"
+                class="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-4 bg-slate-50/30 dark:bg-slate-900/10 scrollbar"
+                style="overflow-anchor: none;">
+
+                <!-- Skeleton loaders -->
+                <template v-if="isMessagesLoading">
+                    <div v-for="n in 5" :key="n" class="flex gap-3 animate-pulse"
+                        :class="n % 2 === 0 ? 'justify-end' : 'justify-start'">
+                        <div v-if="n % 2 !== 0" class="w-8 h-8 rounded-xl bg-slate-200 dark:bg-slate-700 shrink-0"></div>
+                        <div class="flex flex-col gap-1.5" :class="n % 2 === 0 ? 'items-end' : 'items-start'">
+                            <div class="h-10 rounded-2xl bg-slate-200 dark:bg-slate-700"
+                                :style="{ width: n % 2 === 0 ? '150px' : '210px' }"></div>
+                            <div class="h-2.5 w-12 rounded bg-slate-150 dark:bg-slate-800"></div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Message list -->
+                <template v-else-if="chatMessages.length > 0">
+                    <div v-for="msg in chatMessages" :key="msg.id" :id="'web-chat-msg-' + msg.id" class="flex gap-2.5 group"
+                        :class="msg.isSent ? 'justify-end' : 'justify-start'">
 
                     <!-- Received avatar -->
                     <div v-if="!msg.isSent" class="shrink-0 flex items-end mb-5">
@@ -297,6 +314,7 @@
                     <span class="typing-dot" style="animation-delay: 0.3s"></span>
                 </div>
             </div>
+            </div>
         </div>
 
         <!-- ── Composer Area ───────────────────────────── -->
@@ -470,6 +488,8 @@ const props = defineProps({
     activeLinkedTicket: { type: Object, default: null },
     recipients: { type: Array, default: () => [] },
     isReadOnlyConversation: { type: Boolean, default: false },
+    hasMoreMessages: { type: Boolean, default: false },
+    isLoadingOlder: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -479,7 +499,7 @@ const emit = defineEmits([
     'remove-attachment', 'add-attachment',
     'inject-emoji', 'inject-template', 'inject-mention',
     'toggle-emoji', 'toggle-template', 'toggle-mention',
-    'send', 'scroll-bottom'
+    'send', 'scroll-bottom', 'load-older-messages'
 ]);
 
 const chatContainerRef = ref(null);
@@ -500,11 +520,43 @@ const handleSend = () => {
     });
 };
 
+const isPrepending = ref(false);
+
+const triggerLoadOlderMessages = () => {
+    const container = chatContainerRef.value;
+    if (!container || isPrepending.value) return;
+
+    const firstMsg = props.chatMessages[0];
+    const firstMsgEl = firstMsg ? document.getElementById(`web-chat-msg-${firstMsg.id}`) : null;
+    const prevOffsetTop = firstMsgEl ? firstMsgEl.offsetTop : null;
+    const previousScrollTop = container.scrollTop;
+    const previousScrollHeight = container.scrollHeight;
+
+    isPrepending.value = true;
+    emit('load-older-messages', async (olderMessages) => {
+        if (olderMessages && olderMessages.length > 0) {
+            await nextTick();
+            const firstMsgElAfter = firstMsg ? document.getElementById(`web-chat-msg-${firstMsg.id}`) : null;
+            if (firstMsgElAfter && prevOffsetTop !== null) {
+                const delta = firstMsgElAfter.offsetTop - prevOffsetTop;
+                container.scrollTop = previousScrollTop + delta;
+            } else {
+                const newScrollHeight = container.scrollHeight;
+                container.scrollTop = previousScrollTop + (newScrollHeight - previousScrollHeight);
+            }
+        }
+        isPrepending.value = false;
+    });
+};
+
 const handleScroll = () => {
     if (!chatContainerRef.value) return;
     const { scrollTop, clientHeight, scrollHeight } = chatContainerRef.value;
     if (scrollTop + clientHeight >= scrollHeight - 30) {
         emit('scroll-bottom');
+    }
+    if (scrollTop <= 60 && props.hasMoreMessages && !props.isLoadingOlder && !isPrepending.value) {
+        triggerLoadOlderMessages();
     }
 };
 
@@ -516,7 +568,10 @@ const scrollToBottom = () => {
     });
 };
 
-watch(() => props.chatMessages.length, scrollToBottom);
+watch(() => props.chatMessages.length, () => {
+    if (isPrepending.value) return;
+    scrollToBottom();
+});
 watch(() => props.activeConversation, (val) => { if (val) scrollToBottom(); });
 watch(() => props.isTyping, (val) => { if (val) scrollToBottom(); });
 watch(() => props.modelValue, () => {

@@ -8,9 +8,18 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    getMessages: async (conversationId: number, sinceId: number | null = null) => {
+    getMessages: async (
+      conversationId: number,
+      options?: { since_id?: number; before_id?: number; limit?: number } | number | null
+    ) => {
+      let params = {};
+      if (typeof options === 'number') {
+        params = { since_id: options };
+      } else if (options && typeof options === 'object') {
+        params = options;
+      }
       const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages`, {
-        params: sinceId !== null ? { since_id: sinceId } : {}
+        params
       });
       return response.data;
     },

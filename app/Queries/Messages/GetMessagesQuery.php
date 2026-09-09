@@ -13,12 +13,20 @@ class GetMessagesQuery extends Query
     {
         $user = auth()->user();
         if (!$user) {
-            return [];
+            return [
+                'messages' => [],
+                'has_more' => false,
+                'max_other_read_id' => 0,
+            ];
         }
 
         $conversationId = $params['conversation_id'] ?? null;
         if (!$conversationId) {
-            return [];
+            return [
+                'messages' => [],
+                'has_more' => false,
+                'max_other_read_id' => 0,
+            ];
         }
 
         // Retrieve the conversation and check membership / authorization
@@ -32,21 +40,66 @@ class GetMessagesQuery extends Query
         ->find($conversationId);
 
         if (!$conversation) {
-            return [];
+            return [
+                'messages' => [],
+                'has_more' => false,
+                'max_other_read_id' => 0,
+            ];
         }
 
         // Fetch messages for the conversation
         $messagesQuery = Message::where('conversation_id', $conversation->id)
             ->with(['sender', 'reactions', 'attachments', 'parent.sender']);
 
-        $sinceId = $params['since_id'] ?? null;
+        $sinceId  = $params['since_id'] ?? null;
+        $beforeId = $params['before_id'] ?? null;
+        $limit    = isset($params['limit']) && is_numeric($params['limit']) ? max(1, (int)$params['limit']) : 25;
+
+        $hasMore = false;
+
         if ($sinceId !== null && is_numeric($sinceId)) {
-            $messagesQuery->where('id', '>', (int)$sinceId);
+            // Fetch newly arrived messages since the given message ID (for polling)
+            $messages = $messagesQuery->where('id', '>', (int)$sinceId)
+                ->orderBy('id', 'asc')
+                ->limit(50)
+                ->get();
+            $hasMore = false;
+        } elseif ($beforeId !== null && is_numeric($beforeId)) {
+            // Progressive load of older messages before the given message ID (scrolling up)
+            $rawMessages = $messagesQuery->where('id', '<', (int)$beforeId)
+                ->orderBy('id', 'desc')
+                ->limit($limit + 1)
+                ->get();
+
+            if ($rawMessages->count() > $limit) {
+                $hasMore = true;
+                $messages = $rawMessages->take($limit)->reverse()->values();
+            } else {
+                $hasMore = false;
+                $messages = $rawMessages->reverse()->values();
+            }
+        } else {
+            // Initial batch load: latest messages up to limit
+            $rawMessages = $messagesQuery->orderBy('id', 'desc')
+                ->limit($limit + 1)
+                ->get();
+
+            if ($rawMessages->count() > $limit) {
+                $hasMore = true;
+                $messages = $rawMessages->take($limit)->reverse()->values();
+            } else {
+                $hasMore = false;
+                $messages = $rawMessages->reverse()->values();
+            }
         }
 
-        $messages = $messagesQuery->orderBy('created_at', 'asc')->get();
+        // Get max last_read_message_id for OTHER members of this conversation
+        $maxOtherReadId = (int) \Illuminate\Support\Facades\DB::table('conversation_members')
+            ->where('conversation_id', $conversation->id)
+            ->where('account_id', '!=', $user->id)
+            ->max('last_read_message_id');
 
-        return $messages->map(function ($msg) use ($user) {
+        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId) {
             // Check if user reacted
             $reactionsGrouped = $msg->reactions->groupBy('emoji')->map(function ($group) use ($user) {
                 $reactors = $group->map(function ($rx) use ($user) {
@@ -66,18 +119,22 @@ class GetMessagesQuery extends Query
                 ];
             })->values()->all();
 
-            // Format time
-            $timeStr = self::formatMessageTime($msg->created_at);
+            // Format time (clean 12h format for message bubbles)
+            $timeStr = $msg->created_at ? $msg->created_at->format('g:i A') : '';
+
+            $isSentByMe = (int)$msg->sender_id === (int)$user->id;
+            $isRead = $isSentByMe ? ($maxOtherReadId >= $msg->id) : true;
 
             return [
                 'id' => $msg->id,
                 'text' => $msg->text,
-                'isSent' => (int)$msg->sender_id === (int)$user->id,
-                'sender' => (int)$msg->sender_id === (int)$user->id ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
+                'isSent' => $isSentByMe,
+                'sender' => $isSentByMe ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
                 'senderId' => $msg->sender_id,
                 'senderAvatar' => $msg->sender && $msg->sender->pic ? asset('assets/images/profile/' . $msg->sender->pic) : null,
                 'time' => $timeStr,
-                'read' => true,
+                'created_at' => $msg->created_at ? $msg->created_at->toIso8601String() : null,
+                'read' => $isRead,
                 'replyTo' => $msg->parent ? [
                     'id' => $msg->parent->id,
                     'text' => $msg->parent->text,
@@ -102,6 +159,12 @@ class GetMessagesQuery extends Query
                 ] : null
             ];
         })->all();
+
+        return [
+            'messages'          => $formattedMessages,
+            'has_more'          => $hasMore,
+            'max_other_read_id' => $maxOtherReadId,
+        ];
     }
 
     private static function formatMessageTime(Carbon $dateTime)
