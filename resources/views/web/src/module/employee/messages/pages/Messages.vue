@@ -449,12 +449,27 @@ const {
 
 // Infinite scroll: load earlier messages and prepend to list
 const handleLoadOlderMessages = async (callback) => {
-    const older = await loadOlderMessages();
-    if (older && older.length > 0) {
-        chatMessages.value = [...older, ...chatMessages.value];
+    const requestedConversationId = activeConversation.value?.id;
+    let older = [];
+    try {
+        older = (await loadOlderMessages()) || [];
+        // The user can switch conversations while this request is in flight.
+        // Prepending now would splice one conversation's history into another.
+        if (activeConversation.value?.id !== requestedConversationId) {
+            older = [];
+            return;
+        }
+        if (older.length > 0) {
+            chatMessages.value = [...older, ...chatMessages.value];
+        }
+    } catch (err) {
+        console.error('[Messages] handleLoadOlderMessages:', err);
+        older = [];
+    } finally {
+        // Always hand control back. The chat area releases its prepend guard
+        // in this callback, so skipping it on a failed request would latch the
+        // guard on and kill pagination for the rest of the session.
         if (callback) await callback(older);
-    } else {
-        if (callback) await callback([]);
     }
 };
 

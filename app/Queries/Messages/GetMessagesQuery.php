@@ -6,12 +6,13 @@ use App\Queries\Query;
 use App\Models\Conversation;
 use App\Models\Message;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class GetMessagesQuery extends Query
 {
     public static function execute($params = [])
     {
-        $user = auth()->user();
+        $user = Auth::user();
         if (!$user) {
             return [
                 'messages' => [],
@@ -124,33 +125,39 @@ class GetMessagesQuery extends Query
 
             $isSentByMe = (int)$msg->sender_id === (int)$user->id;
             $isRead = $isSentByMe ? ($maxOtherReadId >= $msg->id) : true;
+            $isDeleted = (bool) ($msg->is_deleted || $msg->text === 'This message was deleted.' || $msg->text === 'You deleted this message');
+            $displayText = $isDeleted ? ($isSentByMe ? 'You deleted this message' : 'This message was deleted') : $msg->text;
+            $isEdited = !$isDeleted && (bool) ($msg->is_edited || ($msg->updated_at && $msg->created_at && $msg->updated_at->diffInSeconds($msg->created_at) > 1));
 
             return [
                 'id' => $msg->id,
-                'text' => $msg->text,
+                'text' => $displayText,
                 'isSent' => $isSentByMe,
+                'isDeleted' => $isDeleted,
                 'sender' => $isSentByMe ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
                 'senderId' => $msg->sender_id,
                 'senderAvatar' => $msg->sender && $msg->sender->pic ? asset('assets/images/profile/' . $msg->sender->pic) : null,
                 'time' => $timeStr,
                 'created_at' => $msg->created_at ? $msg->created_at->toIso8601String() : null,
+                'edited' => $isEdited,
                 'read' => $isRead,
-                'replyTo' => $msg->parent ? [
+                'replyTo' => $isDeleted ? null : ($msg->parent ? [
                     'id' => $msg->parent->id,
                     'text' => $msg->parent->text,
                     'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague')
-                ] : null,
-                'reactions' => $reactionsGrouped,
-                'attachments' => $msg->attachments->map(function ($att) {
+                ] : null),
+                'reactions' => $isDeleted ? [] : $reactionsGrouped,
+                'attachments' => $isDeleted ? [] : $msg->attachments->map(function ($att) {
                     return [
-                        'id' => $att->id,
+                        'id'   => $att->id,
                         'name' => $att->name,
                         'size' => $att->size,
                         'type' => $att->type,
-                        'path' => $att->path
+                        'path' => $att->path,
+                        'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
                     ];
                 })->all(),
-                'linkedTicket' => $msg->linked_ticket_id ? [
+                'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? [
                     'id' => $msg->linked_ticket_id,
                     'type' => $msg->linked_ticket_type,
                     'title' => $msg->linked_ticket_title,

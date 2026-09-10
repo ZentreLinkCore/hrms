@@ -99,11 +99,12 @@ class SendMessageHandler extends Handler
                 'reactions' => [],
                 'attachments' => $message->attachments->map(function ($att) {
                     return [
-                        'id' => $att->id,
+                        'id'   => $att->id,
                         'name' => $att->name,
                         'size' => $att->size,
                         'type' => $att->type,
-                        'path' => $att->path
+                        'path' => $att->path,
+                        'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
                     ];
                 })->all(),
                 'linkedTicket' => $message->linked_ticket_id ? [

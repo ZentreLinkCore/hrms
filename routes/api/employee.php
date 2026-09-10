@@ -57,6 +57,10 @@ Route::prefix('messages')->group(function() {
     Route::post('/conversations', [MessagesController::class, 'createConversation']);
     Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
+    Route::put('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'editMessage']);
+    Route::delete('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'deleteMessage']);
+    Route::post('/upload', [MessagesController::class, 'uploadAttachment']);
+    Route::get('/link-preview', [MessagesController::class, 'getLinkPreview']);
 });
 
 // Payslips

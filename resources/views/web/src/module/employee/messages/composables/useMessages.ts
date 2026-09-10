@@ -114,11 +114,6 @@ export function useMessages() {
   const getInitials    = (name?: string) => (name || '?').split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase();
   const getAvatarColor = (id?: number)  => ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'][(id || 0) % 7];
 
-  const scrollToBottom = () => {
-    const el = document.querySelector('.chat-messages-container');
-    if (el) setTimeout(() => { el.scrollTop = el.scrollHeight; }, 80);
-  };
-
   const updateSidebarPreview = (convId: number, latestMsg: Partial<MessageItem>) => {
     const conv = conversations.value.find(c => c.id === convId);
     if (!conv) return;
@@ -176,9 +171,7 @@ export function useMessages() {
         const isOwnMessage = currentUserId !== null && (int(msg.senderId) === int(currentUserId));
         if (isOwnMessage) {
           // Just replace the temp message with the real server ID
-          const tempIdx = chatMessages.value.findIndex(
-            m => m.isSent && m.id > 1_000_000_000 // temp IDs are Date.now()
-          );
+          const tempIdx = chatMessages.value.findIndex(m => m.isSent && m.pending);
           if (tempIdx !== -1) {
             chatMessages.value[tempIdx] = { ...msg, isSent: true };
           }
@@ -190,7 +183,6 @@ export function useMessages() {
         if (!existingIds.has(msg.id)) {
           // Mark as not sent (received)
           chatMessages.value.push({ ...msg, isSent: false });
-          scrollToBottom();
           updateSidebarPreview(convId, { ...msg, isSent: false });
 
           // Mark active conversation as unread locally.
@@ -311,8 +303,8 @@ export function useMessages() {
 
     // Subscribe to this conversation's WebSocket channel (leaves previous automatically)
     subscribeToConversationChannel(conv.id);
-
-    scrollToBottom();
+    // MessagesChatArea watches activeConversation and scrolls to the newest
+    // message itself — the container is its ref, so scrolling is its job.
   };
 
   // ─── Load Older Messages (Infinite scroll up) ─────────────────────────────
@@ -321,7 +313,7 @@ export function useMessages() {
       return [];
     }
 
-    const confirmed = chatMessages.value.filter(m => m.id && m.id < 1000000000000);
+    const confirmed = chatMessages.value.filter(m => m.id && !m.pending);
     if (confirmed.length === 0) return [];
     const oldestId = confirmed[0]?.id;
     if (!oldestId) return [];
@@ -333,7 +325,9 @@ export function useMessages() {
         limit: 25,
       });
       const older = res.data || res.messages || [];
-      hasMoreMessages.value = res.has_more ?? res.hasMore ?? false;
+      hasMoreMessages.value = older.length > 0
+        ? (res.has_more ?? res.hasMore ?? false)
+        : false;
       return older;
     } catch (err) {
       console.error('[useMessages] loadOlderMessages:', err);
@@ -357,9 +351,16 @@ export function useMessages() {
 
     // Edit mode
     if (editingMessage.value) {
-      const msg = chatMessages.value.find(m => m.id === editingMessage.value!.id);
+      const msgId = editingMessage.value.id;
+      const msg = chatMessages.value.find(m => m.id === msgId);
       if (msg) { msg.text = text; msg.edited = true; }
       editingMessage.value = null;
+      if (activeConversation.value) {
+        apiRequest.editMessage(activeConversation.value.id, msgId, text).catch((err) => {
+          console.error('Failed to edit message on server', err);
+          toast.error('Failed to save message edit.');
+        });
+      }
       toast.success('Message updated.');
       return;
     }
@@ -369,6 +370,7 @@ export function useMessages() {
     const timeStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const tempMsg: MessageItem = {
       id: tempId, text, isSent: true, sender: 'You',
+      pending: true,
       time: timeStr, read: false,
       replyTo: currentReplyTo,
       attachments: currentAttachments,
@@ -376,7 +378,6 @@ export function useMessages() {
     };
     chatMessages.value.push(tempMsg);
     updateSidebarPreview(activeConversation.value.id, tempMsg);
-    scrollToBottom();
 
     // Persist via API (backend fires WebSocket event to others via broadcast())
     try {
@@ -519,7 +520,13 @@ export function useMessages() {
 
   const deleteMessage = (msgId: number) => {
     const msg = chatMessages.value.find(m => m.id === msgId);
-    if (msg) { msg.text = '🗑️ This message was deleted.'; msg.isDeleted = true; msg.attachments = []; msg.linkedTicket = null; }
+    if (msg) { msg.text = 'This message was deleted.'; msg.isDeleted = true; msg.attachments = []; msg.linkedTicket = null; }
+    if (activeConversation.value) {
+      apiRequest.deleteMessage(activeConversation.value.id, msgId).catch((err) => {
+        console.error('Failed to delete message on server', err);
+        toast.error('Failed to delete message.');
+      });
+    }
     toast.success('Message deleted.');
   };
 

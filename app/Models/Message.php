@@ -12,12 +12,19 @@ class Message extends Model
         'conversation_id',
         'sender_id',
         'text',
+        'is_edited',
+        'is_deleted',
         'reply_to_id',
         'linked_ticket_id',
         'linked_ticket_type',
         'linked_ticket_title',
         'linked_ticket_status',
         'linked_ticket_status_color',
+    ];
+
+    protected $casts = [
+        'is_edited'  => 'boolean',
+        'is_deleted' => 'boolean',
     ];
 
     public function conversation(): BelongsTo

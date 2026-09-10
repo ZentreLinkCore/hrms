@@ -77,6 +77,21 @@ export function useMessagesApi() {
       return response.data;
     },
 
+    editMessage: async (conversationId: number, messageId: number, text: string) => {
+      const response = await http.put(
+        `api/employee/messages/conversations/${conversationId}/messages/${messageId}`,
+        { text }
+      );
+      return response.data;
+    },
+
+    deleteMessage: async (conversationId: number, messageId: number) => {
+      const response = await http.delete(
+        `api/employee/messages/conversations/${conversationId}/messages/${messageId}`
+      );
+      return response.data;
+    },
+
     askAIAssistant: async (query: string) => {
       // Retained as placeholder/mock fallback
       await new Promise(resolve => setTimeout(resolve, 800));

@@ -485,4 +485,123 @@ class MessagesController extends Controller
             ], 500);
         }
     }
+
+    public function editMessage(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $data = \App\Handlers\Messages\EditMessageHandler::execute([
+                'conversation_id' => $conversationId,
+                'message_id'      => $messageId,
+                'text'            => $request->input('text', ''),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $data,
+            ]);
+        } catch (\Exception $e) {
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], $status);
+        }
+    }
+
+    public function deleteMessage(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $data = \App\Handlers\Messages\DeleteMessageHandler::execute([
+                'conversation_id' => $conversationId,
+                'message_id'      => $messageId,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $data,
+            ]);
+        } catch (\Exception $e) {
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], $status);
+        }
+    }
+
+    public function uploadAttachment(Request $request)
+    {
+        try {
+            // 1. Check if post_max_size was exceeded (PHP empties $_FILES and $_POST when payload exceeds post_max_size)
+            $contentLength = (int) ($request->header('Content-Length') ?? 0);
+            if (empty($_FILES) && empty($_POST) && $contentLength > 0) {
+                $postMax = ini_get('post_max_size');
+                return response()->json([
+                    'success' => false,
+                    'message' => "The uploaded file exceeds the server post_max_size limit ({$postMax}).",
+                ], 422);
+            }
+
+            // 2. Check if file has an upload error code before validation
+            if ($request->hasFile('file')) {
+                $file = $request->file('file');
+                if (!$file->isValid()) {
+                    $uploadMax = ini_get('upload_max_filesize');
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Upload failed: ' . $file->getErrorMessage() . " (upload_max_filesize is {$uploadMax})",
+                    ], 422);
+                }
+            } elseif (isset($_FILES['file']['error']) && $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+                $errCode = $_FILES['file']['error'];
+                $uploadMax = ini_get('upload_max_filesize');
+                return response()->json([
+                    'success' => false,
+                    'message' => "Upload error code {$errCode}. (upload_max_filesize is {$uploadMax})",
+                ], 422);
+            }
+
+            $request->validate([
+                'file' => 'required|file|max:102400',
+            ]);
+
+            $result = \App\Handlers\Messages\UploadAttachmentHandler::execute([
+                'file' => $request->file('file'),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $result,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $ve) {
+            return response()->json([
+                'success' => false,
+                'message' => $ve->getMessage(),
+                'errors'  => $ve->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], $status);
+        }
+    }
+
+    public function getLinkPreview(Request $request)
+    {
+        try {
+            $url = $request->query('url') ?: $request->input('url');
+            $result = \App\Queries\Messages\GetLinkPreviewQuery::execute([
+                'url' => $url,
+            ]);
+
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
 }

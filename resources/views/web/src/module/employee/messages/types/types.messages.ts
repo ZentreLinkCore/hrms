@@ -5,6 +5,8 @@ export interface Attachment {
     name: string;
     size: string;
     type: string;
+    path?: string;
+    url?: string;
 }
 
 export interface Reactor {
@@ -30,6 +32,11 @@ export interface MessageConversation {
 
 export interface MessageItem {
     id: number;
+    /**
+     * Optimistic message still in flight. Delivery state lives here rather
+     * than being inferred from the size of `id`.
+     */
+    pending?: boolean;
     text: string;
     sender?: string;
     senderId?: number | string;
