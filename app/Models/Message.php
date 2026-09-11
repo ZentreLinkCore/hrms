@@ -20,11 +20,13 @@ class Message extends Model
         'linked_ticket_title',
         'linked_ticket_status',
         'linked_ticket_status_color',
+        'linked_ticket_data',
     ];
 
     protected $casts = [
-        'is_edited'  => 'boolean',
-        'is_deleted' => 'boolean',
+        'is_edited'          => 'boolean',
+        'is_deleted'         => 'boolean',
+        'linked_ticket_data' => 'array',
     ];
 
     public function conversation(): BelongsTo

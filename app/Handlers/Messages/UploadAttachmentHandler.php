@@ -41,12 +41,27 @@ class UploadAttachmentHandler extends Handler
         $mime = strtolower($file->getMimeType() ?: '');
         $ext = strtolower($file->getClientOriginalExtension());
 
+        $reqType = strtolower($params['type'] ?? '');
+
         // Categorize attachment type matching existing table column values
         if (
             str_starts_with($mime, 'image/') ||
             in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'bmp', 'svg'])
         ) {
             $type = 'image';
+        } elseif (
+            $reqType === 'audio' ||
+            $reqType === 'voice' ||
+            str_starts_with($mime, 'audio/') ||
+            in_array($ext, ['m4a', 'aac', 'mp3', 'wav', 'ogg', 'caf', 'opus']) ||
+            str_contains(strtolower($originalName), '.m4a') ||
+            str_contains(strtolower($originalName), '.mp3') ||
+            str_contains(strtolower($originalName), '.wav') ||
+            str_contains(strtolower($originalName), '.aac') ||
+            str_contains(strtolower($originalName), 'voice_note') ||
+            str_contains(strtolower($originalName), 'voice note')
+        ) {
+            $type = 'audio';
         } elseif (
             str_starts_with($mime, 'video/') ||
             in_array($ext, ['mp4', 'mov', 'avi', 'mkv', 'webm', '3gp'])
@@ -75,7 +90,7 @@ class UploadAttachmentHandler extends Handler
         }
 
         // Store file in local storage disk 'public' under 'messages'
-        $cleanExt = $ext ?: ($type === 'image' ? 'jpg' : ($type === 'video' ? 'mp4' : 'dat'));
+        $cleanExt = $ext ?: ($type === 'image' ? 'jpg' : ($type === 'video' ? 'mp4' : ($type === 'audio' ? 'm4a' : 'dat')));
         $filename = Str::uuid()->toString() . '.' . $cleanExt;
 
         $storedPath = $file->storeAs('messages', $filename, 'public');

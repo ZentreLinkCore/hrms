@@ -11,6 +11,11 @@ use App\Queries\Messages\GetConversationsQuery;
 use App\Queries\Messages\GetMessagesQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
+use App\Models\AppOvertime;
+use App\Models\AppLeave;
+use App\Models\AppOfficialBusinessTrip;
+use App\Models\AppChangeShift;
+use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -266,7 +271,8 @@ class MessagesController extends Controller
                 'conversation_id' => $id,
                 'text' => $request->input('text', ''),
                 'reply_to' => $request->input('reply_to_id', $request->input('reply_to')),
-                'attachments' => $request->input('attachments', [])
+                'attachments' => $request->input('attachments', []),
+                'linked_ticket' => $request->input('linked_ticket', $request->input('linkedTicket')),
             ]);
 
             return response()->json([
@@ -567,6 +573,7 @@ class MessagesController extends Controller
 
             $result = \App\Handlers\Messages\UploadAttachmentHandler::execute([
                 'file' => $request->file('file'),
+                'type' => $request->input('type'),
             ]);
 
             return response()->json([
@@ -604,4 +611,128 @@ class MessagesController extends Controller
             ], 500);
         }
     }
+
+    public function updateTicketStatus(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $status = $request->input('status', 'Approved');
+            $statusColor = $request->input('status_color', $status === 'Approved' ? 'success' : 'error');
+
+            $message = \App\Models\Message::where('conversation_id', $conversationId)
+                ->where('id', $messageId)
+                ->first();
+
+            if (!$message) {
+                return response()->json(['success' => false, 'message' => 'Message not found'], 404);
+            }
+
+            $message->linked_ticket_status = $status;
+            $message->linked_ticket_status_color = $statusColor;
+            if ($message->linked_ticket_data && is_array($message->linked_ticket_data)) {
+                $ticketData = $message->linked_ticket_data;
+                $ticketData['status'] = $status;
+                $ticketData['statusColor'] = $statusColor;
+                $ticketData['status_color'] = $statusColor;
+                $message->linked_ticket_data = $ticketData;
+            }
+            $message->save();
+
+            // 2. Synchronize the actual application in HRMS database tables
+            $docnumber = $message->linked_ticket_id;
+            if (!empty($docnumber)) {
+                $isApproved = strtolower($status) === 'approved';
+                $statusCode = $isApproved ? 1 : 2;
+                $numericId = preg_replace('/[^0-9]/', '', $docnumber);
+
+                $appRecord = AppOvertime::where('docnumber', $docnumber)
+                    ->orWhere('id', $numericId)
+                    ->first()
+                    ?: AppLeave::where('app_leave.docnumber', $docnumber)
+                    ->orWhere('app_leave.id', $numericId)
+                    ->first()
+                    ?: AppOfficialBusinessTrip::where('docnumber', $docnumber)
+                    ->orWhere('id', $numericId)
+                    ->first()
+                    ?: AppChangeShift::where('app_shift.docnumber', $docnumber)
+                    ->orWhere('app_shift.id', $numericId)
+                    ->first()
+                    ?: AppAdjustment::where('docnumber', $docnumber)
+                    ->orWhere('id', $numericId)
+                    ->first();
+
+                if ($appRecord) {
+                    if ($isApproved) {
+                        $appRecord->status = 1;
+                        $appRecord->date_approve = now();
+
+                        // Mark approvers tier as approved if present
+                        if (!empty($appRecord->approvers)) {
+                            $approvers = is_string($appRecord->approvers) ? json_decode($appRecord->approvers, true) : $appRecord->approvers;
+                            if (is_array($approvers)) {
+                                foreach ($approvers as &$appr) {
+                                    if (is_array($appr)) {
+                                        $appr['status'] = 1;
+                                    } elseif (is_object($appr)) {
+                                        $appr->status = 1;
+                                    }
+                                }
+                                unset($appr);
+                                $appRecord->approvers = json_encode($approvers);
+                            }
+                        }
+
+                        // Sync Timesheet if change shift
+                        if ($appRecord instanceof AppChangeShift) {
+                            if (class_exists(\App\Actions\Shift\SyncTimesheetShiftAction::class)) {
+                                \App\Actions\Shift\SyncTimesheetShiftAction::execute($appRecord->idacct, $appRecord->date, $appRecord->newshiftid);
+                            }
+                        }
+                    } else {
+                        $appRecord->status = 2; // Disapproved / Declined
+                        $appRecord->cancelby = $user->id;
+                        $appRecord->cancel_at = now();
+                        $appRecord->cancel_reason = $request->input('reason', 'Declined via mobile conversation');
+                    }
+                    $appRecord->save();
+                }
+            }
+
+            $fullTicket = array_merge(
+                is_array($message->linked_ticket_data) ? $message->linked_ticket_data : [],
+                [
+                    'id'          => $message->linked_ticket_id,
+                    'type'        => $message->linked_ticket_type,
+                    'title'       => $message->linked_ticket_title,
+                    'status'      => $message->linked_ticket_status,
+                    'statusColor' => $message->linked_ticket_status_color,
+                ]
+            );
+
+            return response()->json([
+                'success' => true,
+                'data'    => [
+                    'message_id'                 => $message->id,
+                    'linked_ticket_id'           => $message->linked_ticket_id,
+                    'linked_ticket_type'         => $message->linked_ticket_type,
+                    'linked_ticket_title'        => $message->linked_ticket_title,
+                    'linked_ticket_status'       => $message->linked_ticket_status,
+                    'linked_ticket_status_color' => $message->linked_ticket_status_color,
+                    'linkedTicket'               => $fullTicket,
+                    'linked_ticket'              => $fullTicket,
+                ],
+                'message' => "Application request marked as {$status}",
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
 }
+

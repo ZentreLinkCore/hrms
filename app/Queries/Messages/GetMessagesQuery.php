@@ -5,6 +5,11 @@ namespace App\Queries\Messages;
 use App\Queries\Query;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\AppOvertime;
+use App\Models\AppLeave;
+use App\Models\AppOfficialBusinessTrip;
+use App\Models\AppChangeShift;
+use App\Models\AppAdjustment;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -157,13 +162,8 @@ class GetMessagesQuery extends Query
                         'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
                     ];
                 })->all(),
-                'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? [
-                    'id' => $msg->linked_ticket_id,
-                    'type' => $msg->linked_ticket_type,
-                    'title' => $msg->linked_ticket_title,
-                    'status' => $msg->linked_ticket_status,
-                    'statusColor' => $msg->linked_ticket_status_color
-                ] : null
+                'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
+                'linked_ticket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
             ];
         })->all();
 
@@ -172,6 +172,185 @@ class GetMessagesQuery extends Query
             'has_more'          => $hasMore,
             'max_other_read_id' => $maxOtherReadId,
         ];
+    }
+
+    protected static function buildLinkedTicketPayload($msg): array
+    {
+        $resolvedApp = self::resolveApplicationDetails($msg->linked_ticket_id, $msg->linked_ticket_type);
+        $existingData = is_array($msg->linked_ticket_data ?? null)
+            ? $msg->linked_ticket_data
+            : (is_string($msg->linked_ticket_data ?? null) ? json_decode($msg->linked_ticket_data, true) : []);
+        if (!is_array($existingData)) {
+            $existingData = [];
+        }
+
+        $merged = array_merge(
+            $resolvedApp,
+            $existingData,
+            [
+                'id'          => $msg->linked_ticket_id,
+                'type'        => $msg->linked_ticket_type ?: ($resolvedApp['type'] ?? 'general'),
+                'title'       => $msg->linked_ticket_title ?: ($resolvedApp['title'] ?? 'Application Request'),
+                'status'      => $msg->linked_ticket_status ?: ($existingData['status'] ?? 'Pending'),
+                'statusColor' => $msg->linked_ticket_status_color ?: ($existingData['statusColor'] ?? 'warning'),
+            ]
+        );
+
+        // Always ensure true remarks and date from the real application table take precedence
+        if (!empty($resolvedApp['remarks'])) {
+            $merged['remarks'] = $resolvedApp['remarks'];
+        }
+        if (!empty($resolvedApp['date'])) {
+            $merged['date'] = $resolvedApp['date'];
+        }
+        if (!empty($resolvedApp['plannedHours'])) {
+            $merged['plannedHours'] = $resolvedApp['plannedHours'];
+            $merged['totalHours'] = $resolvedApp['totalHours'] ?? $resolvedApp['plannedHours'];
+        }
+
+        return $merged;
+    }
+
+    protected static function resolveApplicationDetails(?string $docnumber, ?string $type = null): array
+    {
+        if (empty($docnumber)) {
+            return [];
+        }
+
+        $idUpper = strtoupper(trim($docnumber));
+        $typeLower = strtolower(trim((string)$type));
+
+        // 1. Overtime (starts with OT or type ot/overtime)
+        if (str_starts_with($idUpper, 'OT') || str_contains($typeLower, 'ot') || str_contains($typeLower, 'overtime')) {
+            $ot = AppOvertime::where('docnumber', $docnumber)->first();
+            if ($ot) {
+                $planhrs = $ot->planhrs ?? $ot->hrs;
+                $hrsStr = $planhrs ? "{$planhrs} hrs" : null;
+                return [
+                    'id'           => $ot->docnumber,
+                    'type'         => 'overtime',
+                    'title'        => 'Overtime Request',
+                    'remarks'      => $ot->remarks,
+                    'date'         => $ot->date_from ? ('Date: ' . date('Y-m-d', strtotime($ot->date_from))) : ($ot->date ? "Date: {$ot->date}" : null),
+                    'effectiveDate'=> $ot->date_from ? date('Y-m-d', strtotime($ot->date_from)) : $ot->date,
+                    'startTime'    => $ot->stime ? date('h:i A', strtotime($ot->stime)) : null,
+                    'endTime'      => $ot->etime ? date('h:i A', strtotime($ot->etime)) : null,
+                    'plannedHours' => $hrsStr,
+                    'totalHours'   => $hrsStr,
+                ];
+            }
+        }
+
+        // 2. Leave (starts with LV or type leave)
+        if (str_starts_with($idUpper, 'LV') || str_contains($typeLower, 'leave')) {
+            $lv = AppLeave::where('app_leave.docnumber', $docnumber)
+                ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
+                ->select('app_leave.*', 'leaves.type as leave_type_name', 'leaves.alias as leave_alias')
+                ->first();
+            if ($lv) {
+                $leaveTypeStr = $lv->leave_type_name ?: ($lv->leave_alias ? "{$lv->leave_alias} Leave" : 'Leave Application');
+                if ($lv->leave_alias && $lv->leave_type_name && !str_contains(strtolower($lv->leave_type_name), strtolower($lv->leave_alias))) {
+                    $leaveTypeStr = "{$lv->leave_type_name} ({$lv->leave_alias})";
+                }
+                return [
+                    'id'           => $lv->docnumber,
+                    'type'         => 'leave',
+                    'title'        => $leaveTypeStr,
+                    'leaveType'    => $leaveTypeStr,
+                    'remarks'      => $lv->remarks,
+                    'date'         => $lv->date ? "Date: " . date('Y-m-d', strtotime($lv->date)) : null,
+                    'effectiveDate'=> $lv->date ? date('Y-m-d', strtotime($lv->date)) : null,
+                    'totalHours'   => $lv->hrs ? "{$lv->hrs} hrs" : '8 hrs',
+                ];
+            }
+        }
+
+        // 3. Official Business Trip (starts with OBT or type obt/trip)
+        if (str_starts_with($idUpper, 'OBT') || str_contains($typeLower, 'obt') || str_contains($typeLower, 'trip')) {
+            $obt = AppOfficialBusinessTrip::where('docnumber', $docnumber)->first();
+            if ($obt) {
+                return [
+                    'id'           => $obt->docnumber,
+                    'type'         => 'obt',
+                    'title'        => 'Official Business Trip',
+                    'tripType'     => $obt->obt_type ?? 'Client Meeting',
+                    'remarks'      => $obt->remarks,
+                    'date'         => $obt->date ? "Date: " . date('Y-m-d', strtotime($obt->date)) : null,
+                    'effectiveDate'=> $obt->date ? date('Y-m-d', strtotime($obt->date)) : null,
+                    'startTime'    => $obt->stime ? date('h:i A', strtotime($obt->stime)) : null,
+                    'endTime'      => $obt->etime ? date('h:i A', strtotime($obt->etime)) : null,
+                    'totalHours'   => $obt->hrs ? "{$obt->hrs} hrs" : '8 hrs',
+                ];
+            }
+        }
+
+        // 4. Change Shift (starts with CS or type cs/shift)
+        if (str_starts_with($idUpper, 'CS') || str_contains($typeLower, 'cs') || str_contains($typeLower, 'shift')) {
+            $cs = AppChangeShift::where('app_shift.docnumber', $docnumber)
+                ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
+                ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id')
+                ->select(
+                    'app_shift.*',
+                    'new_shift.type as new_shift_type',
+                    'new_shift.stime as new_shift_stime',
+                    'new_shift.ftime as new_shift_ftime',
+                    'old_shift.type as old_shift_type',
+                    'old_shift.stime as old_shift_stime',
+                    'old_shift.ftime as old_shift_ftime'
+                )
+                ->first();
+            if ($cs) {
+                $formatShiftStr = function ($stype, $stime, $ftime) {
+                    if (!$stype && !$stime) return 'Regular Shift (8:00 AM - 5:00 PM)';
+                    $timeStr = ($stime && $ftime) ? ' (' . date('g:i A', strtotime($stime)) . ' - ' . date('g:i A', strtotime($ftime)) . ')' : '';
+                    return ($stype ?: 'Custom Shift') . $timeStr;
+                };
+                return [
+                    'id'           => $cs->docnumber,
+                    'type'         => 'attendance',
+                    'title'        => 'Change Shift Request',
+                    'remarks'      => $cs->remarks,
+                    'date'         => $cs->date ? "Date: " . date('Y-m-d', strtotime($cs->date)) : null,
+                    'effectiveDate'=> $cs->date ? date('Y-m-d', strtotime($cs->date)) : null,
+                    'oldShift'     => $formatShiftStr($cs->old_shift_type, $cs->old_shift_stime, $cs->old_shift_ftime),
+                    'newShift'     => $formatShiftStr($cs->new_shift_type, $cs->new_shift_stime, $cs->new_shift_ftime),
+                ];
+            }
+        }
+
+        // 5. Attendance Adjustment (starts with AA or type aa/adjustment)
+        if (str_starts_with($idUpper, 'AA') || str_contains($typeLower, 'aa') || str_contains($typeLower, 'adjustment')) {
+            $aa = AppAdjustment::where('docnumber', $docnumber)->first();
+            if ($aa) {
+                return [
+                    'id'           => $aa->docnumber,
+                    'type'         => 'attendance',
+                    'title'        => 'Attendance Adjustment',
+                    'remarks'      => $aa->remarks,
+                    'date'         => $aa->date ? "Date: " . date('Y-m-d', strtotime($aa->date)) : null,
+                    'effectiveDate'=> $aa->date ? date('Y-m-d', strtotime($aa->date)) : null,
+                    'timeIn'       => $aa->stime ? date('h:i A', strtotime($aa->stime)) : null,
+                    'timeOut'      => $aa->etime ? date('h:i A', strtotime($aa->etime)) : null,
+                ];
+            }
+        }
+
+        // Generic fallback: check AppOvertime by docnumber
+        $ot = AppOvertime::where('docnumber', $docnumber)->first();
+        if ($ot) {
+            $planhrs = $ot->planhrs ?? $ot->hrs;
+            return [
+                'id'           => $ot->docnumber,
+                'type'         => 'overtime',
+                'title'        => 'Overtime Request',
+                'remarks'      => $ot->remarks,
+                'date'         => $ot->date_from ? ('Date: ' . date('Y-m-d', strtotime($ot->date_from))) : ($ot->date ? "Date: {$ot->date}" : null),
+                'plannedHours' => $planhrs ? "{$planhrs} hrs" : null,
+                'totalHours'   => $planhrs ? "{$planhrs} hrs" : null,
+            ];
+        }
+
+        return [];
     }
 
     private static function formatMessageTime(Carbon $dateTime)

@@ -61,7 +61,9 @@ Route::prefix('messages')->group(function() {
     Route::delete('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'deleteMessage']);
     Route::post('/upload', [MessagesController::class, 'uploadAttachment']);
     Route::get('/link-preview', [MessagesController::class, 'getLinkPreview']);
+    Route::post('/conversations/{conversationId}/messages/{messageId}/ticket-status', [MessagesController::class, 'updateTicketStatus']);
 });
+
 
 // Payslips
 Route::get('/payslips', [EmployeePayslipController::class, 'index']);

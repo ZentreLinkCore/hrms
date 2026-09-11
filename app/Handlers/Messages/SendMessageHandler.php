@@ -25,12 +25,19 @@ class SendMessageHandler extends Handler
         $text = $params['text'] ?? '';
         $replyTo = $params['reply_to'] ?? null;
         $attachments = $params['attachments'] ?? [];
+        $linkedTicketParam = $params['linked_ticket'] ?? $params['linkedTicket'] ?? null;
+        if (is_string($linkedTicketParam)) {
+            $decoded = json_decode($linkedTicketParam, true);
+            if (is_array($decoded)) {
+                $linkedTicketParam = $decoded;
+            }
+        }
 
         if (!$conversationId) {
             throw new \Exception('Conversation ID is required', 400);
         }
 
-        return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments) {
+        return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam) {
             // Resolve reply_to_id (could be passed directly, or nested inside replyTo object)
             $replyToId = null;
             if ($replyTo) {
@@ -43,8 +50,10 @@ class SendMessageHandler extends Handler
                 }
             }
 
-            // Check if text contains Ticket references to auto-link
-            $linkedTicket = self::parseTicketLinks($text);
+            // Check if ticket is explicitly passed or text contains Ticket references to auto-link
+            $linkedTicket = (!empty($linkedTicketParam) && is_array($linkedTicketParam))
+                ? $linkedTicketParam
+                : self::parseTicketLinks($text);
 
             $message = Message::create([
                 'conversation_id' => $conversationId,
@@ -55,7 +64,8 @@ class SendMessageHandler extends Handler
                 'linked_ticket_type' => $linkedTicket['type'] ?? null,
                 'linked_ticket_title' => $linkedTicket['title'] ?? null,
                 'linked_ticket_status' => $linkedTicket['status'] ?? null,
-                'linked_ticket_status_color' => $linkedTicket['status_color'] ?? null,
+                'linked_ticket_status_color' => $linkedTicket['status_color'] ?? $linkedTicket['statusColor'] ?? null,
+                'linked_ticket_data' => $linkedTicket,
             ]);
 
             // Clear typing state in Cache
@@ -107,13 +117,28 @@ class SendMessageHandler extends Handler
                         'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
                     ];
                 })->all(),
-                'linkedTicket' => $message->linked_ticket_id ? [
-                    'id' => $message->linked_ticket_id,
-                    'type' => $message->linked_ticket_type,
-                    'title' => $message->linked_ticket_title,
-                    'status' => $message->linked_ticket_status,
-                    'statusColor' => $message->linked_ticket_status_color
-                ] : null
+                'linkedTicket' => $message->linked_ticket_id ? array_merge(
+                    is_array($linkedTicket) ? $linkedTicket : [],
+                    [
+                        'id' => $message->linked_ticket_id,
+                        'type' => $message->linked_ticket_type,
+                        'title' => $message->linked_ticket_title,
+                        'status' => $message->linked_ticket_status,
+                        'statusColor' => $message->linked_ticket_status_color,
+                        'date' => $linkedTicket['date'] ?? null,
+                    ]
+                ) : null,
+                'linked_ticket' => $message->linked_ticket_id ? array_merge(
+                    is_array($linkedTicket) ? $linkedTicket : [],
+                    [
+                        'id' => $message->linked_ticket_id,
+                        'type' => $message->linked_ticket_type,
+                        'title' => $message->linked_ticket_title,
+                        'status' => $message->linked_ticket_status,
+                        'statusColor' => $message->linked_ticket_status_color,
+                        'date' => $linkedTicket['date'] ?? null,
+                    ]
+                ) : null,
             ];
 
             // ── Broadcast: notify all conversation subscribers of new message ──────
