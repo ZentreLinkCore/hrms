@@ -47,10 +47,12 @@ class GetConversationsQuery extends Query
             ->select('conversation_id', DB::raw('MAX(id) as max_id'))
             ->groupBy('conversation_id');
 
-        $lastMessages = Message::joinSub($lastMessageSubquery, 'lm', function ($join) {
+        $lastMessages = Message::with('attachments')
+            ->joinSub($lastMessageSubquery, 'lm', function ($join) {
                 $join->on('messages.conversation_id', '=', 'lm.conversation_id')
                      ->on('messages.id', '=', 'lm.max_id');
             })
+            ->select('messages.*')
             ->get()
             ->keyBy('conversation_id');
 
@@ -143,12 +145,38 @@ class GetConversationsQuery extends Query
                 $online = true; // Channels always active
             }
 
+            $lastMessageText = 'No messages yet';
+            $lastAttachmentType = null;
+            if ($lastMessage) {
+                if ($lastMessage->is_deleted) {
+                    $lastMessageText = 'This message was deleted';
+                } elseif (!empty(trim($lastMessage->text ?? ''))) {
+                    $lastMessageText = $lastMessage->text;
+                } elseif ($lastMessage->linked_ticket_title) {
+                    $lastMessageText = 'Ticket: ' . $lastMessage->linked_ticket_title;
+                } elseif ($lastMessage->attachments && $lastMessage->attachments->isNotEmpty()) {
+                    $att = $lastMessage->attachments->first();
+                    $attType = strtolower($att->type ?? '');
+                    $lastAttachmentType = $attType;
+                    if (str_contains($attType, 'image') || in_array($attType, ['image', 'photo', 'gif'])) {
+                        $lastMessageText = 'Sent a photo';
+                    } elseif (str_contains($attType, 'video') || in_array($attType, ['video'])) {
+                        $lastMessageText = 'Sent a video';
+                    } elseif (str_contains($attType, 'audio') || in_array($attType, ['audio', 'voice'])) {
+                        $lastMessageText = 'Sent a voice message';
+                    } else {
+                        $lastMessageText = 'Sent a file';
+                    }
+                }
+            }
+
             return [
                 'id'              => $conv->id,
                 'name'            => $name,
                 'type'            => $conv->type,
                 'avatar'          => $avatar,
-                'lastMessage'     => $lastMessage ? $lastMessage->text : 'No messages yet',
+                'lastMessage'     => $lastMessageText,
+                'lastAttachmentType' => $lastAttachmentType,
                 'lastMessageSent' => $lastMessageSent,
                 'lastMessageRead' => $lastMessageRead,
                 'time'            => $lastMessage

@@ -345,7 +345,54 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            $type = $request->input('type', 'dm');
+            $recipientIds = $request->input('recipient_ids', []);
             $recipientId = $request->input('recipient_id');
+
+            // Handle Group / Channel Conversation Creation
+            if ($type === 'channel' || !empty($recipientIds)) {
+                $groupName = trim($request->input('name', ''));
+                if (empty($groupName)) {
+                    $groupName = 'Team Group';
+                }
+
+                $memberIds = collect($recipientIds)
+                    ->map(fn($id) => (int)$id)
+                    ->push((int)$user->id)
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $conversation = Conversation::create([
+                    'name' => $groupName,
+                    'type' => 'channel',
+                    'description' => $request->input('description', 'Group discussion created by ' . $user->fname . ' ' . $user->lname),
+                ]);
+
+                $conversation->members()->attach($memberIds);
+
+                return response()->json([
+                    'success' => true,
+                    'data' => [
+                        'id'              => $conversation->id,
+                        'name'            => $conversation->name,
+                        'type'            => 'channel',
+                        'avatar'          => null,
+                        'lastMessage'     => 'No messages yet',
+                        'lastMessageSent' => false,
+                        'lastMessageRead' => true,
+                        'time'            => 'Just now',
+                        'unread'          => false,
+                        'unreadCount'     => 0,
+                        'online'          => true,
+                        'description'     => $conversation->description,
+                        'jobTitle'        => 'Team Discussion Channel',
+                        'department'      => 'Operations',
+                        'role'            => null,
+                    ]
+                ]);
+            }
+
             if (!$recipientId) {
                 return response()->json(['success' => false, 'message' => 'Recipient ID is required'], 400);
             }
