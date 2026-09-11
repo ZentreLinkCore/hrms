@@ -170,6 +170,16 @@ class GetConversationsQuery extends Query
                 }
             }
 
+            $isCurrentUserAdmin = false;
+            if ($conv->type === 'channel') {
+                $userPivot = $conv->members->first(fn($m) => (int)$m->id === (int)$user->id);
+                if ($userPivot && isset($userPivot->pivot) && !empty($userPivot->pivot->is_admin)) {
+                    $isCurrentUserAdmin = true;
+                } elseif (isset($conv->created_by) && (int)$conv->created_by === (int)$user->id) {
+                    $isCurrentUserAdmin = true;
+                }
+            }
+
             return [
                 'id'              => $conv->id,
                 'name'            => $name,
@@ -189,6 +199,8 @@ class GetConversationsQuery extends Query
                 'jobTitle'        => $jobTitle,
                 'department'      => $department,
                 'role'            => $conv->role,
+                'isAdmin'         => $isCurrentUserAdmin,
+                'isCurrentUserAdmin' => $isCurrentUserAdmin,
                 'lastMessageTimestamp' => $lastMessage
                     ? $lastMessage->created_at->timestamp
                     : ($conv->updated_at ? $conv->updated_at->timestamp : 0),

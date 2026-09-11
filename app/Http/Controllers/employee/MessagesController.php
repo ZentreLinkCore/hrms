@@ -18,6 +18,7 @@ use App\Models\AppChangeShift;
 use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class MessagesController extends Controller
 {
@@ -363,32 +364,58 @@ class MessagesController extends Controller
                     ->values()
                     ->all();
 
-                $conversation = Conversation::create([
-                    'name' => $groupName,
-                    'type' => 'channel',
+                $convData = [
+                    'name'        => $groupName,
+                    'type'        => 'channel',
                     'description' => $request->input('description', 'Group discussion created by ' . $user->fname . ' ' . $user->lname),
-                ]);
+                ];
 
-                $conversation->members()->attach($memberIds);
+                try {
+                    if (Schema::hasColumn('conversations', 'created_by')) {
+                        $convData['created_by'] = $user->id;
+                    }
+                } catch (\Throwable $e) {}
+
+                $conversation = Conversation::create($convData);
+
+                try {
+                    $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+                } catch (\Throwable $e) {
+                    $hasIsAdmin = false;
+                }
+
+                if ($hasIsAdmin) {
+                    $syncData = [];
+                    foreach ($memberIds as $mId) {
+                        $syncData[$mId] = [
+                            'is_admin' => ((int)$mId === (int)$user->id) ? 1 : 0,
+                        ];
+                    }
+                    $conversation->members()->attach($syncData);
+                } else {
+                    $conversation->members()->attach($memberIds);
+                }
 
                 return response()->json([
                     'success' => true,
                     'data' => [
-                        'id'              => $conversation->id,
-                        'name'            => $conversation->name,
-                        'type'            => 'channel',
-                        'avatar'          => null,
-                        'lastMessage'     => 'No messages yet',
-                        'lastMessageSent' => false,
-                        'lastMessageRead' => true,
-                        'time'            => 'Just now',
-                        'unread'          => false,
-                        'unreadCount'     => 0,
-                        'online'          => true,
-                        'description'     => $conversation->description,
-                        'jobTitle'        => 'Team Discussion Channel',
-                        'department'      => 'Operations',
-                        'role'            => null,
+                        'id'                 => $conversation->id,
+                        'name'               => $conversation->name,
+                        'type'               => 'channel',
+                        'avatar'             => null,
+                        'lastMessage'        => 'No messages yet',
+                        'lastMessageSent'    => false,
+                        'lastMessageRead'    => true,
+                        'time'               => 'Just now',
+                        'unread'             => false,
+                        'unreadCount'        => 0,
+                        'online'             => true,
+                        'description'        => $conversation->description,
+                        'jobTitle'           => 'Team Discussion Channel',
+                        'department'         => 'Operations',
+                        'role'               => null,
+                        'isAdmin'            => true,
+                        'isCurrentUserAdmin' => true,
                     ]
                 ]);
             }
@@ -779,6 +806,251 @@ class MessagesController extends Controller
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 500);
+        }
+    }
+
+    public function getConversationMembers(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $currentUserMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->first();
+
+            if (!$currentUserMember) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized access to conversation'], 403);
+            }
+
+            try {
+                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+            } catch (\Throwable $e) {
+                $hasIsAdmin = false;
+            }
+
+            try {
+                $hasCreatedBy = Schema::hasColumn('conversations', 'created_by');
+            } catch (\Throwable $e) {
+                $hasCreatedBy = false;
+            }
+
+            $isCurrentUserAdmin = false;
+            if ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
+                $isCurrentUserAdmin = true;
+            } elseif ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                $isCurrentUserAdmin = true;
+            }
+
+            $memberRecords = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->get()
+                ->keyBy('account_id');
+
+            $memberAccountIds = $memberRecords->keys()->all();
+
+            $accountDetails = AccountDetailVW::whereIn('id', $memberAccountIds)
+                ->get()
+                ->keyBy('id');
+
+            $accounts = Account::whereIn('id', $memberAccountIds)->get()->keyBy('id');
+
+            $members = [];
+            foreach ($memberAccountIds as $accId) {
+                $record = $memberRecords[$accId];
+                $detail = $accountDetails->get($accId);
+                $account = $accounts->get($accId);
+
+                $name = $detail ? $detail->fullname : ($account ? ($account->fname . ' ' . $account->lname) : 'Member #' . $accId);
+                $avatar = null;
+                if ($detail && $detail->profile) {
+                    $avatar = asset('assets/images/profile/' . $detail->profile);
+                } elseif ($account && $account->pic) {
+                    $avatar = asset('assets/images/profile/' . $account->pic);
+                }
+
+                $jobTitle = $detail ? ($detail->position ?? 'Staff') : 'Staff';
+                $department = $detail ? ($detail->unit ?? 'Operations') : 'Operations';
+
+                $isAdmin = false;
+                if ($hasIsAdmin && isset($record->is_admin) && $record->is_admin) {
+                    $isAdmin = true;
+                } elseif ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$accId) {
+                    $isAdmin = true;
+                }
+
+                $members[] = [
+                    'id'            => (int)$accId,
+                    'name'          => $name,
+                    'avatar'        => $avatar,
+                    'jobTitle'      => $jobTitle,
+                    'department'    => $department,
+                    'role'          => $isAdmin ? 'Admin' : 'Member',
+                    'isAdmin'       => (bool)$isAdmin,
+                    'isCurrentUser' => ((int)$accId === (int)$user->id),
+                    'online'        => true,
+                ];
+            }
+
+            // Sort: current user first, then admins, then members alphabetically
+            usort($members, function ($a, $b) {
+                if ($a['isCurrentUser']) return -1;
+                if ($b['isCurrentUser']) return 1;
+                if ($a['isAdmin'] !== $b['isAdmin']) return $a['isAdmin'] ? -1 : 1;
+                return strcasecmp($a['name'], $b['name']);
+            });
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'conversationId'     => $conversation->id,
+                    'conversationName'   => $conversation->name,
+                    'conversationType'   => $conversation->type,
+                    'isCurrentUserAdmin' => (bool)$isCurrentUserAdmin,
+                    'totalMembers'       => count($members),
+                    'members'            => $members,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function removeConversationMember(Request $request, $id, $memberId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $currentUserMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->first();
+
+            if (!$currentUserMember) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized access to conversation'], 403);
+            }
+
+            try {
+                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+            } catch (\Throwable $e) {
+                $hasIsAdmin = false;
+            }
+
+            try {
+                $hasCreatedBy = Schema::hasColumn('conversations', 'created_by');
+            } catch (\Throwable $e) {
+                $hasCreatedBy = false;
+            }
+
+            $isCurrentUserAdmin = false;
+            if ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
+                $isCurrentUserAdmin = true;
+            } elseif ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                $isCurrentUserAdmin = true;
+            }
+
+            $targetMemberId = (int)$memberId;
+            $isSelf = ((int)$user->id === $targetMemberId);
+
+            // Permission rule:
+            // Only group admins can remove other members!
+            if (!$isSelf && !$isCurrentUserAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only group admins can remove members.'
+                ], 403);
+            }
+
+            $targetMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $targetMemberId)
+                ->first();
+
+            if (!$targetMember) {
+                return response()->json(['success' => false, 'message' => 'Member not found in this group'], 404);
+            }
+
+            DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $targetMemberId)
+                ->delete();
+
+            return response()->json([
+                'success'         => true,
+                'message'         => $isSelf ? 'You have left the group.' : 'Member removed successfully.',
+                'removedMemberId' => $targetMemberId,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function addConversationMembers(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $memberIds = $request->input('member_ids', []);
+            if (empty($memberIds)) {
+                return response()->json(['success' => false, 'message' => 'No members selected'], 400);
+            }
+
+            try {
+                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+            } catch (\Throwable $e) {
+                $hasIsAdmin = false;
+            }
+
+            foreach ($memberIds as $mId) {
+                $exists = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', (int)$mId)
+                    ->exists();
+
+                if (!$exists) {
+                    $insertData = [
+                        'conversation_id' => $conversation->id,
+                        'account_id'      => (int)$mId,
+                        'created_at'      => now(),
+                        'updated_at'      => now(),
+                    ];
+                    if ($hasIsAdmin) {
+                        $insertData['is_admin'] = 0; // Newly added members are normal members
+                    }
+                    DB::table('conversation_members')->insert($insertData);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Members added successfully.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
 }

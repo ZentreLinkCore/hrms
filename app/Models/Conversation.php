@@ -11,6 +11,7 @@ class Conversation extends Model
     protected $fillable = [
         'name',
         'type',
+        'created_by',
         'description',
         'role',
     ];
@@ -18,6 +19,7 @@ class Conversation extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(Account::class, 'conversation_members', 'conversation_id', 'account_id')
+                    ->withPivot('is_admin', 'last_read_message_id')
                     ->withTimestamps();
     }
 

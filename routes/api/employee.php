@@ -62,6 +62,9 @@ Route::prefix('messages')->group(function() {
     Route::post('/upload', [MessagesController::class, 'uploadAttachment']);
     Route::get('/link-preview', [MessagesController::class, 'getLinkPreview']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/ticket-status', [MessagesController::class, 'updateTicketStatus']);
+    Route::get('/conversations/{id}/members', [MessagesController::class, 'getConversationMembers']);
+    Route::delete('/conversations/{id}/members/{memberId}', [MessagesController::class, 'removeConversationMember']);
+    Route::post('/conversations/{id}/members', [MessagesController::class, 'addConversationMembers']);
 });
 
 
