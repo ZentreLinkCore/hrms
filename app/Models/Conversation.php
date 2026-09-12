@@ -10,10 +10,19 @@ class Conversation extends Model
 {
     protected $fillable = [
         'name',
+        'avatar',
         'type',
+        'is_private',
         'created_by',
         'description',
         'role',
+        'status',
+        'is_archived',
+    ];
+
+    protected $casts = [
+        'is_private'  => 'boolean',
+        'is_archived' => 'boolean',
     ];
 
     public function members(): BelongsToMany
@@ -26,5 +35,10 @@ class Conversation extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class, 'conversation_id');
+    }
+
+    public function sectionItems(): HasMany
+    {
+        return $this->hasMany(ChannelSectionItem::class, 'conversation_id');
     }
 }

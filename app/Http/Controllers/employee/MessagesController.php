@@ -146,7 +146,12 @@ class MessagesController extends Controller
                 $query->whereHas('members', function ($mQuery) use ($user) {
                     $mQuery->where('account_id', $user->id);
                 })
-                ->orWhere('type', 'channel')
+                ->orWhere(function ($cQuery) {
+                    $cQuery->where('type', 'channel');
+                    if (Schema::hasColumn('conversations', 'is_private')) {
+                        $cQuery->where('is_private', false);
+                    }
+                })
                 ->orWhere('type', 'announcement');
             })->get();
 
@@ -364,10 +369,19 @@ class MessagesController extends Controller
                     ->values()
                     ->all();
 
+                $isPrivate = $request->boolean('is_private') || $request->input('privacy') === 'private';
+                $adminIds = collect($request->input('admin_ids', []))
+                    ->map(fn($id) => (int)$id)
+                    ->push((int)$user->id)
+                    ->unique()
+                    ->values()
+                    ->all();
+
                 $convData = [
                     'name'        => $groupName,
                     'type'        => 'channel',
-                    'description' => $request->input('description', 'Group discussion created by ' . $user->fname . ' ' . $user->lname),
+                    'is_private'  => $isPrivate,
+                    'description' => $request->input('description', ($isPrivate ? 'Private' : 'Public') . ' discussion channel created by ' . $user->fname . ' ' . $user->lname),
                 ];
 
                 try {
@@ -388,7 +402,7 @@ class MessagesController extends Controller
                     $syncData = [];
                     foreach ($memberIds as $mId) {
                         $syncData[$mId] = [
-                            'is_admin' => ((int)$mId === (int)$user->id) ? 1 : 0,
+                            'is_admin' => in_array((int)$mId, $adminIds) ? 1 : 0,
                         ];
                     }
                     $conversation->members()->attach($syncData);
@@ -402,6 +416,10 @@ class MessagesController extends Controller
                         'id'                 => $conversation->id,
                         'name'               => $conversation->name,
                         'type'               => 'channel',
+                        'isDefault'          => false,
+                        'created_by'         => (int)$user->id,
+                        'isPrivate'          => (bool)$conversation->is_private,
+                        'is_private'         => (bool)$conversation->is_private,
                         'avatar'             => null,
                         'lastMessage'        => 'No messages yet',
                         'lastMessageSent'    => false,
@@ -411,11 +429,13 @@ class MessagesController extends Controller
                         'unreadCount'        => 0,
                         'online'             => true,
                         'description'        => $conversation->description,
-                        'jobTitle'           => 'Team Discussion Channel',
+                        'jobTitle'           => $isPrivate ? 'Private Channel' : 'Team Discussion Channel',
                         'department'         => 'Operations',
                         'role'               => null,
                         'isAdmin'            => true,
                         'isCurrentUserAdmin' => true,
+                        'adminIds'           => $adminIds,
+                        'memberIds'          => $memberIds,
                     ]
                 ]);
             }
@@ -503,45 +523,185 @@ class MessagesController extends Controller
         }
     }
 
-    public function getEmployeeProfile(Request $request, $id)
+    public function updateConversation(Request $request, $id)
     {
         try {
-            $employee = AccountDetailVW::find($id);
-            if (!$employee) {
-                // Fallback to standard Account search
-                $acc = Account::find($id);
-                if (!$acc) {
-                    return response()->json(['success' => false, 'message' => 'Employee profile not found'], 404);
-                }
-                $employee = (object)[
-                    'fullname' => $acc->fname . ' ' . $acc->lname,
-                    'position' => 'Staff',
-                    'unit' => 'Operations',
-                    'email' => $acc->email,
-                    'contact_number' => $acc->cnumber ?? $acc->pnumber ?? '+1 (555) 010-0000'
-                ];
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            $avatarColors = ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'];
-            $avatarColor = $avatarColors[$id % count($avatarColors)];
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // Check permissions: creator or assigned co-admin ONLY (never role_access)
+            $isDefault = empty($conversation->created_by) || in_array((int)$conversation->id, [1, 2, 3, 4, 5, 6]);
+            if ($isDefault) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Default system channels cannot be modified.'
+                ], 403);
+            }
+
+            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
+            $isCoAdmin = false;
+            if (Schema::hasColumn('conversation_members', 'is_admin')) {
+                $memberPivot = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $user->id)
+                    ->first();
+                if ($memberPivot && !empty($memberPivot->is_admin)) {
+                    $isCoAdmin = true;
+                }
+            }
+
+            if (!$isCreator && !$isCoAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only channel creator or co-admins can manage channel details.'
+                ], 403);
+            }
+
+            $updateData = [];
+            if ($request->filled('name')) {
+                $updateData['name'] = trim($request->input('name'));
+            }
+            if ($request->has('description')) {
+                $updateData['description'] = $request->input('description');
+            }
+            if ($request->has('avatar')) {
+                $updateData['avatar'] = $request->input('avatar');
+            }
+            if ($request->has('is_private') || $request->has('privacy')) {
+                $updateData['is_private'] = $request->boolean('is_private') || $request->input('privacy') === 'private';
+            }
+
+            if (!empty($updateData)) {
+                $conversation->update($updateData);
+            }
 
             return response()->json([
                 'success' => true,
+                'message' => 'Channel updated successfully',
                 'data' => [
-                    'name' => $employee->fullname,
-                    'jobTitle' => $employee->position ?? 'Staff',
-                    'department' => $employee->unit ?? 'Operations Department',
-                    'employmentStatus' => 'Regular - Full Time',
-                    'email' => $employee->email,
-                    'phone' => $employee->contact_number ?? '+1 (555) 010-0000',
-                    'reportingManager' => 'Emily Director (HR Director)',
-                    'avatarColor' => $avatarColor
+                    'id'          => $conversation->id,
+                    'name'        => $conversation->name,
+                    'type'        => $conversation->type,
+                    'avatar'      => $conversation->avatar,
+                    'description' => $conversation->description,
+                    'isPrivate'   => (bool)$conversation->is_private,
+                    'is_private'  => (bool)$conversation->is_private,
                 ]
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getEmployeeProfile(Request $request, $id)
+    {
+        try {
+            $employee = AccountDetailVW::find($id);
+            if (!$employee) {
+                $acc = Account::find($id);
+                if (!$acc) {
+                    return response()->json(['success' => false, 'message' => 'Employee profile not found'], 404);
+                }
+                $employee = (object)[
+                    'fullname'       => $acc->fname . ' ' . $acc->lname,
+                    'position'       => 'Staff',
+                    'unit'           => 'Operations',
+                    'unit_id'        => null,
+                    'pos_id'         => null,
+                    'email'          => $acc->email,
+                    'contact_number' => $acc->cnumber ?? $acc->pnumber ?? null,
+                ];
+            }
+
+            // --- Employment Status ---
+            $jobRecord = \DB::table('accountjob')
+                ->where('idacct', $id)
+                ->select('empstat')
+                ->first();
+
+            $empStatusLabel = 'Active';
+            if ($jobRecord && $jobRecord->empstat) {
+                $statusRow = \DB::table('employee_status')
+                    ->where('id', $jobRecord->empstat)
+                    ->value('type');
+                if ($statusRow) {
+                    $empStatusLabel = $statusRow;
+                }
+            }
+
+            // --- Direct Supervisor ---
+            // Find the approver matrix for this employee's unit + position
+            $unitId = $employee->unit_id ?? null;
+            $posId  = $employee->pos_id  ?? null;
+            $supervisor = null;
+
+            if ($unitId) {
+                // Find matrix rows for this unit
+                $matrices = \DB::table('approver_matrix')
+                    ->where('unitid', $unitId)
+                    ->where('status', 1)
+                    ->pluck('id');
+
+                // If posId available, narrow to matrix whose posid JSON contains this position
+                if ($posId && $matrices->isNotEmpty()) {
+                    $narrowed = \DB::table('approver_matrix')
+                        ->where('unitid', $unitId)
+                        ->where('status', 1)
+                        ->whereRaw('JSON_CONTAINS(posid, ?)', [json_encode($posId)])
+                        ->pluck('id');
+                    if ($narrowed->isNotEmpty()) {
+                        $matrices = $narrowed;
+                    }
+                }
+
+                if ($matrices->isNotEmpty()) {
+                    // First approver (sort = 1) of the matched matrix
+                    $approverAcctId = \DB::table('approver_list')
+                        ->whereIn('approver_matrix_id', $matrices)
+                        ->where('status', 1)
+                        ->orderBy('sort')
+                        ->value('idacct');
+
+                    if ($approverAcctId) {
+                        $approverDetail = AccountDetailVW::find($approverAcctId);
+                        if ($approverDetail) {
+                            $supervisor = trim($approverDetail->fullname)
+                                . ' (' . ucwords(strtolower($approverDetail->position ?? 'Supervisor')) . ')';
+                        }
+                    }
+                }
+            }
+
+            $avatarColors = ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'];
+            $avatarColor  = $avatarColors[$id % count($avatarColors)];
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'name'             => $employee->fullname,
+                    'jobTitle'         => $employee->position ?? 'Staff',
+                    'department'       => $employee->unit ?? 'Operations',
+                    'employmentStatus' => $empStatusLabel,
+                    'email'            => $employee->email,
+                    'phone'            => $employee->contact_number ?? null,
+                    'reportingManager' => $supervisor,
+                    'avatarColor'      => $avatarColor,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
             ], 500);
         }
     }
@@ -843,11 +1003,15 @@ class MessagesController extends Controller
                 $hasCreatedBy = false;
             }
 
+            $isDefault = empty($conversation->created_by) || in_array((int)$conversation->id, [1, 2, 3, 4, 5, 6]);
+
             $isCurrentUserAdmin = false;
-            if ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
-                $isCurrentUserAdmin = true;
-            } elseif ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
-                $isCurrentUserAdmin = true;
+            if (!$isDefault) {
+                if ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                    $isCurrentUserAdmin = true;
+                } elseif ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
+                    $isCurrentUserAdmin = true;
+                }
             }
 
             $memberRecords = DB::table('conversation_members')
@@ -880,11 +1044,15 @@ class MessagesController extends Controller
                 $jobTitle = $detail ? ($detail->position ?? 'Staff') : 'Staff';
                 $department = $detail ? ($detail->unit ?? 'Operations') : 'Operations';
 
-                $isAdmin = false;
-                if ($hasIsAdmin && isset($record->is_admin) && $record->is_admin) {
-                    $isAdmin = true;
-                } elseif ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$accId) {
-                    $isAdmin = true;
+                $isCreator = (!$isDefault && $hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$accId);
+                $isCoAdmin = (!$isDefault && $hasIsAdmin && isset($record->is_admin) && (bool)$record->is_admin && !$isCreator);
+                $isAdmin = $isCreator || $isCoAdmin;
+
+                $roleTitle = 'Member';
+                if ($isCreator) {
+                    $roleTitle = 'Lead Admin';
+                } elseif ($isCoAdmin) {
+                    $roleTitle = 'Co-Admin';
                 }
 
                 $members[] = [
@@ -893,8 +1061,10 @@ class MessagesController extends Controller
                     'avatar'        => $avatar,
                     'jobTitle'      => $jobTitle,
                     'department'    => $department,
-                    'role'          => $isAdmin ? 'Admin' : 'Member',
+                    'role'          => $roleTitle,
                     'isAdmin'       => (bool)$isAdmin,
+                    'isCreator'     => (bool)$isCreator,
+                    'isCoAdmin'     => (bool)$isCoAdmin,
                     'isCurrentUser' => ((int)$accId === (int)$user->id),
                     'online'        => true,
                 ];
@@ -969,11 +1139,11 @@ class MessagesController extends Controller
             $isSelf = ((int)$user->id === $targetMemberId);
 
             // Permission rule:
-            // Only group admins can remove other members!
+            // Only channel creator or co-admins can remove other members (never role_access)!
             if (!$isSelf && !$isCurrentUserAdmin) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Permission denied. Only group admins can remove members.'
+                    'message' => 'Permission denied. Only channel creator or co-admins can remove members.'
                 ], 403);
             }
 
@@ -984,6 +1154,42 @@ class MessagesController extends Controller
 
             if (!$targetMember) {
                 return response()->json(['success' => false, 'message' => 'Member not found in this group'], 404);
+            }
+
+            // Lead Admin Leave Guard:
+            // If the user leaving is the Lead Admin (created_by), they cannot leave unless there is at least one other admin.
+            // When leaving, the 1st admin automatically succeeds as the new Lead Admin!
+            if ($isSelf && $hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                $otherAdmin = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', '!=', $user->id)
+                    ->where('is_admin', 1)
+                    ->orderBy('id', 'asc')
+                    ->first();
+
+                if (!$otherAdmin) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'As the Lead Admin, you cannot leave this channel without setting at least one Co-Admin to take over leadership. Please assign a Co-Admin first, or drop/archive the channel.',
+                    ], 400);
+                }
+
+                // 1st admin becomes the new Lead Admin!
+                $newLeadAdminId = (int)$otherAdmin->account_id;
+                $conversation->created_by = $newLeadAdminId;
+                $conversation->save();
+
+                try {
+                    $newLeadUser = DB::table('accounts')->where('id', $newLeadAdminId)->first();
+                    $newLeadName = $newLeadUser ? trim($newLeadUser->fname . ' ' . $newLeadUser->lname) : 'A co-admin';
+                    $oldLeadName = trim($user->fname . ' ' . $user->lname);
+                    Message::create([
+                        'conversation_id' => $conversation->id,
+                        'sender_id'       => $user->id,
+                        'text'            => "👑 {$oldLeadName} left the channel. {$newLeadName} is now the Lead Admin.",
+                        'created_at'      => now(),
+                    ]);
+                } catch (\Throwable $e) {}
             }
 
             DB::table('conversation_members')
@@ -1019,6 +1225,26 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'No members selected'], 400);
             }
 
+            // Verify caller has admin permission (creator or co-admin ONLY, never role_access)
+            $currentUserMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->first();
+
+            $isCurrentUserAdmin = false;
+            if (Schema::hasColumn('conversation_members', 'is_admin') && $currentUserMember && !empty($currentUserMember->is_admin)) {
+                $isCurrentUserAdmin = true;
+            } elseif (Schema::hasColumn('conversations', 'created_by') && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                $isCurrentUserAdmin = true;
+            }
+
+            if (!$isCurrentUserAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only channel creator or co-admins can add members.'
+                ], 403);
+            }
+
             try {
                 $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
             } catch (\Throwable $e) {
@@ -1048,6 +1274,255 @@ class MessagesController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Members added successfully.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function updateMemberRole(Request $request, $id, $memberId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // Verify caller has admin permission
+            $currentUserMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->first();
+
+            $isCurrentUserAdmin = false;
+            if (Schema::hasColumn('conversation_members', 'is_admin') && $currentUserMember && !empty($currentUserMember->is_admin)) {
+                $isCurrentUserAdmin = true;
+            } elseif (Schema::hasColumn('conversations', 'created_by') && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                $isCurrentUserAdmin = true;
+            }
+
+            if (!$isCurrentUserAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only channel admins can assign co-admins.'
+                ], 403);
+            }
+
+            $targetMemberId = (int)$memberId;
+
+            // Cannot modify creator's role
+            if (Schema::hasColumn('conversations', 'created_by') && isset($conversation->created_by) && (int)$conversation->created_by === $targetMemberId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The channel creator is the lead admin and their role cannot be changed.'
+                ], 400);
+            }
+
+            $targetMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $targetMemberId)
+                ->first();
+
+            if (!$targetMember) {
+                return response()->json(['success' => false, 'message' => 'Member not found in this channel'], 404);
+            }
+
+            $isAdmin = $request->boolean('is_admin') || in_array(strtolower($request->input('role', '')), ['admin', 'co-admin']);
+
+            if (Schema::hasColumn('conversation_members', 'is_admin')) {
+                DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $targetMemberId)
+                    ->update([
+                        'is_admin'   => $isAdmin ? 1 : 0,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => $isAdmin ? 'Member promoted to Co-Admin.' : 'Member role reverted to Member.',
+                'data' => [
+                    'conversationId' => (int)$conversation->id,
+                    'memberId'       => $targetMemberId,
+                    'isAdmin'        => (bool)$isAdmin,
+                    'role'           => $isAdmin ? 'Co-Admin' : 'Member',
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function archiveConversation(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // Direct Message (DM) archiving: any member can archive
+            if ($conversation->type === 'dm') {
+                $isMember = $conversation->members()->where('account_id', $user->id)->exists();
+                if (!$isMember) {
+                    return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
+                }
+
+                $currentArchived = (bool)($conversation->is_archived ?? false);
+                $conversation->is_archived = !$currentArchived;
+                $conversation->save();
+
+                $statusText = $conversation->is_archived ? 'archived' : 'unarchived';
+                return response()->json([
+                    'success'     => true,
+                    'message'     => "Conversation has been {$statusText}.",
+                    'is_archived' => (bool)$conversation->is_archived,
+                    'data'        => [
+                        'id'          => (int)$conversation->id,
+                        'is_archived' => (bool)$conversation->is_archived,
+                        'isArchived'  => (bool)$conversation->is_archived,
+                    ]
+                ]);
+            }
+
+            // Default channels cannot be archived
+            if (empty($conversation->created_by) || (int)$conversation->id <= 6) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Default company channels cannot be archived.'
+                ], 400);
+            }
+
+            // Only Lead Admin (creator) can archive the channel!
+            $isLeadAdmin = (isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id);
+            if (!$isLeadAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only the Lead Admin can archive or unarchive this channel.'
+                ], 403);
+            }
+
+            $currentArchived = (bool)($conversation->is_archived ?? false);
+            $conversation->is_archived = !$currentArchived;
+            $conversation->save();
+
+            $statusText = $conversation->is_archived ? 'archived' : 'unarchived';
+
+            try {
+                $leadName = trim($user->fname . ' ' . $user->lname);
+                Message::create([
+                    'conversation_id' => $conversation->id,
+                    'sender_id'       => $user->id,
+                    'text'            => "📁 Channel has been {$statusText} by Lead Admin {$leadName}.",
+                    'created_at'      => now(),
+                ]);
+            } catch (\Throwable $e) {}
+
+            return response()->json([
+                'success'     => true,
+                'message'     => "Channel #{$conversation->name} has been {$statusText}.",
+                'is_archived' => (bool)$conversation->is_archived,
+                'data'        => [
+                    'id'          => (int)$conversation->id,
+                    'is_archived' => (bool)$conversation->is_archived,
+                    'isArchived'  => (bool)$conversation->is_archived,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function dropConversation(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // Default channels cannot be dropped
+            if (empty($conversation->created_by) || (int)$conversation->id <= 6) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Default company channels cannot be dropped.'
+                ], 400);
+            }
+
+            // Only Lead Admin (creator) can drop the channel!
+            $isLeadAdmin = (isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id);
+            if (!$isLeadAdmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only the Lead Admin can drop this channel.'
+                ], 403);
+            }
+
+            $channelName = $conversation->name;
+
+            // Soft-delete / drop channel
+            if (Schema::hasColumn('conversations', 'status')) {
+                $conversation->status = 0;
+                $conversation->save();
+            } else {
+                $conversation->delete();
+            }
+
+            // Clean up memberships
+            DB::table('conversation_members')->where('conversation_id', $conversation->id)->delete();
+
+            return response()->json([
+                'success'   => true,
+                'message'   => "Channel #{$channelName} has been dropped successfully.",
+                'droppedId' => (int)$id,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function markAllAsRead(Request $request)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversations = Conversation::whereHas('members', function ($q) use ($user) {
+                $q->where('account_id', $user->id);
+            })->get();
+
+            foreach ($conversations as $conv) {
+                $maxId = (int) DB::table('messages')->where('conversation_id', $conv->id)->max('id');
+                if ($maxId > 0) {
+                    DB::table('conversation_members')->updateOrInsert(
+                        ['conversation_id' => $conv->id, 'account_id' => $user->id],
+                        ['last_read_message_id' => $maxId, 'updated_at' => now()]
+                    );
+                    Cache::put("last_read_{$conv->id}_{$user->id}", $maxId);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'All conversations marked as read'
             ]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);

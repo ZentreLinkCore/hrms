@@ -53,8 +53,13 @@ Route::prefix('messages')->group(function() {
     Route::post('/conversations/{id}/messages', [MessagesController::class, 'sendMessage']);
     Route::post('/conversations/{id}/typing', [MessagesController::class, 'sendTypingEvent']);
     Route::post('/conversations/{id}/read', [MessagesController::class, 'markConversationAsRead']);
+    Route::post('/mark-all-read', [MessagesController::class, 'markAllAsRead']);
     Route::get('/recipients', [MessagesController::class, 'getRecipients']);
     Route::post('/conversations', [MessagesController::class, 'createConversation']);
+    Route::post('/conversations/{id}/manage', [MessagesController::class, 'updateConversation']);
+    Route::put('/conversations/{id}', [MessagesController::class, 'updateConversation']);
+    Route::post('/conversations/{id}/archive', [MessagesController::class, 'archiveConversation']);
+    Route::delete('/conversations/{id}', [MessagesController::class, 'dropConversation']);
     Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
     Route::put('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'editMessage']);
@@ -65,6 +70,8 @@ Route::prefix('messages')->group(function() {
     Route::get('/conversations/{id}/members', [MessagesController::class, 'getConversationMembers']);
     Route::delete('/conversations/{id}/members/{memberId}', [MessagesController::class, 'removeConversationMember']);
     Route::post('/conversations/{id}/members', [MessagesController::class, 'addConversationMembers']);
+    Route::put('/conversations/{id}/members/{memberId}/role', [MessagesController::class, 'updateMemberRole']);
+    Route::post('/conversations/{id}/members/{memberId}/role', [MessagesController::class, 'updateMemberRole']);
 });
 
 

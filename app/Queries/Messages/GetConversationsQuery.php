@@ -6,6 +6,7 @@ use App\Queries\Query;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\Account;
+use App\Models\AccountDetailVW;
 use App\Models\MessageReaction;
 use App\Models\MessageAttachment;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +30,18 @@ class GetConversationsQuery extends Query
             $query->whereHas('members', function ($mQuery) use ($user) {
                 $mQuery->where('account_id', $user->id);
             })
-            ->orWhere('type', 'channel')
+            ->orWhere(function ($chQuery) {
+                $chQuery->where('type', 'channel');
+                if (\Illuminate\Support\Facades\Schema::hasColumn('conversations', 'is_private')) {
+                    $chQuery->where('is_private', false);
+                }
+            })
             ->orWhere('type', 'announcement');
+        })
+        ->where(function ($stQuery) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('conversations', 'status')) {
+                $stQuery->where('conversations.status', '!=', 0);
+            }
         })
         ->with(['members'])
         ->get();
@@ -122,27 +133,24 @@ class GetConversationsQuery extends Query
             $department  = '';
             $avatar      = null;
 
+            $otherMember = null;
             if ($conv->type === 'dm') {
                 // Members already eager loaded — zero extra query
                 $otherMember = $conv->members->first(fn($m) => (int)$m->id !== (int)$user->id);
                 if ($otherMember) {
                     $name   = $otherMember->fname . ' ' . $otherMember->lname;
                     $online = true;
-                    $roleMap = [
-                        1 => 'Administrator',
-                        2 => 'Manager',
-                        4 => 'HR Specialist',
-                        6 => 'Payroll Specialist',
-                        7 => 'Administrator',
-                    ];
-                    $jobTitle   = $roleMap[(int)$otherMember->role_access] ?? 'Staff';
-                    $department = 'Operations';
+                    // Pull real position and unit from the account detail view
+                    $detail     = AccountDetailVW::find((int)$otherMember->id);
+                    $jobTitle   = $detail?->position ?: 'Staff';
+                    $department = $detail?->unit ?: 'Operations';
                     $avatar     = $otherMember->pic
                         ? asset('assets/images/profile/' . $otherMember->pic)
                         : null;
                 }
             } else {
                 $online = true; // Channels always active
+                $avatar = $conv->avatar;
             }
 
             $lastMessageText = 'No messages yet';
@@ -170,20 +178,44 @@ class GetConversationsQuery extends Query
                 }
             }
 
+            $isDefault = empty($conv->created_by) || in_array((int)$conv->id, [1, 2, 3, 4, 5, 6]);
+
             $isCurrentUserAdmin = false;
-            if ($conv->type === 'channel') {
+            $adminIds = [];
+            if ($conv->type === 'channel' && !$isDefault) {
                 $userPivot = $conv->members->first(fn($m) => (int)$m->id === (int)$user->id);
-                if ($userPivot && isset($userPivot->pivot) && !empty($userPivot->pivot->is_admin)) {
-                    $isCurrentUserAdmin = true;
-                } elseif (isset($conv->created_by) && (int)$conv->created_by === (int)$user->id) {
+                $isCreator = isset($conv->created_by) && (int)$conv->created_by === (int)$user->id;
+                $isCoAdmin = $userPivot && isset($userPivot->pivot) && !empty($userPivot->pivot->is_admin);
+
+                if ($isCreator || $isCoAdmin) {
                     $isCurrentUserAdmin = true;
                 }
+
+                $adminIds = $conv->members->filter(fn($m) => !empty($m->pivot->is_admin))->pluck('id')->map(fn($id) => (int)$id)->all();
+                if (isset($conv->created_by) && (int)$conv->created_by > 0) {
+                    $adminIds[] = (int)$conv->created_by;
+                    $adminIds = array_values(array_unique($adminIds));
+                }
             }
+
+            $isPrivate = (bool)($conv->is_private ?? false);
+            $isArchived = (bool)($conv->is_archived ?? false);
+            $status = isset($conv->status) ? (int)$conv->status : 1;
+            $memberIds = $conv->members->pluck('id')->map(fn($id) => (int)$id)->all();
 
             return [
                 'id'              => $conv->id,
                 'name'            => $name,
                 'type'            => $conv->type,
+                'isDefault'       => (bool)$isDefault,
+                'created_by'      => $conv->created_by ? (int)$conv->created_by : null,
+                'isPrivate'       => $isPrivate,
+                'is_private'      => $isPrivate,
+                'isArchived'      => $isArchived,
+                'is_archived'     => $isArchived,
+                'status'          => $status,
+                'adminIds'        => $adminIds,
+                'memberIds'       => $memberIds,
                 'avatar'          => $avatar,
                 'lastMessage'     => $lastMessageText,
                 'lastAttachmentType' => $lastAttachmentType,
@@ -201,6 +233,9 @@ class GetConversationsQuery extends Query
                 'role'            => $conv->role,
                 'isAdmin'         => $isCurrentUserAdmin,
                 'isCurrentUserAdmin' => $isCurrentUserAdmin,
+                'other_user_id'   => ($conv->type === 'dm' && $otherMember) ? (int)$otherMember->id : null,
+                'other_user_name' => ($conv->type === 'dm' && $otherMember) ? ($otherMember->fname . ' ' . $otherMember->lname) : null,
+                'other_user_avatar' => ($conv->type === 'dm' && $otherMember && $otherMember->pic) ? asset('assets/images/profile/' . $otherMember->pic) : null,
                 'lastMessageTimestamp' => $lastMessage
                     ? $lastMessage->created_at->timestamp
                     : ($conv->updated_at ? $conv->updated_at->timestamp : 0),
