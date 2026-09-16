@@ -294,17 +294,6 @@ class AttendanceController extends Controller
                     'message' => 'This device is not enrolled for biometric punches. Please complete biometric setup on this device first.',
                 ], 403);
             }
-
-            // Enforce 60-second cooldown per registered device to prevent accidental double-clocking
-            if ($device->last_used_at) {
-                $secondsSinceLastPunch = Carbon::parse($device->last_used_at)->diffInSeconds(now());
-                if ($secondsSinceLastPunch < 60) {
-                    return response()->json([
-                        'status'  => 400,
-                        'message' => 'Please wait a moment before recording another punch.',
-                    ], 400);
-                }
-            }
         }
 
         // Check if already timed in/out today
