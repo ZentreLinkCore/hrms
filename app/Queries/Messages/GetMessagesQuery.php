@@ -210,7 +210,8 @@ class GetMessagesQuery extends Query
             'replyTo' => $isDeleted ? null : ($msg->parent ? [
                 'id' => $msg->parent->id,
                 'text' => $msg->parent->text,
-                'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague')
+                'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague'),
+                'senderAvatar' => $msg->parent->sender && $msg->parent->sender->pic ? asset('assets/images/profile/' . $msg->parent->sender->pic) : null,
             ] : null),
             'reactions' => $isDeleted ? [] : $reactionsGrouped,
             'attachments' => $isDeleted ? [] : $msg->attachments->map(function ($att) {

@@ -230,7 +230,7 @@ class GetConversationsQuery extends Query
                 'description'     => $conv->description,
                 'jobTitle'        => $jobTitle,
                 'department'      => $department,
-                'role'            => $conv->role,
+                'role'            => $conv->type === 'dm' ? ($jobTitle ?: 'Staff') : ($conv->department ?: ($conv->role === 'all' ? null : $conv->role)),
                 'isAdmin'         => $isCurrentUserAdmin,
                 'isCurrentUserAdmin' => $isCurrentUserAdmin,
                 'other_user_id'   => ($conv->type === 'dm' && $otherMember) ? (int)$otherMember->id : null,

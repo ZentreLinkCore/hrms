@@ -138,6 +138,9 @@ class AuthController extends Controller
                     'lname' => $account->lname,
                     'role_access' => $account->role_access,
                     'status' => $account->status,
+                    'profile' => $account->pic,
+                    'avatar' => $account->pic,
+                    'pic' => $account->pic,
                 ],
             ], 200);
         }
