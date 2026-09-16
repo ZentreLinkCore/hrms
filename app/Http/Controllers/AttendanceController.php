@@ -263,7 +263,9 @@ class AttendanceController extends Controller
         ]);
 
         $user = $request->user();
-        $now = $request->timestamp ? Carbon::parse($request->timestamp) : Carbon::now();
+        $now = $request->filled('timestamp')
+            ? Carbon::parse($request->input('timestamp'))->tz(config('app.timezone'))
+            : now();
         $deviceId = $request->input('device_id', 'mobile_app');
 
         // 1. Enforce biometric device registration requirement
@@ -295,7 +297,7 @@ class AttendanceController extends Controller
 
             // Enforce 60-second cooldown per registered device to prevent accidental double-clocking
             if ($device->last_used_at) {
-                $secondsSinceLastPunch = Carbon::parse($device->last_used_at)->diffInSeconds(Carbon::now());
+                $secondsSinceLastPunch = Carbon::parse($device->last_used_at)->diffInSeconds(now());
                 if ($secondsSinceLastPunch < 60) {
                     return response()->json([
                         'status'  => 400,
@@ -344,7 +346,7 @@ class AttendanceController extends Controller
                 $datePart = $rawDate ? Carbon::parse($rawDate)->toDateString() : $today->toDateString();
                 $timePart = date('H:i:s', strtotime($timesheet->timein));
                 $timeInDateTime = Carbon::parse($datePart . ' ' . $timePart);
-                $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
+                $hoursSinceTimeIn = $timeInDateTime->diffInHours(now());
 
                 if ($hoursSinceTimeIn >= 16) {
                     // Set timesheet to null so a new record will be created
