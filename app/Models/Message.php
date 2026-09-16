@@ -15,6 +15,7 @@ class Message extends Model
         'is_edited',
         'is_deleted',
         'reply_to_id',
+        'is_thread_broadcast',
         'linked_ticket_id',
         'linked_ticket_type',
         'linked_ticket_title',
@@ -24,8 +25,9 @@ class Message extends Model
     ];
 
     protected $casts = [
-        'is_edited'          => 'boolean',
-        'is_deleted'         => 'boolean',
+        'is_edited'           => 'boolean',
+        'is_deleted'          => 'boolean',
+        'is_thread_broadcast' => 'boolean',
         'linked_ticket_data' => 'array',
     ];
 

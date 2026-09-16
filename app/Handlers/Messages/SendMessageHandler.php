@@ -26,6 +26,8 @@ class SendMessageHandler extends Handler
         $replyTo = $params['reply_to'] ?? null;
         $attachments = $params['attachments'] ?? [];
         $linkedTicketParam = $params['linked_ticket'] ?? $params['linkedTicket'] ?? null;
+        // "Also send to #channel": a thread reply the author also wants in the room.
+        $isThreadBroadcast = (bool) ($params['is_thread_broadcast'] ?? false);
         if (is_string($linkedTicketParam)) {
             $decoded = json_decode($linkedTicketParam, true);
             if (is_array($decoded)) {
@@ -37,7 +39,7 @@ class SendMessageHandler extends Handler
             throw new \Exception('Conversation ID is required', 400);
         }
 
-        return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam) {
+        return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast) {
             // Resolve reply_to_id (could be passed directly, or nested inside replyTo object)
             $replyToId = null;
             if ($replyTo) {
@@ -60,6 +62,8 @@ class SendMessageHandler extends Handler
                 'sender_id' => $user->id,
                 'text' => $text,
                 'reply_to_id' => $replyToId,
+                // Meaningless without a parent, so never set it on a root message.
+                'is_thread_broadcast' => $replyToId ? $isThreadBroadcast : false,
                 'linked_ticket_id' => $linkedTicket['id'] ?? null,
                 'linked_ticket_type' => $linkedTicket['type'] ?? null,
                 'linked_ticket_title' => $linkedTicket['title'] ?? null,

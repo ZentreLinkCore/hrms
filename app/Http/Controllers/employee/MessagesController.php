@@ -9,6 +9,7 @@ use App\Models\Account;
 use App\Models\AccountDetailVW;
 use App\Queries\Messages\GetConversationsQuery;
 use App\Queries\Messages\GetMessagesQuery;
+use App\Queries\Messages\GetThreadRepliesQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Models\AppOvertime;
@@ -277,6 +278,7 @@ class MessagesController extends Controller
                 'conversation_id' => $id,
                 'text' => $request->input('text', ''),
                 'reply_to' => $request->input('reply_to_id', $request->input('reply_to')),
+                'is_thread_broadcast' => $request->boolean('is_thread_broadcast', $request->boolean('isThreadBroadcast')),
                 'attachments' => $request->input('attachments', []),
                 'linked_ticket' => $request->input('linked_ticket', $request->input('linkedTicket')),
             ]);
@@ -284,6 +286,36 @@ class MessagesController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $message
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getThreadReplies(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $result = GetThreadRepliesQuery::execute([
+                'conversation_id' => $conversationId,
+                'root_id'         => $messageId,
+            ]);
+
+            if (empty($result['root'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Thread not found'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data'    => [
+                    'root'    => $result['root'],
+                    'replies' => $result['replies'],
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json([

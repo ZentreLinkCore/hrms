@@ -60,7 +60,17 @@ class GetMessagesQuery extends Query
 
         // Fetch messages for the conversation
         $messagesQuery = Message::where('conversation_id', $conversation->id)
-            ->with(['sender', 'reactions', 'attachments', 'parent.sender']);
+            ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+            ->where(function ($threadQuery) {
+                // A thread reply belongs to its thread, not the room. The one
+                // exception is a reply whose author chose "Also send to
+                // #channel", which appears in both places.
+                $threadQuery->whereNull('reply_to_id');
+
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                    $threadQuery->orWhere('is_thread_broadcast', true);
+                }
+            });
 
         $sinceId  = $params['since_id'] ?? null;
         $beforeId = $params['before_id'] ?? null;
@@ -110,72 +120,120 @@ class GetMessagesQuery extends Query
             ->where('account_id', '!=', $user->id)
             ->max('last_read_message_id');
 
-        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId) {
-            // Check if user reacted
-            $reactionsGrouped = $msg->reactions->groupBy('emoji')->map(function ($group) use ($user) {
-                $reactors = $group->map(function ($rx) use ($user) {
-                    if ((int) $rx->account_id === (int) $user->id) {
-                        return 'You';
-                    }
-                    return $rx->user
-                        ? ($rx->user->fname . ' ' . $rx->user->lname)
-                        : 'Someone';
-                })->values()->all();
+        // Reply counts for the roots in this batch, so the UI can show the
+        // "N replies" affordance without a second round trip.
+        $threadStats = self::threadStatsFor($messages->pluck('id')->all());
 
-                return [
-                    'emoji'       => $group->first()->emoji,
-                    'count'       => $group->count(),
-                    'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id),
-                    'reactors'    => $reactors,
-                ];
-            })->values()->all();
-
-            // Format time (clean 12h format for message bubbles)
-            $timeStr = $msg->created_at ? $msg->created_at->format('g:i A') : '';
-
-            $isSentByMe = (int)$msg->sender_id === (int)$user->id;
-            $isRead = $isSentByMe ? ($maxOtherReadId >= $msg->id) : true;
-            $isDeleted = (bool) ($msg->is_deleted || $msg->text === 'This message was deleted.' || $msg->text === 'You deleted this message');
-            $displayText = $isDeleted ? ($isSentByMe ? 'You deleted this message' : 'This message was deleted') : $msg->text;
-            $isEdited = !$isDeleted && (bool) ($msg->is_edited || ($msg->updated_at && $msg->created_at && $msg->updated_at->diffInSeconds($msg->created_at) > 1));
-
-            return [
-                'id' => $msg->id,
-                'text' => $displayText,
-                'isSent' => $isSentByMe,
-                'isDeleted' => $isDeleted,
-                'sender' => $isSentByMe ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
-                'senderId' => $msg->sender_id,
-                'senderAvatar' => $msg->sender && $msg->sender->pic ? asset('assets/images/profile/' . $msg->sender->pic) : null,
-                'time' => $timeStr,
-                'created_at' => $msg->created_at ? $msg->created_at->toIso8601String() : null,
-                'edited' => $isEdited,
-                'read' => $isRead,
-                'replyTo' => $isDeleted ? null : ($msg->parent ? [
-                    'id' => $msg->parent->id,
-                    'text' => $msg->parent->text,
-                    'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague')
-                ] : null),
-                'reactions' => $isDeleted ? [] : $reactionsGrouped,
-                'attachments' => $isDeleted ? [] : $msg->attachments->map(function ($att) {
-                    return [
-                        'id'   => $att->id,
-                        'name' => $att->name,
-                        'size' => $att->size,
-                        'type' => $att->type,
-                        'path' => $att->path,
-                        'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
-                    ];
-                })->all(),
-                'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
-                'linked_ticket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
-            ];
+        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId, $threadStats) {
+            return self::formatMessage($msg, $user, $maxOtherReadId, $threadStats[$msg->id] ?? null);
         })->all();
 
         return [
             'messages'          => $formattedMessages,
             'has_more'          => $hasMore,
             'max_other_read_id' => $maxOtherReadId,
+        ];
+    }
+
+    /**
+     * Reply count and last-reply time for each of the given root message ids.
+     *
+     * @param  array<int>  $rootIds
+     * @return array<int, object>  keyed by root message id
+     */
+    public static function threadStatsFor(array $rootIds): array
+    {
+        if (empty($rootIds)) {
+            return [];
+        }
+
+        return Message::whereIn('reply_to_id', $rootIds)
+            ->selectRaw('reply_to_id, COUNT(*) as reply_count, MAX(created_at) as last_reply_at')
+            ->groupBy('reply_to_id')
+            ->get()
+            ->keyBy('reply_to_id')
+            ->all();
+    }
+
+    /**
+     * Shape one message for the API.
+     *
+     * Shared by the conversation list and the thread-replies list so the two
+     * cannot drift apart — a reply must look identical whether it is read in
+     * the room or inside its thread.
+     *
+     * @param  object|null  $threadStat  row from threadStatsFor(), when this
+     *                                   message is a thread root
+     */
+    public static function formatMessage($msg, $user, int $maxOtherReadId, $threadStat = null): array
+    {
+        // Check if user reacted
+        $reactionsGrouped = $msg->reactions->groupBy('emoji')->map(function ($group) use ($user) {
+            $reactors = $group->map(function ($rx) use ($user) {
+                if ((int) $rx->account_id === (int) $user->id) {
+                    return 'You';
+                }
+                return $rx->user
+                    ? ($rx->user->fname . ' ' . $rx->user->lname)
+                    : 'Someone';
+            })->values()->all();
+
+            return [
+                'emoji'       => $group->first()->emoji,
+                'count'       => $group->count(),
+                'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id),
+                'reactors'    => $reactors,
+            ];
+        })->values()->all();
+
+        // Format time (clean 12h format for message bubbles)
+        $timeStr = $msg->created_at ? $msg->created_at->format('g:i A') : '';
+
+        $isSentByMe = (int)$msg->sender_id === (int)$user->id;
+        $isRead = $isSentByMe ? ($maxOtherReadId >= $msg->id) : true;
+        $isDeleted = (bool) ($msg->is_deleted || $msg->text === 'This message was deleted.' || $msg->text === 'You deleted this message');
+        $displayText = $isDeleted ? ($isSentByMe ? 'You deleted this message' : 'This message was deleted') : $msg->text;
+        $isEdited = !$isDeleted && (bool) ($msg->is_edited || ($msg->updated_at && $msg->created_at && $msg->updated_at->diffInSeconds($msg->created_at) > 1));
+
+        return [
+            'id' => $msg->id,
+            'text' => $displayText,
+            'isSent' => $isSentByMe,
+            'isDeleted' => $isDeleted,
+            'sender' => $isSentByMe ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
+            'senderId' => $msg->sender_id,
+            'senderAvatar' => $msg->sender && $msg->sender->pic ? asset('assets/images/profile/' . $msg->sender->pic) : null,
+            'time' => $timeStr,
+            'created_at' => $msg->created_at ? $msg->created_at->toIso8601String() : null,
+            'edited' => $isEdited,
+            'read' => $isRead,
+            'replyTo' => $isDeleted ? null : ($msg->parent ? [
+                'id' => $msg->parent->id,
+                'text' => $msg->parent->text,
+                'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague')
+            ] : null),
+            'reactions' => $isDeleted ? [] : $reactionsGrouped,
+            'attachments' => $isDeleted ? [] : $msg->attachments->map(function ($att) {
+                return [
+                    'id'   => $att->id,
+                    'name' => $att->name,
+                    'size' => $att->size,
+                    'type' => $att->type,
+                    'path' => $att->path,
+                    'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
+                ];
+            })->all(),
+            'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
+            'linked_ticket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
+
+            // Thread metadata. threadCount drives the "N replies" affordance;
+            // it is 0 for a message nobody has replied to.
+            'threadCount'        => $threadStat ? (int) $threadStat->reply_count : 0,
+            'threadLastReplyAt'  => $threadStat && $threadStat->last_reply_at
+                ? Carbon::parse($threadStat->last_reply_at)->toIso8601String()
+                : null,
+            'threadRootId'       => $msg->reply_to_id ? (int) $msg->reply_to_id : null,
+            'isThreadBroadcast'  => (bool) ($msg->is_thread_broadcast ?? false),
         ];
     }
 
