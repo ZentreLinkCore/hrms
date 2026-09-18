@@ -108,8 +108,16 @@ class SendMessageHandler extends Handler
                         ? 'You'
                         : ($message->parent->sender
                             ? ($message->parent->sender->fname . ' ' . $message->parent->sender->lname)
-                            : 'Colleague')
+                            : 'Colleague'),
+                    'senderAvatar' => $message->parent->sender && $message->parent->sender->pic
+                        ? asset('assets/images/profile/' . $message->parent->sender->pic)
+                        : null,
                 ] : null,
+                // Needed for the frontend to immediately display the correct "Also Send As" UI
+                // without waiting for the next poll to reconcile from GetMessagesQuery.
+                'isThreadBroadcast' => (bool) ($message->is_thread_broadcast ?? false),
+                'threadRootId'      => $message->reply_to_id ? (int) $message->reply_to_id : null,
+                'replyToIsRoot'     => $message->parent ? is_null($message->parent->reply_to_id) : null,
                 'reactions' => [],
                 'attachments' => $message->attachments->map(function ($att) {
                     return [

@@ -213,6 +213,10 @@ class GetMessagesQuery extends Query
                 'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague'),
                 'senderAvatar' => $msg->parent->sender && $msg->parent->sender->pic ? asset('assets/images/profile/' . $msg->parent->sender->pic) : null,
             ] : null),
+            // True when the parent message is itself a thread root (has no reply_to_id).
+            // Used by the frontend to distinguish Case 1 (direct reply to root, show quote)
+            // from Case 2/3 (sub-message reply inside a thread, show "Reply in thread" label).
+            'replyToIsRoot' => $msg->parent ? is_null($msg->parent->reply_to_id) : null,
             'reactions' => $isDeleted ? [] : $reactionsGrouped,
             'attachments' => $isDeleted ? [] : $msg->attachments->map(function ($att) {
                 return [
