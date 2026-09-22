@@ -89,22 +89,23 @@ class MessagesController extends Controller
             }
 
             // Check typing status.
-            // Cache member IDs for 5 minutes — eliminates the Conversation::find() + members()
-            // query that used to fire on every 3-second poll.
+            // Cache all member IDs of this conversation for 5 minutes.
             $isOtherUserTyping = false;
             $typingUser        = '';
 
-            $memberIds = Cache::remember("conv_members_{$id}", 300, function () use ($id, $user) {
+            $allMemberIds = Cache::remember("conv_all_members_{$id}", 300, function () use ($id) {
                 $conversation = Conversation::find($id);
                 if (!$conversation) return [];
                 return $conversation
                     ->members()
-                    ->where('accounts.id', '!=', $user->id)
                     ->pluck('accounts.id')
                     ->toArray();
             });
 
-            foreach ($memberIds as $memberId) {
+            foreach ($allMemberIds as $memberId) {
+                if ((int)$memberId === (int)$user->id) {
+                    continue; // Skip the currently logged-in user
+                }
                 if (Cache::has("typing_{$id}_{$memberId}")) {
                     $isOtherUserTyping = true;
                     $typingUser        = Cache::get("typing_{$id}_{$memberId}");
@@ -298,9 +299,15 @@ class MessagesController extends Controller
     public function getThreadReplies(Request $request, $conversationId, $messageId)
     {
         try {
+            $isOriginalRoot = $request->boolean('original_root', false)
+                || $request->boolean('params.original_root', false)
+                || $request->input('original_root') == '1'
+                || $request->input('original_root') === 'true';
+
             $result = GetThreadRepliesQuery::execute([
                 'conversation_id' => $conversationId,
                 'root_id'         => $messageId,
+                'original_root'   => $isOriginalRoot,
             ]);
 
             if (empty($result['root'])) {

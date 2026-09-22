@@ -91,6 +91,19 @@ class SendMessageHandler extends Handler
 
             $timeStr = $message->created_at->format('h:i A');
 
+            $threadRootId = null;
+            if ($message->reply_to_id) {
+                $curr = $message->parent;
+                $visited = [$message->id];
+                $rootCandidate = (int) $message->reply_to_id;
+                while ($curr && $curr->reply_to_id !== null && !in_array($curr->id, $visited, true)) {
+                    $visited[] = $curr->id;
+                    $rootCandidate = (int) $curr->reply_to_id;
+                    $curr = Message::where('conversation_id', $conversationId)->find($curr->reply_to_id);
+                }
+                $threadRootId = $rootCandidate;
+            }
+
             $formattedMessage = [
                 'id' => $message->id,
                 'text' => $message->text,
@@ -116,7 +129,7 @@ class SendMessageHandler extends Handler
                 // Needed for the frontend to immediately display the correct "Also Send As" UI
                 // without waiting for the next poll to reconcile from GetMessagesQuery.
                 'isThreadBroadcast' => (bool) ($message->is_thread_broadcast ?? false),
-                'threadRootId'      => $message->reply_to_id ? (int) $message->reply_to_id : null,
+                'threadRootId'      => $threadRootId,
                 'replyToIsRoot'     => $message->parent ? is_null($message->parent->reply_to_id) : null,
                 'reactions' => [],
                 'attachments' => $message->attachments->map(function ($att) {

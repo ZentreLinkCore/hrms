@@ -21,6 +21,7 @@ class GetThreadRepliesQuery extends Query
         $user = Auth::user();
         $conversationId = $params['conversation_id'] ?? null;
         $rootId = $params['root_id'] ?? null;
+        $findOriginalRoot = (bool) ($params['original_root'] ?? false);
 
         if (!$user || !$conversationId || !$rootId) {
             return ['root' => null, 'replies' => []];
@@ -54,11 +55,46 @@ class GetThreadRepliesQuery extends Query
             return ['root' => null, 'replies' => []];
         }
 
-        $replies = Message::where('conversation_id', $conversation->id)
-            ->where('reply_to_id', $root->id)
-            ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
-            ->orderBy('id', 'asc')
-            ->get();
+        if ($findOriginalRoot) {
+            // Climb up the reply_to_id chain to the top-most root message of this thread
+            $visitedIds = [$root->id];
+            while ($root->reply_to_id !== null) {
+                $parent = Message::where('conversation_id', $conversation->id)
+                    ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+                    ->find($root->reply_to_id);
+
+                if (!$parent || in_array($parent->id, $visitedIds, true)) {
+                    break;
+                }
+                $visitedIds[] = $parent->id;
+                $root = $parent;
+            }
+        }
+
+        // Collect all replies belonging to this thread tree (direct and sub-replies)
+        $threadMessageIds = [$root->id];
+        $currentParentIds = [$root->id];
+        $allReplies = collect();
+
+        while (!empty($currentParentIds)) {
+            $childReplies = Message::where('conversation_id', $conversation->id)
+                ->whereIn('reply_to_id', $currentParentIds)
+                ->whereNotIn('id', $threadMessageIds)
+                ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+                ->get();
+
+            if ($childReplies->isEmpty()) {
+                break;
+            }
+
+            foreach ($childReplies as $child) {
+                $threadMessageIds[] = $child->id;
+                $allReplies->push($child);
+            }
+            $currentParentIds = $childReplies->pluck('id')->all();
+        }
+
+        $replies = $allReplies->sortBy('id')->values();
 
         // Read receipts are a room-level concept; reuse the same figure the
         // conversation list uses so a reply's tick marks agree with the room.
@@ -68,6 +104,7 @@ class GetThreadRepliesQuery extends Query
             ->max('last_read_message_id');
 
         $rootStats = GetMessagesQuery::threadStatsFor([$root->id]);
+        $replyStats = GetMessagesQuery::threadStatsFor($replies->pluck('id')->all());
 
         return [
             'root' => GetMessagesQuery::formatMessage(
@@ -76,8 +113,13 @@ class GetThreadRepliesQuery extends Query
                 $maxOtherReadId,
                 $rootStats[$root->id] ?? null
             ),
-            'replies' => $replies->map(function ($reply) use ($user, $maxOtherReadId) {
-                return GetMessagesQuery::formatMessage($reply, $user, $maxOtherReadId);
+            'replies' => $replies->map(function ($reply) use ($user, $maxOtherReadId, $replyStats) {
+                return GetMessagesQuery::formatMessage(
+                    $reply,
+                    $user,
+                    $maxOtherReadId,
+                    $replyStats[$reply->id] ?? null
+                );
             })->all(),
         ];
     }

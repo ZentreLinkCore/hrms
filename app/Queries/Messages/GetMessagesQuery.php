@@ -147,12 +147,51 @@ class GetMessagesQuery extends Query
             return [];
         }
 
-        return Message::whereIn('reply_to_id', $rootIds)
-            ->selectRaw('reply_to_id, COUNT(*) as reply_count, MAX(created_at) as last_reply_at')
-            ->groupBy('reply_to_id')
-            ->get()
-            ->keyBy('reply_to_id')
-            ->all();
+        $directReplies = Message::whereIn('reply_to_id', $rootIds)
+            ->select('id', 'reply_to_id', 'created_at')
+            ->get();
+
+        if ($directReplies->isEmpty()) {
+            return [];
+        }
+
+        $replyToRoot = [];
+        $rootStats = [];
+        foreach ($rootIds as $rId) {
+            $rootStats[$rId] = (object)[
+                'reply_to_id' => $rId,
+                'reply_count' => 0,
+                'last_reply_at' => null,
+            ];
+        }
+
+        foreach ($directReplies as $rep) {
+            $rId = (int)$rep->reply_to_id;
+            $replyToRoot[$rep->id] = $rId;
+            $rootStats[$rId]->reply_count++;
+            if (!$rootStats[$rId]->last_reply_at || $rep->created_at > $rootStats[$rId]->last_reply_at) {
+                $rootStats[$rId]->last_reply_at = $rep->created_at;
+            }
+        }
+
+        $subReplies = !empty($replyToRoot)
+            ? Message::whereIn('reply_to_id', array_keys($replyToRoot))
+                ->select('id', 'reply_to_id', 'created_at')
+                ->get()
+            : collect();
+
+        foreach ($subReplies as $subRep) {
+            $parentRepId = (int)$subRep->reply_to_id;
+            $rId = $replyToRoot[$parentRepId] ?? null;
+            if ($rId && isset($rootStats[$rId])) {
+                $rootStats[$rId]->reply_count++;
+                if (!$rootStats[$rId]->last_reply_at || $subRep->created_at > $rootStats[$rId]->last_reply_at) {
+                    $rootStats[$rId]->last_reply_at = $subRep->created_at;
+                }
+            }
+        }
+
+        return $rootStats;
     }
 
     /**
@@ -194,6 +233,15 @@ class GetMessagesQuery extends Query
         $isDeleted = (bool) ($msg->is_deleted || $msg->text === 'This message was deleted.' || $msg->text === 'You deleted this message');
         $displayText = $isDeleted ? ($isSentByMe ? 'You deleted this message' : 'This message was deleted') : $msg->text;
         $isEdited = !$isDeleted && (bool) ($msg->is_edited || ($msg->updated_at && $msg->created_at && $msg->updated_at->diffInSeconds($msg->created_at) > 1));
+
+        $threadRootId = null;
+        if ($msg->reply_to_id) {
+            if ($msg->parent && $msg->parent->reply_to_id) {
+                $threadRootId = (int) $msg->parent->reply_to_id;
+            } else {
+                $threadRootId = (int) $msg->reply_to_id;
+            }
+        }
 
         return [
             'id' => $msg->id,
@@ -237,7 +285,7 @@ class GetMessagesQuery extends Query
             'threadLastReplyAt'  => $threadStat && $threadStat->last_reply_at
                 ? Carbon::parse($threadStat->last_reply_at)->toIso8601String()
                 : null,
-            'threadRootId'       => $msg->reply_to_id ? (int) $msg->reply_to_id : null,
+            'threadRootId'       => $threadRootId,
             'isThreadBroadcast'  => (bool) ($msg->is_thread_broadcast ?? false),
         ];
     }
