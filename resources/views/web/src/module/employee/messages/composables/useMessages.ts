@@ -202,7 +202,26 @@ export function useMessages() {
         // Find the message and replace its reactions array with the server-authoritative data
         const msg = chatMessages.value.find(m => int(m.id) === int(payload.message_id));
         if (msg) {
-          msg.reactions = payload.reactions || [];
+          const myId = currentUserId !== null ? int(currentUserId) : null;
+          msg.reactions = (payload.reactions || []).map(rx => {
+            const userReacted = (rx.userIds && myId !== null)
+              ? rx.userIds.map(Number).includes(myId)
+              : rx.userReacted;
+
+            let reactors = rx.reactors || [];
+            if (rx.reactorList && myId !== null) {
+              reactors = rx.reactorList.map(r => int(r.id) === myId ? 'You' : r.name);
+            }
+
+            return {
+              emoji: rx.emoji,
+              count: rx.count,
+              userReacted,
+              reactors,
+              userIds: rx.userIds,
+              reactorList: rx.reactorList,
+            };
+          });
         }
       })
       .listen('.UserTyping', (payload: { sender_id: number | string; sender_name: string }) => {

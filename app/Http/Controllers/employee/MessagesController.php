@@ -61,6 +61,7 @@ class MessagesController extends Controller
             $messages          = $result['messages'] ?? [];
             $hasMore           = (bool) ($result['has_more'] ?? false);
             $maxOtherReadId    = (int) ($result['max_other_read_id'] ?? 0);
+            $reactionUpdates   = $result['reaction_updates'] ?? [];
 
             // Mark conversation as read in Cache and database.
             // Only update read marker for real messages that exist in the database (protects foreign key constraint)
@@ -120,9 +121,10 @@ class MessagesController extends Controller
                     'has_more' => $hasMore,
                     'per_page' => (int) $limit,
                 ],
-                'has_more'     => $hasMore,
-                'last_read_id' => $maxOtherReadId,
-                'typing'       => [
+                'has_more'         => $hasMore,
+                'last_read_id'     => $maxOtherReadId,
+                'reaction_updates' => $reactionUpdates,
+                'typing'           => [
                     'is_typing' => $isOtherUserTyping,
                     'user'      => $typingUser,
                 ],
@@ -254,12 +256,20 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            // Put typing flag in Cache for 5 seconds
-            $userName = $user->fname . ' ' . $user->lname;
-            \Illuminate\Support\Facades\Cache::put("typing_{$id}_{$user->id}", $userName, 5);
+            $threadId = $request->input('thread_id') ? (int) $request->input('thread_id') : null;
+            $isTyping = $request->has('is_typing') ? $request->boolean('is_typing') : true;
+
+            $userName = trim($user->fname . ' ' . $user->lname);
+            $cacheKey = $threadId ? "typing_{$id}_{$threadId}_{$user->id}" : "typing_{$id}_{$user->id}";
+
+            if ($isTyping) {
+                \Illuminate\Support\Facades\Cache::put($cacheKey, $userName, 5);
+            } else {
+                \Illuminate\Support\Facades\Cache::forget($cacheKey);
+            }
 
             // Broadcast the typing event to other subscribers in the conversation
-            broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName))->toOthers();
+            broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName, $threadId, $isTyping))->toOthers();
 
             return response()->json([
                 'success' => true
@@ -747,7 +757,7 @@ class MessagesController extends Controller
     public function toggleReaction(Request $request, $conversationId, $messageId)
     {
         try {
-            $reactions = ToggleReactionHandler::execute([
+            $result = ToggleReactionHandler::execute([
                 'conversation_id' => $conversationId,
                 'message_id'      => $messageId,
                 'emoji'           => $request->input('emoji', ''),
@@ -755,7 +765,8 @@ class MessagesController extends Controller
 
             return response()->json([
                 'success'   => true,
-                'reactions' => $reactions,
+                'reactions' => $result['reactions'],
+                'version'   => $result['version'],
             ]);
         } catch (\Exception $e) {
             return response()->json([

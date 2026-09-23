@@ -14,6 +14,8 @@ export interface Reactor {
     count: number;
     userReacted: boolean;
     reactors: string[];
+    userIds?: number[];
+    reactorList?: { id: number; name: string }[];
 }
 
 export interface MessageConversation {

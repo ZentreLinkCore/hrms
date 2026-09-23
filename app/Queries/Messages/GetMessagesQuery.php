@@ -78,6 +78,7 @@ class GetMessagesQuery extends Query
 
         $hasMore = false;
 
+        $reactionUpdates = [];
         if ($sinceId !== null && is_numeric($sinceId)) {
             // Fetch newly arrived messages since the given message ID (for polling)
             $messages = $messagesQuery->where('id', '>', (int)$sinceId)
@@ -85,6 +86,21 @@ class GetMessagesQuery extends Query
                 ->limit(50)
                 ->get();
             $hasMore = false;
+
+            // Fetch reaction updates for existing messages in this conversation touched in the last 30s
+            $recentlyUpdated = Message::where('conversation_id', $conversation->id)
+                ->where('id', '<=', (int)$sinceId)
+                ->where('updated_at', '>=', now()->subSeconds(30))
+                ->with(['reactions.user'])
+                ->limit(30)
+                ->get();
+
+            foreach ($recentlyUpdated as $updatedMsg) {
+                $reactionUpdates[] = [
+                    'message_id' => (int) $updatedMsg->id,
+                    'reactions'  => \App\Handlers\Messages\ToggleReactionHandler::formatReactions($updatedMsg->reactions, (int)$user->id),
+                ];
+            }
         } elseif ($beforeId !== null && is_numeric($beforeId)) {
             // Progressive load of older messages before the given message ID (scrolling up)
             $rawMessages = $messagesQuery->where('id', '<', (int)$beforeId)
@@ -132,6 +148,7 @@ class GetMessagesQuery extends Query
             'messages'          => $formattedMessages,
             'has_more'          => $hasMore,
             'max_other_read_id' => $maxOtherReadId,
+            'reaction_updates'  => $reactionUpdates,
         ];
     }
 
@@ -217,11 +234,21 @@ class GetMessagesQuery extends Query
                     : 'Someone';
             })->values()->all();
 
+            $userIds = $group->pluck('account_id')->map(fn($id) => (int)$id)->values()->all();
+            $reactorList = $group->map(function ($rx) {
+                return [
+                    'id'   => (int) $rx->account_id,
+                    'name' => $rx->user ? ($rx->user->fname . ' ' . $rx->user->lname) : 'Someone',
+                ];
+            })->values()->all();
+
             return [
                 'emoji'       => $group->first()->emoji,
                 'count'       => $group->count(),
                 'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id),
                 'reactors'    => $reactors,
+                'userIds'     => $userIds,
+                'reactorList' => $reactorList,
             ];
         })->values()->all();
 

@@ -6,6 +6,7 @@ use App\Handlers\Handler;
 use App\Events\Messages\ReactionUpdated;
 use App\Models\Message;
 use App\Models\MessageReaction;
+use Illuminate\Support\Facades\Cache;
 
 class ToggleReactionHandler extends Handler
 {
@@ -13,7 +14,7 @@ class ToggleReactionHandler extends Handler
      * Toggle a reaction for the authenticated user on a given message.
      *
      * @param  array  $params  {conversation_id, message_id, emoji}
-     * @return array           Formatted reactions array with reactor names
+     * @return array           {reactions: formatted reactions array with reactor names, version: int}
      * @throws \Exception
      */
     public static function execute($params = []): array
@@ -52,6 +53,8 @@ class ToggleReactionHandler extends Handler
             ]);
         }
 
+        $message->touch();
+
         // Re-fetch all reactions for this message with user eager-loaded
         // (single query with eager load — avoids N+1)
         $reactions = MessageReaction::where('message_id', $messageId)
@@ -60,10 +63,19 @@ class ToggleReactionHandler extends Handler
 
         $formatted = self::formatReactions($reactions, $user->id);
 
-        // Broadcast to all conversation subscribers so every tab updates in real-time
-        broadcast(new ReactionUpdated($conversationId, $messageId, $formatted));
+        // Monotonic per-message counter so clients can tell a stale/delayed
+        // snapshot (this toggle's own confirm, or another member's broadcast,
+        // racing with something more recent) apart from the current truth —
+        // see useChatRoom.ts's toggleReaction / .ReactionUpdated listener.
+        $version = Cache::increment("reaction_version_{$messageId}");
 
-        return $formatted;
+        // Broadcast to all conversation subscribers so every tab updates in real-time
+        broadcast(new ReactionUpdated($conversationId, $messageId, $formatted, $version));
+
+        return [
+            'reactions' => $formatted,
+            'version'   => $version,
+        ];
     }
 
     /**
@@ -84,11 +96,21 @@ class ToggleReactionHandler extends Handler
                         : 'Someone';
                 })->values()->all();
 
+                $userIds = $group->pluck('account_id')->map(fn($id) => (int)$id)->values()->all();
+                $reactorList = $group->map(function ($rx) {
+                    return [
+                        'id'   => (int) $rx->account_id,
+                        'name' => $rx->user ? ($rx->user->fname . ' ' . $rx->user->lname) : 'Someone',
+                    ];
+                })->values()->all();
+
                 return [
                     'emoji'       => $group->first()->emoji,
                     'count'       => $group->count(),
                     'userReacted' => $group->contains(fn($rx) => (int) $rx->account_id === $currentUserId),
                     'reactors'    => $reactors,  // e.g. ['You', 'Juan Dela Cruz', 'Maria Santos']
+                    'userIds'     => $userIds,
+                    'reactorList' => $reactorList,
                 ];
             })
             ->values()

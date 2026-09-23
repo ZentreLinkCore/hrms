@@ -19,7 +19,9 @@ class UserTyping implements ShouldBroadcastNow
     public function __construct(
         public readonly int    $conversationId,
         public readonly int    $senderId,
-        public readonly string $senderName
+        public readonly string $senderName,
+        public readonly ?int   $threadId = null,
+        public readonly bool   $isTyping = true
     ) {}
 
     public function broadcastOn(): array
@@ -39,6 +41,8 @@ class UserTyping implements ShouldBroadcastNow
         return [
             'sender_id'   => $this->senderId,
             'sender_name' => $this->senderName,
+            'thread_id'   => $this->threadId,
+            'is_typing'   => $this->isTyping,
         ];
     }
 }

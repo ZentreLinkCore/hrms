@@ -72,8 +72,13 @@ class SendMessageHandler extends Handler
                 'linked_ticket_data' => $linkedTicket,
             ]);
 
-            // Clear typing state in Cache
+            // Clear typing state in Cache and broadcast typing stopped immediately
             Cache::forget("typing_{$conversationId}_{$user->id}");
+            if ($replyToId) {
+                Cache::forget("typing_{$conversationId}_{$replyToId}_{$user->id}");
+            }
+            $userName = trim($user->fname . ' ' . $user->lname);
+            broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false))->toOthers();
 
             // Save attachments
             foreach ($attachments as $att) {
