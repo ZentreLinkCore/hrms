@@ -19,6 +19,7 @@ use App\Models\AppChangeShift;
 use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class MessagesController extends Controller
@@ -768,7 +769,14 @@ class MessagesController extends Controller
                 'reactions' => $result['reactions'],
                 'version'   => $result['version'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::error('[MessagesController::toggleReaction] Failed to toggle reaction: ' . $e->getMessage(), [
+                'conversation_id' => $conversationId,
+                'message_id'      => $messageId,
+                'emoji'           => $request->input('emoji'),
+                'exception'       => $e,
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),

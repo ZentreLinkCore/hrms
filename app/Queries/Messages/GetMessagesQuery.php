@@ -60,7 +60,7 @@ class GetMessagesQuery extends Query
 
         // Fetch messages for the conversation
         $messagesQuery = Message::where('conversation_id', $conversation->id)
-            ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+            ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->where(function ($threadQuery) {
                 // A thread reply belongs to its thread, not the room. The one
                 // exception is a reply whose author chose "Also send to
@@ -223,34 +223,8 @@ class GetMessagesQuery extends Query
      */
     public static function formatMessage($msg, $user, int $maxOtherReadId, $threadStat = null): array
     {
-        // Check if user reacted
-        $reactionsGrouped = $msg->reactions->groupBy('emoji')->map(function ($group) use ($user) {
-            $reactors = $group->map(function ($rx) use ($user) {
-                if ((int) $rx->account_id === (int) $user->id) {
-                    return 'You';
-                }
-                return $rx->user
-                    ? ($rx->user->fname . ' ' . $rx->user->lname)
-                    : 'Someone';
-            })->values()->all();
-
-            $userIds = $group->pluck('account_id')->map(fn($id) => (int)$id)->values()->all();
-            $reactorList = $group->map(function ($rx) {
-                return [
-                    'id'   => (int) $rx->account_id,
-                    'name' => $rx->user ? ($rx->user->fname . ' ' . $rx->user->lname) : 'Someone',
-                ];
-            })->values()->all();
-
-            return [
-                'emoji'       => $group->first()->emoji,
-                'count'       => $group->count(),
-                'userReacted' => $group->contains(fn($rx) => (int)$rx->account_id === (int)$user->id),
-                'reactors'    => $reactors,
-                'userIds'     => $userIds,
-                'reactorList' => $reactorList,
-            ];
-        })->values()->all();
+        // Format reactions using canonical handler helper (ensures REST and real-time shapes match identically)
+        $reactionsGrouped = \App\Handlers\Messages\ToggleReactionHandler::formatReactions($msg->reactions, (int)$user->id);
 
         // Format time (clean 12h format for message bubbles)
         $timeStr = $msg->created_at ? $msg->created_at->format('g:i A') : '';

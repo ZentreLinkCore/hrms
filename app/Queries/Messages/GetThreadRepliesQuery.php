@@ -48,7 +48,7 @@ class GetThreadRepliesQuery extends Query
         }
 
         $root = Message::where('conversation_id', $conversation->id)
-            ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+            ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->find($rootId);
 
         if (!$root) {
@@ -60,7 +60,7 @@ class GetThreadRepliesQuery extends Query
             $visitedIds = [$root->id];
             while ($root->reply_to_id !== null) {
                 $parent = Message::where('conversation_id', $conversation->id)
-                    ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+                    ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
                     ->find($root->reply_to_id);
 
                 if (!$parent || in_array($parent->id, $visitedIds, true)) {
@@ -80,7 +80,7 @@ class GetThreadRepliesQuery extends Query
             $childReplies = Message::where('conversation_id', $conversation->id)
                 ->whereIn('reply_to_id', $currentParentIds)
                 ->whereNotIn('id', $threadMessageIds)
-                ->with(['sender', 'reactions', 'attachments', 'parent.sender'])
+                ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
                 ->get();
 
             if ($childReplies->isEmpty()) {

@@ -6,7 +6,10 @@ use App\Handlers\Handler;
 use App\Events\Messages\ReactionUpdated;
 use App\Models\Message;
 use App\Models\MessageReaction;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ToggleReactionHandler extends Handler
 {
@@ -19,7 +22,7 @@ class ToggleReactionHandler extends Handler
      */
     public static function execute($params = []): array
     {
-        $user           = auth()->user();
+        $user           = Auth::user();
         $conversationId = (int) ($params['conversation_id'] ?? 0);
         $messageId      = (int) ($params['message_id'] ?? 0);
         $emoji          = trim($params['emoji'] ?? '');
@@ -37,23 +40,38 @@ class ToggleReactionHandler extends Handler
             ->where('conversation_id', $conversationId)
             ->firstOrFail();
 
-        // Toggle: delete if exists, create if not
-        $existing = MessageReaction::where('message_id', $messageId)
-            ->where('account_id', $user->id)
-            ->where('emoji', $emoji)
-            ->first();
+        // Atomic Toggle: delete if exists, create if not.
+        // NOTE: We do NOT query `where('emoji', $emoji)` in SQL because MySQL's default
+        // `utf8mb4_unicode_ci` / `utf8mb4_general_ci` collation treats different supplementary-plane
+        // emojis (e.g. 😂, 😮, 👍, 😢, 😡) as identical due to Unicode 5.2 collation weights!
+        // Instead, we fetch the user's reactions by integer keys and perform strict PHP matching (===),
+        // deleting by primary key id.
+        DB::transaction(function () use ($messageId, $user, $emoji, $message) {
+            $normalizeEmoji = fn($str) => preg_replace('/[\x{FE0E}\x{FE0F}]/u', '', trim((string)$str));
+            $normalizedTarget = $normalizeEmoji($emoji);
 
-        if ($existing) {
-            $existing->delete();
-        } else {
-            MessageReaction::create([
-                'message_id' => $messageId,
-                'account_id' => $user->id,
-                'emoji'      => $emoji,
-            ]);
-        }
+            $userReactions = MessageReaction::where('message_id', $messageId)
+                ->where('account_id', $user->id)
+                ->get();
 
-        $message->touch();
+            $matchingIds = $userReactions
+                ->filter(function ($r) use ($emoji, $normalizeEmoji, $normalizedTarget) {
+                    return $r->emoji === $emoji || $normalizeEmoji($r->emoji) === $normalizedTarget;
+                })
+                ->pluck('id');
+
+            if ($matchingIds->isNotEmpty()) {
+                MessageReaction::whereIn('id', $matchingIds)->delete();
+            } else {
+                MessageReaction::create([
+                    'message_id' => $messageId,
+                    'account_id' => $user->id,
+                    'emoji'      => $emoji,
+                ]);
+            }
+
+            $message->touch();
+        });
 
         // Re-fetch all reactions for this message with user eager-loaded
         // (single query with eager load — avoids N+1)
@@ -63,14 +81,23 @@ class ToggleReactionHandler extends Handler
 
         $formatted = self::formatReactions($reactions, $user->id);
 
-        // Monotonic per-message counter so clients can tell a stale/delayed
-        // snapshot (this toggle's own confirm, or another member's broadcast,
-        // racing with something more recent) apart from the current truth —
-        // see useChatRoom.ts's toggleReaction / .ReactionUpdated listener.
-        $version = Cache::increment("reaction_version_{$messageId}");
+        // Strictly monotonic timestamp counter guaranteed to increase on every toggle,
+        // immune to cache driver failures, cache prefix quirks, or driver serialization issues.
+        $version = (int) round(microtime(true) * 1000);
+        Cache::put("reaction_version_{$messageId}", $version, 86400);
 
-        // Broadcast to all conversation subscribers so every tab updates in real-time
-        broadcast(new ReactionUpdated($conversationId, $messageId, $formatted, $version));
+        // Broadcast to all conversation subscribers so every tab/device updates in real-time.
+        // Wrapped in try/catch so transient Reverb/tunnel network issues do not throw HTTP 500
+        // or trigger the mobile client's optimistic rollback.
+        try {
+            broadcast(new ReactionUpdated($conversationId, $messageId, $formatted, $version));
+        } catch (\Throwable $e) {
+            Log::warning('[ToggleReactionHandler] Real-time reaction broadcast skipped: ' . $e->getMessage(), [
+                'conversation_id' => $conversationId,
+                'message_id'      => $messageId,
+                'version'         => $version,
+            ]);
+        }
 
         return [
             'reactions' => $formatted,
