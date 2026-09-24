@@ -78,7 +78,7 @@ class SendMessageHandler extends Handler
                 Cache::forget("typing_{$conversationId}_{$replyToId}_{$user->id}");
             }
             $userName = trim($user->fname . ' ' . $user->lname);
-            broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false))->toOthers();
+            broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false));
 
             // Save attachments
             foreach ($attachments as $att) {
@@ -172,7 +172,7 @@ class SendMessageHandler extends Handler
             ];
 
             // ── Broadcast: notify all conversation subscribers of new message ──────
-            broadcast(new MessageSent($conversationId, $formattedMessage))->toOthers();
+            broadcast(new MessageSent($conversationId, $formattedMessage));
 
             // ── Broadcast: update unread badge + sidebar preview for each member ──
             $conversation = Conversation::with('members')->find($conversationId);

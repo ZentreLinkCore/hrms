@@ -269,7 +269,7 @@ class MessagesController extends Controller
             }
 
             // Broadcast the typing event to other subscribers in the conversation
-            broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName, $threadId, $isTyping))->toOthers();
+            broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName, $threadId, $isTyping));
 
             return response()->json([
                 'success' => true

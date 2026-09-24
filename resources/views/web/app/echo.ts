@@ -4,19 +4,29 @@ import Pusher from 'pusher-js';
 // Pusher-js is the WebSocket adapter used by Reverb
 (window as any).Pusher = Pusher;
 
-let echoInstance: Echo | null = null;
+/**
+ * Kill switch, not auto-detection: set VITE_BROADCAST_CONNECTION to 'pusher'
+ * or 'reverb' to pick exactly one. There is no runtime fallback or recovery
+ * between them — the backend has the same single-connection switch
+ * (BROADCAST_CONNECTION), and the two need to be set to match by hand; see
+ * BroadcastAuthController for what happens if they don't.
+ */
+const TARGET: 'pusher' | 'reverb' = import.meta.env.VITE_BROADCAST_CONNECTION === 'reverb' ? 'reverb' : 'pusher';
 
-export function getEcho(): Echo {
+let echoInstance: Echo<'pusher'> | null = null;
+
+export function getEcho(): Echo<'pusher'> {
     if (echoInstance) return echoInstance;
-
-    const broadcaster = import.meta.env.VITE_BROADCAST_CONNECTION ?? 'reverb';
 
     const echoConfig: any = {
         // Channel authorization rides on the httpOnly session cookie —
-        // window.http already sends credentials, so no manual auth header needed.
+        // window.http already sends credentials, so no manual auth header
+        // needed. Routed through the connection-specific endpoint so a
+        // Reverb subscription is signed with Reverb's own secret, not
+        // Pusher's — see BroadcastAuthController.
         authorizer: (channel: { name: string }) => ({
             authorize: (socketId: string, callback: (error: boolean, data: any) => void) => {
-                (window as any).http.post('/api/broadcasting/auth', {
+                (window as any).http.post(`/api/broadcasting/auth/${TARGET}`, {
                     socket_id: socketId,
                     channel_name: channel.name,
                 }).then((res: any) => {
@@ -28,7 +38,7 @@ export function getEcho(): Echo {
         }),
     };
 
-    if (broadcaster === 'pusher') {
+    if (TARGET === 'pusher') {
         Object.assign(echoConfig, {
             broadcaster: 'pusher',
             key: import.meta.env.VITE_PUSHER_APP_KEY,
@@ -47,7 +57,7 @@ export function getEcho(): Echo {
         });
     }
 
-    echoInstance = new Echo(echoConfig);
+    echoInstance = new Echo<'pusher'>(echoConfig);
     return echoInstance;
 }
 
