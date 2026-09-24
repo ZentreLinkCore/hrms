@@ -35,6 +35,9 @@ Route::prefix('biometric')->group(function () {
     Route::post('/check-device', [BiometricController::class, 'checkDeviceRegistration']);
 });
 
+// Broadcasting public config (for mobile and web clients to connect dynamically)
+Route::get('/broadcasting/config', [BroadcastAuthController::class, 'config']);
+
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/account', [AccountController::class, 'index']);

@@ -35,4 +35,37 @@ class BroadcastAuthController extends Controller
 
         return Broadcast::connection($connection)->auth($request);
     }
+
+    /**
+     * Expose public broadcasting configuration for clients (mobile/web).
+     * Returns driver, key, and host/port/cluster options from Laravel config.
+     * Never exposes app secrets.
+     */
+    public function config()
+    {
+        $connection = config('broadcasting.default', 'reverb');
+        if (!in_array($connection, ['reverb', 'pusher'], true)) {
+            $connection = 'reverb';
+        }
+
+        if ($connection === 'reverb') {
+            return response()->json([
+                'connection' => 'reverb',
+                'key' => (string) config('broadcasting.connections.reverb.key'),
+                'options' => [
+                    'host' => (string) (config('broadcasting.connections.reverb.options.host') ?: 'localhost'),
+                    'port' => (int) (config('broadcasting.connections.reverb.options.port') ?: 8080),
+                    'scheme' => (string) (config('broadcasting.connections.reverb.options.scheme') ?: 'http'),
+                ],
+            ]);
+        }
+
+        return response()->json([
+            'connection' => 'pusher',
+            'key' => (string) config('broadcasting.connections.pusher.key'),
+            'options' => [
+                'cluster' => (string) config('broadcasting.connections.pusher.options.cluster', 'ap1'),
+            ],
+        ]);
+    }
 }
