@@ -165,7 +165,9 @@ class GetMessagesQuery extends Query
         }
 
         $directReplies = Message::whereIn('reply_to_id', $rootIds)
-            ->select('id', 'reply_to_id', 'created_at')
+            ->with(['sender:id,fname,lname,pic'])
+            ->select('id', 'reply_to_id', 'sender_id', 'created_at')
+            ->orderBy('id', 'asc')
             ->get();
 
         if ($directReplies->isEmpty()) {
@@ -179,6 +181,9 @@ class GetMessagesQuery extends Query
                 'reply_to_id' => $rId,
                 'reply_count' => 0,
                 'last_reply_at' => null,
+                'last_reply_user' => null,
+                'last_reply_avatar' => null,
+                'participants' => [],
             ];
         }
 
@@ -188,12 +193,26 @@ class GetMessagesQuery extends Query
             $rootStats[$rId]->reply_count++;
             if (!$rootStats[$rId]->last_reply_at || $rep->created_at > $rootStats[$rId]->last_reply_at) {
                 $rootStats[$rId]->last_reply_at = $rep->created_at;
+                $rootStats[$rId]->last_reply_user = $rep->sender ? ($rep->sender->fname . ' ' . $rep->sender->lname) : null;
+                $rootStats[$rId]->last_reply_avatar = $rep->sender && $rep->sender->pic ? asset('assets/images/profile/' . $rep->sender->pic) : null;
+            }
+            if ($rep->sender) {
+                $sId = (int)$rep->sender->id;
+                if (!isset($rootStats[$rId]->participants[$sId])) {
+                    $rootStats[$rId]->participants[$sId] = [
+                        'id' => $sId,
+                        'name' => $rep->sender->fname . ' ' . $rep->sender->lname,
+                        'avatar' => $rep->sender->pic ? asset('assets/images/profile/' . $rep->sender->pic) : null,
+                    ];
+                }
             }
         }
 
         $subReplies = !empty($replyToRoot)
             ? Message::whereIn('reply_to_id', array_keys($replyToRoot))
-                ->select('id', 'reply_to_id', 'created_at')
+                ->with(['sender:id,fname,lname,pic'])
+                ->select('id', 'reply_to_id', 'sender_id', 'created_at')
+                ->orderBy('id', 'asc')
                 ->get()
             : collect();
 
@@ -204,8 +223,24 @@ class GetMessagesQuery extends Query
                 $rootStats[$rId]->reply_count++;
                 if (!$rootStats[$rId]->last_reply_at || $subRep->created_at > $rootStats[$rId]->last_reply_at) {
                     $rootStats[$rId]->last_reply_at = $subRep->created_at;
+                    $rootStats[$rId]->last_reply_user = $subRep->sender ? ($subRep->sender->fname . ' ' . $subRep->sender->lname) : null;
+                    $rootStats[$rId]->last_reply_avatar = $subRep->sender && $subRep->sender->pic ? asset('assets/images/profile/' . $subRep->sender->pic) : null;
+                }
+                if ($subRep->sender) {
+                    $sId = (int)$subRep->sender->id;
+                    if (!isset($rootStats[$rId]->participants[$sId])) {
+                        $rootStats[$rId]->participants[$sId] = [
+                            'id' => $sId,
+                            'name' => $subRep->sender->fname . ' ' . $subRep->sender->lname,
+                            'avatar' => $subRep->sender->pic ? asset('assets/images/profile/' . $subRep->sender->pic) : null,
+                        ];
+                    }
                 }
             }
+        }
+
+        foreach ($rootStats as $stat) {
+            $stat->participants = array_values($stat->participants);
         }
 
         return $rootStats;
@@ -258,7 +293,7 @@ class GetMessagesQuery extends Query
             'read' => $isRead,
             'replyTo' => $isDeleted ? null : ($msg->parent ? [
                 'id' => $msg->parent->id,
-                'text' => $msg->parent->text,
+                'text' => self::stripCodeBlocks($msg->parent->text),
                 'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague'),
                 'senderAvatar' => $msg->parent->sender && $msg->parent->sender->pic ? asset('assets/images/profile/' . $msg->parent->sender->pic) : null,
             ] : null),
@@ -282,12 +317,15 @@ class GetMessagesQuery extends Query
 
             // Thread metadata. threadCount drives the "N replies" affordance;
             // it is 0 for a message nobody has replied to.
-            'threadCount'        => $threadStat ? (int) $threadStat->reply_count : 0,
-            'threadLastReplyAt'  => $threadStat && $threadStat->last_reply_at
+            'threadCount'           => $threadStat ? (int) $threadStat->reply_count : 0,
+            'threadLastReplyAt'     => $threadStat && $threadStat->last_reply_at
                 ? Carbon::parse($threadStat->last_reply_at)->toIso8601String()
                 : null,
-            'threadRootId'       => $threadRootId,
-            'isThreadBroadcast'  => (bool) ($msg->is_thread_broadcast ?? false),
+            'threadLastReplyUser'   => $threadStat->last_reply_user ?? null,
+            'threadLastReplyAvatar' => $threadStat->last_reply_avatar ?? null,
+            'threadParticipants'    => isset($threadStat->participants) ? array_values($threadStat->participants) : [],
+            'threadRootId'          => $threadRootId,
+            'isThreadBroadcast'     => (bool) ($msg->is_thread_broadcast ?? false),
         ];
     }
 
@@ -480,4 +518,23 @@ class GetMessagesQuery extends Query
             return $dateTime->format('M d, h:i A');
         }
     }
+
+    public static function stripCodeBlocks(?string $text): string
+    {
+        if (empty($text)) {
+            return '';
+        }
+        // 1. Remove closed code blocks ```[lang]?\n?(content)\n?``` -> content
+        $text = preg_replace('/```(?:[a-zA-Z0-9_#-]+)?\r?\n?([\s\S]*?)\r?\n?```/m', '$1', $text);
+        // 2. Remove unclosed code blocks ```[lang]?\n?(content) -> content
+        $text = preg_replace('/```(?:[a-zA-Z0-9_#-]+)?\r?\n?([\s\S]*)/m', '$1', $text);
+        // 3. Remove inline code backticks `code` -> code
+        $text = preg_replace('/`([^`\r\n]+)`/', '$1', $text);
+        // 4. Remove any stray triple backticks
+        $text = str_replace('```', '', $text);
+        // 5. Replace newlines with spaces for single-line preview
+        $text = preg_replace('/\r?\n+/', ' ', $text);
+        return trim($text);
+    }
 }
+

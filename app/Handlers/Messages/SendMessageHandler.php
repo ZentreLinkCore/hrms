@@ -8,6 +8,7 @@ use App\Events\Messages\UnreadCountUpdated;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
+use App\Queries\Messages\GetMessagesQuery;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -121,7 +122,7 @@ class SendMessageHandler extends Handler
                 'read' => false,
                 'replyTo' => $message->parent ? [
                     'id' => $message->parent->id,
-                    'text' => $message->parent->text,
+                    'text' => GetMessagesQuery::stripCodeBlocks($message->parent->text),
                     'sender' => (int)$message->parent->sender_id === (int)$user->id
                         ? 'You'
                         : ($message->parent->sender
