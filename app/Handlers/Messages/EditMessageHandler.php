@@ -56,6 +56,12 @@ class EditMessageHandler extends Handler
 
         // If this message was the latest in the conversation, update unread / last message preview
         $latestMessage = Message::where('conversation_id', $conversationId)
+            ->where(function ($threadQuery) {
+                $threadQuery->whereNull('reply_to_id');
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                    $threadQuery->orWhere('is_thread_broadcast', true);
+                }
+            })
             ->orderBy('id', 'desc')
             ->first();
 

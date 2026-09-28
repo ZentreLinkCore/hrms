@@ -3,15 +3,22 @@
 namespace App\Handlers\Messages;
 
 use App\Handlers\Handler;
+use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\MessageAttachment;
+use App\Models\MessageReaction;
 use App\Events\Messages\UnreadCountUpdated;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class DeleteMessageHandler extends Handler
 {
     /**
-     * Mark a message as deleted, leaving a trace.
+     * Permanently delete a message and its related data.
+     * If the message is a thread root, cascades to all replies/sub-replies and associated data.
+     * If the message is a thread reply, deletes only that specific reply.
      *
      * @param  array  $params  {conversation_id, message_id}
      * @return array
@@ -43,74 +50,203 @@ class DeleteMessageHandler extends Handler
             throw new \Exception('You can only delete your own messages', 403);
         }
 
-        // Replace text with deleted trace
-        $message->text = 'This message was deleted.';
-        $message->is_deleted = true;
-        $message->linked_ticket_id = null;
-        $message->linked_ticket_type = null;
-        $message->linked_ticket_title = null;
-        $message->linked_ticket_status = null;
-        $message->linked_ticket_status_color = null;
-        $message->save();
+        return DB::transaction(function () use ($user, $conversationId, $messageId, $message) {
+            $isRoot = empty($message->reply_to_id);
+            $deletedIds = [$message->id];
 
-        // Delete physical attachment files (images, videos, documents) from disk/storage
-        $attachments = $message->attachments()->get();
-        foreach ($attachments as $attachment) {
-            if (!empty($attachment->path)) {
-                $rawPath = $attachment->path;
-                // Normalize path to get disk-relative path (e.g. "storage/messages/uuid.ext" -> "messages/uuid.ext")
-                $diskPath = preg_replace('/^\/?storage\//', '', $rawPath);
+            if ($isRoot) {
+                // ── 1. Thread Root Message Delete: collect the entire thread tree ──
+                $currentParentIds = [$message->id];
 
-                // 1. Delete via Laravel Storage facade on 'public' disk
-                try {
-                    if (Storage::disk('public')->exists($diskPath)) {
-                        Storage::disk('public')->delete($diskPath);
+                while (!empty($currentParentIds)) {
+                    $childReplies = Message::where('conversation_id', $conversationId)
+                        ->whereIn('reply_to_id', $currentParentIds)
+                        ->whereNotIn('id', $deletedIds)
+                        ->with(['attachments'])
+                        ->get();
+
+                    if ($childReplies->isEmpty()) {
+                        break;
                     }
-                } catch (\Throwable $e) {
-                    // Safe error suppression
+
+                    foreach ($childReplies as $child) {
+                        $deletedIds[] = $child->id;
+                    }
+                    $currentParentIds = $childReplies->pluck('id')->all();
                 }
 
-                // 2. Direct fallback unlink for storage_path and public_path
-                try {
-                    $storageFilePath = storage_path('app/public/' . $diskPath);
-                    if (file_exists($storageFilePath) && is_file($storageFilePath)) {
-                        @unlink($storageFilePath);
+                // Delete physical storage files for all attachments across root and all replies
+                $attachments = MessageAttachment::whereIn('message_id', $deletedIds)->get();
+                foreach ($attachments as $att) {
+                    self::deleteAttachmentFile($att->path);
+                }
+
+                // Cascade delete all message attachments and reactions
+                MessageAttachment::whereIn('message_id', $deletedIds)->delete();
+                MessageReaction::whereIn('message_id', $deletedIds)->delete();
+
+                // Delete replies first to prevent MySQL foreign key constraints from touching them
+                $childIds = array_values(array_diff($deletedIds, [$message->id]));
+                if (!empty($childIds)) {
+                    Message::whereIn('id', $childIds)->delete();
+                }
+
+                // Finally delete the root message
+                $message->delete();
+            } else {
+                // ── 2. Thread Reply Delete: delete ONLY this specific reply ──
+                // If any sub-replies pointed directly to this reply, re-parent them to this reply's parent/root
+                Message::where('conversation_id', $conversationId)
+                    ->where('reply_to_id', $message->id)
+                    ->update(['reply_to_id' => $message->reply_to_id]);
+
+                // Delete physical storage files for this reply's attachments
+                $attachments = $message->attachments()->get();
+                foreach ($attachments as $att) {
+                    self::deleteAttachmentFile($att->path);
+                }
+
+                // Delete attachments and reactions
+                $message->attachments()->delete();
+                $message->reactions()->delete();
+
+                // Permanently delete the reply message
+                $message->delete();
+            }
+
+            // ── 3. Find the NEW latest message for conversation preview ──
+            $latest = Message::where('conversation_id', $conversationId)
+                ->where(function ($threadQuery) {
+                    $threadQuery->whereNull('reply_to_id');
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                        $threadQuery->orWhere('is_thread_broadcast', true);
                     }
-                    $publicFilePath = public_path($rawPath);
-                    if (file_exists($publicFilePath) && is_file($publicFilePath)) {
-                        @unlink($publicFilePath);
+                })
+                ->where(function ($delQuery) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                        $delQuery->where('is_deleted', false);
                     }
-                } catch (\Throwable $e) {
-                    // Safe error suppression
+                    $delQuery->where('text', '!=', 'This message was deleted.')
+                        ->where('text', '!=', 'You deleted this message');
+                })
+                ->with(['attachments'])
+                ->orderBy('id', 'desc')
+                ->first();
+
+            $previewText = 'No messages yet';
+            $timeStr = '';
+            $isSentForUser = false;
+
+            if ($latest) {
+                $previewText = 'Sent a message';
+                if (!empty(trim($latest->text ?? ''))) {
+                    $previewText = mb_substr($latest->text, 0, 80);
+                } elseif (!empty($latest->linked_ticket_title)) {
+                    $previewText = 'Ticket: ' . $latest->linked_ticket_title;
+                } elseif ($latest->attachments && $latest->attachments->isNotEmpty()) {
+                    $firstAtt = $latest->attachments->first();
+                    $attType = strtolower($firstAtt->type ?? '');
+                    if (str_contains($attType, 'image') || in_array($attType, ['image', 'photo', 'gif'])) {
+                        $previewText = 'Sent a photo';
+                    } elseif (str_contains($attType, 'video') || in_array($attType, ['video'])) {
+                        $previewText = 'Sent a video';
+                    } elseif (str_contains($attType, 'audio') || in_array($attType, ['audio', 'voice'])) {
+                        $previewText = 'Sent a voice message';
+                    } else {
+                        $previewText = 'Sent a file';
+                    }
+                }
+                $timeStr = $latest->created_at ? $latest->created_at->format('h:i A') : '';
+                $isSentForUser = ((int)$latest->sender_id === (int)$user->id);
+            }
+
+            // ── 4. Broadcast UnreadCountUpdated to sender and conversation members ──
+            $conversation = Conversation::with('members')->find($conversationId);
+            if ($conversation) {
+                // Sender broadcast
+                broadcast(new UnreadCountUpdated(
+                    userId: $user->id,
+                    conversationId: $conversationId,
+                    unreadCount: 0,
+                    lastMessage: $previewText,
+                    lastMessageTime: $timeStr,
+                    lastMessageSent: $isSentForUser
+                ));
+
+                // Other members broadcast
+                $otherMembers = $conversation->members->filter(fn($m) => (int)$m->id !== (int)$user->id);
+                foreach ($otherMembers as $member) {
+                    $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
+                    $unreadForMember = Message::where('conversation_id', $conversationId)
+                        ->where(function ($threadQuery) {
+                            $threadQuery->whereNull('reply_to_id');
+                            if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                                $threadQuery->orWhere('is_thread_broadcast', true);
+                            }
+                        })
+                        ->where(function ($delQuery) {
+                            if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                                $delQuery->where('is_deleted', false);
+                            }
+                            $delQuery->where('text', '!=', 'This message was deleted.')
+                                ->where('text', '!=', 'You deleted this message');
+                        })
+                        ->where('id', '>', $lastReadId)
+                        ->where('sender_id', '!=', $member->id)
+                        ->count();
+
+                    broadcast(new UnreadCountUpdated(
+                        userId: $member->id,
+                        conversationId: $conversationId,
+                        unreadCount: $unreadForMember,
+                        lastMessage: $previewText,
+                        lastMessageTime: $timeStr,
+                        lastMessageSent: ($latest && (int)$latest->sender_id === (int)$member->id)
+                    ));
                 }
             }
+
+            return [
+                'id'                 => $messageId,
+                'isDeleted'          => true,
+                'isThreadRoot'       => $isRoot,
+                'deletedMessageIds'  => $deletedIds,
+                'newLatestMessage'   => $latest ? [
+                    'id'      => $latest->id,
+                    'text'    => $previewText,
+                    'time'    => $timeStr,
+                    'isSent'  => $isSentForUser,
+                ] : null,
+            ];
+        });
+    }
+
+    /**
+     * Delete attachment file from public disk and filesystem.
+     */
+    private static function deleteAttachmentFile(?string $rawPath): void
+    {
+        if (empty($rawPath)) {
+            return;
         }
 
-        // Clear associated reactions and attachments
-        $message->reactions()->delete();
-        $message->attachments()->delete();
+        $diskPath = preg_replace('/^\/?storage\//', '', $rawPath);
 
-        // Broadcast last message preview update if this was the latest message
-        $latest = Message::where('conversation_id', $conversationId)
-            ->orderBy('id', 'desc')
-            ->first();
+        try {
+            if (Storage::disk('public')->exists($diskPath)) {
+                Storage::disk('public')->delete($diskPath);
+            }
+        } catch (\Throwable $e) {}
 
-        if ($latest && $latest->id === $message->id) {
-            $timeStr = $message->created_at ? $message->created_at->format('h:i A') : '';
-            broadcast(new UnreadCountUpdated(
-                userId: $user->id,
-                conversationId: $conversationId,
-                unreadCount: 0,
-                lastMessage: 'This message was deleted.',
-                lastMessageTime: $timeStr,
-                lastMessageSent: true
-            ));
-        }
-
-        return [
-            'id'        => $message->id,
-            'text'      => 'This message was deleted.',
-            'isDeleted' => true,
-        ];
+        try {
+            $storageFilePath = storage_path('app/public/' . $diskPath);
+            if (file_exists($storageFilePath) && is_file($storageFilePath)) {
+                @unlink($storageFilePath);
+            }
+            $publicFilePath = public_path($rawPath);
+            if (file_exists($publicFilePath) && is_file($publicFilePath)) {
+                @unlink($publicFilePath);
+            }
+        } catch (\Throwable $e) {}
     }
 }

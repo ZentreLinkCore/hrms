@@ -181,15 +181,19 @@ export function useMessages() {
         // Message from another user — push to list
         const existingIds = new Set(chatMessages.value.map(m => m.id));
         if (!existingIds.has(msg.id)) {
-          // Mark as not sent (received)
-          chatMessages.value.push({ ...msg, isSent: false });
-          updateSidebarPreview(convId, { ...msg, isSent: false });
+          // If this is a thread-only reply (not broadcast), it belongs to its thread and does not appear in room
+          const isThreadOnly = Boolean((msg as any).reply_to_id || (msg as any).threadRootId) && !(msg as any).isThreadBroadcast;
+          if (!isThreadOnly) {
+            // Mark as not sent (received)
+            chatMessages.value.push({ ...msg, isSent: false });
+            updateSidebarPreview(convId, { ...msg, isSent: false });
 
-          // Mark active conversation as unread locally.
-          // The scroll-bottom event will trigger marking it as read on the server.
-          if (activeConversation.value && activeConversation.value.id === convId) {
-            activeConversation.value.unread = true;
-            activeConversation.value.unreadCount = (activeConversation.value.unreadCount || 0) + 1;
+            // Mark active conversation as unread locally.
+            // The scroll-bottom event will trigger marking it as read on the server.
+            if (activeConversation.value && activeConversation.value.id === convId) {
+              activeConversation.value.unread = true;
+              activeConversation.value.unreadCount = (activeConversation.value.unreadCount || 0) + 1;
+            }
           }
 
           // Clear typing state immediately
@@ -538,9 +542,20 @@ export function useMessages() {
   };
 
   const deleteMessage = (msgId: number) => {
-    const msg = chatMessages.value.find(m => m.id === msgId);
-    if (msg) { msg.text = 'This message was deleted.'; msg.isDeleted = true; msg.attachments = []; msg.linkedTicket = null; }
+    // Permanently remove the message from chatMessages immediately
+    chatMessages.value = chatMessages.value.filter(m => m.id !== msgId && (m as any).threadRootId !== msgId);
+
+    // Update latest message preview if this was the latest message
     if (activeConversation.value) {
+      const remaining = chatMessages.value;
+      const newLatest = remaining.length > 0 ? remaining[remaining.length - 1] : null;
+      const newPreview = newLatest ? (newLatest.text || (newLatest.attachments?.length ? 'Attachment' : '')) : '';
+      activeConversation.value.lastMessage = newPreview;
+      const conv = conversations.value.find(c => c.id === activeConversation.value?.id);
+      if (conv) {
+        conv.lastMessage = newPreview;
+      }
+
       apiRequest.deleteMessage(activeConversation.value.id, msgId).catch((err) => {
         console.error('Failed to delete message on server', err);
         toast.error('Failed to delete message.');

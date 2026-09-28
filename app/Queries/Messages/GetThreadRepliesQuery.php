@@ -48,6 +48,13 @@ class GetThreadRepliesQuery extends Query
         }
 
         $root = Message::where('conversation_id', $conversation->id)
+            ->where(function ($delQuery) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                    $delQuery->where('is_deleted', false);
+                }
+                $delQuery->where('text', '!=', 'This message was deleted.')
+                    ->where('text', '!=', 'You deleted this message');
+            })
             ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->find($rootId);
 
@@ -60,6 +67,13 @@ class GetThreadRepliesQuery extends Query
             $visitedIds = [$root->id];
             while ($root->reply_to_id !== null) {
                 $parent = Message::where('conversation_id', $conversation->id)
+                    ->where(function ($delQuery) {
+                        if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                            $delQuery->where('is_deleted', false);
+                        }
+                        $delQuery->where('text', '!=', 'This message was deleted.')
+                            ->where('text', '!=', 'You deleted this message');
+                    })
                     ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
                     ->find($root->reply_to_id);
 
@@ -80,6 +94,13 @@ class GetThreadRepliesQuery extends Query
             $childReplies = Message::where('conversation_id', $conversation->id)
                 ->whereIn('reply_to_id', $currentParentIds)
                 ->whereNotIn('id', $threadMessageIds)
+                ->where(function ($delQuery) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                        $delQuery->where('is_deleted', false);
+                    }
+                    $delQuery->where('text', '!=', 'This message was deleted.')
+                        ->where('text', '!=', 'You deleted this message');
+                })
                 ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
                 ->get();
 

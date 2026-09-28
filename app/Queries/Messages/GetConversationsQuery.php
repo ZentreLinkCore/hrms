@@ -54,7 +54,22 @@ class GetConversationsQuery extends Query
 
         // QUERY 2: Get the last message per conversation in a single JOIN query
         // Replaces N separate "Message::where(...)->orderBy(...)->first()" calls
+        // Slack thread rule: Thread replies (reply_to_id IS NOT NULL) stay in their thread
+        // and do not display in the conversation list unless explicitly broadcast ("Also send to channel").
         $lastMessageSubquery = Message::whereIn('conversation_id', $conversationIds)
+            ->where(function ($threadQuery) {
+                $threadQuery->whereNull('reply_to_id');
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                    $threadQuery->orWhere('is_thread_broadcast', true);
+                }
+            })
+            ->where(function ($delQuery) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                    $delQuery->where('is_deleted', false);
+                }
+                $delQuery->where('text', '!=', 'This message was deleted.')
+                    ->where('text', '!=', 'You deleted this message');
+            })
             ->select('conversation_id', DB::raw('MAX(id) as max_id'))
             ->groupBy('conversation_id');
 
@@ -93,6 +108,19 @@ class GetConversationsQuery extends Query
                 ->whereIn('conversation_id', $conversationIds)
                 ->where('sender_id', '!=', $user->id)
                 ->whereRaw("id > (CASE conversation_id {$caseWhen} ELSE 0 END)")
+                ->where(function ($threadQuery) {
+                    $threadQuery->whereNull('reply_to_id');
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                        $threadQuery->orWhere('is_thread_broadcast', true);
+                    }
+                })
+                ->where(function ($delQuery) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                        $delQuery->where('is_deleted', false);
+                    }
+                    $delQuery->where('text', '!=', 'This message was deleted.')
+                        ->where('text', '!=', 'You deleted this message');
+                })
                 ->groupBy('conversation_id')
                 ->pluck('cnt', 'conversation_id');
         }
@@ -156,9 +184,7 @@ class GetConversationsQuery extends Query
             $lastMessageText = 'No messages yet';
             $lastAttachmentType = null;
             if ($lastMessage) {
-                if ($lastMessage->is_deleted) {
-                    $lastMessageText = 'This message was deleted';
-                } elseif (!empty(trim($lastMessage->text ?? ''))) {
+                if (!empty(trim($lastMessage->text ?? '')) && $lastMessage->text !== 'This message was deleted.' && $lastMessage->text !== 'You deleted this message') {
                     $lastMessageText = $lastMessage->text;
                 } elseif ($lastMessage->linked_ticket_title) {
                     $lastMessageText = 'Ticket: ' . $lastMessage->linked_ticket_title;

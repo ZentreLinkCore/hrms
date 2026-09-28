@@ -116,10 +116,11 @@ class SendMessageHandler extends Handler
                 'isSent' => true, // for the sender's own UI
                 'sender' => $user->fname . ' ' . $user->lname,
                 'senderId' => $user->id,
-                'senderAvatar' => $user->pic ? asset('assets/images/profile/' . $user->pic) : null,
+                'senderAvatar' => GetMessagesQuery::resolveAvatarUrl($user->pic),
                 'time' => $timeStr,
                 'created_at' => $message->created_at ? $message->created_at->toIso8601String() : now()->toIso8601String(),
                 'read' => false,
+                'reply_to_id' => $message->reply_to_id ? (int) $message->reply_to_id : null,
                 'replyTo' => $message->parent ? [
                     'id' => $message->parent->id,
                     'text' => GetMessagesQuery::stripCodeBlocks($message->parent->text),
@@ -128,8 +129,8 @@ class SendMessageHandler extends Handler
                         : ($message->parent->sender
                             ? ($message->parent->sender->fname . ' ' . $message->parent->sender->lname)
                             : 'Colleague'),
-                    'senderAvatar' => $message->parent->sender && $message->parent->sender->pic
-                        ? asset('assets/images/profile/' . $message->parent->sender->pic)
+                    'senderAvatar' => $message->parent->sender
+                        ? GetMessagesQuery::resolveAvatarUrl($message->parent->sender->pic)
                         : null,
                 ] : null,
                 // Needed for the frontend to immediately display the correct "Also Send As" UI
@@ -176,8 +177,31 @@ class SendMessageHandler extends Handler
             broadcast(new MessageSent($conversationId, $formattedMessage));
 
             // ── Broadcast: update unread badge + sidebar preview for each member ──
+            // Slack thread rule: A thread reply only reaches the room list and updates
+            // the conversation preview if the author explicitly enabled "Also send to channel".
+            $isBroadcastOrNormal = empty($message->reply_to_id) || !empty($message->is_thread_broadcast);
+
             $conversation = Conversation::with('members')->find($conversationId);
-            if ($conversation) {
+            if ($conversation && $isBroadcastOrNormal) {
+                $previewText = 'Sent a message';
+                if (!empty(trim($text))) {
+                    $previewText = mb_substr($text, 0, 80);
+                } elseif (!empty($message->linked_ticket_title)) {
+                    $previewText = 'Ticket: ' . $message->linked_ticket_title;
+                } elseif (!empty($attachments)) {
+                    $firstAtt = $attachments[0] ?? [];
+                    $attType = strtolower($firstAtt['type'] ?? '');
+                    if (str_contains($attType, 'image') || in_array($attType, ['image', 'photo', 'gif'])) {
+                        $previewText = 'Sent a photo';
+                    } elseif (str_contains($attType, 'video') || in_array($attType, ['video'])) {
+                        $previewText = 'Sent a video';
+                    } elseif (str_contains($attType, 'audio') || in_array($attType, ['audio', 'voice'])) {
+                        $previewText = 'Sent a voice message';
+                    } else {
+                        $previewText = 'Sent a file';
+                    }
+                }
+
                 $conversation->touch();
                 // Also update the sender's last_read cache/DB and notify their other sessions/navbar
                 DB::table('conversation_members')->updateOrInsert(
@@ -189,7 +213,7 @@ class SendMessageHandler extends Handler
                     userId: $user->id,
                     conversationId: (int)$conversationId,
                     unreadCount: 0,
-                    lastMessage: mb_substr($text, 0, 80),
+                    lastMessage: $previewText,
                     lastMessageTime: $timeStr,
                     lastMessageSent: true
                 ));
@@ -199,9 +223,15 @@ class SendMessageHandler extends Handler
 
                 foreach ($otherMembers as $member) {
                     // Compute this member's current total unread count
-                    // Use a lightweight cache-based count (avoids N+1 here)
+                    // Exclude thread replies that are not broadcast
                     $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
                     $unreadForThisConv = Message::where('conversation_id', $conversationId)
+                        ->where(function ($threadQuery) {
+                            $threadQuery->whereNull('reply_to_id');
+                            if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                                $threadQuery->orWhere('is_thread_broadcast', true);
+                            }
+                        })
                         ->where('id', '>', $lastReadId)
                         ->where('sender_id', '!=', $member->id)
                         ->count();
@@ -210,7 +240,7 @@ class SendMessageHandler extends Handler
                         userId: $member->id,
                         conversationId: $conversationId,
                         unreadCount: $unreadForThisConv,
-                        lastMessage: mb_substr($text, 0, 80),
+                        lastMessage: $previewText,
                         lastMessageTime: $timeStr,
                         lastMessageSent: false  // from recipient's perspective
                     ));

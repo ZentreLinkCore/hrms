@@ -58,8 +58,15 @@ class GetMessagesQuery extends Query
             ];
         }
 
-        // Fetch messages for the conversation
+        // Fetch messages for the conversation (excluding deleted messages)
         $messagesQuery = Message::where('conversation_id', $conversation->id)
+            ->where(function ($delQuery) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                    $delQuery->where('is_deleted', false);
+                }
+                $delQuery->where('text', '!=', 'This message was deleted.')
+                    ->where('text', '!=', 'You deleted this message');
+            })
             ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->where(function ($threadQuery) {
                 // A thread reply belongs to its thread, not the room. The one
@@ -165,6 +172,13 @@ class GetMessagesQuery extends Query
         }
 
         $directReplies = Message::whereIn('reply_to_id', $rootIds)
+            ->where(function ($delQuery) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                    $delQuery->where('is_deleted', false);
+                }
+                $delQuery->where('text', '!=', 'This message was deleted.')
+                    ->where('text', '!=', 'You deleted this message');
+            })
             ->with(['sender:id,fname,lname,pic'])
             ->select('id', 'reply_to_id', 'sender_id', 'created_at')
             ->orderBy('id', 'asc')
@@ -194,7 +208,7 @@ class GetMessagesQuery extends Query
             if (!$rootStats[$rId]->last_reply_at || $rep->created_at > $rootStats[$rId]->last_reply_at) {
                 $rootStats[$rId]->last_reply_at = $rep->created_at;
                 $rootStats[$rId]->last_reply_user = $rep->sender ? ($rep->sender->fname . ' ' . $rep->sender->lname) : null;
-                $rootStats[$rId]->last_reply_avatar = $rep->sender && $rep->sender->pic ? asset('assets/images/profile/' . $rep->sender->pic) : null;
+                $rootStats[$rId]->last_reply_avatar = $rep->sender ? self::resolveAvatarUrl($rep->sender->pic) : null;
             }
             if ($rep->sender) {
                 $sId = (int)$rep->sender->id;
@@ -202,7 +216,7 @@ class GetMessagesQuery extends Query
                     $rootStats[$rId]->participants[$sId] = [
                         'id' => $sId,
                         'name' => $rep->sender->fname . ' ' . $rep->sender->lname,
-                        'avatar' => $rep->sender->pic ? asset('assets/images/profile/' . $rep->sender->pic) : null,
+                        'avatar' => self::resolveAvatarUrl($rep->sender->pic),
                     ];
                 }
             }
@@ -210,6 +224,13 @@ class GetMessagesQuery extends Query
 
         $subReplies = !empty($replyToRoot)
             ? Message::whereIn('reply_to_id', array_keys($replyToRoot))
+                ->where(function ($delQuery) {
+                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                        $delQuery->where('is_deleted', false);
+                    }
+                    $delQuery->where('text', '!=', 'This message was deleted.')
+                        ->where('text', '!=', 'You deleted this message');
+                })
                 ->with(['sender:id,fname,lname,pic'])
                 ->select('id', 'reply_to_id', 'sender_id', 'created_at')
                 ->orderBy('id', 'asc')
@@ -224,7 +245,7 @@ class GetMessagesQuery extends Query
                 if (!$rootStats[$rId]->last_reply_at || $subRep->created_at > $rootStats[$rId]->last_reply_at) {
                     $rootStats[$rId]->last_reply_at = $subRep->created_at;
                     $rootStats[$rId]->last_reply_user = $subRep->sender ? ($subRep->sender->fname . ' ' . $subRep->sender->lname) : null;
-                    $rootStats[$rId]->last_reply_avatar = $subRep->sender && $subRep->sender->pic ? asset('assets/images/profile/' . $subRep->sender->pic) : null;
+                    $rootStats[$rId]->last_reply_avatar = $subRep->sender ? self::resolveAvatarUrl($subRep->sender->pic) : null;
                 }
                 if ($subRep->sender) {
                     $sId = (int)$subRep->sender->id;
@@ -232,7 +253,7 @@ class GetMessagesQuery extends Query
                         $rootStats[$rId]->participants[$sId] = [
                             'id' => $sId,
                             'name' => $subRep->sender->fname . ' ' . $subRep->sender->lname,
-                            'avatar' => $subRep->sender->pic ? asset('assets/images/profile/' . $subRep->sender->pic) : null,
+                            'avatar' => self::resolveAvatarUrl($subRep->sender->pic),
                         ];
                     }
                 }
@@ -244,6 +265,28 @@ class GetMessagesQuery extends Query
         }
 
         return $rootStats;
+    }
+
+    public static function resolveAvatarUrl(?string $pic): ?string
+    {
+        if (empty($pic)) {
+            return null;
+        }
+        $trimmed = trim($pic);
+        $lower = strtolower($trimmed);
+        if (
+            $lower === 'default.webp' ||
+            $lower === 'default.png' ||
+            $lower === 'default.jpg' ||
+            str_ends_with($lower, '/default.webp') ||
+            str_ends_with($lower, '/default.png') ||
+            str_ends_with($lower, '/default.jpg') ||
+            str_contains($lower, 'placeholder') ||
+            str_contains($lower, 'mock')
+        ) {
+            return null;
+        }
+        return str_starts_with($trimmed, 'http') ? $trimmed : asset('assets/images/profile/' . $trimmed);
     }
 
     /**
@@ -286,16 +329,17 @@ class GetMessagesQuery extends Query
             'isDeleted' => $isDeleted,
             'sender' => $isSentByMe ? 'You' : ($msg->sender ? ($msg->sender->fname . ' ' . $msg->sender->lname) : 'Colleague'),
             'senderId' => $msg->sender_id,
-            'senderAvatar' => $msg->sender && $msg->sender->pic ? asset('assets/images/profile/' . $msg->sender->pic) : null,
+            'senderAvatar' => $msg->sender ? self::resolveAvatarUrl($msg->sender->pic) : null,
             'time' => $timeStr,
             'created_at' => $msg->created_at ? $msg->created_at->toIso8601String() : null,
             'edited' => $isEdited,
             'read' => $isRead,
+            'reply_to_id' => $msg->reply_to_id ? (int) $msg->reply_to_id : null,
             'replyTo' => $isDeleted ? null : ($msg->parent ? [
                 'id' => $msg->parent->id,
                 'text' => self::stripCodeBlocks($msg->parent->text),
                 'sender' => (int)$msg->parent->sender_id === (int)$user->id ? 'You' : ($msg->parent->sender ? ($msg->parent->sender->fname . ' ' . $msg->parent->sender->lname) : 'Colleague'),
-                'senderAvatar' => $msg->parent->sender && $msg->parent->sender->pic ? asset('assets/images/profile/' . $msg->parent->sender->pic) : null,
+                'senderAvatar' => $msg->parent->sender ? self::resolveAvatarUrl($msg->parent->sender->pic) : null,
             ] : null),
             // True when the parent message is itself a thread root (has no reply_to_id).
             // Used by the frontend to distinguish Case 1 (direct reply to root, show quote)
@@ -322,7 +366,7 @@ class GetMessagesQuery extends Query
                 ? Carbon::parse($threadStat->last_reply_at)->toIso8601String()
                 : null,
             'threadLastReplyUser'   => $threadStat->last_reply_user ?? null,
-            'threadLastReplyAvatar' => $threadStat->last_reply_avatar ?? null,
+            'threadLastReplyAvatar' => self::resolveAvatarUrl($threadStat->last_reply_avatar ?? null),
             'threadParticipants'    => isset($threadStat->participants) ? array_values($threadStat->participants) : [],
             'threadRootId'          => $threadRootId,
             'isThreadBroadcast'     => (bool) ($msg->is_thread_broadcast ?? false),
