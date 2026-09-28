@@ -9,7 +9,7 @@ use App\Models\AppOvertime;
 use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
 use App\Models\AppChangeShift;
-use App\Models\AppAdjustment;
+use App\Actions\Messages\ResolveMentionsAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -358,6 +358,32 @@ class GetMessagesQuery extends Query
             })->all(),
             'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
             'linked_ticket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
+
+            // Mention targets resolved authoritatively for the viewing user
+            'mentions' => (function () use ($msg, $user) {
+                if ($msg->is_deleted) return [];
+                $raw = $msg->mentions;
+                if (empty($raw) && !empty($msg->text) && str_contains($msg->text, '@')) {
+                    $raw = ResolveMentionsAction::execute([
+                        'text'            => $msg->text,
+                        'conversation_id' => $msg->conversation_id,
+                    ]);
+                }
+                return !empty($raw) ? ResolveMentionsAction::formatForViewer($raw, (int)$user->id) : [];
+            })(),
+            'isUserTargeted' => (function () use ($msg, $user) {
+                if ($msg->is_deleted) return false;
+                $raw = $msg->mentions;
+                if (empty($raw) && !empty($msg->text) && str_contains($msg->text, '@')) {
+                    $raw = ResolveMentionsAction::execute([
+                        'text'            => $msg->text,
+                        'conversation_id' => $msg->conversation_id,
+                    ]);
+                }
+                if (empty($raw)) return false;
+                $formatted = ResolveMentionsAction::formatForViewer($raw, (int)$user->id);
+                return collect($formatted)->contains('is_targeted', true);
+            })(),
 
             // Thread metadata. threadCount drives the "N replies" affordance;
             // it is 0 for a message nobody has replied to.

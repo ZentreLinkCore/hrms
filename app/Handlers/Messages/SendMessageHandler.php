@@ -9,6 +9,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Queries\Messages\GetMessagesQuery;
+use App\Actions\Messages\ResolveMentionsAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -58,6 +59,13 @@ class SendMessageHandler extends Handler
                 ? $linkedTicketParam
                 : self::parseTicketLinks($text);
 
+            $mentionsParam = $params['mentions'] ?? [];
+            $resolvedMentions = ResolveMentionsAction::execute([
+                'mentions'        => $mentionsParam,
+                'text'            => $text,
+                'conversation_id' => $conversationId,
+            ]);
+
             $message = Message::create([
                 'conversation_id' => $conversationId,
                 'sender_id' => $user->id,
@@ -71,6 +79,7 @@ class SendMessageHandler extends Handler
                 'linked_ticket_status' => $linkedTicket['status'] ?? null,
                 'linked_ticket_status_color' => $linkedTicket['status_color'] ?? $linkedTicket['statusColor'] ?? null,
                 'linked_ticket_data' => $linkedTicket,
+                'mentions' => !empty($resolvedMentions) ? $resolvedMentions : null,
             ]);
 
             // Clear typing state in Cache and broadcast typing stopped immediately
@@ -171,6 +180,8 @@ class SendMessageHandler extends Handler
                         'date' => $linkedTicket['date'] ?? null,
                     ]
                 ) : null,
+                'mentions'       => ResolveMentionsAction::formatForViewer($resolvedMentions, (int)$user->id),
+                'isUserTargeted' => collect(ResolveMentionsAction::formatForViewer($resolvedMentions, (int)$user->id))->contains('is_targeted', true),
             ];
 
             // ── Broadcast: notify all conversation subscribers of new message ──────

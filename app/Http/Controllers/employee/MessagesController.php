@@ -10,6 +10,7 @@ use App\Models\AccountDetailVW;
 use App\Queries\Messages\GetConversationsQuery;
 use App\Queries\Messages\GetMessagesQuery;
 use App\Queries\Messages\GetThreadRepliesQuery;
+use App\Queries\Messages\SearchMentionsQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Models\AppOvertime;
@@ -293,6 +294,7 @@ class MessagesController extends Controller
                 'is_thread_broadcast' => $request->boolean('is_thread_broadcast', $request->boolean('isThreadBroadcast')),
                 'attachments' => $request->input('attachments', []),
                 'linked_ticket' => $request->input('linked_ticket', $request->input('linkedTicket')),
+                'mentions' => $request->input('mentions', []),
             ]);
 
             return response()->json([
@@ -304,6 +306,25 @@ class MessagesController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ], 500);
+        }
+    }
+
+    public function searchMentions(Request $request)
+    {
+        try {
+            $result = SearchMentionsQuery::execute($request->all());
+            return response()->json([
+                'success' => true,
+                'data'    => $result['data'],
+                'meta'    => $result['meta'],
+            ]);
+        } catch (\Exception $e) {
+            $code = $e->getCode();
+            $statusCode = is_numeric($code) && $code >= 400 && $code < 600 ? (int)$code : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], $statusCode);
         }
     }
 

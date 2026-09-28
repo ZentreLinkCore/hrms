@@ -55,6 +55,7 @@ Route::prefix('messages')->group(function() {
     Route::post('/conversations/{id}/read', [MessagesController::class, 'markConversationAsRead']);
     Route::post('/mark-all-read', [MessagesController::class, 'markAllAsRead']);
     Route::get('/recipients', [MessagesController::class, 'getRecipients']);
+    Route::get('/mentions/search', [MessagesController::class, 'searchMentions']);
     Route::post('/conversations', [MessagesController::class, 'createConversation']);
     Route::post('/conversations/{id}/manage', [MessagesController::class, 'updateConversation']);
     Route::put('/conversations/{id}', [MessagesController::class, 'updateConversation']);
