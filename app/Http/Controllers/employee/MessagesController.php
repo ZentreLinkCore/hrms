@@ -364,13 +364,23 @@ class MessagesController extends Controller
             });
 
             // Fetch colleagues
-            $colleagues = AccountDetailVW::where('id', '!=', $user->id)
-                ->where('status', '!=', 0)
+            $colleaguesQuery = AccountDetailVW::where('status', '!=', 0);
+            if (!$request->boolean('include_self')) {
+                $colleaguesQuery->where('id', '!=', $user->id);
+            }
+
+            $colleagues = $colleaguesQuery
                 ->get()
                 ->map(function ($col) {
+                    $fname = trim($col->fname ?? '');
+                    $lname = trim($col->lname ?? '');
+                    $fnameLname = trim($fname . ' ' . $lname);
                     return [
                         'id' => $col->id,
-                        'name' => $col->fullname,
+                        'name' => $fnameLname ?: $col->fullname,
+                        'fname' => $col->fname,
+                        'lname' => $col->lname,
+                        'nickname' => $col->nickname,
                         'department' => $col->unit ?? 'Operations',
                         'jobTitle' => $col->position ?? 'Staff',
                         'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
