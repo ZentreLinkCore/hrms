@@ -145,7 +145,7 @@ class GetConversationsQuery extends Query
             $avatar      = null;
 
             $otherMember = null;
-            if ($conv->type === 'dm') {
+            if ($conv->type === 'dm' || $conv->type === 'direct') {
                 // Members already eager loaded — zero extra query
                 $otherMember = $conv->members->first(fn($m) => (int)$m->id !== (int)$user->id);
                 if ($otherMember) {
@@ -187,7 +187,10 @@ class GetConversationsQuery extends Query
                 }
             }
 
-            $isDefault = empty($conv->created_by) || in_array((int)$conv->id, [1, 2, 3, 4, 5, 6]);
+            $isSystem = isset($conv->is_system)
+                ? (bool) $conv->is_system
+                : ($conv->type !== 'dm' && $conv->type !== 'direct' && (empty($conv->created_by) || in_array((int)$conv->id, [1, 2])));
+            $isDefault = $isSystem;
 
             $isCurrentUserAdmin = false;
             $adminIds = [];
@@ -217,6 +220,7 @@ class GetConversationsQuery extends Query
                 'name'            => $name,
                 'type'            => $conv->type,
                 'isDefault'       => (bool)$isDefault,
+                'is_system'       => $isSystem,
                 'created_by'      => $conv->created_by ? (int)$conv->created_by : null,
                 'isPrivate'       => $isPrivate,
                 'is_private'      => $isPrivate,
@@ -239,12 +243,12 @@ class GetConversationsQuery extends Query
                 'description'     => $conv->description,
                 'jobTitle'        => $jobTitle,
                 'department'      => $department,
-                'role'            => $conv->type === 'dm' ? ($jobTitle ?: 'Staff') : ($conv->department ?: ($conv->role === 'all' ? null : $conv->role)),
+                'role'            => ($conv->type === 'dm' || $conv->type === 'direct') ? ($jobTitle ?: 'Staff') : ($conv->department ?: ($conv->role === 'all' ? null : $conv->role)),
                 'isAdmin'         => $isCurrentUserAdmin,
                 'isCurrentUserAdmin' => $isCurrentUserAdmin,
-                'other_user_id'   => ($conv->type === 'dm' && $otherMember) ? (int)$otherMember->id : null,
-                'other_user_name' => ($conv->type === 'dm' && $otherMember) ? ($otherMember->fname . ' ' . $otherMember->lname) : null,
-                'other_user_avatar' => ($conv->type === 'dm' && $otherMember && $otherMember->pic) ? asset('assets/images/profile/' . $otherMember->pic) : null,
+                'other_user_id'   => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember) ? (int)$otherMember->id : null,
+                'other_user_name' => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember) ? ($otherMember->fname . ' ' . $otherMember->lname) : null,
+                'other_user_avatar' => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember && $otherMember->pic) ? asset('assets/images/profile/' . $otherMember->pic) : null,
                 'lastMessageTimestamp' => $lastMessage
                     ? $lastMessage->created_at->timestamp
                     : ($conv->updated_at ? $conv->updated_at->timestamp : 0),

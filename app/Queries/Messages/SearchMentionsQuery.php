@@ -75,7 +75,9 @@ class SearchMentionsQuery extends Query
         $custom = [];
 
         // ── 1. PEOPLE (Employees) ────────────────────────────────────────────────
-        $peopleQuery = AccountDetailVW::where('status', '!=', 0);
+        // AC-44/AC-45: Only active employees (status = 1) appear in mention search.
+        // Inactive/resigned employees are excluded regardless of channel type.
+        $peopleQuery = AccountDetailVW::where('status', 1);
 
         if (!empty($q)) {
             $peopleQuery->where(function ($query) use ($q) {
@@ -167,6 +169,8 @@ class SearchMentionsQuery extends Query
         // ── 4. SPECIAL MENTIONS (@all, @here, @channel) ──────────────────────────
         // Only valid in group or channel context (never in direct 1-on-1 chats)
         if (!$isDirect) {
+            // Detect system channel to show accurate audience descriptions (AC-42/AC-43)
+            $isSystemConv = $conversation && !empty($conversation->is_system);
             $specialItems = [
                 [
                     'id'          => 'all',
@@ -176,7 +180,9 @@ class SearchMentionsQuery extends Query
                     'type'        => 'all',
                     'targetId'    => 'all',
                     'isSelf'      => true,
-                    'subtitle'    => 'Notify all members of this conversation',
+                    'subtitle'    => $isSystemConv
+                        ? 'Notify all active HRMS employees'
+                        : 'Notify all members of this conversation',
                 ],
                 [
                     'id'          => 'here',
@@ -186,7 +192,9 @@ class SearchMentionsQuery extends Query
                     'type'        => 'here',
                     'targetId'    => 'here',
                     'isSelf'      => true,
-                    'subtitle'    => 'Notify online & active colleagues',
+                    'subtitle'    => $isSystemConv
+                        ? 'Notify active online colleagues'
+                        : 'Notify online & active colleagues',
                 ],
                 [
                     'id'          => 'channel',
@@ -196,7 +204,9 @@ class SearchMentionsQuery extends Query
                     'type'        => 'channel',
                     'targetId'    => 'channel',
                     'isSelf'      => true,
-                    'subtitle'    => 'Notify all channel subscribers',
+                    'subtitle'    => $isSystemConv
+                        ? 'Notify all active HRMS employees'
+                        : 'Notify all channel subscribers',
                 ],
             ];
 
@@ -260,6 +270,7 @@ class SearchMentionsQuery extends Query
                 'total'           => $total,
                 'conversation_id' => $conversationId ? (int)$conversationId : null,
                 'is_direct'       => $isDirect,
+                'is_system'       => $conversation ? (bool)($conversation->is_system ?? false) : false,
             ],
         ];
     }

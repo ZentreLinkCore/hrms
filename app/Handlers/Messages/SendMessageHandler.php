@@ -48,6 +48,15 @@ class SendMessageHandler extends Handler
             throw new \Exception('Conversation not found', 404);
         }
 
+        $targetConversation = Conversation::find($conversationId);
+        if ($targetConversation && ($targetConversation->type === 'announcement' || strtolower(trim($targetConversation->name)) === 'company announcements')) {
+            $isAdmin = in_array((int)$user->role_access, [1, 2, 4, 7]);
+            $isCreator = $targetConversation->created_by && (int)$targetConversation->created_by === (int)$user->id;
+            if (!$isAdmin && !$isCreator) {
+                throw new \Exception('Permission denied. Company Announcements is a broadcast-only channel.', 403);
+            }
+        }
+
         return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast) {
             // Resolve reply_to_id (could be passed directly, or nested inside replyTo object)
             $replyToId = null;

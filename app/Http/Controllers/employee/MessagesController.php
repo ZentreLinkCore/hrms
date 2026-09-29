@@ -13,6 +13,7 @@ use App\Queries\Messages\GetThreadRepliesQuery;
 use App\Queries\Messages\SearchMentionsQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
+use App\Actions\Messages\GeneralAccessAction;
 use App\Models\AppOvertime;
 use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
@@ -25,6 +26,32 @@ use Illuminate\Support\Facades\Schema;
 
 class MessagesController extends Controller
 {
+    /**
+     * Fetches the conversation and checks General system channel access for the
+     * current user. Returns null if access is allowed, or a 403 JsonResponse if
+     * the conversation is a system channel and the user's account is inactive.
+     *
+     * Keeps individual method changes to 2 lines:
+     *   if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
+     *
+     * @param  int|string  $conversationId
+     * @return \Illuminate\Http\JsonResponse|null
+     */
+    private function checkSystemChannelAccess($conversationId): ?\Illuminate\Http\JsonResponse
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+        }
+
+        $conversation = Conversation::find($conversationId);
+        if (!$conversation) {
+            return null; // Let the downstream method handle 404
+        }
+
+        return GeneralAccessAction::guard($conversation, $user);
+    }
+
     public function getConversations(Request $request)
     {
         try {
@@ -48,6 +75,9 @@ class MessagesController extends Controller
             if (!$user) {
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
+
+            // AC-32 / AC-34: block inactive users from reading General messages.
+            if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
 
             $sinceId  = $request->input('since_id');
             $beforeId = $request->input('before_id');
@@ -222,6 +252,10 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
+            // AC-34: block inactive users from General mark-read (which also upserts
+            // a conversation_members row — we must not create one for inactive users).
+            if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
+
             // Find latest message in this conversation
             $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
             if ($latestMessage) {
@@ -269,6 +303,9 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
+            // AC-34: inactive users cannot send typing indicators in General.
+            if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
+
             $threadId = $request->input('thread_id') ? (int) $request->input('thread_id') : null;
             $isTyping = $request->has('is_typing') ? $request->boolean('is_typing') : true;
 
@@ -298,6 +335,9 @@ class MessagesController extends Controller
     public function sendMessage(Request $request, $id)
     {
         try {
+            // AC-33 / AC-34: block inactive users from posting to General.
+            if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
+
             $message = SendMessageHandler::execute([
                 'conversation_id' => $id,
                 'text' => $request->input('text', ''),
@@ -343,6 +383,9 @@ class MessagesController extends Controller
     public function getThreadReplies(Request $request, $conversationId, $messageId)
     {
         try {
+            // AC-40: block inactive users from reading General thread replies.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
             $isOriginalRoot = $request->boolean('original_root', false)
                 || $request->boolean('params.original_root', false)
                 || $request->input('original_root') == '1'
@@ -538,7 +581,7 @@ class MessagesController extends Controller
             }
 
             // Check if conversation already exists
-            $conversation = Conversation::where('type', 'dm')
+            $conversation = Conversation::whereIn('type', ['dm', 'direct'])
                 ->whereHas('members', function ($q) use ($user) {
                     $q->where('account_id', $user->id);
                 })
@@ -556,7 +599,10 @@ class MessagesController extends Controller
                 $conversation = Conversation::create([
                     'name' => $recipient->fname . ' ' . $recipient->lname,
                     'type' => 'dm',
-                    'description' => 'Direct message chat'
+                    'description' => 'Direct message chat',
+                    'status' => 1,
+                    'created_by' => $user->id,
+                    'is_system' => false,
                 ]);
 
                 $conversation->members()->attach([$user->id, $recipient->id]);
@@ -605,7 +651,10 @@ class MessagesController extends Controller
                     'description' => $conversation->description,
                     'jobTitle' => $jobTitle,
                     'department' => $department,
-                    'role' => $conversation->role
+                    'role' => $jobTitle,
+                    'other_user_id' => $otherMember ? (int)$otherMember->id : (int)$recipientId,
+                    'other_user_name' => $otherMember ? ($otherMember->fname . ' ' . $otherMember->lname) : null,
+                    'other_user_avatar' => $avatar,
                 ]
             ]);
         } catch (\Exception $e) {
@@ -801,6 +850,9 @@ class MessagesController extends Controller
     public function toggleReaction(Request $request, $conversationId, $messageId)
     {
         try {
+            // AC-41: block inactive users from reacting in General.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
             $result = ToggleReactionHandler::execute([
                 'conversation_id' => $conversationId,
                 'message_id'      => $messageId,
@@ -834,6 +886,9 @@ class MessagesController extends Controller
     public function editMessage(Request $request, $conversationId, $messageId)
     {
         try {
+            // AC-34 (write guard): inactive users cannot edit messages in General.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
             $data = \App\Handlers\Messages\EditMessageHandler::execute([
                 'conversation_id' => $conversationId,
                 'message_id'      => $messageId,
@@ -856,6 +911,9 @@ class MessagesController extends Controller
     public function deleteMessage(Request $request, $conversationId, $messageId)
     {
         try {
+            // AC-34 (write guard): inactive users cannot delete messages in General.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
             $data = \App\Handlers\Messages\DeleteMessageHandler::execute([
                 'conversation_id' => $conversationId,
                 'message_id'      => $messageId,
@@ -1094,6 +1152,30 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
+            // AC-36 / Spec §4.3: General is a system channel — there are no real
+            // conversation_members rows for all active employees. Return a lightweight
+            // placeholder so the frontend can display the channel description and
+            // suppress member-management actions.
+            if ($conversation->is_system) {
+                $activeMemberCount = \App\Models\Account::where('status', 1)->count();
+                return response()->json([
+                    'success'   => true,
+                    'is_system' => true,
+                    'data'      => [
+                        'conversationId'      => $conversation->id,
+                        'conversationName'    => $conversation->name,
+                        'conversationType'    => $conversation->type,
+                        'isSystemChannel'     => true,
+                        'isCurrentUserAdmin'  => false,
+                        'totalMembers'        => $activeMemberCount,
+                        'memberCount'         => $activeMemberCount,
+                        'members'             => [],
+                        'description'         => $conversation->description ?: 'Team collaboration and discussion channel',
+                    ],
+                    'message'   => 'General is a company-wide channel. All active employees have access.',
+                ]);
+            }
+
             // Null for a public-channel viewer who has not taken part yet
             $currentUserMember = DB::table('conversation_members')
                 ->where('conversation_id', $conversation->id)
@@ -1193,6 +1275,7 @@ class MessagesController extends Controller
                     'conversationId'     => $conversation->id,
                     'conversationName'   => $conversation->name,
                     'conversationType'   => $conversation->type,
+                    'description'        => $conversation->description,
                     'isCurrentUserAdmin' => (bool)$isCurrentUserAdmin,
                     'totalMembers'       => count($members),
                     'members'            => $members,
@@ -1214,6 +1297,14 @@ class MessagesController extends Controller
             $conversation = Conversation::find($id);
             if (!$conversation) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // AC-36: Member management is disabled for system channels.
+            if ($conversation->is_system) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Member management is disabled for system channels.',
+                ], 403);
             }
 
             $currentUserMember = DB::table('conversation_members')

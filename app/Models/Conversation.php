@@ -20,12 +20,24 @@ class Conversation extends Model
         'role',
         'status',
         'is_archived',
+        'is_system',
     ];
 
     protected $casts = [
         'is_private'  => 'boolean',
         'is_archived' => 'boolean',
+        'is_system'   => 'boolean',
     ];
+
+    /**
+     * Whether this is a system/default channel (e.g. #General).
+     * System channels: no per-user membership rows required, access
+     * is determined by accounts.status = 1 (active HRMS account).
+     */
+    public function isSystemChannel(): bool
+    {
+        return (bool) $this->is_system;
+    }
 
     public function members(): BelongsToMany
     {
