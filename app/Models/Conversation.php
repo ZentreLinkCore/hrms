@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Schema;
 
 class Conversation extends Model
 {
@@ -40,5 +42,32 @@ class Conversation extends Model
     public function sectionItems(): HasMany
     {
         return $this->hasMany(ChannelSectionItem::class, 'conversation_id');
+    }
+
+    /**
+     * Conversations the user may see, and so post, react, or mark read in:
+     * any they are a member of, every public channel, and announcements.
+     * Private channels and DMs stay limited to their members.
+     */
+    public function scopeVisibleTo(Builder $query, $user): Builder
+    {
+        return $query->where(function ($visible) use ($user) {
+            $visible->whereHas('members', function ($mQuery) use ($user) {
+                $mQuery->where('account_id', $user->id);
+            })
+            ->orWhere(function ($chQuery) {
+                $chQuery->where('type', 'channel');
+                if (Schema::hasColumn('conversations', 'is_private')) {
+                    $chQuery->where('is_private', false);
+                }
+            })
+            ->orWhere('type', 'announcement');
+        });
+    }
+
+    /** Whether the user may see the conversation — see scopeVisibleTo(). */
+    public static function isVisibleTo($conversationId, $user): bool
+    {
+        return static::visibleTo($user)->whereKey($conversationId)->exists();
     }
 }

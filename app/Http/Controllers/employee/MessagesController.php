@@ -216,6 +216,12 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            // Marking read upserts a conversation_members row, so without this
+            // check a non-member could add themselves to a private channel.
+            if (!Conversation::isVisibleTo($id, $user)) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
             // Find latest message in this conversation
             $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
             if ($latestMessage) {
@@ -256,6 +262,11 @@ class MessagesController extends Controller
             $user = auth()->user();
             if (!$user) {
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            // Typing is broadcast to the conversation — only from someone who can see it
+            if (!Conversation::isVisibleTo($id, $user)) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
             $threadId = $request->input('thread_id') ? (int) $request->input('thread_id') : null;
@@ -302,10 +313,11 @@ class MessagesController extends Controller
                 'data' => $message
             ]);
         } catch (\Exception $e) {
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage()
-            ], 500);
+            ], $status);
         }
     }
 
@@ -801,17 +813,21 @@ class MessagesController extends Controller
                 'version'   => $result['version'],
             ]);
         } catch (\Throwable $e) {
-            Log::error('[MessagesController::toggleReaction] Failed to toggle reaction: ' . $e->getMessage(), [
-                'conversation_id' => $conversationId,
-                'message_id'      => $messageId,
-                'emoji'           => $request->input('emoji'),
-                'exception'       => $e,
-            ]);
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            // A refused or bad request is not a server failure worth an error log
+            if ($status === 500) {
+                Log::error('[MessagesController::toggleReaction] Failed to toggle reaction: ' . $e->getMessage(), [
+                    'conversation_id' => $conversationId,
+                    'message_id'      => $messageId,
+                    'emoji'           => $request->input('emoji'),
+                    'exception'       => $e,
+                ]);
+            }
 
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
-            ], 500);
+            ], $status);
         }
     }
 
@@ -943,6 +959,10 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            if (!Conversation::isVisibleTo($conversationId, $user)) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
             $status = $request->input('status', 'Approved');
             $statusColor = $request->input('status_color', $status === 'Approved' ? 'success' : 'error');
 
@@ -1066,19 +1086,19 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            $conversation = Conversation::find($id);
+            // Whoever can see the conversation may see who is in it. A public
+            // channel like #General has no member rows until people post or
+            // read there, so requiring one locked everyone out of it.
+            $conversation = Conversation::visibleTo($user)->find($id);
             if (!$conversation) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
+            // Null for a public-channel viewer who has not taken part yet
             $currentUserMember = DB::table('conversation_members')
                 ->where('conversation_id', $conversation->id)
                 ->where('account_id', $user->id)
                 ->first();
-
-            if (!$currentUserMember) {
-                return response()->json(['success' => false, 'message' => 'Unauthorized access to conversation'], 403);
-            }
 
             try {
                 $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');

@@ -36,19 +36,7 @@ class GetMessagesQuery extends Query
         }
 
         // Retrieve the conversation and check membership / authorization
-        $conversation = Conversation::where(function ($query) use ($user) {
-            $query->whereHas('members', function ($mQuery) use ($user) {
-                $mQuery->where('account_id', $user->id);
-            })
-            ->orWhere(function ($chQuery) {
-                $chQuery->where('type', 'channel');
-                if (\Illuminate\Support\Facades\Schema::hasColumn('conversations', 'is_private')) {
-                    $chQuery->where('is_private', false);
-                }
-            })
-            ->orWhere('type', 'announcement');
-        })
-        ->find($conversationId);
+        $conversation = Conversation::visibleTo($user)->find($conversationId);
 
         if (!$conversation) {
             return [

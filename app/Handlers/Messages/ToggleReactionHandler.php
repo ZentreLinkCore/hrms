@@ -4,6 +4,7 @@ namespace App\Handlers\Messages;
 
 use App\Handlers\Handler;
 use App\Events\Messages\ReactionUpdated;
+use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageReaction;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,11 @@ class ToggleReactionHandler extends Handler
 
         if (!$conversationId || !$messageId || !$emoji) {
             throw new \Exception('conversation_id, message_id and emoji are required', 400);
+        }
+
+        // React only where you can read — same rule as sending
+        if (!Conversation::isVisibleTo($conversationId, $user)) {
+            throw new \Exception('Conversation not found', 404);
         }
 
         // Verify message belongs to this conversation (security: prevent cross-conversation reactions)

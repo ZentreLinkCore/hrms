@@ -41,6 +41,13 @@ class SendMessageHandler extends Handler
             throw new \Exception('Conversation ID is required', 400);
         }
 
+        // Post only where you can read: a private channel or someone else's DM
+        // must not accept messages from a guessed id. 404, not 403, so the
+        // response does not confirm the conversation exists.
+        if (!Conversation::isVisibleTo($conversationId, $user)) {
+            throw new \Exception('Conversation not found', 404);
+        }
+
         return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast) {
             // Resolve reply_to_id (could be passed directly, or nested inside replyTo object)
             $replyToId = null;
