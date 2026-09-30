@@ -67,14 +67,18 @@ class EditMessageHandler extends Handler
 
         if ($latestMessage && $latestMessage->id === $message->id) {
             $timeStr = $message->created_at ? $message->created_at->format('h:i A') : '';
-            broadcast(new UnreadCountUpdated(
-                userId: $user->id,
-                conversationId: $conversationId,
-                unreadCount: 0,
-                lastMessage: mb_substr($text, 0, 80),
-                lastMessageTime: $timeStr,
-                lastMessageSent: true
-            ));
+            try {
+                broadcast(new UnreadCountUpdated(
+                    userId: $user->id,
+                    conversationId: $conversationId,
+                    unreadCount: 0,
+                    lastMessage: mb_substr($text, 0, 80),
+                    lastMessageTime: $timeStr,
+                    lastMessageSent: true
+                ));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('[EditMessageHandler] UnreadCountUpdated broadcast failed: ' . $e->getMessage());
+            }
         }
 
         return [

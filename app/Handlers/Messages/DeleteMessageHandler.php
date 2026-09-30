@@ -11,6 +11,7 @@ use App\Events\Messages\UnreadCountUpdated;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class DeleteMessageHandler extends Handler
@@ -164,14 +165,18 @@ class DeleteMessageHandler extends Handler
             $conversation = Conversation::with('members')->find($conversationId);
             if ($conversation) {
                 // Sender broadcast
-                broadcast(new UnreadCountUpdated(
-                    userId: $user->id,
-                    conversationId: $conversationId,
-                    unreadCount: 0,
-                    lastMessage: $previewText,
-                    lastMessageTime: $timeStr,
-                    lastMessageSent: $isSentForUser
-                ));
+                try {
+                    broadcast(new UnreadCountUpdated(
+                        userId: $user->id,
+                        conversationId: $conversationId,
+                        unreadCount: 0,
+                        lastMessage: $previewText,
+                        lastMessageTime: $timeStr,
+                        lastMessageSent: $isSentForUser
+                    ));
+                } catch (\Throwable $e) {
+                    Log::warning('[DeleteMessageHandler] Sender UnreadCountUpdated broadcast failed: ' . $e->getMessage());
+                }
 
                 // Other members broadcast
                 $otherMembers = $conversation->members->filter(fn($m) => (int)$m->id !== (int)$user->id);
@@ -195,14 +200,18 @@ class DeleteMessageHandler extends Handler
                         ->where('sender_id', '!=', $member->id)
                         ->count();
 
-                    broadcast(new UnreadCountUpdated(
-                        userId: $member->id,
-                        conversationId: $conversationId,
-                        unreadCount: $unreadForMember,
-                        lastMessage: $previewText,
-                        lastMessageTime: $timeStr,
-                        lastMessageSent: ($latest && (int)$latest->sender_id === (int)$member->id)
-                    ));
+                    try {
+                        broadcast(new UnreadCountUpdated(
+                            userId: $member->id,
+                            conversationId: $conversationId,
+                            unreadCount: $unreadForMember,
+                            lastMessage: $previewText,
+                            lastMessageTime: $timeStr,
+                            lastMessageSent: ($latest && (int)$latest->sender_id === (int)$member->id)
+                        ));
+                    } catch (\Throwable $e) {
+                        Log::warning('[DeleteMessageHandler] Recipient UnreadCountUpdated broadcast failed: ' . $e->getMessage());
+                    }
                 }
             }
 

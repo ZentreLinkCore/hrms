@@ -12,6 +12,7 @@ use App\Queries\Messages\GetMessagesQuery;
 use App\Actions\Messages\ResolveMentionsAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class SendMessageHandler extends Handler
@@ -104,7 +105,11 @@ class SendMessageHandler extends Handler
                 Cache::forget("typing_{$conversationId}_{$replyToId}_{$user->id}");
             }
             $userName = trim($user->fname . ' ' . $user->lname);
-            broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false));
+            try {
+                broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false));
+            } catch (\Throwable $e) {
+                Log::warning('[SendMessageHandler] UserTyping broadcast failed: ' . $e->getMessage());
+            }
 
             // Save attachments
             foreach ($attachments as $att) {
@@ -201,7 +206,11 @@ class SendMessageHandler extends Handler
             ];
 
             // ── Broadcast: notify all conversation subscribers of new message ──────
-            broadcast(new MessageSent($conversationId, $formattedMessage));
+            try {
+                broadcast(new MessageSent($conversationId, $formattedMessage));
+            } catch (\Throwable $e) {
+                Log::warning('[SendMessageHandler] MessageSent broadcast failed: ' . $e->getMessage());
+            }
 
             // ── Broadcast: update unread badge + sidebar preview for each member ──
             // Slack thread rule: A thread reply only reaches the room list and updates
@@ -236,14 +245,18 @@ class SendMessageHandler extends Handler
                     ['last_read_message_id' => $message->id, 'updated_at' => now()]
                 );
                 Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
-                broadcast(new UnreadCountUpdated(
-                    userId: $user->id,
-                    conversationId: (int)$conversationId,
-                    unreadCount: 0,
-                    lastMessage: $previewText,
-                    lastMessageTime: $timeStr,
-                    lastMessageSent: true
-                ));
+                try {
+                    broadcast(new UnreadCountUpdated(
+                        userId: $user->id,
+                        conversationId: (int)$conversationId,
+                        unreadCount: 0,
+                        lastMessage: $previewText,
+                        lastMessageTime: $timeStr,
+                        lastMessageSent: true
+                    ));
+                } catch (\Throwable $e) {
+                    Log::warning('[SendMessageHandler] Sender UnreadCountUpdated broadcast failed: ' . $e->getMessage());
+                }
 
                 $otherMembers = $conversation->members
                     ->filter(fn($m) => (int)$m->id !== (int)$user->id);
@@ -263,14 +276,18 @@ class SendMessageHandler extends Handler
                         ->where('sender_id', '!=', $member->id)
                         ->count();
 
-                    broadcast(new UnreadCountUpdated(
-                        userId: $member->id,
-                        conversationId: $conversationId,
-                        unreadCount: $unreadForThisConv,
-                        lastMessage: $previewText,
-                        lastMessageTime: $timeStr,
-                        lastMessageSent: false  // from recipient's perspective
-                    ));
+                    try {
+                        broadcast(new UnreadCountUpdated(
+                            userId: $member->id,
+                            conversationId: $conversationId,
+                            unreadCount: $unreadForThisConv,
+                            lastMessage: $previewText,
+                            lastMessageTime: $timeStr,
+                            lastMessageSent: false  // from recipient's perspective
+                        ));
+                    } catch (\Throwable $e) {
+                        Log::warning('[SendMessageHandler] Recipient UnreadCountUpdated broadcast failed: ' . $e->getMessage());
+                    }
                 }
             }
 

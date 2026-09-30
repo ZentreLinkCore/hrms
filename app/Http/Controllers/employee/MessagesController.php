@@ -5,6 +5,7 @@ namespace App\Http\Controllers\employee;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Account;
 use App\Models\AccountDetailVW;
 use App\Queries\Messages\GetConversationsQuery;
@@ -268,14 +269,18 @@ class MessagesController extends Controller
                 $timeStr = $latestMessage->created_at->format('h:i A');
                 
                 // Broadcast UnreadCountUpdated to current user so the navbar badge updates
-                broadcast(new \App\Events\Messages\UnreadCountUpdated(
-                    userId: $user->id,
-                    conversationId: (int)$id,
-                    unreadCount: 0,
-                    lastMessage: mb_substr($latestMessage->text, 0, 80),
-                    lastMessageTime: $timeStr,
-                    lastMessageSent: ((int)$latestMessage->sender_id === (int)$user->id)
-                ));
+                try {
+                    broadcast(new \App\Events\Messages\UnreadCountUpdated(
+                        userId: $user->id,
+                        conversationId: (int)$id,
+                        unreadCount: 0,
+                        lastMessage: mb_substr($latestMessage->text, 0, 80),
+                        lastMessageTime: $timeStr,
+                        lastMessageSent: ((int)$latestMessage->sender_id === (int)$user->id)
+                    ));
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::warning('[MessagesController::markConversationAsRead] Broadcast failed: ' . $e->getMessage());
+                }
             }
 
             return response()->json([
@@ -319,7 +324,11 @@ class MessagesController extends Controller
             }
 
             // Broadcast the typing event to other subscribers in the conversation
-            broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName, $threadId, $isTyping));
+            try {
+                broadcast(new \App\Events\Messages\UserTyping((int)$id, (int)$user->id, $userName, $threadId, $isTyping));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('[MessagesController::sendTypingEvent] Broadcast failed: ' . $e->getMessage());
+            }
 
             return response()->json([
                 'success' => true
@@ -1723,6 +1732,62 @@ class MessagesController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'All conversations marked as read'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function getChannelSections(Request $request)
+    {
+        try {
+            $sections = \App\Queries\Messages\GetChannelSectionsQuery::execute();
+            return response()->json([
+                'success' => true,
+                'data' => $sections,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function saveChannelSection(Request $request)
+    {
+        try {
+            $section = \App\Handlers\Messages\SaveChannelSectionHandler::execute($request->all());
+            return response()->json([
+                'success' => true,
+                'data'    => $section,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function deleteChannelSection(Request $request, $id = null)
+    {
+        try {
+            $data = [
+                'id'   => $id ?? $request->input('id'),
+                'name' => $request->input('name'),
+            ];
+            \App\Handlers\Messages\DeleteChannelSectionHandler::execute($data);
+            return response()->json([
+                'success' => true,
+                'message' => 'Section deleted successfully',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function moveChannelToSection(Request $request)
+    {
+        try {
+            \App\Handlers\Messages\MoveChannelToSectionHandler::execute($request->all());
+            return response()->json([
+                'success' => true,
+                'message' => 'Channel moved successfully',
             ]);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);

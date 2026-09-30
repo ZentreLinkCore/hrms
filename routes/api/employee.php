@@ -74,6 +74,13 @@ Route::prefix('messages')->group(function() {
     Route::post('/conversations/{id}/members', [MessagesController::class, 'addConversationMembers']);
     Route::put('/conversations/{id}/members/{memberId}/role', [MessagesController::class, 'updateMemberRole']);
     Route::post('/conversations/{id}/members/{memberId}/role', [MessagesController::class, 'updateMemberRole']);
+
+    // Channel Sections (DB-persisted custom sections)
+    Route::get('/channel-sections', [MessagesController::class, 'getChannelSections']);
+    Route::post('/channel-sections', [MessagesController::class, 'saveChannelSection']);
+    Route::delete('/channel-sections/{id}', [MessagesController::class, 'deleteChannelSection']);
+    Route::post('/channel-sections/delete', [MessagesController::class, 'deleteChannelSection']);
+    Route::post('/channel-sections/move', [MessagesController::class, 'moveChannelToSection']);
 });
 
 
