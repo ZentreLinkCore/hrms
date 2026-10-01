@@ -51,6 +51,8 @@ export interface MessageItem {
     attachments?: Attachment[];
     reactions?: Reactor[];
     linkedTicket?: unknown | null;
+    isSystemEvent?: boolean;
+    system_event?: Record<string, any> | null;
     [key: string]: any;
 }
 

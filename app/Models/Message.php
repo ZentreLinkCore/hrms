@@ -23,6 +23,7 @@ class Message extends Model
         'linked_ticket_status_color',
         'linked_ticket_data',
         'mentions',
+        'system_event',
     ];
 
     protected $casts = [
@@ -31,6 +32,7 @@ class Message extends Model
         'is_thread_broadcast' => 'boolean',
         'linked_ticket_data'  => 'array',
         'mentions'            => 'array',
+        'system_event'        => 'array',
     ];
 
     public function conversation(): BelongsTo

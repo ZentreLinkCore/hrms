@@ -125,7 +125,8 @@ class GetConversationsQuery extends Query
 
             $lastMessage     = $lastMessages->get($conv->id);
             $unreadCount     = (int) $unreadCounts->get($conv->id, 0);
-            $lastMessageSent = $lastMessage
+            $isLastSystem    = $lastMessage && !empty($lastMessage->system_event);
+            $lastMessageSent = ($lastMessage && !$isLastSystem)
                 ? ((int)$lastMessage->sender_id === (int)$user->id)
                 : false;
             $maxOtherReadId  = (int) $otherLastReadMap->get($conv->id, 0);
@@ -239,6 +240,7 @@ class GetConversationsQuery extends Query
                     : 'Just now',
                 'unread'          => $unreadCount > 0,
                 'unreadCount'     => $unreadCount,
+                'last_read_message_id' => $lastReadMap[$conv->id] ?? 0,
                 'online'          => $online,
                 'description'     => $conv->description,
                 'jobTitle'        => $jobTitle,

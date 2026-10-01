@@ -66,13 +66,11 @@ class DeleteChannelSectionHandler extends Handler
                 return true;
             }
 
-            // Soft-delete the section rows
-            ChannelSection::whereIn('id', $matchedIds)
-                ->update(['status' => 0]);
-
-            // Soft-delete all items belonging to those sections
-            ChannelSectionItem::whereIn('channel_section_id', $matchedIds)
-                ->update(['status' => 0]);
+            // Hard delete — a removed section has no further use. Items go first
+            // so none is left pointing at a missing section (there are no
+            // DB-level FKs to cascade it). The channels themselves are untouched.
+            ChannelSectionItem::whereIn('channel_section_id', $matchedIds)->delete();
+            ChannelSection::whereIn('id', $matchedIds)->delete();
 
             return true;
         });

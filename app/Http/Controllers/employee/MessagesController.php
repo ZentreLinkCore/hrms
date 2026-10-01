@@ -15,6 +15,7 @@ use App\Queries\Messages\SearchMentionsQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Actions\Messages\GeneralAccessAction;
+use App\Actions\Messages\RecordSystemEventAction;
 use App\Models\AppOvertime;
 use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
@@ -82,45 +83,22 @@ class MessagesController extends Controller
 
             $sinceId  = $request->input('since_id');
             $beforeId = $request->input('before_id');
+            $aroundId = $request->input('around_id') ?? $request->input('around');
             $limit    = $request->input('limit', 25);
 
             $result = GetMessagesQuery::execute([
                 'conversation_id' => $id,
                 'since_id'        => $sinceId,
                 'before_id'       => $beforeId,
+                'around_id'       => $aroundId,
                 'limit'           => $limit,
             ]);
 
             $messages          = $result['messages'] ?? [];
             $hasMore           = (bool) ($result['has_more'] ?? false);
             $maxOtherReadId    = (int) ($result['max_other_read_id'] ?? 0);
+            $userLastReadId    = (int) ($result['user_last_read_id'] ?? 0);
             $reactionUpdates   = $result['reaction_updates'] ?? [];
-
-            // Mark conversation as read in Cache and database.
-            // Only update read marker for real messages that exist in the database (protects foreign key constraint)
-            if (!empty($messages) && !$beforeId) {
-                $maxIdFromBatch = max(array_column($messages, 'id'));
-                // Verify the message ID actually exists in the messages table
-                $realLatestId = (int) DB::table('messages')
-                    ->where('conversation_id', $id)
-                    ->where('id', '<=', $maxIdFromBatch)
-                    ->max('id');
-
-                if ($realLatestId > 0) {
-                    $currentRead = (int) DB::table('conversation_members')
-                        ->where('conversation_id', $id)
-                        ->where('account_id', $user->id)
-                        ->value('last_read_message_id');
-
-                    if ($realLatestId > $currentRead) {
-                        DB::table('conversation_members')->updateOrInsert(
-                            ['conversation_id' => $id, 'account_id' => $user->id],
-                            ['last_read_message_id' => $realLatestId, 'updated_at' => now()]
-                        );
-                        Cache::put("last_read_{$id}_{$user->id}", $realLatestId);
-                    }
-                }
-            }
 
             // Check typing status.
             // Cache all member IDs of this conversation for 5 minutes.
@@ -154,10 +132,11 @@ class MessagesController extends Controller
                     'has_more' => $hasMore,
                     'per_page' => (int) $limit,
                 ],
-                'has_more'         => $hasMore,
-                'last_read_id'     => $maxOtherReadId,
-                'reaction_updates' => $reactionUpdates,
-                'typing'           => [
+                'has_more'           => $hasMore,
+                'last_read_id'       => $maxOtherReadId,
+                'user_last_read_id'  => $userLastReadId,
+                'reaction_updates'   => $reactionUpdates,
+                'typing'             => [
                     'is_typing' => $isOtherUserTyping,
                     'user'      => $typingUser,
                 ],
@@ -257,35 +236,87 @@ class MessagesController extends Controller
             // a conversation_members row — we must not create one for inactive users).
             if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
 
-            // Find latest message in this conversation
-            $latestMessage = \App\Models\Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
-            if ($latestMessage) {
-                DB::table('conversation_members')->updateOrInsert(
-                    ['conversation_id' => $id, 'account_id' => $user->id],
-                    ['last_read_message_id' => $latestMessage->id, 'updated_at' => now()]
-                );
-                Cache::put("last_read_{$id}_{$user->id}", $latestMessage->id);
-                
-                $timeStr = $latestMessage->created_at->format('h:i A');
-                
-                // Broadcast UnreadCountUpdated to current user so the navbar badge updates
+            // Find target message in this conversation (either specified message_id or latest)
+            $targetMessageId = $request->input('message_id');
+            $targetMessage = null;
+
+            if ($targetMessageId !== null && is_numeric($targetMessageId)) {
+                $targetMessage = Message::where('conversation_id', $id)
+                    ->where('id', '<=', (int)$targetMessageId)
+                    ->orderBy('id', 'desc')
+                    ->first();
+            }
+
+            if (!$targetMessage) {
+                // Fallback to latest message in this conversation (e.g. mark all read)
+                $targetMessage = Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
+            }
+
+            $currentRead = (int) DB::table('conversation_members')
+                ->where('conversation_id', $id)
+                ->where('account_id', $user->id)
+                ->value('last_read_message_id');
+
+            $effectiveReadId = $currentRead;
+
+            if ($targetMessage) {
+                if ($targetMessage->id > $currentRead) {
+                    DB::table('conversation_members')->updateOrInsert(
+                        ['conversation_id' => $id, 'account_id' => $user->id],
+                        ['last_read_message_id' => $targetMessage->id, 'updated_at' => now()]
+                    );
+                    Cache::put("last_read_{$id}_{$user->id}", $targetMessage->id);
+                    $effectiveReadId = (int)$targetMessage->id;
+                }
+
+                // Calculate remaining unread count for this conversation
+                $remainingUnread = Message::where('conversation_id', $id)
+                    ->where('sender_id', '!=', $user->id)
+                    ->where('id', '>', $effectiveReadId)
+                    ->where(function ($threadQuery) {
+                        $threadQuery->whereNull('reply_to_id');
+                        if (Schema::hasColumn('messages', 'is_thread_broadcast')) {
+                            $threadQuery->orWhere('is_thread_broadcast', true);
+                        }
+                    })
+                    ->where(function ($delQuery) {
+                        if (Schema::hasColumn('messages', 'is_deleted')) {
+                            $delQuery->where('is_deleted', false);
+                        }
+                        $delQuery->where('text', '!=', 'This message was deleted.')
+                            ->where('text', '!=', 'You deleted this message');
+                    })
+                    ->count();
+
+                $timeStr = $targetMessage->created_at ? $targetMessage->created_at->format('h:i A') : 'Just now';
+
+                // Broadcast UnreadCountUpdated to current user so navbar/sidebar badge updates
                 try {
                     broadcast(new \App\Events\Messages\UnreadCountUpdated(
                         userId: $user->id,
                         conversationId: (int)$id,
-                        unreadCount: 0,
-                        lastMessage: mb_substr($latestMessage->text, 0, 80),
+                        unreadCount: $remainingUnread,
+                        lastMessage: mb_substr($targetMessage->text, 0, 80),
                         lastMessageTime: $timeStr,
-                        lastMessageSent: ((int)$latestMessage->sender_id === (int)$user->id)
+                        lastMessageSent: ((int)$targetMessage->sender_id === (int)$user->id)
                     ));
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning('[MessagesController::markConversationAsRead] Broadcast failed: ' . $e->getMessage());
                 }
+
+                return response()->json([
+                    'success'          => true,
+                    'message'          => 'Conversation read position updated',
+                    'last_read_id'     => $effectiveReadId,
+                    'remaining_unread' => $remainingUnread,
+                ]);
             }
 
             return response()->json([
-                'success' => true,
-                'message' => 'Conversation marked as read'
+                'success'          => true,
+                'message'          => 'No messages to mark as read',
+                'last_read_id'     => $effectiveReadId,
+                'remaining_unread' => 0,
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -392,6 +423,11 @@ class MessagesController extends Controller
     public function getThreadReplies(Request $request, $conversationId, $messageId)
     {
         try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
             // AC-40: block inactive users from reading General thread replies.
             if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
 
@@ -413,12 +449,69 @@ class MessagesController extends Controller
                 ], 404);
             }
 
+            $rootId = (int) ($result['root']['id'] ?? $messageId);
+            $threadUserLastReadId = (int) Cache::get("thread_last_read_{$rootId}_{$user->id}", 0);
+
             return response()->json([
                 'success' => true,
                 'data'    => [
-                    'root'    => $result['root'],
-                    'replies' => $result['replies'],
+                    'root'               => $result['root'],
+                    'replies'            => $result['replies'],
+                    'user_last_read_id'  => $threadUserLastReadId,
                 ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function markThreadAsRead(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            if (!Conversation::isVisibleTo($conversationId, $user)) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $replyId = $request->input('reply_id') ?? $request->input('message_id');
+            $rootId = (int) $messageId;
+
+            if ($replyId && is_numeric($replyId)) {
+                $targetReply = Message::where('conversation_id', $conversationId)
+                    ->where(function ($q) use ($rootId) {
+                        $q->where('id', $rootId)->orWhere('reply_to_id', $rootId);
+                    })
+                    ->where('id', '<=', (int)$replyId)
+                    ->orderBy('id', 'desc')
+                    ->first();
+
+                $targetId = $targetReply ? (int)$targetReply->id : (int)$replyId;
+            } else {
+                $latestReply = Message::where('conversation_id', $conversationId)
+                    ->where('reply_to_id', $rootId)
+                    ->orderBy('id', 'desc')
+                    ->first();
+                $targetId = $latestReply ? (int)$latestReply->id : $rootId;
+            }
+
+            $currentRead = (int) Cache::get("thread_last_read_{$rootId}_{$user->id}", 0);
+            $effectiveReadId = max($currentRead, $targetId);
+
+            if ($targetId > $currentRead) {
+                Cache::put("thread_last_read_{$rootId}_{$user->id}", $targetId, 86400 * 30);
+            }
+
+            return response()->json([
+                'success'      => true,
+                'message'      => 'Thread read position updated',
+                'last_read_id' => $effectiveReadId,
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -555,6 +648,27 @@ class MessagesController extends Controller
                     $conversation->members()->attach($memberIds);
                 }
 
+                // Record channel_created system event
+                $createdSysMsg = RecordSystemEventAction::execute([
+                    'conversation_id' => $conversation->id,
+                    'event_type'      => 'channel_created',
+                    'actor_id'        => $user->id,
+                ]);
+
+                // If initial members were added alongside creator, record member_added event
+                $otherMemberIds = collect($memberIds)->filter(fn($id) => (int)$id !== (int)$user->id)->values()->all();
+                $memberAddedMsg = null;
+                if (!empty($otherMemberIds)) {
+                    $memberAddedMsg = RecordSystemEventAction::execute([
+                        'conversation_id' => $conversation->id,
+                        'event_type'      => 'member_added',
+                        'actor_id'        => $user->id,
+                        'target_user_ids' => $otherMemberIds,
+                    ]);
+                }
+
+                $previewText = $memberAddedMsg ? $memberAddedMsg->text : ($createdSysMsg ? $createdSysMsg->text : "{$user->fname} {$user->lname} created #{$conversation->name}.");
+
                 return response()->json([
                     'success' => true,
                     'data' => [
@@ -566,7 +680,7 @@ class MessagesController extends Controller
                         'isPrivate'          => (bool)$conversation->is_private,
                         'is_private'         => (bool)$conversation->is_private,
                         'avatar'             => null,
-                        'lastMessage'        => 'No messages yet',
+                        'lastMessage'        => $previewText,
                         'lastMessageSent'    => false,
                         'lastMessageRead'    => true,
                         'time'               => 'Just now',
@@ -715,6 +829,9 @@ class MessagesController extends Controller
                 ], 403);
             }
 
+            $oldName = $conversation->name;
+            $oldDescription = $conversation->description;
+
             $updateData = [];
             if ($request->filled('name')) {
                 $updateData['name'] = trim($request->input('name'));
@@ -731,6 +848,32 @@ class MessagesController extends Controller
 
             if (!empty($updateData)) {
                 $conversation->update($updateData);
+
+                // Record channel_renamed system event if name actually changed
+                if (isset($updateData['name']) && $updateData['name'] !== $oldName) {
+                    RecordSystemEventAction::execute([
+                        'conversation_id' => $conversation->id,
+                        'event_type'      => 'channel_renamed',
+                        'actor_id'        => $user->id,
+                        'metadata'        => [
+                            'old_name' => $oldName,
+                            'new_name' => $updateData['name'],
+                        ],
+                    ]);
+                }
+
+                // Record channel_description_changed system event if description actually changed
+                if (isset($updateData['description']) && $updateData['description'] !== $oldDescription) {
+                    RecordSystemEventAction::execute([
+                        'conversation_id' => $conversation->id,
+                        'event_type'      => 'channel_description_changed',
+                        'actor_id'        => $user->id,
+                        'metadata'        => [
+                            'old_description' => $oldDescription,
+                            'new_description' => $updateData['description'],
+                        ],
+                    ]);
+                }
             }
 
             return response()->json([
@@ -1406,6 +1549,14 @@ class MessagesController extends Controller
                 ->where('account_id', $targetMemberId)
                 ->delete();
 
+            // Record member_left (self) or member_removed (by actor) system event
+            RecordSystemEventAction::execute([
+                'conversation_id' => $conversation->id,
+                'event_type'      => $isSelf ? 'member_left' : 'member_removed',
+                'actor_id'        => $user->id,
+                'target_user_ids' => [$targetMemberId],
+            ]);
+
             return response()->json([
                 'success'         => true,
                 'message'         => $isSelf ? 'You have left the group.' : 'Member removed successfully.',
@@ -1460,6 +1611,8 @@ class MessagesController extends Controller
                 $hasIsAdmin = false;
             }
 
+            $actuallyAddedIds = [];
+
             foreach ($memberIds as $mId) {
                 $exists = DB::table('conversation_members')
                     ->where('conversation_id', $conversation->id)
@@ -1477,7 +1630,19 @@ class MessagesController extends Controller
                         $insertData['is_admin'] = 0; // Newly added members are normal members
                     }
                     DB::table('conversation_members')->insert($insertData);
+                    $actuallyAddedIds[] = (int)$mId;
                 }
+            }
+
+            // Record member_joined (self-join) or member_added (by actor) system event
+            if (!empty($actuallyAddedIds)) {
+                $isSelfJoin = (count($actuallyAddedIds) === 1 && (int)$actuallyAddedIds[0] === (int)$user->id);
+                RecordSystemEventAction::execute([
+                    'conversation_id' => $conversation->id,
+                    'event_type'      => $isSelfJoin ? 'member_joined' : 'member_added',
+                    'actor_id'        => $user->id,
+                    'target_user_ids' => $actuallyAddedIds,
+                ]);
             }
 
             return response()->json([
@@ -1552,6 +1717,14 @@ class MessagesController extends Controller
                         'updated_at' => now(),
                     ]);
             }
+
+            // Record member_promoted or member_demoted system event
+            RecordSystemEventAction::execute([
+                'conversation_id' => $conversation->id,
+                'event_type'      => $isAdmin ? 'member_promoted' : 'member_demoted',
+                'actor_id'        => $user->id,
+                'target_user_ids' => [$targetMemberId],
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -1628,15 +1801,11 @@ class MessagesController extends Controller
 
             $statusText = $conversation->is_archived ? 'archived' : 'unarchived';
 
-            try {
-                $leadName = trim($user->fname . ' ' . $user->lname);
-                Message::create([
-                    'conversation_id' => $conversation->id,
-                    'sender_id'       => $user->id,
-                    'text'            => "📁 Channel has been {$statusText} by Lead Admin {$leadName}.",
-                    'created_at'      => now(),
-                ]);
-            } catch (\Throwable $e) {}
+            RecordSystemEventAction::execute([
+                'conversation_id' => $conversation->id,
+                'event_type'      => $conversation->is_archived ? 'channel_archived' : 'channel_unarchived',
+                'actor_id'        => $user->id,
+            ]);
 
             return response()->json([
                 'success'     => true,
@@ -1667,38 +1836,71 @@ class MessagesController extends Controller
             }
 
             // Default channels cannot be dropped
-            if (empty($conversation->created_by) || (int)$conversation->id <= 6) {
+            $isDefaultChannel = (bool)($conversation->is_system ?? false) || 
+                (int)$conversation->id === 1 || 
+                strtolower(trim($conversation->name)) === 'general';
+
+            if ($isDefaultChannel) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Default company channels cannot be dropped.'
                 ], 400);
             }
 
-            // Only Lead Admin (creator) can drop the channel!
+            // Lead Admin (creator) or channel admin can drop the channel
             $isLeadAdmin = (isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id);
             if (!$isLeadAdmin) {
+                $userPivot = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $user->id)
+                    ->first();
+                if ($userPivot && !empty($userPivot->is_admin)) {
+                    $isLeadAdmin = true;
+                }
+            }
+
+            if (!$isLeadAdmin && (int)$user->role_access !== 1) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Permission denied. Only the Lead Admin can drop this channel.'
+                    'message' => 'Permission denied. Only a channel admin can drop this channel.'
                 ], 403);
             }
 
             $channelName = $conversation->name;
+            $convId = (int)$conversation->id;
 
-            // Soft-delete / drop channel
-            if (Schema::hasColumn('conversations', 'status')) {
-                $conversation->status = 0;
-                $conversation->save();
-            } else {
+            // Delete all associated messages, reactions, attachments, memberships, and conversation record from DB
+            DB::transaction(function () use ($convId, $conversation) {
+                $messageIds = DB::table('messages')
+                    ->where('conversation_id', $convId)
+                    ->pluck('id')
+                    ->all();
+
+                if (!empty($messageIds)) {
+                    // 1. Delete message reactions
+                    if (Schema::hasTable('message_reactions')) {
+                        DB::table('message_reactions')->whereIn('message_id', $messageIds)->delete();
+                    }
+
+                    // 2. Delete message attachments
+                    if (Schema::hasTable('message_attachments')) {
+                        DB::table('message_attachments')->whereIn('message_id', $messageIds)->delete();
+                    }
+
+                    // 3. Delete messages
+                    DB::table('messages')->where('conversation_id', $convId)->delete();
+                }
+
+                // 4. Delete conversation members
+                DB::table('conversation_members')->where('conversation_id', $convId)->delete();
+
+                // 5. Delete conversation record from DB
                 $conversation->delete();
-            }
-
-            // Clean up memberships
-            DB::table('conversation_members')->where('conversation_id', $conversation->id)->delete();
+            });
 
             return response()->json([
                 'success'   => true,
-                'message'   => "Channel #{$channelName} has been dropped successfully.",
+                'message'   => "Channel #{$channelName} and its messages have been dropped and removed from the database.",
                 'droppedId' => (int)$id,
             ]);
         } catch (\Exception $e) {

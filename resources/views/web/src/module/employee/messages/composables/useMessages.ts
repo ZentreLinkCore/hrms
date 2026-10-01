@@ -124,17 +124,23 @@ export function useMessages() {
     conversations.value = [conv, ...conversations.value.filter(c => c.id !== convId)];
   };
 
-  // ─── API: Initial load only ────────────────────────────────────────────────
-  const fetchConversations = async () => {
-    isLoading.value = true;
+  // ─── API: Initial load & real-time sync ─────────────────────────────────────
+  const fetchConversations = async (showLoading: boolean = true) => {
+    if (showLoading) {
+      isLoading.value = true;
+    }
     try {
       const res = await apiRequest.getConversations();
       conversations.value = res.data || [];
     } catch (err) {
       console.error('[useMessages] fetchConversations:', err);
-      toast.error('Failed to load conversations');
+      if (showLoading) {
+        toast.error('Failed to load conversations');
+      }
     } finally {
-      isLoading.value = false;
+      if (showLoading) {
+        isLoading.value = false;
+      }
     }
   };
 
@@ -167,8 +173,14 @@ export function useMessages() {
         const msg = payload.message;
         if (!msg) return;
 
-        // Skip if this is a message we sent ourselves (optimistic UI already added it)
-        const isOwnMessage = currentUserId !== null && (int(msg.senderId) === int(currentUserId));
+        const isSys = Boolean(
+          msg.isSystemEvent ||
+          msg.system_event ||
+          (msg.text && /(created|renamed the channel from|changed the channel description|archived|unarchived|joined|left|was added to|were added to|was removed from|were removed from|promoted to|changed to member|demoted to)\s+/i.test(msg.text))
+        );
+
+        // Skip if this is a normal message we sent ourselves (optimistic UI already added it)
+        const isOwnMessage = !isSys && currentUserId !== null && (int(msg.senderId) === int(currentUserId));
         if (isOwnMessage) {
           // Just replace the temp message with the real server ID
           const tempIdx = chatMessages.value.findIndex(m => m.isSent && m.pending);
@@ -284,6 +296,9 @@ export function useMessages() {
           conv.time             = last_message_time;
           // Bubble to top
           conversations.value = [conv, ...conversations.value.filter(c => c.id !== conversation_id)];
+        } else {
+          // If conversation is not found in the list (e.g. newly created channel or DM), fetch silently
+          fetchConversations(false);
         }
       });
   };

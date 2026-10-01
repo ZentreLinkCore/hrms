@@ -123,7 +123,16 @@
                         </span>
                     </div>
 
-                    <div :id="'web-chat-msg-' + row.msg.id" class="flex gap-1.5 group"
+                    <!-- System Event Row -->
+                    <div v-if="row.msg.isSystemEvent || row.msg.system_event" :id="'web-chat-msg-' + row.msg.id" class="w-full flex justify-center my-2.5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/50 text-slate-600 dark:text-slate-300 text-xs shadow-xs">
+                            <i class="mdi text-sm leading-none" :class="getSystemEventIcon(row.msg.system_event?.event_type)"></i>
+                            <span class="font-medium">{{ row.msg.text }}</span>
+                            <span v-if="row.msg.time" class="text-[10px] text-slate-400 dark:text-slate-500 ml-1">{{ row.msg.time }}</span>
+                        </div>
+                    </div>
+
+                    <div v-else :id="'web-chat-msg-' + row.msg.id" class="flex gap-1.5 group"
                         :class="[
                             row.msg.isSent ? 'justify-end' : 'justify-start',
                             row.isGroupEnd ? 'mb-2.5' : 'mb-0.5',
@@ -617,8 +626,12 @@ const messageRows = computed(() => {
             ? !isSameCalendarDay(getMessageDateKey(msg), getMessageDateKey(next))
             : false;
 
-        const isGroupStart = i === 0 || showDivider || msg.isSent !== prev?.isSent;
-        const isGroupEnd = i === len - 1 || nextStartsNewDay || msg.isSent !== next?.isSent;
+        const isSystem = Boolean(msg.isSystemEvent || msg.system_event);
+        const prevIsSystem = Boolean(prev?.isSystemEvent || prev?.system_event);
+        const nextIsSystem = Boolean(next?.isSystemEvent || next?.system_event);
+
+        const isGroupStart = i === 0 || showDivider || isSystem || prevIsSystem || msg.isSent !== prev?.isSent;
+        const isGroupEnd = i === len - 1 || nextStartsNewDay || isSystem || nextIsSystem || msg.isSent !== next?.isSent;
 
         return {
             msg,
@@ -633,6 +646,35 @@ const messageRows = computed(() => {
         };
     });
 });
+
+const getSystemEventIcon = (type) => {
+    switch (type) {
+        case 'member_added':
+            return 'mdi-account-plus-outline text-emerald-500';
+        case 'member_joined':
+            return 'mdi-login text-blue-500';
+        case 'member_left':
+            return 'mdi-logout text-amber-500';
+        case 'member_removed':
+            return 'mdi-account-remove-outline text-rose-500';
+        case 'member_promoted':
+            return 'mdi-shield-check-outline text-blue-500';
+        case 'member_demoted':
+            return 'mdi-shield-off-outline text-slate-500';
+        case 'channel_created':
+            return 'mdi-creation-outline text-indigo-500';
+        case 'channel_renamed':
+            return 'mdi-pencil-outline text-purple-500';
+        case 'channel_description_changed':
+            return 'mdi-file-document-edit-outline text-teal-500';
+        case 'channel_archived':
+            return 'mdi-archive-arrow-down-outline text-slate-500';
+        case 'channel_unarchived':
+            return 'mdi-archive-arrow-up-outline text-teal-500';
+        default:
+            return 'mdi-information-outline text-slate-400';
+    }
+};
 
 const handleSend = () => {
     if (!props.modelValue?.trim() && props.attachments.length === 0) return;

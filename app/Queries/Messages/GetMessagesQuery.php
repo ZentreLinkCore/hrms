@@ -9,6 +9,7 @@ use App\Models\AppOvertime;
 use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
 use App\Models\AppChangeShift;
+use App\Models\AppAdjustment;
 use App\Actions\Messages\ResolveMentionsAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -69,6 +70,7 @@ class GetMessagesQuery extends Query
 
         $sinceId  = $params['since_id'] ?? null;
         $beforeId = $params['before_id'] ?? null;
+        $aroundId = $params['around_id'] ?? null;
         $limit    = isset($params['limit']) && is_numeric($params['limit']) ? max(1, (int)$params['limit']) : 25;
 
         $hasMore = false;
@@ -96,6 +98,46 @@ class GetMessagesQuery extends Query
                     'reactions'  => \App\Handlers\Messages\ToggleReactionHandler::formatReactions($updatedMsg->reactions, (int)$user->id),
                 ];
             }
+        } elseif ($aroundId !== null && is_numeric($aroundId)) {
+            // Fetch window of messages around a specific message / last-read cursor
+            $targetId = (int) $aroundId;
+            $half = max(1, (int) floor($limit / 2));
+
+            // Messages before and including anchor (closest existing message <= targetId)
+            $beforeBatch = (clone $messagesQuery)
+                ->where('id', '<=', $targetId)
+                ->orderBy('id', 'desc')
+                ->limit($half + 1)
+                ->get();
+
+            // If targetId is smaller than all existing messages, grab from the beginning
+            if ($beforeBatch->isEmpty()) {
+                $beforeBatch = (clone $messagesQuery)
+                    ->orderBy('id', 'asc')
+                    ->limit($half)
+                    ->get();
+            }
+
+            $minBeforeId = $beforeBatch->isNotEmpty() ? $beforeBatch->min('id') : $targetId;
+
+            // Messages after anchor
+            $afterBatch = (clone $messagesQuery)
+                ->where('id', '>', $targetId)
+                ->orderBy('id', 'asc')
+                ->limit($limit - $beforeBatch->count() + 1)
+                ->get();
+
+            $combined = $beforeBatch->merge($afterBatch)->unique('id')->sortBy('id')->values();
+
+            // Check if there are older messages than the oldest retrieved in this combined batch
+            $oldestInBatch = $combined->first();
+            if ($oldestInBatch) {
+                $hasMore = (clone $messagesQuery)->where('id', '<', $oldestInBatch->id)->exists();
+            } else {
+                $hasMore = false;
+            }
+
+            $messages = $combined;
         } elseif ($beforeId !== null && is_numeric($beforeId)) {
             // Progressive load of older messages before the given message ID (scrolling up)
             $rawMessages = $messagesQuery->where('id', '<', (int)$beforeId)
@@ -131,6 +173,15 @@ class GetMessagesQuery extends Query
             ->where('account_id', '!=', $user->id)
             ->max('last_read_message_id');
 
+        // Current authenticated user's last_read_message_id
+        $userLastReadId = (int) \Illuminate\Support\Facades\Cache::remember("last_read_{$conversation->id}_{$user->id}", 86400, function () use ($conversation, $user) {
+            $member = \Illuminate\Support\Facades\DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->first();
+            return $member ? (int) $member->last_read_message_id : 0;
+        });
+
         // Reply counts for the roots in this batch, so the UI can show the
         // "N replies" affordance without a second round trip.
         $threadStats = self::threadStatsFor($messages->pluck('id')->all());
@@ -143,6 +194,7 @@ class GetMessagesQuery extends Query
             'messages'          => $formattedMessages,
             'has_more'          => $hasMore,
             'max_other_read_id' => $maxOtherReadId,
+            'user_last_read_id' => $userLastReadId,
             'reaction_updates'  => $reactionUpdates,
         ];
     }
@@ -372,6 +424,12 @@ class GetMessagesQuery extends Query
                 $formatted = ResolveMentionsAction::formatForViewer($raw, (int)$user->id);
                 return collect($formatted)->contains('is_targeted', true);
             })(),
+
+            // System Event Metadata (Slack-style channel and membership events)
+            'system_event'          => $msg->system_event ?? null,
+            'isSystemEvent'         => !empty($msg->system_event) || (bool) (
+                !empty($msg->text) && preg_match('/(created|renamed the channel from|changed the channel description|archived|unarchived|joined|left|was added to|were added to|was removed from|were removed from)\s+#/i', $msg->text)
+            ),
 
             // Thread metadata. threadCount drives the "N replies" affordance;
             // it is 0 for a message nobody has replied to.
