@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 420" width="440" height="420">
+  <title>ZentreLink Core HRMS — Stacked Lockup</title>
+  <g transform="translate(120, 30) scale(0.78)">
+    
+  <defs>
+    <linearGradient id="prismTopLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <linearGradient id="prismMidLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="prismBaseLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+
+  <!-- Base Tier (Foundation / Attendance & Stability) -->
+  <path d="M 128 174 L 196 136 C 204 132 212 136 212 145 L 212 168 C 212 174 208 180 202 184 L 134 222 C 130 224 126 224 122 222 L 54 184 C 48 180 44 174 44 168 L 44 145 C 44 136 52 132 60 136 Z" fill="url(#prismBaseLight)" />
+
+  <!-- Middle Tier (Workflow Approvals & Shift Scheduling) -->
+  <path d="M 128 116 L 196 78 C 204 74 212 78 212 87 L 212 110 C 212 116 208 122 202 126 L 134 164 C 130 166 126 166 122 164 L 54 126 C 48 122 44 116 44 110 L 44 87 C 44 78 52 74 60 78 Z" fill="url(#prismMidLight)" />
+
+  <!-- Top Tier (Executive Strategy & Accurate Payroll) -->
+  <path d="M 128 32 L 202 74 C 208 78 208 86 202 90 L 134 128 C 130 130 126 130 122 128 L 54 90 C 48 86 48 78 54 74 Z" fill="url(#prismTopLight)" />
+
+  </g>
+  <g transform="translate(220, 270)" text-anchor="middle">
+    <!-- Brand Title -->
+    <text x="0" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="44" font-weight="800" letter-spacing="-1.2" fill="#0F172A">ZentreLink <tspan fill="#4F46E5">Core</tspan></text>
+    <!-- HRMS Badge & Domain Description -->
+    <g transform="translate(-160, 64)">
+      <rect x="0" y="0" width="76" height="26" rx="6" fill="#06B6D4" />
+      <text x="38" y="18" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="12" font-weight="800" fill="#FFFFFF" letter-spacing="1.5">HRMS</text>
+      <text x="88" y="18" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#64748B" text-anchor="start" letter-spacing="2.6">HUMAN RESOURCE &amp; PAYROLL</text>
+    </g>
+  </g>
+</svg>

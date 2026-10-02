@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>ZentreLink Core Symbol (Dark Mode)</title>
+  
+  <defs>
+    <linearGradient id="prismTopDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A5B4FC" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="prismMidDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <linearGradient id="prismBaseDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+
+  <path d="M 128 174 L 196 136 C 204 132 212 136 212 145 L 212 168 C 212 174 208 180 202 184 L 134 222 C 130 224 126 224 122 222 L 54 184 C 48 180 44 174 44 168 L 44 145 C 44 136 52 132 60 136 Z" fill="url(#prismBaseDark)" />
+  <path d="M 128 116 L 196 78 C 204 74 212 78 212 87 L 212 110 C 212 116 208 122 202 126 L 134 164 C 130 166 126 166 122 164 L 54 126 C 48 122 44 116 44 110 L 44 87 C 44 78 52 74 60 78 Z" fill="url(#prismMidDark)" />
+  <path d="M 128 32 L 202 74 C 208 78 208 86 202 90 L 134 128 C 130 130 126 130 122 128 L 54 90 C 48 86 48 78 54 74 Z" fill="url(#prismTopDark)" />
+
+</svg>
