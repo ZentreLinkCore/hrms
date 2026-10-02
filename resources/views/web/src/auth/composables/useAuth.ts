@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { useAuthStore } from '@/app/store';
+import { useAuthStore, type LoginOptions } from '@/app/store';
 import { useAuthApi } from '../api/auth.api';
 import type { LoginPayload, RegisterPayload } from '../types/types.auth';
 
@@ -23,12 +23,12 @@ export function useAuth() {
   /**
    * Login with email and password
    */
-  async function login(payload: LoginPayload) {
+  async function login(payload: LoginPayload, options?: LoginOptions) {
     isLoading.value = true;
     error.value = null;
 
     try {
-      const response = await authStore.login(payload);
+      const response = await authStore.login(payload, options);
       return response;
     } catch (err: any) {
       error.value = err.message || 'Login failed';
