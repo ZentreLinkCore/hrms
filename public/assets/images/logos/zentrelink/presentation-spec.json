@@ -1,0 +1,33 @@
+{
+  "brand": "ZentreLink Core",
+  "tagline": "HRMS & Payroll Management System",
+  "brief": "ZentreLink Core is an enterprise workforce cloud platform hosting the HRMS flagship suite — providing attendance stability, managerial workflow approvals, and accurate real-time payroll tiers. The brand mark uses an isometric stepped growth prism.",
+  "adjectives": ["Architectural", "Scalable", "Tiered", "Enterprise", "Precise"],
+  "industry": "saas",
+  "mockups": ["website", "favicon-tab", "app-icon", "social", "badge", "business-card"],
+  "nav": ["Dashboard", "Employees", "Timekeeping", "Payroll", "Settings"],
+  "brand_color": "#4F46E5",
+  "greyscale": false,
+  "final": true,
+  "round": 1,
+  "concepts": [
+    {
+      "name": "The Stepped Growth Prism",
+      "symbol": "zentrelink-symbol.svg",
+      "symbol_on_tile": "zentrelink-symbol-tile.svg",
+      "symbol_on_dark": "zentrelink-symbol-dark.svg",
+      "lockup": "zentrelink-horizontal.svg",
+      "lockup_on_dark": "zentrelink-horizontal-dark.svg",
+      "stacked": "zentrelink-stacked.svg",
+      "stacked_on_dark": "zentrelink-stacked-dark.svg",
+      "avatar": "zentrelink-app-icon.svg",
+      "idea": "An isometric 3-tier stepped growth prism representing attendance foundation, managerial approvals, and accurate salary tiers.",
+      "rationale": [
+        "Instant System Meaning: Visualizes ascending career progression, organizational department hierarchy, and compensation tiers.",
+        "Precision Optical Geometry: Clean 30-degree isometric angles that scale crisply from 16px favicon to huge dashboard banners.",
+        "Portal Palette Harmony: Emerald (Base), Cyan (Middle), and Indigo (Top) seamlessly map to HR, Payroll, and Admin portals."
+      ]
+    }
+  ],
+  "recommendation": "The Stepped Growth Prism delivers an unmistakable, high-end SaaS identity that clearly embodies workforce growth, hierarchy, and payroll precision."
+}
