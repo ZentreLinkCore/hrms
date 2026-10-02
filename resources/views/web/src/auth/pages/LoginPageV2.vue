@@ -14,12 +14,13 @@
                         <button
                             type="button"
                             class="theme-button"
-                            @click="toggleTheme"
-                            :aria-label="`Switch to ${dark ? 'light' : 'dark'} mode`"
-                            :title="`Switch to ${dark ? 'light' : 'dark'} mode`"
+                            @click="cycleTheme"
+                            :aria-label="themeButtonLabel"
+                            :title="themeButtonTitle"
                         >
+                            <!-- Sun icon for Light -->
                             <svg
-                                v-if="dark"
+                                v-if="themePreference === 'light'"
                                 class="icon"
                                 width="20"
                                 height="20"
@@ -34,6 +35,23 @@
                                 <circle cx="12" cy="12" r="4" />
                                 <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
                             </svg>
+                            <!-- Moon icon for Dark -->
+                            <svg
+                                v-else-if="themePreference === 'dark'"
+                                class="icon"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.65"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+                            </svg>
+                            <!-- System / Auto monitor icon for System Default -->
                             <svg
                                 v-else
                                 class="icon"
@@ -47,7 +65,9 @@
                                 stroke-linejoin="round"
                                 aria-hidden="true"
                             >
-                                <path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" />
+                                <rect x="2" y="3" width="20" height="14" rx="2" />
+                                <line x1="8" y1="21" x2="16" y2="21" />
+                                <line x1="12" y1="17" x2="12" y2="21" />
                             </svg>
                         </button>
                     </div>
@@ -310,7 +330,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import BrandMark from '../components/login_v2/BrandMark.vue';
 import BrandPanel from '../components/login_v2/BrandPanel.vue';
 import SignInForm from '../components/login_v2/SignInForm.vue';
@@ -326,9 +346,37 @@ type ModalType =
     | 'help'
     | null;
 
-// app.blade.php applied the stored (or system) theme before the app booted; read it up front so a dark
-// load renders dark immediately instead of animating the scene's sunset on every visit.
-const dark = ref(document.documentElement.classList.contains('dark'));
+type ThemePreference = 'light' | 'dark' | 'system';
+
+const systemIsDark = ref(
+    typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)').matches
+        : false
+);
+
+function getInitialPreference(): ThemePreference {
+    if (typeof localStorage === 'undefined') return 'system';
+    const storedPref = localStorage.getItem('theme_preference');
+    if (storedPref === 'light' || storedPref === 'dark' || storedPref === 'system') {
+        return storedPref;
+    }
+    const legacyTheme = localStorage.getItem('theme');
+    if (legacyTheme === 'light' || legacyTheme === 'dark') {
+        return legacyTheme;
+    }
+    return 'system';
+}
+
+const themePreference = ref<ThemePreference>(getInitialPreference());
+
+// Effective theme: if preference is 'system', follow systemIsDark; otherwise follow explicit choice
+const dark = computed(() => {
+    if (themePreference.value === 'system') {
+        return systemIsDark.value;
+    }
+    return themePreference.value === 'dark';
+});
+
 const currentYear = new Date().getFullYear();
 
 const modal = ref<ModalType>(null);
@@ -337,12 +385,56 @@ const modalMessage = ref('');
 const modalError = ref('');
 const dialogRef = ref<HTMLDialogElement | null>(null);
 
-// One source of truth: the app-wide theme (localStorage `theme` + `.dark` on <html>), so this page
-// and the dashboards never disagree. The root's data-theme attribute drives this page's tokens.
-function toggleTheme() {
-    dark.value = !dark.value;
-    setTheme(dark.value ? 'dark' : 'light');
+let mediaQuery: MediaQueryList | null = null;
+const handleMediaChange = (e: MediaQueryListEvent) => {
+    systemIsDark.value = e.matches;
+};
+
+onMounted(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+        mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        systemIsDark.value = mediaQuery.matches;
+        mediaQuery.addEventListener('change', handleMediaChange);
+    }
+});
+
+onUnmounted(() => {
+    if (mediaQuery) {
+        mediaQuery.removeEventListener('change', handleMediaChange);
+    }
+});
+
+// One source of truth: synchronize data-bs-theme and .dark class with effective theme
+watch(
+    dark,
+    (isDark) => {
+        setTheme(isDark ? 'dark' : 'light');
+    },
+    { immediate: true }
+);
+
+function cycleTheme() {
+    if (themePreference.value === 'light') {
+        themePreference.value = 'dark';
+    } else if (themePreference.value === 'dark') {
+        themePreference.value = 'system';
+    } else {
+        themePreference.value = 'light';
+    }
+    localStorage.setItem('theme_preference', themePreference.value);
 }
+
+const themeButtonLabel = computed(() => {
+    if (themePreference.value === 'light') return 'Theme: Light mode. Click to switch to Dark mode.';
+    if (themePreference.value === 'dark') return 'Theme: Dark mode. Click to switch to System Default.';
+    return `Theme: System Default (${systemIsDark.value ? 'Dark' : 'Light'}). Click to switch to Light mode.`;
+});
+
+const themeButtonTitle = computed(() => {
+    if (themePreference.value === 'light') return 'Theme: Light (switch to Dark)';
+    if (themePreference.value === 'dark') return 'Theme: Dark (switch to System Default)';
+    return `Theme: System Default [Auto: ${systemIsDark.value ? 'Dark' : 'Light'}] (switch to Light)`;
+});
 
 
 watch(modal, async (val) => {
@@ -1703,15 +1795,47 @@ const modalTitle = computed(() => {
     .enterprise-login .app-shell {
         display: block;
         padding: 0;
+        position: relative;
     }
     .enterprise-login .brand-panel {
         display: none;
     }
     .enterprise-login .login-side {
-        padding: 18px 24px 16px;
+        padding: 20px 24px 20px;
         min-height: 100svh;
+        position: relative;
+        overflow: hidden;
+    }
+    /* Ambient warm glow on mobile for dark and light modes */
+    .enterprise-login[data-theme='dark'] .login-side::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 340px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(207, 173, 101, 0.08) 0%, rgba(69, 88, 61, 0.04) 50%, transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+        border-radius: 50%;
+    }
+    .enterprise-login[data-theme='light'] .login-side::before {
+        content: '';
+        position: absolute;
+        top: -80px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 340px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(229, 189, 98, 0.09) 0%, rgba(180, 194, 154, 0.05) 50%, transparent 70%);
+        pointer-events: none;
+        z-index: 0;
+        border-radius: 50%;
     }
     .enterprise-login .utility-bar {
+        position: relative;
+        z-index: 1;
         justify-content: space-between;
         align-items: center;
     }

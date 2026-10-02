@@ -449,4 +449,30 @@ const PEOPLE = [
 
 .star { fill: var(--star); opacity: 0; transition: opacity 600ms ease; }
 .enterprise-login[data-theme='dark'] .star { opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) {
+    .sky, .hill-back, .ground, .lawn, .walkway, .canopy, .trunk, .bushes circle,
+    .wall, .wall-shade, .trim, .window, .door, .door-split,
+    .sun, .moon, .star {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .sun,
+    .moon {
+        transform: none !important;
+    }
+
+    .moon {
+        opacity: 0;
+    }
+
+    .enterprise-login[data-theme='dark'] .sun {
+        opacity: 0;
+    }
+
+    .enterprise-login[data-theme='dark'] .moon {
+        opacity: 1;
+    }
+}
 </style>
