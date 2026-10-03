@@ -111,6 +111,14 @@ const router = createRouter({
             ],
         },
         {
+            // "Golden Summer Fields" login concept — full-page layout of its own (no AuthLayout),
+            // kept alongside /login so both designs can be compared.
+            path: "/login-v2",
+            name: "login_v2",
+            component: () => import("@/src/auth/pages/LoginPageV2.vue"),
+            meta: { title: "Login", isGuest: true },
+        },
+        {
             path: "/",
             component: () => import("@/src/layout/DashboardLayout.vue"),
             meta: { requiresAuth: true },

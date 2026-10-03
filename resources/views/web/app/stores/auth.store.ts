@@ -10,6 +10,11 @@ import axiosInstance from '@/app/axios/axiosInstance';
 // Swal is registered globally on window.Swal
 declare const Swal: typeof import('sweetalert2').default;
 
+export interface LoginOptions {
+    /** Show the SweetAlert failure popup (default). Pass false when the page renders its own inline error. */
+    showErrorAlert?: boolean;
+}
+
 export interface AuthUser {
     id?: number | string;
     name?: string;
@@ -104,7 +109,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     // Login Action (combines both mobile & web routing behaviors)
-    async function login(payload: LoginPayload) {
+    async function login(payload: LoginPayload, options: LoginOptions = {}) {
         isLoading.value = true;
         error.value = null;
 
@@ -152,8 +157,8 @@ export const useAuthStore = defineStore('auth', () => {
         } catch (err: any) {
             error.value = err.message || 'Login failed';
             
-            // Swal popup for web login failure alert
-            Swal.fire({
+            // Swal popup for web login failure alert (pages with their own inline error UI opt out)
+            if (options.showErrorAlert !== false) Swal.fire({
                 icon: 'error',
                 title: 'Authentication Failed',
                 text: error.value || 'Invalid login credentials.',
@@ -360,7 +365,9 @@ export const useAuthStore = defineStore('auth', () => {
             lastAuthEvent = now;
             console.warn('[Auth Store] Session unauthorized / token removed, logging out...');
             await clearAuth();
-            router.push({ name: 'login' });
+            // A signed-out user on a guest page (login variants, forgot/reset password) is already
+            // where they belong — redirecting would pull them off e.g. /login-v2 on a wrong password.
+            if (!router.currentRoute.value.meta.isGuest) router.push({ name: 'login' });
         };
 
         window.addEventListener('auth:unauthorized', handleUnauthorizedState);
