@@ -117,21 +117,27 @@ const tiers = [
     font-weight: 500;
 }
 
-/* Narrow brand panel (tablet) and the phone header: the short "ZentreLink" wordmark keeps it on one line. */
-@media (max-width: 820px) {
-    .brand-core {
-        display: none;
-    }
-}
-
 .hrms-tag {
     font-weight: 550;
     font-size: 10px;
     letter-spacing: 1px;
     border: 1px solid var(--secondary);
     opacity: 0.65;
-    padding: 5px 6px;
+    padding: 3px 5px;
     border-radius: 4px;
-    margin: 4px 0 0 7px;
+    margin: 2px 0 0 7px;
+    line-height: 1;
+}
+
+@media (max-width: 480px) {
+    .brand {
+        font-size: 22px;
+        letter-spacing: -0.8px;
+    }
+    .hrms-tag {
+        font-size: 9px;
+        padding: 2px 4px;
+        margin-left: 5px;
+    }
 }
 </style>
