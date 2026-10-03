@@ -439,9 +439,14 @@ class GetMessagesQuery extends Query
                 : null,
             'threadLastReplyUser'   => $threadStat->last_reply_user ?? null,
             'threadLastReplyAvatar' => self::resolveAvatarUrl($threadStat->last_reply_avatar ?? null),
-            'threadParticipants'    => isset($threadStat->participants) ? array_values($threadStat->participants) : [],
             'threadRootId'          => $threadRootId,
             'isThreadBroadcast'     => (bool) ($msg->is_thread_broadcast ?? false),
+
+            // Pinned message status (shared across all users in the conversation)
+            'is_pinned'             => (bool) ($msg->is_pinned ?? false),
+            'isPinned'              => (bool) ($msg->is_pinned ?? false),
+            'pinnedAt'              => $msg->pinned_at ? (is_string($msg->pinned_at) ? $msg->pinned_at : Carbon::parse($msg->pinned_at)->toIso8601String()) : null,
+            'pinnedBy'              => $msg->pinned_by ? (int) $msg->pinned_by : null,
         ];
     }
 

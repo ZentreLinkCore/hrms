@@ -56,25 +56,28 @@ class EditMessageHandler extends Handler
 
         // If this message was the latest in the conversation, update unread / last message preview
         $latestMessage = Message::where('conversation_id', $conversationId)
-            ->where(function ($threadQuery) {
-                $threadQuery->whereNull('reply_to_id');
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                    $threadQuery->orWhere('is_thread_broadcast', true);
+            ->where(function ($delQuery) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
+                    $delQuery->where('is_deleted', false);
                 }
+                $delQuery->where('text', '!=', 'This message was deleted.')
+                    ->where('text', '!=', 'You deleted this message');
             })
             ->orderBy('id', 'desc')
             ->first();
 
         if ($latestMessage && $latestMessage->id === $message->id) {
             $timeStr = $message->created_at ? $message->created_at->format('h:i A') : '';
+            $cleaned = \App\Queries\Messages\GetConversationsQuery::stripCodeBlocks($text);
             try {
                 broadcast(new UnreadCountUpdated(
                     userId: $user->id,
                     conversationId: $conversationId,
                     unreadCount: 0,
-                    lastMessage: mb_substr($text, 0, 80),
+                    lastMessage: mb_substr($cleaned ?: $text, 0, 80),
                     lastMessageTime: $timeStr,
-                    lastMessageSent: true
+                    lastMessageSent: true,
+                    isThreadReply: !empty($message->reply_to_id)
                 ));
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('[EditMessageHandler] UnreadCountUpdated broadcast failed: ' . $e->getMessage());

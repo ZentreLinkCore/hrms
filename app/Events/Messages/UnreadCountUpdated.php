@@ -26,7 +26,8 @@ class UnreadCountUpdated implements ShouldBroadcastNow
         public readonly int    $unreadCount,     // Total unread across all conversations
         public readonly string $lastMessage,     // Preview text for sidebar
         public readonly string $lastMessageTime,
-        public readonly bool   $lastMessageSent  // true if the current user sent it
+        public readonly bool   $lastMessageSent, // true if the current user sent it
+        public readonly bool   $isThreadReply = false
     ) {}
 
     public function broadcastOn(): array
@@ -44,11 +45,13 @@ class UnreadCountUpdated implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         return [
-            'conversation_id'   => $this->conversationId,
-            'unread_count'      => $this->unreadCount,
-            'last_message'      => $this->lastMessage,
-            'last_message_time' => $this->lastMessageTime,
-            'last_message_sent' => $this->lastMessageSent,
+            'conversation_id'        => $this->conversationId,
+            'unread_count'           => $this->unreadCount,
+            'last_message'           => $this->lastMessage,
+            'last_message_time'      => $this->lastMessageTime,
+            'last_message_sent'      => $this->lastMessageSent,
+            'is_thread_reply'        => $this->isThreadReply,
+            'last_message_is_thread' => $this->isThreadReply,
         ];
     }
 }

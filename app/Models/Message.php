@@ -24,12 +24,17 @@ class Message extends Model
         'linked_ticket_data',
         'mentions',
         'system_event',
+        'is_pinned',
+        'pinned_at',
+        'pinned_by',
     ];
 
     protected $casts = [
         'is_edited'           => 'boolean',
         'is_deleted'          => 'boolean',
         'is_thread_broadcast' => 'boolean',
+        'is_pinned'           => 'boolean',
+        'pinned_at'           => 'datetime',
         'linked_ticket_data'  => 'array',
         'mentions'            => 'array',
         'system_event'        => 'array',
@@ -43,6 +48,11 @@ class Message extends Model
     public function sender(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'sender_id');
+    }
+
+    public function pinnedBy(): BelongsTo
+    {
+        return $this->belongsTo(Account::class, 'pinned_by');
     }
 
     public function parent(): BelongsTo

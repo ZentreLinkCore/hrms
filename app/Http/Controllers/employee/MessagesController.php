@@ -11,9 +11,11 @@ use App\Models\AccountDetailVW;
 use App\Queries\Messages\GetConversationsQuery;
 use App\Queries\Messages\GetMessagesQuery;
 use App\Queries\Messages\GetThreadRepliesQuery;
+use App\Queries\Messages\GetPinnedMessagesQuery;
 use App\Queries\Messages\SearchMentionsQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
+use App\Handlers\Messages\TogglePinMessageHandler;
 use App\Actions\Messages\GeneralAccessAction;
 use App\Actions\Messages\RecordSystemEventAction;
 use App\Models\AppOvertime;
@@ -1035,6 +1037,51 @@ class MessagesController extends Controller
         }
     }
 
+    public function togglePin(Request $request, $conversationId, $messageId)
+    {
+        try {
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
+            $data = TogglePinMessageHandler::execute([
+                'conversation_id' => $conversationId,
+                'message_id'      => $messageId,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $data,
+            ]);
+        } catch (\Throwable $e) {
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], $status);
+        }
+    }
+
+    public function getPinnedMessages(Request $request, $conversationId)
+    {
+        try {
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
+            $data = GetPinnedMessagesQuery::execute([
+                'conversation_id' => $conversationId,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'data'    => $data,
+            ]);
+        } catch (\Throwable $e) {
+            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], $status);
+        }
+    }
+
     public function editMessage(Request $request, $conversationId, $messageId)
     {
         try {
@@ -1296,20 +1343,78 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            // Whoever can see the conversation may see who is in it. A public
-            // channel like #General has no member rows until people post or
-            // read there, so requiring one locked everyone out of it.
             $conversation = Conversation::visibleTo($user)->find($id);
             if (!$conversation) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
-            // AC-36 / Spec §4.3: General is a system channel — there are no real
-            // conversation_members rows for all active employees. Return a lightweight
-            // placeholder so the frontend can display the channel description and
-            // suppress member-management actions.
+            $page = max(1, (int)$request->input('page', 1));
+            $limit = max(1, min(100, (int)$request->input('limit', (int)$request->input('per_page', 30))));
+            $search = trim((string)$request->input('search', ''));
+
+            // General and Announcement channels: all active company employees have access
             if ($conversation->is_system) {
-                $activeMemberCount = \App\Models\Account::where('status', 1)->count();
+                $query = Account::query()->where('status', 1);
+
+                if (!empty($search)) {
+                    $query->where(function ($q) use ($search) {
+                        $q->where('fname', 'like', "%{$search}%")
+                          ->orWhere('lname', 'like', "%{$search}%")
+                          ->orWhere('nickname', 'like', "%{$search}%")
+                          ->orWhere('email', 'like', "%{$search}%");
+                    });
+                }
+
+                $totalCount = $query->count();
+
+                $accounts = $query->orderBy('fname', 'asc')
+                    ->orderBy('lname', 'asc')
+                    ->offset(($page - 1) * $limit)
+                    ->limit($limit)
+                    ->get();
+
+                $accountIds = $accounts->pluck('id')->all();
+                $accountDetails = AccountDetailVW::whereIn('id', $accountIds)->get()->keyBy('id');
+
+                $members = [];
+                foreach ($accounts as $acc) {
+                    $detail = $accountDetails->get($acc->id);
+                    $name = $detail ? $detail->fullname : ($acc->fname . ' ' . $acc->lname);
+                    $avatar = null;
+                    if ($detail && $detail->profile) {
+                        $avatar = asset('assets/images/profile/' . $detail->profile);
+                    } elseif ($acc->pic) {
+                        $avatar = asset('assets/images/profile/' . $acc->pic);
+                    }
+
+                    $jobTitle = $detail ? ($detail->position ?? 'Staff') : 'Staff';
+                    $department = $detail ? ($detail->unit ?? 'Operations') : 'Operations';
+
+                    $members[] = [
+                        'id'            => (int)$acc->id,
+                        'name'          => $name,
+                        'avatar'        => $avatar,
+                        'jobTitle'      => $jobTitle,
+                        'department'    => $department,
+                        'role'          => 'Member',
+                        'isAdmin'       => false,
+                        'isCreator'     => false,
+                        'isCoAdmin'     => false,
+                        'isCurrentUser' => ((int)$acc->id === (int)$user->id),
+                        'online'        => true,
+                    ];
+                }
+
+                if ($page === 1) {
+                    usort($members, function ($a, $b) {
+                        if ($a['isCurrentUser']) return -1;
+                        if ($b['isCurrentUser']) return 1;
+                        return 0;
+                    });
+                }
+
+                $hasMore = ($page * $limit) < $totalCount;
+
                 return response()->json([
                     'success'   => true,
                     'is_system' => true,
@@ -1319,9 +1424,13 @@ class MessagesController extends Controller
                         'conversationType'    => $conversation->type,
                         'isSystemChannel'     => true,
                         'isCurrentUserAdmin'  => false,
-                        'totalMembers'        => $activeMemberCount,
-                        'memberCount'         => $activeMemberCount,
-                        'members'             => [],
+                        'page'                => $page,
+                        'limit'               => $limit,
+                        'hasMore'             => $hasMore,
+                        'has_more'            => $hasMore,
+                        'totalMembers'        => $totalCount,
+                        'memberCount'         => $totalCount,
+                        'members'             => $members,
                         'description'         => $conversation->description ?: 'Team collaboration and discussion channel',
                     ],
                     'message'   => 'General is a company-wide channel. All active employees have access.',
@@ -1357,8 +1466,24 @@ class MessagesController extends Controller
                 }
             }
 
-            $memberRecords = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
+            $query = DB::table('conversation_members as cm')
+                ->where('cm.conversation_id', $conversation->id);
+
+            if (!empty($search)) {
+                $query->join('accounts as a', 'a.id', '=', 'cm.account_id')
+                    ->where(function ($q) use ($search) {
+                        $q->where('a.fname', 'like', "%{$search}%")
+                          ->orWhere('a.lname', 'like', "%{$search}%")
+                          ->orWhere('a.nickname', 'like', "%{$search}%");
+                    });
+            }
+
+            $totalCount = $query->count();
+
+            $memberRecords = $query
+                ->select('cm.*')
+                ->offset(($page - 1) * $limit)
+                ->limit($limit)
                 ->get()
                 ->keyBy('account_id');
 
@@ -1413,13 +1538,16 @@ class MessagesController extends Controller
                 ];
             }
 
-            // Sort: current user first, then admins, then members alphabetically
-            usort($members, function ($a, $b) {
-                if ($a['isCurrentUser']) return -1;
-                if ($b['isCurrentUser']) return 1;
-                if ($a['isAdmin'] !== $b['isAdmin']) return $a['isAdmin'] ? -1 : 1;
-                return strcasecmp($a['name'], $b['name']);
-            });
+            if ($page === 1) {
+                usort($members, function ($a, $b) {
+                    if ($a['isCurrentUser']) return -1;
+                    if ($b['isCurrentUser']) return 1;
+                    if ($a['isAdmin'] !== $b['isAdmin']) return $a['isAdmin'] ? -1 : 1;
+                    return strcasecmp($a['name'], $b['name']);
+                });
+            }
+
+            $hasMore = ($page * $limit) < $totalCount;
 
             return response()->json([
                 'success' => true,
@@ -1429,7 +1557,11 @@ class MessagesController extends Controller
                     'conversationType'   => $conversation->type,
                     'description'        => $conversation->description,
                     'isCurrentUserAdmin' => (bool)$isCurrentUserAdmin,
-                    'totalMembers'       => count($members),
+                    'page'               => $page,
+                    'limit'              => $limit,
+                    'hasMore'            => $hasMore,
+                    'has_more'           => $hasMore,
+                    'totalMembers'       => $totalCount,
                     'members'            => $members,
                 ]
             ]);

@@ -225,6 +225,12 @@ class RecordSystemEventAction extends Action
             case 'channel_unarchived':
                 return "{$actorName} unarchived {$channelName}.";
 
+            case 'message_pinned':
+                return "{$actorName} pinned a message to this conversation.";
+
+            case 'message_unpinned':
+                return "{$actorName} unpinned a message from this conversation.";
+
             default:
                 return "{$actorName} updated {$channelName}.";
         }

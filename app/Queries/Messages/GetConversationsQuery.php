@@ -37,15 +37,8 @@ class GetConversationsQuery extends Query
 
         // QUERY 2: Get the last message per conversation in a single JOIN query
         // Replaces N separate "Message::where(...)->orderBy(...)->first()" calls
-        // Slack thread rule: Thread replies (reply_to_id IS NOT NULL) stay in their thread
-        // and do not display in the conversation list unless explicitly broadcast ("Also send to channel").
+        // Includes thread replies so the latest conversation activity is always reflected
         $lastMessageSubquery = Message::whereIn('conversation_id', $conversationIds)
-            ->where(function ($threadQuery) {
-                $threadQuery->whereNull('reply_to_id');
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                    $threadQuery->orWhere('is_thread_broadcast', true);
-                }
-            })
             ->where(function ($delQuery) {
                 if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
                     $delQuery->where('is_deleted', false);
@@ -91,12 +84,6 @@ class GetConversationsQuery extends Query
                 ->whereIn('conversation_id', $conversationIds)
                 ->where('sender_id', '!=', $user->id)
                 ->whereRaw("id > (CASE conversation_id {$caseWhen} ELSE 0 END)")
-                ->where(function ($threadQuery) {
-                    $threadQuery->whereNull('reply_to_id');
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                        $threadQuery->orWhere('is_thread_broadcast', true);
-                    }
-                })
                 ->where(function ($delQuery) {
                     if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
                         $delQuery->where('is_deleted', false);
@@ -169,7 +156,7 @@ class GetConversationsQuery extends Query
             $lastAttachmentType = null;
             if ($lastMessage) {
                 if (!empty(trim($lastMessage->text ?? '')) && $lastMessage->text !== 'This message was deleted.' && $lastMessage->text !== 'You deleted this message') {
-                    $lastMessageText = $lastMessage->text;
+                    $lastMessageText = self::stripCodeBlocks($lastMessage->text);
                 } elseif ($lastMessage->linked_ticket_title) {
                     $lastMessageText = 'Ticket: ' . $lastMessage->linked_ticket_title;
                 } elseif ($lastMessage->attachments && $lastMessage->attachments->isNotEmpty()) {
@@ -216,6 +203,8 @@ class GetConversationsQuery extends Query
             $status = isset($conv->status) ? (int)$conv->status : 1;
             $memberIds = $conv->members->pluck('id')->map(fn($id) => (int)$id)->all();
 
+            $isThreadReply = $lastMessage ? !empty($lastMessage->reply_to_id) : false;
+
             return [
                 'id'              => $conv->id,
                 'name'            => $name,
@@ -235,6 +224,10 @@ class GetConversationsQuery extends Query
                 'lastAttachmentType' => $lastAttachmentType,
                 'lastMessageSent' => $lastMessageSent,
                 'lastMessageRead' => $lastMessageRead,
+                'isThreadReply'   => $isThreadReply,
+                'lastMessageIsThread' => $isThreadReply,
+                'last_message_is_thread' => $isThreadReply,
+                'lastMessageThreadRootId' => $lastMessage ? $lastMessage->reply_to_id : null,
                 'time'            => $lastMessage
                     ? $lastMessage->created_at->format('h:i A')
                     : 'Just now',
@@ -260,5 +253,26 @@ class GetConversationsQuery extends Query
         ->sortByDesc('lastMessageTimestamp')
         ->values()
         ->all();
+    }
+
+    /**
+     * Strips markdown codeblock and inline code formatting from last message previews.
+     */
+    public static function stripCodeBlocks(?string $text): string
+    {
+        if (!$text) {
+            return '';
+        }
+        // 1. Remove closed code blocks ```[lang]?\n(code)\n``` -> (code)
+        $str = preg_replace('/```(?:[a-zA-Z0-9_#-]+)?[\r\n]*([\s\S]*?)```/u', '$1', $text);
+        // 2. Remove unclosed code blocks ```[lang]?\n(code) -> (code)
+        $str = preg_replace('/```(?:[a-zA-Z0-9_#-]+)?[\r\n]*([\s\S]*)/u', '$1', $str);
+        // 3. Remove inline code backticks `code` -> code
+        $str = preg_replace('/`([^`\r\n]+)`/u', '$1', $str);
+        // 4. Remove any stray triple backticks
+        $str = str_replace('```', '', $str);
+        // 5. Replace newlines with spaces for clean single-line preview display
+        $str = preg_replace('/\s+/u', ' ', $str);
+        return trim($str);
     }
 }

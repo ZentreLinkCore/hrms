@@ -213,15 +213,12 @@ class SendMessageHandler extends Handler
             }
 
             // ── Broadcast: update unread badge + sidebar preview for each member ──
-            // Slack thread rule: A thread reply only reaches the room list and updates
-            // the conversation preview if the author explicitly enabled "Also send to channel".
-            $isBroadcastOrNormal = empty($message->reply_to_id) || !empty($message->is_thread_broadcast);
-
             $conversation = Conversation::with('members')->find($conversationId);
-            if ($conversation && $isBroadcastOrNormal) {
+            if ($conversation) {
                 $previewText = 'Sent a message';
                 if (!empty(trim($text))) {
-                    $previewText = mb_substr($text, 0, 80);
+                    $cleaned = \App\Queries\Messages\GetConversationsQuery::stripCodeBlocks($text);
+                    $previewText = mb_substr($cleaned ?: $text, 0, 80);
                 } elseif (!empty($message->linked_ticket_title)) {
                     $previewText = 'Ticket: ' . $message->linked_ticket_title;
                 } elseif (!empty($attachments)) {
@@ -238,6 +235,8 @@ class SendMessageHandler extends Handler
                     }
                 }
 
+                $isThreadReply = !empty($message->reply_to_id);
+
                 $conversation->touch();
                 // Also update the sender's last_read cache/DB and notify their other sessions/navbar
                 DB::table('conversation_members')->updateOrInsert(
@@ -252,7 +251,8 @@ class SendMessageHandler extends Handler
                         unreadCount: 0,
                         lastMessage: $previewText,
                         lastMessageTime: $timeStr,
-                        lastMessageSent: true
+                        lastMessageSent: true,
+                        isThreadReply: $isThreadReply
                     ));
                 } catch (\Throwable $e) {
                     Log::warning('[SendMessageHandler] Sender UnreadCountUpdated broadcast failed: ' . $e->getMessage());
@@ -263,15 +263,8 @@ class SendMessageHandler extends Handler
 
                 foreach ($otherMembers as $member) {
                     // Compute this member's current total unread count
-                    // Exclude thread replies that are not broadcast
                     $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
                     $unreadForThisConv = Message::where('conversation_id', $conversationId)
-                        ->where(function ($threadQuery) {
-                            $threadQuery->whereNull('reply_to_id');
-                            if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                                $threadQuery->orWhere('is_thread_broadcast', true);
-                            }
-                        })
                         ->where('id', '>', $lastReadId)
                         ->where('sender_id', '!=', $member->id)
                         ->count();
@@ -283,7 +276,8 @@ class SendMessageHandler extends Handler
                             unreadCount: $unreadForThisConv,
                             lastMessage: $previewText,
                             lastMessageTime: $timeStr,
-                            lastMessageSent: false  // from recipient's perspective
+                            lastMessageSent: false, // from recipient's perspective
+                            isThreadReply: $isThreadReply
                         ));
                     } catch (\Throwable $e) {
                         Log::warning('[SendMessageHandler] Recipient UnreadCountUpdated broadcast failed: ' . $e->getMessage());

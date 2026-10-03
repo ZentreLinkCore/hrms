@@ -62,9 +62,11 @@ Route::prefix('messages')->group(function() {
     Route::post('/conversations/{id}/archive', [MessagesController::class, 'archiveConversation']);
     Route::delete('/conversations/{id}', [MessagesController::class, 'dropConversation']);
     Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
+    Route::get('/conversations/{conversationId}/pinned', [MessagesController::class, 'getPinnedMessages']);
     Route::get('/conversations/{conversationId}/messages/{messageId}/replies', [MessagesController::class, 'getThreadReplies']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/read', [MessagesController::class, 'markThreadAsRead']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
+    Route::post('/conversations/{conversationId}/messages/{messageId}/pin', [MessagesController::class, 'togglePin']);
     Route::put('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'editMessage']);
     Route::delete('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'deleteMessage']);
     Route::post('/upload', [MessagesController::class, 'uploadAttachment']);
