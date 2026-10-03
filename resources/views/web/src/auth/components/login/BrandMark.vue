@@ -1,5 +1,5 @@
 <template>
-    <div class="brand" aria-label="ZentreLink Core HRMS">
+    <div class="brand" aria-label="ZentreLink Core HRMS, Enterprise Ecosystem">
         <!-- Official Stepped Growth Prism (public/assets/images/logos/zentrelink/zentrelink-symbol.svg);
              tier colours switch to the -dark variant's stops via CSS variables. -->
         <svg
@@ -18,8 +18,14 @@
             </defs>
             <path v-for="tier in tiers" :key="tier.key" :d="tier.d" :fill="`url(#${uid}-${tier.key})`" />
         </svg>
-        <span class="brand-text">ZentreLink<span class="brand-core">&nbsp;Core</span></span>
-        <span class="hrms-tag">HRMS</span>
+        <!-- Two-line lockup: the wordmark (+ HRMS tag) over the "Enterprise Ecosystem" descriptor; the mark spans both. -->
+        <span class="brand-lockup">
+            <span class="brand-name">
+                <span class="brand-text">ZentreLink<span class="brand-core">&nbsp;Core</span></span>
+                <span class="hrms-tag">HRMS</span>
+            </span>
+            <span class="brand-tagline">Enterprise Ecosystem</span>
+        </span>
     </div>
 </template>
 
@@ -31,7 +37,7 @@ withDefaults(
         size?: number;
     }>(),
     {
-        size: 35,
+        size: 46,
     }
 );
 
@@ -50,7 +56,7 @@ const tiers = [
 .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 12px;
     color: var(--secondary);
     font-weight: 700;
     font-size: 29px;
@@ -78,6 +84,27 @@ const tiers = [
 
 .brand-icon {
     flex-shrink: 0;
+}
+
+.brand-lockup {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.brand-name {
+    display: flex;
+    align-items: center;
+}
+
+.brand-tagline {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .brand-text {
