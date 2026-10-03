@@ -50,9 +50,9 @@
                 <span class="welcome-eyebrow">
                     YOUR PEOPLE. YOUR WORKSPACE.
                 </span>
-                <h2>
+                <h1>
                     {{ t.welcome }}<span class="heading-dot">.</span>
-                </h2>
+                </h1>
                 <p>{{ t.intro }}</p>
                 <p class="desktop-login-context">
                     Your attendance, leave requests, payslips, and company updates. All in one secure workspace.
@@ -222,7 +222,7 @@
 
                     <button class="primary-button" type="submit" :disabled="status === 'loading'">
                         <template v-if="status === 'loading'">
-                            <span class="spinner" />
+                            <Spinner color="var(--on-gold)" size="15px" />
                             {{ t.signing }}
                         </template>
                         <template v-else>
@@ -302,7 +302,7 @@
 
             <button
                 type="button"
-                class="sso-button"
+                class="secondary-button sso-button"
                 :disabled="status === 'loading'"
                 @click="$emit('open-modal', 'sso')"
             >
@@ -504,14 +504,14 @@ function toServerMessage(err: ApiError): string {
     border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
     border-radius: var(--radius);
     color: var(--error);
-    font-size: 12px;
+    font-size: 13px;
     /* Follows the page's fit-to-window spacing on desktop; 18px on phones, where the variable is unset. */
     margin-bottom: var(--viewport-gap, 18px);
 }
 
 .caps-warning {
     color: var(--warning);
-    font-size: 11px;
+    font-size: 12px;
     margin: 5px 0 0;
     font-weight: 550;
 }

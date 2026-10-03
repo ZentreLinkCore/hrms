@@ -1,5 +1,6 @@
 <template>
-  <div class="spinner" :style="{ '--color': color, '--size': size }"></div>
+  <!-- A <span> (display: block) so it is also valid inside a <button>. -->
+  <span class="spinner" :style="{ '--color': color, '--size': size }"></span>
 </template>
 
 <script setup>
@@ -17,6 +18,7 @@ defineProps({
 
 <style scoped>
 .spinner {
+  display: block;
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
