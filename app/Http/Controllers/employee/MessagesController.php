@@ -13,6 +13,7 @@ use App\Queries\Messages\GetMessagesQuery;
 use App\Queries\Messages\GetThreadRepliesQuery;
 use App\Queries\Messages\GetPinnedMessagesQuery;
 use App\Queries\Messages\SearchMentionsQuery;
+use App\Queries\Messages\SearchMessagesQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Handlers\Messages\TogglePinMessageHandler;
@@ -69,6 +70,116 @@ class MessagesController extends Controller
                 'success' => false,
                 'message' => $e->getMessage()
             ], 500);
+        }
+    }
+
+    public function getConversation(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
+
+            $conversations = GetConversationsQuery::execute();
+            $conversation = collect($conversations)->first(fn($c) => (int)($c['id'] ?? 0) === (int)$id);
+
+            if (!$conversation) {
+                $convModel = \App\Models\Conversation::visibleTo($user)->with('members')->find($id);
+                if (!$convModel) {
+                    return response()->json(['success' => false, 'message' => 'Channel not found or you do not have permission to access it.'], 404);
+                }
+                $memberIds = $convModel->members ? $convModel->members->pluck('id')->map(fn($mId) => (int)$mId)->all() : [];
+                $isSystem = (bool)($convModel->is_system ?? false);
+                $isMember = in_array((int)$user->id, $memberIds, true) || $isSystem;
+                $requiresApproval = (bool)($convModel->requires_approval ?? false);
+                $hasPendingRequest = false;
+                try {
+                    if (\Illuminate\Support\Facades\Schema::hasTable('channel_join_requests')) {
+                        $hasPendingRequest = DB::table('channel_join_requests')
+                            ->where('conversation_id', $convModel->id)
+                            ->where('account_id', $user->id)
+                            ->where('status', 'pending')
+                            ->exists();
+                    }
+                } catch (\Throwable $e) {}
+
+                $conversation = [
+                    'id'                       => (int)$convModel->id,
+                    'name'                     => $convModel->name,
+                    'type'                     => $convModel->type,
+                    'description'              => $convModel->description,
+                    'avatar'                   => $convModel->avatar,
+                    'status'                   => $convModel->status ?? 1,
+                    'isArchived'               => (bool)($convModel->is_archived ?? false),
+                    'is_archived'              => (bool)($convModel->is_archived ?? false),
+                    'is_system'                => $isSystem,
+                    'isMember'                 => $isMember,
+                    'is_member'                => $isMember,
+                    'requires_approval'        => $requiresApproval,
+                    'requiresApproval'         => $requiresApproval,
+                    'has_pending_join_request' => $hasPendingRequest,
+                    'hasPendingJoinRequest'    => $hasPendingRequest,
+                    'memberIds'                => $memberIds,
+                    'totalMembers'             => count($memberIds),
+                    'members'                  => $convModel->members ?? [],
+                ];
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $conversation
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getMessage(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $message = \App\Models\Message::with(['sender', 'attachments'])->find($id);
+            if (!$message) {
+                return response()->json(['success' => false, 'message' => 'Message not found'], 404);
+            }
+
+            $conv = \App\Models\Conversation::visibleTo($user)->find($message->conversation_id);
+            if (!$conv) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized to view this message'], 403);
+            }
+
+            $sender = $message->sender;
+            $senderName = $sender ? (trim(($sender->fname ?? '') . ' ' . ($sender->lname ?? '')) ?: ($sender->fullname ?? 'User')) : 'Unknown';
+            $senderAvatar = $sender ? \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($sender->pic ?? $sender->avatar ?? null) : null;
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'id' => (int)$message->id,
+                    'conversation_id' => (int)$message->conversation_id,
+                    'conversation_name' => $conv->name,
+                    'conversation_type' => $conv->type,
+                    'is_private' => (bool)($conv->is_private ?? false),
+                    'sender_id' => (int)$message->sender_id,
+                    'sender_name' => $senderName,
+                    'sender_avatar' => $senderAvatar,
+                    'text' => $message->text,
+                    'created_at' => $message->created_at ? $message->created_at->toIso8601String() : null,
+                    'created_at_formatted' => $message->created_at ? $message->created_at->format('M jS, g:i A') : null,
+                ]
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
 
@@ -159,17 +270,12 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            // QUERY 1: Get accessible conversation IDs
+            // QUERY 1: Get conversation IDs where the user is an actual member (or system channel / announcement)
             $conversations = Conversation::where(function ($query) use ($user) {
                 $query->whereHas('members', function ($mQuery) use ($user) {
                     $mQuery->where('account_id', $user->id);
                 })
-                ->orWhere(function ($cQuery) {
-                    $cQuery->where('type', 'channel');
-                    if (Schema::hasColumn('conversations', 'is_private')) {
-                        $cQuery->where('is_private', false);
-                    }
-                })
+                ->orWhere('is_system', true)
                 ->orWhere('type', 'announcement');
             })->get();
 
@@ -238,6 +344,20 @@ class MessagesController extends Controller
             // a conversation_members row — we must not create one for inactive users).
             if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
 
+            $isMember = DB::table('conversation_members')
+                ->where('conversation_id', $id)
+                ->where('account_id', $user->id)
+                ->exists();
+
+            if (!$isMember) {
+                // Non-members previewing a channel must not be auto-joined into conversation_members
+                return response()->json([
+                    'success'      => true,
+                    'unread_count' => 0,
+                    'read_id'      => 0,
+                ]);
+            }
+
             // Find target message in this conversation (either specified message_id or latest)
             $targetMessageId = $request->input('message_id');
             $targetMessage = null;
@@ -250,7 +370,6 @@ class MessagesController extends Controller
             }
 
             if (!$targetMessage) {
-                // Fallback to latest message in this conversation (e.g. mark all read)
                 $targetMessage = Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
             }
 
@@ -411,6 +530,28 @@ class MessagesController extends Controller
                 'success' => true,
                 'data'    => $result['data'],
                 'meta'    => $result['meta'],
+            ]);
+        } catch (\Exception $e) {
+            $code = $e->getCode();
+            $statusCode = is_numeric($code) && $code >= 400 && $code < 600 ? (int)$code : 500;
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], $statusCode);
+        }
+    }
+
+    public function searchMessages(Request $request)
+    {
+        try {
+            $result = SearchMessagesQuery::execute($request->all());
+            return response()->json([
+                'success'       => true,
+                'data'          => $result['messages'],
+                'messages'      => $result['messages'],
+                'users'         => $result['users'] ?? [],
+                'conversations' => $result['conversations'] ?? [],
+                'pagination'    => $result['pagination'],
             ]);
         } catch (\Exception $e) {
             $code = $e->getCode();
@@ -790,6 +931,282 @@ class MessagesController extends Controller
         }
     }
 
+    public function joinChannel(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Channel not found'], 404);
+            }
+
+            // Private channels cannot be joined directly
+            if ($conversation->type === 'channel' && !empty($conversation->is_private)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This is a private channel. You must be added by a channel administrator.',
+                ], 403);
+            }
+
+            // Direct messages cannot be joined
+            if ($conversation->type === 'direct' || $conversation->type === 'dm') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot join a direct message.',
+                ], 400);
+            }
+
+            $exists = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->exists();
+
+            // If channel requires admin approval and user is not yet a member
+            $requiresApproval = (bool)($conversation->requires_approval ?? false);
+            if ($requiresApproval && !$exists) {
+                $existingRequest = DB::table('channel_join_requests')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $user->id)
+                    ->where('status', 'pending')
+                    ->first();
+
+                if (!$existingRequest) {
+                    DB::table('channel_join_requests')->updateOrInsert(
+                        ['conversation_id' => $conversation->id, 'account_id' => $user->id, 'status' => 'pending'],
+                        ['created_at' => now(), 'updated_at' => now()]
+                    );
+                }
+
+                $conversations = GetConversationsQuery::execute();
+                $updatedConv = collect($conversations)->first(fn($c) => (int)($c['id'] ?? 0) === (int)$id);
+
+                return response()->json([
+                    'success'                  => true,
+                    'requires_approval'        => true,
+                    'has_pending_join_request' => true,
+                    'message'                  => 'Join request sent. Awaiting channel admin approval.',
+                    'data'                     => $updatedConv,
+                    'conversation'             => $updatedConv,
+                ]);
+            }
+
+            if (!$exists) {
+                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+                $insertData = [
+                    'conversation_id' => $conversation->id,
+                    'account_id'      => $user->id,
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
+                ];
+                if ($hasIsAdmin) {
+                    $insertData['is_admin'] = 0;
+                }
+                DB::table('conversation_members')->insert($insertData);
+
+                // Clean up any pending join request
+                try {
+                    DB::table('channel_join_requests')
+                        ->where('conversation_id', $conversation->id)
+                        ->where('account_id', $user->id)
+                        ->delete();
+                } catch (\Throwable $e) {}
+
+                \App\Actions\Messages\RecordSystemEventAction::execute([
+                    'conversation_id' => $conversation->id,
+                    'event_type'      => 'member_joined',
+                    'actor_id'        => $user->id,
+                    'target_user_ids' => [$user->id],
+                ]);
+            }
+
+            $conversations = GetConversationsQuery::execute();
+            $updatedConv = collect($conversations)->first(fn($c) => (int)($c['id'] ?? 0) === (int)$id);
+
+            return response()->json([
+                'success'      => true,
+                'message'      => 'You have joined #' . $conversation->name,
+                'data'         => $updatedConv,
+                'conversation' => $updatedConv,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function getJoinRequests(Request $request, $id)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
+            $isCoAdmin = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->where('is_admin', 1)
+                ->exists();
+
+            if (!$isCreator && !$isCoAdmin) {
+                return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
+            }
+
+            $requests = DB::table('channel_join_requests')
+                ->where('conversation_id', $conversation->id)
+                ->where('status', 'pending')
+                ->orderBy('created_at', 'asc')
+                ->get()
+                ->map(function ($req) {
+                    $acc = AccountDetailVW::find($req->account_id);
+                    $name = $acc ? trim(($acc->fname ?? '') . ' ' . ($acc->lname ?? '')) : 'Colleague';
+                    if (!$name && $acc) $name = $acc->fullname;
+                    return [
+                        'id'           => (int)$req->id,
+                        'account_id'   => (int)$req->account_id,
+                        'name'         => $name ?: 'Colleague',
+                        'fname'        => $acc->fname ?? null,
+                        'lname'        => $acc->lname ?? null,
+                        'nickname'     => $acc->nickname ?? null,
+                        'department'   => $acc->unit ?? $acc->department ?? 'Operations',
+                        'position'     => $acc->position ?? 'Staff',
+                        'avatar'       => $acc && $acc->profile ? asset('assets/images/profile/' . $acc->profile) : null,
+                        'status'       => $req->status,
+                        'requested_at' => $req->created_at,
+                    ];
+                });
+
+            return response()->json([
+                'success' => true,
+                'data'    => $requests,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function approveJoinRequest(Request $request, $id, $requestId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
+            $isCoAdmin = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->where('is_admin', 1)
+                ->exists();
+
+            if (!$isCreator && !$isCoAdmin) {
+                return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
+            }
+
+            $joinReq = DB::table('channel_join_requests')->where('id', $requestId)->where('conversation_id', $conversation->id)->first();
+            if (!$joinReq) {
+                return response()->json(['success' => false, 'message' => 'Join request not found.'], 404);
+            }
+
+            $targetAccountId = (int)$joinReq->account_id;
+
+            DB::table('channel_join_requests')->where('id', $requestId)->update([
+                'status'      => 'approved',
+                'reviewed_by' => $user->id,
+                'reviewed_at' => now(),
+                'updated_at'  => now(),
+            ]);
+
+            $alreadyMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $targetAccountId)
+                ->exists();
+
+            if (!$alreadyMember) {
+                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+                $insertData = [
+                    'conversation_id' => $conversation->id,
+                    'account_id'      => $targetAccountId,
+                    'created_at'      => now(),
+                    'updated_at'      => now(),
+                ];
+                if ($hasIsAdmin) {
+                    $insertData['is_admin'] = 0;
+                }
+                DB::table('conversation_members')->insert($insertData);
+
+                RecordSystemEventAction::execute([
+                    'conversation_id' => $conversation->id,
+                    'event_type'      => 'member_joined',
+                    'actor_id'        => $targetAccountId,
+                    'target_user_ids' => [$targetAccountId],
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Join request approved.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
+    public function declineJoinRequest(Request $request, $id, $requestId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $conversation = Conversation::find($id);
+            if (!$conversation) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
+            $isCoAdmin = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->where('is_admin', 1)
+                ->exists();
+
+            if (!$isCreator && !$isCoAdmin) {
+                return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
+            }
+
+            DB::table('channel_join_requests')->where('id', $requestId)->where('conversation_id', $conversation->id)->update([
+                'status'      => 'declined',
+                'reviewed_by' => $user->id,
+                'reviewed_at' => now(),
+                'updated_at'  => now(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Join request declined.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
+
     public function updateConversation(Request $request, $id)
     {
         try {
@@ -847,6 +1264,9 @@ class MessagesController extends Controller
             if ($request->has('is_private') || $request->has('privacy')) {
                 $updateData['is_private'] = $request->boolean('is_private') || $request->input('privacy') === 'private';
             }
+            if ($request->has('requires_approval') || $request->has('requiresApproval')) {
+                $updateData['requires_approval'] = $request->boolean('requires_approval') || $request->boolean('requiresApproval');
+            }
 
             if (!empty($updateData)) {
                 $conversation->update($updateData);
@@ -882,13 +1302,15 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'Channel updated successfully',
                 'data' => [
-                    'id'          => $conversation->id,
-                    'name'        => $conversation->name,
-                    'type'        => $conversation->type,
-                    'avatar'      => $conversation->avatar,
-                    'description' => $conversation->description,
-                    'isPrivate'   => (bool)$conversation->is_private,
-                    'is_private'  => (bool)$conversation->is_private,
+                    'id'                => $conversation->id,
+                    'name'              => $conversation->name,
+                    'type'              => $conversation->type,
+                    'avatar'            => $conversation->avatar,
+                    'description'       => $conversation->description,
+                    'isPrivate'         => (bool)$conversation->is_private,
+                    'is_private'        => (bool)$conversation->is_private,
+                    'requires_approval' => (bool)$conversation->requires_approval,
+                    'requiresApproval'  => (bool)$conversation->requires_approval,
                 ]
             ]);
         } catch (\Exception $e) {
@@ -1092,6 +1514,7 @@ class MessagesController extends Controller
                 'conversation_id' => $conversationId,
                 'message_id'      => $messageId,
                 'text'            => $request->input('text', ''),
+                'mentions'        => $request->input('mentions', []),
             ]);
 
             return response()->json([

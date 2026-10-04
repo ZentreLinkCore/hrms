@@ -403,8 +403,9 @@ class GetMessagesQuery extends Query
             'mentions' => (function () use ($msg, $user) {
                 if ($msg->is_deleted) return [];
                 $raw = $msg->mentions;
-                if (empty($raw) && !empty($msg->text) && str_contains($msg->text, '@')) {
+                if (!empty($msg->text) && (empty($raw) || str_contains($msg->text, '#') || str_contains($msg->text, '://') || str_contains($msg->text, '💬'))) {
                     $raw = ResolveMentionsAction::execute([
+                        'mentions'        => $raw,
                         'text'            => $msg->text,
                         'conversation_id' => $msg->conversation_id,
                     ]);
@@ -414,8 +415,9 @@ class GetMessagesQuery extends Query
             'isUserTargeted' => (function () use ($msg, $user) {
                 if ($msg->is_deleted) return false;
                 $raw = $msg->mentions;
-                if (empty($raw) && !empty($msg->text) && str_contains($msg->text, '@')) {
+                if (!empty($msg->text) && (empty($raw) || str_contains($msg->text, '#') || str_contains($msg->text, '://') || str_contains($msg->text, '💬'))) {
                     $raw = ResolveMentionsAction::execute([
+                        'mentions'        => $raw,
                         'text'            => $msg->text,
                         'conversation_id' => $msg->conversation_id,
                     ]);

@@ -103,12 +103,40 @@ class GetConversationsQuery extends Query
             ->groupBy('conversation_id')
             ->pluck('max_read_id', 'conversation_id');
 
+        // QUERY 5: Pending join requests for current user and pending count for admins
+        $userPendingRequests = [];
+        $pendingCounts = [];
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('channel_join_requests')) {
+                $userPendingRequests = DB::table('channel_join_requests')
+                    ->where('account_id', $user->id)
+                    ->where('status', 'pending')
+                    ->whereIn('conversation_id', $conversationIds)
+                    ->pluck('status', 'conversation_id')
+                    ->toArray();
+
+                $pendingCounts = DB::table('channel_join_requests')
+                    ->where('status', 'pending')
+                    ->whereIn('conversation_id', $conversationIds)
+                    ->groupBy('conversation_id')
+                    ->select('conversation_id', DB::raw('COUNT(*) as cnt'))
+                    ->pluck('cnt', 'conversation_id')
+                    ->toArray();
+            }
+        } catch (\Throwable $e) {}
+
         // Map to output — no more per-iteration DB queries
-        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap) {
+        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap, $userPendingRequests, $pendingCounts) {
             // Role-based visibility override for Manager discussions
             if ($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7])) {
                 return null;
             }
+
+            $isDefault = $conv->isSystemChannel()
+                || in_array(strtolower(trim($conv->name)), ['general', 'company announcements']);
+            $isSystem  = (bool)($conv->is_system ?? $isDefault);
+            $memberIds = $conv->members->pluck('id')->map(fn($id) => (int)$id)->all();
+            $isMember  = in_array((int)$user->id, $memberIds, true) || $isSystem || $conv->type === 'announcement';
 
             $lastMessage     = $lastMessages->get($conv->id);
             $unreadCount     = (int) $unreadCounts->get($conv->id, 0);
@@ -120,6 +148,11 @@ class GetConversationsQuery extends Query
             $lastMessageRead = $lastMessageSent
                 ? ($maxOtherReadId >= $lastMessage->id)
                 : true;
+
+            // No unread count if user is NOT a member of this conversation
+            if (!$isMember) {
+                $unreadCount = 0;
+            }
 
             // No unread count if the last message is from self
             if ($lastMessage && $lastMessageSent) {
@@ -201,17 +234,28 @@ class GetConversationsQuery extends Query
             $isPrivate = (bool)($conv->is_private ?? false);
             $isArchived = (bool)($conv->is_archived ?? false);
             $status = isset($conv->status) ? (int)$conv->status : 1;
-            $memberIds = $conv->members->pluck('id')->map(fn($id) => (int)$id)->all();
 
             $isThreadReply = $lastMessage ? !empty($lastMessage->reply_to_id) : false;
 
+            $requiresApproval = (bool)($conv->requires_approval ?? false);
+            $hasPendingJoinRequest = isset($userPendingRequests[$conv->id]);
+            $pendingRequestsCount = (int)($pendingCounts[$conv->id] ?? 0);
+
             return [
-                'id'              => $conv->id,
-                'name'            => $name,
-                'type'            => $conv->type,
-                'isDefault'       => (bool)$isDefault,
-                'is_system'       => $isSystem,
-                'created_by'      => $conv->created_by ? (int)$conv->created_by : null,
+                'id'                      => $conv->id,
+                'name'                    => $name,
+                'type'                    => $conv->type,
+                'isDefault'               => (bool)$isDefault,
+                'is_system'               => $isSystem,
+                'isMember'                => $isMember,
+                'is_member'               => $isMember,
+                'requires_approval'       => $requiresApproval,
+                'requiresApproval'        => $requiresApproval,
+                'has_pending_join_request'=> $hasPendingJoinRequest,
+                'hasPendingJoinRequest'   => $hasPendingJoinRequest,
+                'pending_requests_count'  => $pendingRequestsCount,
+                'pendingRequestsCount'    => $pendingRequestsCount,
+                'created_by'              => $conv->created_by ? (int)$conv->created_by : null,
                 'isPrivate'       => $isPrivate,
                 'is_private'      => $isPrivate,
                 'isArchived'      => $isArchived,

@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Scout\Searchable;
 
 class Message extends Model
 {
+    use Searchable;
+
     protected $fillable = [
         'conversation_id',
         'sender_id',
@@ -28,6 +31,22 @@ class Message extends Model
         'pinned_at',
         'pinned_by',
     ];
+
+    /**
+     * Get the indexable data array for the model.
+     *
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id'              => (int) $this->id,
+            'conversation_id' => (int) $this->conversation_id,
+            'sender_id'       => (int) $this->sender_id,
+            'text'            => $this->text,
+            'is_deleted'      => (bool) $this->is_deleted,
+        ];
+    }
 
     protected $casts = [
         'is_edited'           => 'boolean',

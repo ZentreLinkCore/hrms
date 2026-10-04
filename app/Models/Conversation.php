@@ -21,12 +21,14 @@ class Conversation extends Model
         'status',
         'is_archived',
         'is_system',
+        'requires_approval',
     ];
 
     protected $casts = [
-        'is_private'  => 'boolean',
-        'is_archived' => 'boolean',
-        'is_system'   => 'boolean',
+        'is_private'         => 'boolean',
+        'is_archived'        => 'boolean',
+        'is_system'          => 'boolean',
+        'requires_approval'  => 'boolean',
     ];
 
     /**

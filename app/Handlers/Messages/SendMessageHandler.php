@@ -58,7 +58,17 @@ class SendMessageHandler extends Handler
             }
         }
 
-        return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast) {
+        if ($targetConversation && $targetConversation->type === 'channel' && empty($targetConversation->is_system) && strtolower(trim($targetConversation->name)) !== 'general') {
+            $isMember = DB::table('conversation_members')
+                ->where('conversation_id', $conversationId)
+                ->where('account_id', $user->id)
+                ->exists();
+            if (!$isMember) {
+                throw new \Exception('You must join this channel before sending messages.', 403);
+            }
+        }
+
+        return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast, $params) {
             // Resolve reply_to_id (could be passed directly, or nested inside replyTo object)
             $replyToId = null;
             if ($replyTo) {

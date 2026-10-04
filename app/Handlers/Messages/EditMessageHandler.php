@@ -52,6 +52,15 @@ class EditMessageHandler extends Handler
         $message->text = $text;
         $message->is_edited = true;
         $message->updated_at = now();
+
+        $mentionsParam = $params['mentions'] ?? [];
+        $resolvedMentions = \App\Actions\Messages\ResolveMentionsAction::execute([
+            'mentions'        => $mentionsParam,
+            'text'            => $text,
+            'conversation_id' => $conversationId,
+        ]);
+        $message->mentions = !empty($resolvedMentions) ? $resolvedMentions : null;
+
         $message->save();
 
         // If this message was the latest in the conversation, update unread / last message preview
