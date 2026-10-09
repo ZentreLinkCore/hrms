@@ -15,23 +15,10 @@
         <header class="app-header">
             <div class="header-left">
                 <div class="app-logo">
-                    <!-- SUBuilder Logo - Startup Builder -->
-                    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="40" height="40" rx="10" fill="url(#subuilder-gradient-hr)"/>
-                        <path d="M12 26C12 26 12 22 16 22C20 22 20 18 20 18" stroke="white" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M20 18C20 18 20 22 24 22C28 22 28 26 28 26" stroke="white" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M20 10V18" stroke="white" stroke-width="3" stroke-linecap="round"/>
-                        <circle cx="20" cy="30" r="3" fill="white"/>
-                        <defs>
-                            <linearGradient id="subuilder-gradient-hr" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#f59e0b"/>
-                                <stop offset="1" stop-color="#d97706"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
+                    <img src="/public/zentre-link.png" alt="ZentreLink Core" class="w-8 h-8 object-contain" />
                 </div>
                 <div class="app-brand">
-                    <span class="app-title">SUBuilder</span>
+                    <span class="app-title">ZentreLink</span>
                     <span class="portal-badge portal-badge-hr">HR Portal</span>
                 </div>
             </div>

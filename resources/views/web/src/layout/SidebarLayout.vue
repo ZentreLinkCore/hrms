@@ -40,11 +40,13 @@
         isOpen ? 'translate-x-0' : '-translate-x-full',
         isMinimized ? 'w-16' : 'w-64'
     ]" style="background-color: var(--color-slate-800); border-color: var(--color-slate-700);" aria-label="Sidebar navigation">
-        <div class="flex items-center gap-3 px-3 h-16 flex-shrink-0" style="border-bottom: 1px solid var(--color-slate-700);">
-            <img src="/public/zentre-link.png" alt="" class="w-12 h-12 object-contain">
+        <div class="flex items-center gap-3 px-3.5 h-16 shrink-0" style="border-bottom: 1px solid var(--color-slate-700);">
+            <img src="/public/zentre-link.png" alt="ZentreLink Core" class="w-10 h-10 object-contain shrink-0">
             <div v-if="!isMinimized" class="overflow-hidden">
-                <span class="whitespace-nowrap block" style="color: #F9FAFB; font-weight: 700; font-size: 1.05rem;">ZentreLinkCore</span>
-                <p class="whitespace-nowrap" style="color: #64748B; font-size: 0.7rem;">HR Management</p>
+                <span class="whitespace-nowrap block font-bold text-slate-100 tracking-tight" style="font-size: 1.05rem;">
+                    ZentreLink <span class="font-semibold text-sky-400">Core</span>
+                </span>
+                <p class="whitespace-nowrap font-medium tracking-wider uppercase text-slate-400" style="font-size: 0.68rem; letter-spacing: 0.08em;">HR Management</p>
             </div>
         </div>
 
