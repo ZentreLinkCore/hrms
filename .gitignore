@@ -30,6 +30,7 @@ stderr.log
 /tmp
 app.js
 /resources/views/mobapp
+/resources/views/mobapp-vue
 /.agents
 /.claude
 # PDF conversion scratch (one-time tool, not for production)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>ZentreLink Core</title><g transform="translate(-50.69 -50.69) scale(1.396)">
+  
+  <defs>
+    <linearGradient id="zlCobalt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0047BA" />
+    </linearGradient>
+    <linearGradient id="zlCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D2FF" />
+      <stop offset="100%" stop-color="#0096FF" />
+    </linearGradient>
+  </defs>
+
+  <!-- Cyan Interlocking Link Loop (Under/Through) -->
+  <path d="M 152 48 C 190 48 214 74 214 110 C 214 136 198 160 172 186 L 150 164 C 170 144 182 128 182 110 C 182 92 168 78 144 78 L 102 78 L 126 48 Z" fill="url(#zlCyan)" />
+  <path d="M 104 208 C 66 208 42 182 42 146 C 42 120 58 96 84 70 L 106 92 C 86 112 74 128 74 146 C 74 164 88 178 112 178 L 154 178 L 130 208 Z" fill="url(#zlCyan)" />
+  <path d="M 84 70 C 92 62 102 54 114 48 L 136 78 C 126 82 116 88 106 92 Z" fill="url(#zlCyan)" />
+  <path d="M 172 186 C 164 194 154 202 142 208 L 120 178 C 130 174 140 168 150 164 Z" fill="url(#zlCyan)" />
+
+  <!-- Bold Cobalt 'Z' Monogram (Main Foreground Element) -->
+  <path d="M 64 56 C 64 47 71 40 80 40 L 192 40 C 203 40 210 51 204 60 L 112 184 L 184 184 C 193 184 200 191 200 200 C 200 209 193 216 184 216 L 72 216 C 61 216 54 205 60 196 L 152 72 L 80 72 C 71 72 64 65 64 56 Z" fill="url(#zlCobalt)" />
+</g></svg>

@@ -1,18 +1,18 @@
 {
   "brand": "ZentreLink Core",
-  "tagline": "HRMS & Payroll Management System",
-  "brief": "ZentreLink Core is an enterprise workforce cloud platform hosting the HRMS flagship suite — providing attendance stability, managerial workflow approvals, and accurate real-time payroll tiers. The brand mark uses an isometric stepped growth prism.",
-  "adjectives": ["Architectural", "Scalable", "Tiered", "Enterprise", "Precise"],
+  "tagline": "Enterprise HRMS & Workforce Management Suite",
+  "brief": "ZentreLink Core is a premier cloud HRMS and payroll management system. The brand mark features an interlocking geometric 'Z-Link' monogram embodying connection, workflow harmony, and corporate stability.",
+  "adjectives": ["Minimalist", "Interconnected", "Modern", "Enterprise", "Reliable"],
   "industry": "saas",
   "mockups": ["website", "favicon-tab", "app-icon", "social", "badge", "business-card"],
   "nav": ["Dashboard", "Employees", "Timekeeping", "Payroll", "Settings"],
-  "brand_color": "#4F46E5",
+  "brand_color": "#1D4ED8",
   "greyscale": false,
   "final": true,
   "round": 1,
   "concepts": [
     {
-      "name": "The Stepped Growth Prism",
+      "name": "The Interlocking Z-Link",
       "symbol": "zentrelink-symbol.svg",
       "symbol_on_tile": "zentrelink-symbol-tile.svg",
       "symbol_on_dark": "zentrelink-symbol-dark.svg",
@@ -21,13 +21,13 @@
       "stacked": "zentrelink-stacked.svg",
       "stacked_on_dark": "zentrelink-stacked-dark.svg",
       "avatar": "zentrelink-app-icon.svg",
-      "idea": "An isometric 3-tier stepped growth prism representing attendance foundation, managerial approvals, and accurate salary tiers.",
+      "idea": "An iconic minimalist monogram fusing the letter 'Z' with an interlocking loop bridge, symbolizing continuous workforce collaboration.",
       "rationale": [
-        "Instant System Meaning: Visualizes ascending career progression, organizational department hierarchy, and compensation tiers.",
-        "Precision Optical Geometry: Clean 30-degree isometric angles that scale crisply from 16px favicon to huge dashboard banners.",
-        "Portal Palette Harmony: Emerald (Base), Cyan (Middle), and Indigo (Top) seamlessly map to HR, Payroll, and Admin portals."
+        "Unmistakable Simplicity: Instant silhouette recognition at 16px favicon scale, matching the iconic clarity of LinkedIn and Meta.",
+        "System Harmony: The bold Cobalt 'Z' anchors structural authority while the vibrant Cyan loop highlights real-time workflow connectivity.",
+        "Versatile Form: Adapts effortlessly across web headers, mobile splash screens, official IDs, and dark mode dashboards."
       ]
     }
   ],
-  "recommendation": "The Stepped Growth Prism delivers an unmistakable, high-end SaaS identity that clearly embodies workforce growth, hierarchy, and payroll precision."
+  "recommendation": "The Interlocking Z-Link delivers a clean, world-class SaaS brand mark that elevates ZentreLink Core into a modern, recognizable tech standard."
 }
