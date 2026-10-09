@@ -386,16 +386,7 @@ class GetMessagesQuery extends Query
             // from Case 2/3 (sub-message reply inside a thread, show "Reply in thread" label).
             'replyToIsRoot' => $msg->parent ? is_null($msg->parent->reply_to_id) : null,
             'reactions' => $isDeleted ? [] : $reactionsGrouped,
-            'attachments' => $isDeleted ? [] : $msg->attachments->map(function ($att) {
-                return [
-                    'id'   => $att->id,
-                    'name' => $att->name,
-                    'size' => $att->size,
-                    'type' => $att->type,
-                    'path' => $att->path,
-                    'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
-                ];
-            })->all(),
+            'attachments' => $isDeleted ? [] : self::formatAttachments($msg->attachments),
             'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
             'linked_ticket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
 
@@ -450,6 +441,29 @@ class GetMessagesQuery extends Query
             'pinnedAt'              => $msg->pinned_at ? (is_string($msg->pinned_at) ? $msg->pinned_at : Carbon::parse($msg->pinned_at)->toIso8601String()) : null,
             'pinnedBy'              => $msg->pinned_by ? (int) $msg->pinned_by : null,
         ];
+    }
+
+    /**
+     * The attachment shape every message payload uses (lists, threads, pinned, and the
+     * send response in SendMessageHandler). width/height are the media's display size,
+     * null for files and older uploads.
+     *
+     * @param  iterable  $attachments  MessageAttachment models
+     */
+    public static function formatAttachments($attachments): array
+    {
+        return collect($attachments)->map(function ($att) {
+            return [
+                'id'     => $att->id,
+                'name'   => $att->name,
+                'size'   => $att->size,
+                'type'   => $att->type,
+                'path'   => $att->path,
+                'url'    => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
+                'width'  => $att->width,
+                'height' => $att->height,
+            ];
+        })->all();
     }
 
     protected static function buildLinkedTicketPayload($msg): array

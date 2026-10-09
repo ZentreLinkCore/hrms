@@ -13,6 +13,13 @@ class MessageAttachment extends Model
         'size',
         'type',
         'path',
+        'width',
+        'height',
+    ];
+
+    protected $casts = [
+        'width'  => 'integer',
+        'height' => 'integer',
     ];
 
     public function message(): BelongsTo

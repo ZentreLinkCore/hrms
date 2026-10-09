@@ -129,6 +129,8 @@ class SendMessageHandler extends Handler
                     'size' => $att['size'] ?? '0 KB',
                     'type' => $att['type'] ?? 'file',
                     'path' => $att['path'] ?? 'uploads/attachments/' . Str::random(20),
+                    'width' => self::mediaDimension($att['width'] ?? null),
+                    'height' => self::mediaDimension($att['height'] ?? null),
                 ]);
             }
 
@@ -179,16 +181,7 @@ class SendMessageHandler extends Handler
                 'threadRootId'      => $threadRootId,
                 'replyToIsRoot'     => $message->parent ? is_null($message->parent->reply_to_id) : null,
                 'reactions' => [],
-                'attachments' => $message->attachments->map(function ($att) {
-                    return [
-                        'id'   => $att->id,
-                        'name' => $att->name,
-                        'size' => $att->size,
-                        'type' => $att->type,
-                        'path' => $att->path,
-                        'url'  => $att->path ? (str_starts_with($att->path, 'http') ? $att->path : asset($att->path)) : null,
-                    ];
-                })->all(),
+                'attachments' => GetMessagesQuery::formatAttachments($message->attachments),
                 'linkedTicket' => $message->linked_ticket_id ? array_merge(
                     is_array($linkedTicket) ? $linkedTicket : [],
                     [
@@ -297,6 +290,17 @@ class SendMessageHandler extends Handler
 
             return $formattedMessage;
         });
+    }
+
+    /**
+     * A media width/height sent by the client: a positive pixel count, or null when absent
+     * or not a sane integer (files carry none).
+     */
+    private static function mediaDimension($value): ?int
+    {
+        $pixels = filter_var($value, FILTER_VALIDATE_INT);
+
+        return ($pixels !== false && $pixels > 0 && $pixels <= 20000) ? $pixels : null;
     }
 
     private static function parseTicketLinks($text)
