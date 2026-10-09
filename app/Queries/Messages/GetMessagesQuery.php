@@ -432,6 +432,7 @@ class GetMessagesQuery extends Query
                 : null,
             'threadLastReplyUser'   => $threadStat->last_reply_user ?? null,
             'threadLastReplyAvatar' => self::resolveAvatarUrl($threadStat->last_reply_avatar ?? null),
+            'threadParticipants'    => $threadStat->participants ?? [],
             'threadRootId'          => $threadRootId,
             'isThreadBroadcast'     => (bool) ($msg->is_thread_broadcast ?? false),
 

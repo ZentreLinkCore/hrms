@@ -336,7 +336,8 @@ class MessagesController extends Controller
 
             // Marking read upserts a conversation_members row, so without this
             // check a non-member could add themselves to a private channel.
-            if (!Conversation::isVisibleTo($id, $user)) {
+            $conversation = Conversation::find($id);
+            if (!$conversation || !Conversation::isVisibleTo($id, $user)) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
@@ -349,8 +350,10 @@ class MessagesController extends Controller
                 ->where('account_id', $user->id)
                 ->exists();
 
-            if (!$isMember) {
-                // Non-members previewing a channel must not be auto-joined into conversation_members
+            $isPublicOrSystem = (bool) ($conversation->is_system || $conversation->type === 'announcement' || ($conversation->type === 'channel' && !$conversation->is_private));
+
+            if (!$isMember && !$isPublicOrSystem) {
+                // Non-members previewing a private channel must not be auto-joined into conversation_members
                 return response()->json([
                     'success'      => true,
                     'unread_count' => 0,
@@ -381,7 +384,7 @@ class MessagesController extends Controller
             $effectiveReadId = $currentRead;
 
             if ($targetMessage) {
-                if ($targetMessage->id > $currentRead) {
+                if ($targetMessage->id > $currentRead || !$isMember) {
                     DB::table('conversation_members')->updateOrInsert(
                         ['conversation_id' => $id, 'account_id' => $user->id],
                         ['last_read_message_id' => $targetMessage->id, 'updated_at' => now()]
@@ -1220,31 +1223,46 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
-            // Check permissions: creator or assigned co-admin ONLY (never role_access)
-            $isDefault = empty($conversation->created_by) || in_array((int)$conversation->id, [1, 2, 3, 4, 5, 6]);
-            if ($isDefault) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Default system channels cannot be modified.'
-                ], 403);
-            }
+            // Check if this is a default system channel (#General or is_system = true)
+            $isSystemChannel = (bool)($conversation->is_system ?? false) || 
+                (int)$conversation->id === 1 || 
+                strtolower(trim($conversation->name)) === 'general';
 
+            $isAdminRole = in_array((int)($user->role_access ?? 0), [1, 2]);
             $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
+
+            $memberPivot = null;
+            $isMember = false;
             $isCoAdmin = false;
             if (Schema::hasColumn('conversation_members', 'is_admin')) {
                 $memberPivot = DB::table('conversation_members')
                     ->where('conversation_id', $conversation->id)
                     ->where('account_id', $user->id)
                     ->first();
-                if ($memberPivot && !empty($memberPivot->is_admin)) {
-                    $isCoAdmin = true;
+                if ($memberPivot) {
+                    $isMember = true;
+                    if (!empty($memberPivot->is_admin)) {
+                        $isCoAdmin = true;
+                    }
                 }
+            } else {
+                $isMember = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $user->id)
+                    ->exists();
             }
 
-            if (!$isCreator && !$isCoAdmin) {
+            if ($isSystemChannel && !$isAdminRole) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Permission denied. Only channel creator or co-admins can manage channel details.'
+                    'message' => 'Default system channels can only be modified by system administrators.'
+                ], 403);
+            }
+
+            if (!$isSystemChannel && !$isCreator && !$isCoAdmin && !$isAdminRole && !(empty($conversation->created_by) && $isMember)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Permission denied. Only channel creator, co-admins, or members can manage channel details.'
                 ], 403);
             }
 
@@ -1878,13 +1896,17 @@ class MessagesController extends Controller
                 $hasCreatedBy = false;
             }
 
-            $isDefault = empty($conversation->created_by) || in_array((int)$conversation->id, [1, 2, 3, 4, 5, 6]);
+            $isDefault = (bool)($conversation->is_system ?? false) || 
+                (int)$conversation->id === 1 || 
+                strtolower(trim($conversation->name)) === 'general';
 
             $isCurrentUserAdmin = false;
             if (!$isDefault) {
                 if ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
                     $isCurrentUserAdmin = true;
                 } elseif ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
+                    $isCurrentUserAdmin = true;
+                } elseif (empty($conversation->created_by) && in_array((int)($user->role_access ?? 0), [1, 2])) {
                     $isCurrentUserAdmin = true;
                 }
             }
@@ -2471,9 +2493,7 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            $conversations = Conversation::whereHas('members', function ($q) use ($user) {
-                $q->where('account_id', $user->id);
-            })->get();
+            $conversations = Conversation::visibleTo($user)->get();
 
             foreach ($conversations as $conv) {
                 $maxId = (int) DB::table('messages')->where('conversation_id', $conv->id)->max('id');
@@ -2484,6 +2504,20 @@ class MessagesController extends Controller
                     );
                     Cache::put("last_read_{$conv->id}_{$user->id}", $maxId);
                 }
+            }
+
+            // Broadcast UnreadCountUpdated with 0 to current user so all badges clear immediately
+            try {
+                broadcast(new \App\Events\Messages\UnreadCountUpdated(
+                    userId: $user->id,
+                    conversationId: 0,
+                    unreadCount: 0,
+                    lastMessage: '',
+                    lastMessageTime: '',
+                    lastMessageSent: true
+                ));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('[MessagesController::markAllAsRead] Broadcast failed: ' . $e->getMessage());
             }
 
             return response()->json([
