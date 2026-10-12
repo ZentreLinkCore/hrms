@@ -554,6 +554,7 @@ class MessagesController extends Controller
                 'messages'      => $result['messages'],
                 'users'         => $result['users'] ?? [],
                 'conversations' => $result['conversations'] ?? [],
+                'channel'       => $result['channel'] ?? null,
                 'pagination'    => $result['pagination'],
             ]);
         } catch (\Exception $e) {

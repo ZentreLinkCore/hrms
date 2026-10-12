@@ -29,24 +29,112 @@ class SearchMessagesQuery extends Query
             ];
         }
 
-        $queryStr = trim((string)($params['q'] ?? $params['query'] ?? ''));
-        if ($queryStr === '') {
+        $rawQueryStr = trim((string)($params['q'] ?? $params['query'] ?? ''));
+        $queryStr = $rawQueryStr;
+
+        $channelParam = trim((string)($params['channel'] ?? $params['channel_name'] ?? ''));
+        if ($channelParam !== '') {
+            $channelParam = ltrim($channelParam, '#');
+        }
+
+        // Support channel-specific search using the `#channel-name` syntax in the query string
+        // Example: `#General leave request` or `#general` or `#Company-Announcements updates`
+        if ($channelParam === '' && preg_match('/^#([^\s]+)\s*(.*)$/u', $queryStr, $matches)) {
+            $channelParam = $matches[1];
+            $queryStr = trim($matches[2]);
+        }
+
+        $limit = isset($params['limit']) && is_numeric($params['limit']) ? max(1, min(100, (int)$params['limit'])) : 20;
+        $page  = isset($params['page']) && is_numeric($params['page']) ? max(1, (int)$params['page']) : 1;
+        $conversationId = isset($params['conversation_id']) && is_numeric($params['conversation_id']) ? (int)$params['conversation_id'] : null;
+
+        $targetChannel = null;
+        $channelResolved = false;
+
+        if ($channelParam !== '') {
+            $channelResolved = true;
+            $cleanParam = str_replace('-', ' ', $channelParam);
+            $targetChannel = Conversation::where(function ($q) use ($channelParam, $cleanParam) {
+                $q->whereRaw('LOWER(name) = ?', [strtolower($channelParam)])
+                  ->orWhereRaw('LOWER(name) = ?', [strtolower($cleanParam)])
+                  ->orWhereRaw("LOWER(REPLACE(name, ' ', '-')) = ?", [strtolower($channelParam)])
+                  ->orWhereRaw("LOWER(REPLACE(name, ' ', '')) = ?", [strtolower($channelParam)]);
+            })
+            ->where(function ($stQuery) {
+                if (\Illuminate\Support\Facades\Schema::hasColumn('conversations', 'status')) {
+                    $stQuery->where('conversations.status', '!=', 0);
+                }
+            })
+            ->first();
+
+            if ($targetChannel) {
+                $conversationId = (int)$targetChannel->id;
+            } else {
+                $conversationId = -1; // channel name requested but does not exist
+            }
+        } elseif ($conversationId) {
+            $targetChannel = Conversation::find($conversationId);
+        }
+
+        $resolvedChannelInfo = null;
+        if ($targetChannel && $conversationId > 0) {
+            // Check visibility/authorization for the target channel
+            $isAuthorized = false;
+            if ($targetChannel->is_system || strtolower((string)$targetChannel->name) === 'general') {
+                $isAuthorized = (int)$user->status === 1;
+            } elseif ($targetChannel->type === 'announcement' || (!$targetChannel->is_private && $targetChannel->type === 'channel')) {
+                $isAuthorized = true;
+            } else {
+                $isAuthorized = DB::table('conversation_members')
+                    ->where('conversation_id', $targetChannel->id)
+                    ->where('account_id', $user->id)
+                    ->exists();
+            }
+
+            if ($isAuthorized) {
+                $resolvedChannelInfo = [
+                    'id'          => (int)$targetChannel->id,
+                    'name'        => (string)$targetChannel->name,
+                    'type'        => (string)$targetChannel->type,
+                    'is_private'  => (bool)$targetChannel->is_private,
+                    'description' => (string)($targetChannel->description ?? ''),
+                ];
+            } else {
+                $conversationId = -1; // User is not authorized to access this channel
+            }
+        }
+
+        // If no query string AND no channel filter was specified, return empty
+        if ($queryStr === '' && !$channelResolved && !$conversationId) {
             return [
+                'channel'       => null,
                 'users'         => [],
                 'conversations' => [],
                 'messages'      => [],
                 'pagination'    => [
                     'current_page' => 1,
-                    'per_page'     => 20,
+                    'per_page'     => $limit,
                     'total'        => 0,
                     'has_more'     => false,
                 ],
             ];
         }
 
-        $limit = isset($params['limit']) && is_numeric($params['limit']) ? max(1, min(100, (int)$params['limit'])) : 20;
-        $page  = isset($params['page']) && is_numeric($params['page']) ? max(1, (int)$params['page']) : 1;
-        $conversationId = isset($params['conversation_id']) && is_numeric($params['conversation_id']) ? (int)$params['conversation_id'] : null;
+        // If a channel filter was specified but not found or unauthorized:
+        if ($conversationId === -1) {
+            return [
+                'channel'       => null,
+                'users'         => [],
+                'conversations' => [],
+                'messages'      => [],
+                'pagination'    => [
+                    'current_page' => 1,
+                    'per_page'     => $limit,
+                    'total'        => 0,
+                    'has_more'     => false,
+                ],
+            ];
+        }
 
         $words = array_values(array_filter(explode(' ', $queryStr), fn($w) => trim($w) !== ''));
 
@@ -166,26 +254,8 @@ class SearchMessagesQuery extends Query
             }
         }
 
-        // ── 3. SEARCH MESSAGE CONTENTS (Only for channels/DMs where user is a joined member) ───
+        // ── 3. SEARCH MESSAGE CONTENTS ───
         if ($conversationId) {
-            $isMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversationId)
-                ->where('account_id', $user->id)
-                ->exists();
-
-            if (!$isMember) {
-                return [
-                    'users'         => $usersList,
-                    'conversations' => $channelsList,
-                    'messages'      => [],
-                    'pagination'    => [
-                        'current_page' => $page,
-                        'per_page'     => $limit,
-                        'total'        => 0,
-                        'has_more'     => false,
-                    ],
-                ];
-            }
             $allowedConvIds = [$conversationId];
         } else {
             // Only search messages from conversations/channels where the user is an actual joined member, plus system channels
@@ -204,6 +274,7 @@ class SearchMessagesQuery extends Query
 
             if (empty($allowedConvIds)) {
                 return [
+                    'channel'       => $resolvedChannelInfo,
                     'users'         => $usersList,
                     'conversations' => $channelsList,
                     'messages'      => [],
@@ -222,17 +293,19 @@ class SearchMessagesQuery extends Query
             ->where('text', '!=', 'This message was deleted.')
             ->where('text', '!=', 'You deleted this message');
 
-        if (count($words) > 1) {
-            $queryBuilder->where(function ($sub) use ($words, $queryStr) {
-                $sub->where('text', 'like', "%{$queryStr}%")
-                    ->orWhere(function ($allWordsQuery) use ($words) {
-                        foreach ($words as $word) {
-                            $allWordsQuery->where('text', 'like', "%{$word}%");
-                        }
-                    });
-            });
-        } else {
-            $queryBuilder->where('text', 'like', "%{$queryStr}%");
+        if ($queryStr !== '') {
+            if (count($words) > 1) {
+                $queryBuilder->where(function ($sub) use ($words, $queryStr) {
+                    $sub->where('text', 'like', "%{$queryStr}%")
+                        ->orWhere(function ($allWordsQuery) use ($words) {
+                            foreach ($words as $word) {
+                                $allWordsQuery->where('text', 'like', "%{$word}%");
+                            }
+                        });
+                });
+            } else {
+                $queryBuilder->where('text', 'like', "%{$queryStr}%");
+            }
         }
 
         $paginator = $queryBuilder->with(['sender', 'conversation', 'attachments'])
@@ -295,6 +368,7 @@ class SearchMessagesQuery extends Query
         }
 
         return [
+            'channel'       => $resolvedChannelInfo,
             'users'         => $usersList,
             'conversations' => $channelsList,
             'messages'      => $items,
