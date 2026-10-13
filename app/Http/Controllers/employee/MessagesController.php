@@ -1950,7 +1950,7 @@ class MessagesController extends Controller
                         'hasMore'             => false,
                         'has_more'            => false,
                         'totalMembers'        => $memberCount,
-                        'memberCount'         => $memberCount,
+                        'member_count'        => $memberCount,
                         'members'             => [],
                         'description'         => $conversation->description ?: 'Team collaboration and discussion channel',
                     ],
