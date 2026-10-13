@@ -28,17 +28,10 @@ use App\Models\Conversation;
 */
 
 $conversationChannel = function ($user, $conversationId) {
-    $conversation = Conversation::find($conversationId);
-    if (!$conversation) return false;
-
-    // Public channels/announcements — all authenticated users may subscribe
-    if (in_array($conversation->type, ['channel', 'announcement'])) {
-        return ['id' => $user->id, 'name' => $user->fname . ' ' . $user->lname];
-    }
-
-    // DM or private — must be a member
-    $isMember = $conversation->members()->where('account_id', $user->id)->exists();
-    if (!$isMember) return false;
+    // Same rule as the REST API (Conversation::scopeVisibleTo): members, public channels
+    // and announcements. Private channels are members-only too - this feed carries their
+    // messages and read positions.
+    if (!Conversation::isVisibleTo($conversationId, $user)) return false;
 
     return ['id' => $user->id, 'name' => $user->fname . ' ' . $user->lname];
 };

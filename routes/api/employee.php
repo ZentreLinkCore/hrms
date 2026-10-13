@@ -71,6 +71,7 @@ Route::prefix('messages')->group(function() {
     Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
     Route::get('/conversations/{conversationId}/pinned', [MessagesController::class, 'getPinnedMessages']);
     Route::get('/conversations/{conversationId}/messages/{messageId}/replies', [MessagesController::class, 'getThreadReplies']);
+    Route::get('/conversations/{conversationId}/messages/{messageId}/seen', [MessagesController::class, 'getMessageSeenReceipts']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/read', [MessagesController::class, 'markThreadAsRead']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/pin', [MessagesController::class, 'togglePin']);

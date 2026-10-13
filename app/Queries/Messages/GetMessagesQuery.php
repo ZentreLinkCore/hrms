@@ -196,6 +196,7 @@ class GetMessagesQuery extends Query
             'max_other_read_id' => $maxOtherReadId,
             'user_last_read_id' => $userLastReadId,
             'reaction_updates'  => $reactionUpdates,
+            'read_receipts'     => self::readReceiptsFor((int) $conversation->id, (int) $user->id),
         ];
     }
 
@@ -305,6 +306,115 @@ class GetMessagesQuery extends Query
         }
 
         return $rootStats;
+    }
+
+    /**
+     * Read positions of everyone else in the conversation, for Messenger-style seen
+     * avatars: the client puts each reader on the latest loaded message whose id is
+     * <= their last_read_message_id, so one list serves the whole page - no per-message
+     * lookups. Only active accounts that are members are listed, never the viewer, and
+     * no one who has not read anything yet.
+     *
+     * With $threadRootId, positions are that thread's own read positions (kept in the
+     * cache by markThreadAsRead), not the conversation's.
+     *
+     * @return array<int, array{id:int, name:string, avatar:?string, last_read_message_id:int, seen_at:?string}>
+     */
+    public static function readReceiptsFor(int $conversationId, int $viewerId, ?int $threadRootId = null): array
+    {
+        $members = \Illuminate\Support\Facades\DB::table('conversation_members')
+            ->join('accounts', 'accounts.id', '=', 'conversation_members.account_id')
+            ->where('conversation_members.conversation_id', $conversationId)
+            ->where('conversation_members.account_id', '!=', $viewerId)
+            ->where('accounts.status', 1)
+            ->select([
+                'conversation_members.account_id as id',
+                'conversation_members.last_read_message_id',
+                'conversation_members.updated_at',
+                'accounts.fname',
+                'accounts.lname',
+                'accounts.pic',
+            ])
+            ->get();
+
+        $threadPositions = [];
+        if ($threadRootId !== null && $members->isNotEmpty()) {
+            $threadPositions = \Illuminate\Support\Facades\Cache::many(
+                $members->map(fn ($m) => self::threadReadCacheKey($threadRootId, (int) $m->id))->all()
+            );
+        }
+
+        $receipts = [];
+        foreach ($members as $m) {
+            $lastReadId = $threadRootId !== null
+                ? (int) ($threadPositions[self::threadReadCacheKey($threadRootId, (int) $m->id)] ?? 0)
+                : (int) ($m->last_read_message_id ?? 0);
+            if ($lastReadId <= 0) {
+                continue;
+            }
+
+            $receipts[] = [
+                'id'                   => (int) $m->id,
+                'name'                 => trim("{$m->fname} {$m->lname}"),
+                'avatar'               => self::resolveAvatarUrl($m->pic),
+                'last_read_message_id' => $lastReadId,
+                'seen_at'              => ($threadRootId === null && $m->updated_at)
+                    ? Carbon::parse($m->updated_at)->toIso8601String()
+                    : null,
+                'seen_time'            => ($threadRootId === null && $m->updated_at)
+                    ? Carbon::parse($m->updated_at)->format('g:i A')
+                    : null,
+            ];
+        }
+
+        return $receipts;
+    }
+
+    /**
+     * The long-press "Seen by" list for one message: everyone but the viewer and the
+     * message's sender whose read position is at or past it. Same source and rules as
+     * readReceiptsFor(), so on the newest message it lists exactly the readers whose seen
+     * avatars sit under it. With $threadRootId, the thread's own positions are used.
+     *
+     * @return array<int, array>  most recently seen first
+     */
+    public static function seenByFor(int $conversationId, int $viewerId, int $messageId, int $senderId, ?int $threadRootId = null): array
+    {
+        $readers = array_values(array_filter(
+            self::readReceiptsFor($conversationId, $viewerId, $threadRootId),
+            fn ($r) => $r['id'] !== $senderId && $r['last_read_message_id'] >= $messageId
+        ));
+        if (!$readers) {
+            return [];
+        }
+
+        // Job title / unit for the list rows; the view is optional in some setups.
+        $details = collect();
+        try {
+            $details = \Illuminate\Support\Facades\DB::table('vw_accounts_details')
+                ->whereIn('id', array_column($readers, 'id'))
+                ->get(['id', 'position', 'unit'])
+                ->keyBy('id');
+        } catch (\Throwable $e) {
+            $details = collect();
+        }
+
+        foreach ($readers as &$reader) {
+            $detail = $details->get($reader['id']);
+            $reader['job_title'] = $detail->position ?? null;
+            $reader['department'] = $detail->unit ?? null;
+        }
+        unset($reader);
+
+        usort($readers, fn ($a, $b) => strcmp((string) ($b['seen_at'] ?? ''), (string) ($a['seen_at'] ?? '')));
+
+        return $readers;
+    }
+
+    /** Cache key of one user's read position inside a thread (see markThreadAsRead). */
+    public static function threadReadCacheKey(int $threadRootId, int $accountId): string
+    {
+        return "thread_last_read_{$threadRootId}_{$accountId}";
     }
 
     public static function resolveAvatarUrl(?string $pic): ?string

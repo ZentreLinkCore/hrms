@@ -130,6 +130,12 @@ class GetThreadRepliesQuery extends Query
                     $replyStats[$reply->id] ?? null
                 );
             })->all(),
+            // The thread's own read positions - independent of the conversation's.
+            'read_receipts' => GetMessagesQuery::readReceiptsFor(
+                (int) $conversation->id,
+                (int) $user->id,
+                (int) $root->id
+            ),
         ];
     }
 }

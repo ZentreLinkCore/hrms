@@ -17,6 +17,7 @@ use App\Queries\Messages\SearchMessagesQuery;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Handlers\Messages\TogglePinMessageHandler;
+use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\GeneralAccessAction;
 use App\Actions\Messages\RecordSystemEventAction;
 use App\Models\AppOvertime;
@@ -55,6 +56,29 @@ class MessagesController extends Controller
         }
 
         return GeneralAccessAction::guard($conversation, $user);
+    }
+
+    /**
+     * Tell everyone in the conversation that this user's read position advanced, so
+     * their seen avatar moves to the newer message. $threadRootId is set for a thread's
+     * own read position. A failed broadcast never fails the read itself.
+     */
+    private function broadcastReadPosition(int $conversationId, $user, int $lastReadId, ?int $threadRootId = null): void
+    {
+        try {
+            broadcast(new \App\Events\Messages\MessagesRead(
+                conversationId: $conversationId,
+                readerId: (int) $user->id,
+                readerName: trim("{$user->fname} {$user->lname}"),
+                readerAvatar: GetMessagesQuery::resolveAvatarUrl($user->pic),
+                lastReadId: $lastReadId,
+                seenAt: now()->toIso8601String(),
+                seenTime: now()->format('g:i A'),
+                threadRootId: $threadRootId
+            ));
+        } catch (\Throwable $e) {
+            Log::warning('[MessagesController::broadcastReadPosition] MessagesRead broadcast failed: ' . $e->getMessage());
+        }
     }
 
     public function getConversations(Request $request)
@@ -249,6 +273,7 @@ class MessagesController extends Controller
                 'last_read_id'       => $maxOtherReadId,
                 'user_last_read_id'  => $userLastReadId,
                 'reaction_updates'   => $reactionUpdates,
+                'read_receipts'      => $result['read_receipts'] ?? [],
                 'typing'             => [
                     'is_typing' => $isOtherUserTyping,
                     'user'      => $typingUser,
@@ -376,21 +401,41 @@ class MessagesController extends Controller
                 $targetMessage = Message::where('conversation_id', $id)->orderBy('id', 'desc')->first();
             }
 
-            $currentRead = (int) DB::table('conversation_members')
+            $effectiveReadId = (int) DB::table('conversation_members')
                 ->where('conversation_id', $id)
                 ->where('account_id', $user->id)
                 ->value('last_read_message_id');
 
-            $effectiveReadId = $currentRead;
-
             if ($targetMessage) {
-                if ($targetMessage->id > $currentRead || !$isMember) {
+                if ($isMember) {
+                    // Advance only, in one statement: an overlapping, repeated or out-of-order
+                    // request (reconnect, second device) can never move the position backward.
+                    $advanced = DB::table('conversation_members')
+                        ->where('conversation_id', $id)
+                        ->where('account_id', $user->id)
+                        ->where(function ($q) use ($targetMessage) {
+                            $q->whereNull('last_read_message_id')
+                              ->orWhere('last_read_message_id', '<', $targetMessage->id);
+                        })
+                        ->update(['last_read_message_id' => $targetMessage->id, 'updated_at' => now()]) > 0;
+                } else {
+                    // First read of a public or system channel creates the member row.
                     DB::table('conversation_members')->updateOrInsert(
                         ['conversation_id' => $id, 'account_id' => $user->id],
                         ['last_read_message_id' => $targetMessage->id, 'updated_at' => now()]
                     );
-                    Cache::put("last_read_{$id}_{$user->id}", $targetMessage->id);
-                    $effectiveReadId = (int)$targetMessage->id;
+                    $advanced = true;
+                }
+
+                if ($advanced) {
+                    $effectiveReadId = (int) $targetMessage->id;
+                    Cache::put("last_read_{$id}_{$user->id}", $effectiveReadId);
+                } else {
+                    // Already at or past the target (possibly moved by a concurrent request).
+                    $effectiveReadId = (int) DB::table('conversation_members')
+                        ->where('conversation_id', $id)
+                        ->where('account_id', $user->id)
+                        ->value('last_read_message_id');
                 }
 
                 // Calculate remaining unread count for this conversation
@@ -426,6 +471,12 @@ class MessagesController extends Controller
                     ));
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning('[MessagesController::markConversationAsRead] Broadcast failed: ' . $e->getMessage());
+                }
+
+                // Move this reader's seen avatar for everyone else - only when the position
+                // actually advanced, so repeated reads broadcast nothing.
+                if ($advanced) {
+                    $this->broadcastReadPosition((int) $id, $user, $effectiveReadId);
                 }
 
                 return response()->json([
@@ -602,7 +653,7 @@ class MessagesController extends Controller
             }
 
             $rootId = (int) ($result['root']['id'] ?? $messageId);
-            $threadUserLastReadId = (int) Cache::get("thread_last_read_{$rootId}_{$user->id}", 0);
+            $threadUserLastReadId = (int) Cache::get(GetMessagesQuery::threadReadCacheKey($rootId, (int) $user->id), 0);
 
             return response()->json([
                 'success' => true,
@@ -610,6 +661,7 @@ class MessagesController extends Controller
                     'root'               => $result['root'],
                     'replies'            => $result['replies'],
                     'user_last_read_id'  => $threadUserLastReadId,
+                    'read_receipts'      => $result['read_receipts'] ?? [],
                 ]
             ]);
         } catch (\Exception $e) {
@@ -635,6 +687,10 @@ class MessagesController extends Controller
             $replyId = $request->input('reply_id') ?? $request->input('message_id');
             $rootId = (int) $messageId;
 
+            if (!Message::where('conversation_id', $conversationId)->whereKey($rootId)->exists()) {
+                return response()->json(['success' => false, 'message' => 'Thread not found'], 404);
+            }
+
             if ($replyId && is_numeric($replyId)) {
                 $targetReply = Message::where('conversation_id', $conversationId)
                     ->where(function ($q) use ($rootId) {
@@ -644,7 +700,8 @@ class MessagesController extends Controller
                     ->orderBy('id', 'desc')
                     ->first();
 
-                $targetId = $targetReply ? (int)$targetReply->id : (int)$replyId;
+                // Never store an id that is not in the thread - that would mark unread replies read.
+                $targetId = $targetReply ? (int)$targetReply->id : $rootId;
             } else {
                 $latestReply = Message::where('conversation_id', $conversationId)
                     ->where('reply_to_id', $rootId)
@@ -653,17 +710,66 @@ class MessagesController extends Controller
                 $targetId = $latestReply ? (int)$latestReply->id : $rootId;
             }
 
-            $currentRead = (int) Cache::get("thread_last_read_{$rootId}_{$user->id}", 0);
-            $effectiveReadId = max($currentRead, $targetId);
+            $read = AdvanceThreadReadAction::execute([
+                'thread_root_id' => $rootId,
+                'account_id'     => (int) $user->id,
+                'message_id'     => $targetId,
+            ]);
+            $effectiveReadId = $read['last_read_id'];
 
-            if ($targetId > $currentRead) {
-                Cache::put("thread_last_read_{$rootId}_{$user->id}", $targetId, 86400 * 30);
+            if ($read['advanced']) {
+                $this->broadcastReadPosition((int) $conversationId, $user, $effectiveReadId, $rootId);
             }
 
             return response()->json([
                 'success'      => true,
                 'message'      => 'Thread read position updated',
                 'last_read_id' => $effectiveReadId,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getMessageSeenReceipts(Request $request, $conversationId, $messageId)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            if (!Conversation::isVisibleTo($conversationId, $user)) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            $message = Message::where('conversation_id', $conversationId)->find($messageId);
+            if (!$message) {
+                return response()->json(['success' => false, 'message' => 'Message not found'], 404);
+            }
+
+            // Long-pressed inside a thread: threads keep their own read positions.
+            $threadRootId = $request->filled('thread_root_id') ? (int) $request->input('thread_root_id') : null;
+            if ($threadRootId !== null && $threadRootId !== (int) $message->id && (int) $message->reply_to_id !== $threadRootId) {
+                $threadRootId = null; // the message is not in that thread
+            }
+
+            $seenBy = GetMessagesQuery::seenByFor(
+                (int) $conversationId,
+                (int) $user->id,
+                (int) $message->id,
+                (int) $message->sender_id,
+                $threadRootId
+            );
+
+            return response()->json([
+                'success'    => true,
+                'message_id' => (int) $messageId,
+                'seen_by'    => $seenBy,
+                'seen_count' => count($seenBy),
             ]);
         } catch (\Exception $e) {
             return response()->json([

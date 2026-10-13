@@ -9,6 +9,7 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Queries\Messages\GetMessagesQuery;
+use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\ResolveMentionsAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -247,6 +248,15 @@ class SendMessageHandler extends Handler
                     ['last_read_message_id' => $message->id, 'updated_at' => now()]
                 );
                 Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
+                // A thread reply also means the sender has seen that thread up to it
+                // (threads keep their own read positions - see AdvanceThreadReadAction).
+                if ($isThreadReply && $threadRootId) {
+                    AdvanceThreadReadAction::execute([
+                        'thread_root_id' => (int) $threadRootId,
+                        'account_id'     => (int) $user->id,
+                        'message_id'     => (int) $message->id,
+                    ]);
+                }
                 try {
                     broadcast(new UnreadCountUpdated(
                         userId: $user->id,
