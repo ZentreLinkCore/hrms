@@ -11,6 +11,93 @@ use Illuminate\Support\Str;
 class UploadAttachmentHandler extends Handler
 {
     /**
+     * Content types a chat attachment may have, with the extensions each may be stored under.
+     * The first extension is the default; the client's own extension is used only when it is
+     * listed here for the detected type (so a voice note keeps `.m4a` even when the content
+     * is sniffed as `video/mp4`). Generic container types (zip, OLE, plain text) have no
+     * default: they are accepted only under one of their listed extensions.
+     * Nothing executable or browser-active (php, html, svg, js) appears here.
+     */
+    private const ALLOWED_TYPES = [
+        'image/jpeg' => ['jpg', 'jpeg'],
+        'image/png' => ['png'],
+        'image/gif' => ['gif'],
+        'image/webp' => ['webp'],
+        'image/heic' => ['heic'],
+        'image/heif' => ['heif', 'heic'],
+        'image/bmp' => ['bmp'],
+        'video/mp4' => ['mp4', 'm4v', 'm4a'],
+        'video/quicktime' => ['mov'],
+        'video/3gpp' => ['3gp'],
+        'video/webm' => ['webm'],
+        'video/x-matroska' => ['mkv'],
+        'video/x-msvideo' => ['avi'],
+        'audio/mpeg' => ['mp3'],
+        'audio/mp4' => ['m4a', 'mp4'],
+        'audio/x-m4a' => ['m4a'],
+        'audio/aac' => ['aac'],
+        'audio/x-aac' => ['aac'],
+        'audio/wav' => ['wav'],
+        'audio/x-wav' => ['wav'],
+        'audio/wave' => ['wav'],
+        'audio/ogg' => ['ogg', 'opus'],
+        'audio/opus' => ['opus'],
+        'audio/x-caf' => ['caf'],
+        'audio/webm' => ['weba', 'webm'],
+        'audio/3gpp' => ['3gp'],
+        'application/pdf' => ['pdf'],
+        'application/vnd.ms-excel' => ['xls'],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['xlsx'],
+        'application/msword' => ['doc'],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['docx'],
+        'application/vnd.ms-powerpoint' => ['ppt'],
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ['pptx'],
+        'text/csv' => ['csv'],
+    ];
+
+    /** Types finfo reports for Office and text files; accepted only under these extensions. */
+    private const GENERIC_TYPES = [
+        'application/zip' => ['xlsx', 'docx', 'pptx'],
+        'application/x-ole-storage' => ['xls', 'doc', 'ppt'],
+        'application/cdfv2' => ['xls', 'doc', 'ppt'],
+        'application/vnd.ms-office' => ['xls', 'doc', 'ppt'],
+        'application/csv' => ['csv'],
+        'text/plain' => ['csv', 'txt'],
+    ];
+
+    /**
+     * Every content type the upload endpoint accepts (used by the request validation rule).
+     *
+     * @return string[]
+     */
+    public static function allowedMimeTypes(): array
+    {
+        return array_merge(array_keys(self::ALLOWED_TYPES), array_keys(self::GENERIC_TYPES));
+    }
+
+    /**
+     * The extension to store the file under, from its detected content type, or null when the
+     * type is not allowed. The client's file name never decides the stored extension.
+     */
+    private static function resolveExtension(UploadedFile $file): ?string
+    {
+        $mime = strtolower((string) $file->getMimeType());
+        $clientExt = strtolower($file->getClientOriginalExtension());
+
+        if (isset(self::ALLOWED_TYPES[$mime])) {
+            $allowed = self::ALLOWED_TYPES[$mime];
+
+            return in_array($clientExt, $allowed, true) ? $clientExt : $allowed[0];
+        }
+
+        if (isset(self::GENERIC_TYPES[$mime]) && in_array($clientExt, self::GENERIC_TYPES[$mime], true)) {
+            return $clientExt;
+        }
+
+        return null;
+    }
+
+    /**
      * Store uploaded file in public storage disk under 'messages'.
      *
      * @param  array  $params  ['file' => UploadedFile]
@@ -39,7 +126,13 @@ class UploadAttachmentHandler extends Handler
 
         $originalName = $file->getClientOriginalName() ?: ('file_' . time());
         $mime = strtolower($file->getMimeType() ?: '');
-        $ext = strtolower($file->getClientOriginalExtension());
+
+        // The stored extension comes from the detected content type, never from the client's
+        // file name: an upload is data and must not be able to name itself `.php`.
+        $ext = self::resolveExtension($file);
+        if ($ext === null) {
+            throw new \Exception('This file type is not allowed.', 422);
+        }
 
         $reqType = strtolower($params['type'] ?? '');
 
@@ -90,8 +183,7 @@ class UploadAttachmentHandler extends Handler
         }
 
         // Store file in local storage disk 'public' under 'messages'
-        $cleanExt = $ext ?: ($type === 'image' ? 'jpg' : ($type === 'video' ? 'mp4' : ($type === 'audio' ? 'm4a' : 'dat')));
-        $filename = Str::uuid()->toString() . '.' . $cleanExt;
+        $filename = Str::uuid()->toString() . '.' . $ext;
 
         $storedPath = $file->storeAs('messages', $filename, 'public');
         if (!$storedPath) {

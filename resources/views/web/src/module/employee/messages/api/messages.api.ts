@@ -8,18 +8,9 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    getMessages: async (
-      conversationId: number,
-      options?: { since_id?: number; before_id?: number; limit?: number } | number | null
-    ) => {
-      let params = {};
-      if (typeof options === 'number') {
-        params = { since_id: options };
-      } else if (options && typeof options === 'object') {
-        params = options;
-      }
+    getMessages: async (conversationId: number, sinceId: number | null = null) => {
       const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages`, {
-        params
+        params: sinceId !== null ? { since_id: sinceId } : {}
       });
       return response.data;
     },
@@ -74,21 +65,6 @@ export function useMessagesApi() {
 
     markConversationAsRead: async (conversationId: number) => {
       const response = await http.post(`api/employee/messages/conversations/${conversationId}/read`);
-      return response.data;
-    },
-
-    editMessage: async (conversationId: number, messageId: number, text: string) => {
-      const response = await http.put(
-        `api/employee/messages/conversations/${conversationId}/messages/${messageId}`,
-        { text }
-      );
-      return response.data;
-    },
-
-    deleteMessage: async (conversationId: number, messageId: number) => {
-      const response = await http.delete(
-        `api/employee/messages/conversations/${conversationId}/messages/${messageId}`
-      );
       return response.data;
     },
 

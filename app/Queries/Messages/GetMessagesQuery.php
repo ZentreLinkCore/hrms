@@ -530,9 +530,9 @@ class GetMessagesQuery extends Query
 
             // System Event Metadata (Slack-style channel and membership events)
             'system_event'          => $msg->system_event ?? null,
-            'isSystemEvent'         => !empty($msg->system_event) || (bool) (
-                !empty($msg->text) && preg_match('/(created|renamed the channel from|changed the channel description|archived|unarchived|joined|left|was added to|were added to|was removed from|were removed from)\s+#/i', $msg->text)
-            ),
+            // Only a row written by RecordSystemEventAction is a system event: what a person typed
+            // ("I left #general early") is never one, whatever words it contains.
+            'isSystemEvent'         => !empty($msg->system_event),
 
             // Thread metadata. threadCount drives the "N replies" affordance;
             // it is 0 for a message nobody has replied to.

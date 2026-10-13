@@ -19,7 +19,9 @@ use App\Handlers\Messages\ToggleReactionHandler;
 use App\Handlers\Messages\TogglePinMessageHandler;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\GeneralAccessAction;
+use App\Actions\Messages\IsCurrentApproverAction;
 use App\Actions\Messages\RecordSystemEventAction;
+use App\Actions\Messages\UpsertConversationMemberAction;
 use App\Models\AppOvertime;
 use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
@@ -181,6 +183,9 @@ class MessagesController extends Controller
             if (!$conv) {
                 return response()->json(['success' => false, 'message' => 'Unauthorized to view this message'], 403);
             }
+
+            // AC-75: an inactive account cannot read a System channel's message text.
+            if ($denied = $this->checkSystemChannelAccess($message->conversation_id)) return $denied;
 
             $sender = $message->sender;
             $senderName = $sender ? (trim(($sender->fname ?? '') . ' ' . ($sender->lname ?? '')) ?: ($sender->fullname ?? 'User')) : 'Unknown';
@@ -375,14 +380,16 @@ class MessagesController extends Controller
                 ->where('account_id', $user->id)
                 ->exists();
 
-            $isPublicOrSystem = (bool) ($conversation->is_system || $conversation->type === 'announcement' || ($conversation->type === 'channel' && !$conversation->is_private));
-
-            if (!$isMember && !$isPublicOrSystem) {
-                // Non-members previewing a private channel must not be auto-joined into conversation_members
+            // Reading must never make anyone a member: membership is how a channel's join rule and
+            // admin approval are enforced. Only a system channel (General) has no membership to
+            // enforce, so only there does a first read create the row.
+            if (!$isMember && !$conversation->is_system) {
                 return response()->json([
-                    'success'      => true,
-                    'unread_count' => 0,
-                    'read_id'      => 0,
+                    'success'          => true,
+                    'unread_count'     => 0,
+                    'read_id'          => 0,
+                    'last_read_id'     => 0,
+                    'remaining_unread' => 0,
                 ]);
             }
 
@@ -419,11 +426,8 @@ class MessagesController extends Controller
                         })
                         ->update(['last_read_message_id' => $targetMessage->id, 'updated_at' => now()]) > 0;
                 } else {
-                    // First read of a public or system channel creates the member row.
-                    DB::table('conversation_members')->updateOrInsert(
-                        ['conversation_id' => $id, 'account_id' => $user->id],
-                        ['last_read_message_id' => $targetMessage->id, 'updated_at' => now()]
-                    );
+                    // First read of a system channel creates the member row.
+                    UpsertConversationMemberAction::readPosition((int) $id, (int) $user->id, (int) $targetMessage->id);
                     $advanced = true;
                 }
 
@@ -561,6 +565,7 @@ class MessagesController extends Controller
                 'attachments' => $request->input('attachments', []),
                 'linked_ticket' => $request->input('linked_ticket', $request->input('linkedTicket')),
                 'mentions' => $request->input('mentions', []),
+                'client_id' => $request->input('client_id'),
             ]);
 
             return response()->json([
@@ -680,6 +685,9 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            // AC-75: an inactive account cannot move a read position in a System channel.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
             if (!Conversation::isVisibleTo($conversationId, $user)) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
@@ -741,6 +749,9 @@ class MessagesController extends Controller
             if (!$user) {
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
+
+            // AC-75: an inactive account cannot see who read a System channel's messages.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
 
             if (!Conversation::isVisibleTo($conversationId, $user)) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
@@ -1120,7 +1131,7 @@ class MessagesController extends Controller
                 if ($hasIsAdmin) {
                     $insertData['is_admin'] = 0;
                 }
-                DB::table('conversation_members')->insert($insertData);
+                UpsertConversationMemberAction::insertRow($insertData);
 
                 // Clean up any pending join request
                 try {
@@ -1263,7 +1274,7 @@ class MessagesController extends Controller
                 if ($hasIsAdmin) {
                     $insertData['is_admin'] = 0;
                 }
-                DB::table('conversation_members')->insert($insertData);
+                UpsertConversationMemberAction::insertRow($insertData);
 
                 RecordSystemEventAction::execute([
                     'conversation_id' => $conversation->id,
@@ -1717,7 +1728,14 @@ class MessagesController extends Controller
             }
 
             $request->validate([
-                'file' => 'required|file|max:102400',
+                'file' => [
+                    'required',
+                    'file',
+                    'max:102400',
+                    'mimetypes:' . implode(',', \App\Handlers\Messages\UploadAttachmentHandler::allowedMimeTypes()),
+                ],
+            ], [
+                'file.mimetypes' => 'This file type is not allowed.',
             ]);
 
             $result = \App\Handlers\Messages\UploadAttachmentHandler::execute([
@@ -1769,6 +1787,9 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            // AC-75: an inactive account cannot act on a System channel's messages.
+            if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
+
             if (!Conversation::isVisibleTo($conversationId, $user)) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
@@ -1784,6 +1805,27 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Message not found'], 404);
             }
 
+            // The card and the HR application change together, and only the application's current
+            // approver may change either - the rule the manager portal enforces. The application is
+            // matched by its exact document number, never by a number pulled out of the ticket id.
+            $docnumber = $message->linked_ticket_id;
+            $appRecord = empty($docnumber) ? null : (AppOvertime::where('docnumber', $docnumber)->first()
+                ?: AppLeave::where('app_leave.docnumber', $docnumber)->first()
+                ?: AppOfficialBusinessTrip::where('docnumber', $docnumber)->first()
+                ?: AppChangeShift::where('app_shift.docnumber', $docnumber)->first()
+                ?: AppAdjustment::where('docnumber', $docnumber)->first());
+
+            if (!$appRecord) {
+                return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
+            }
+
+            if (!IsCurrentApproverAction::execute(['application' => $appRecord, 'account_id' => (int) $user->id])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the approver of this application can change its status.',
+                ], 403);
+            }
+
             $message->linked_ticket_status = $status;
             $message->linked_ticket_status_color = $statusColor;
             if ($message->linked_ticket_data && is_array($message->linked_ticket_data)) {
@@ -1796,27 +1838,9 @@ class MessagesController extends Controller
             $message->save();
 
             // 2. Synchronize the actual application in HRMS database tables
-            $docnumber = $message->linked_ticket_id;
             if (!empty($docnumber)) {
                 $isApproved = strtolower($status) === 'approved';
                 $statusCode = $isApproved ? 1 : 2;
-                $numericId = preg_replace('/[^0-9]/', '', $docnumber);
-
-                $appRecord = AppOvertime::where('docnumber', $docnumber)
-                    ->orWhere('id', $numericId)
-                    ->first()
-                    ?: AppLeave::where('app_leave.docnumber', $docnumber)
-                    ->orWhere('app_leave.id', $numericId)
-                    ->first()
-                    ?: AppOfficialBusinessTrip::where('docnumber', $docnumber)
-                    ->orWhere('id', $numericId)
-                    ->first()
-                    ?: AppChangeShift::where('app_shift.docnumber', $docnumber)
-                    ->orWhere('app_shift.id', $numericId)
-                    ->first()
-                    ?: AppAdjustment::where('docnumber', $docnumber)
-                    ->orWhere('id', $numericId)
-                    ->first();
 
                 if ($appRecord) {
                     if ($isApproved) {
@@ -1905,88 +1929,32 @@ class MessagesController extends Controller
             $limit = max(1, min(100, (int)$request->input('limit', (int)$request->input('per_page', 30))));
             $search = trim((string)$request->input('search', ''));
 
-            // General and Announcement channels: all active company employees have access
+            // General and Announcement channels: every active company employee has access, so there
+            // is no member list to return - only how many people that is.
             if ($conversation->is_system) {
-                $query = Account::query()->where('status', 1);
-
-                if (!empty($search)) {
-                    $query->where(function ($q) use ($search) {
-                        $q->where('fname', 'like', "%{$search}%")
-                          ->orWhere('lname', 'like', "%{$search}%")
-                          ->orWhere('nickname', 'like', "%{$search}%")
-                          ->orWhere('email', 'like', "%{$search}%");
-                    });
-                }
-
-                $totalCount = $query->count();
-
-                $accounts = $query->orderBy('fname', 'asc')
-                    ->orderBy('lname', 'asc')
-                    ->offset(($page - 1) * $limit)
-                    ->limit($limit)
-                    ->get();
-
-                $accountIds = $accounts->pluck('id')->all();
-                $accountDetails = AccountDetailVW::whereIn('id', $accountIds)->get()->keyBy('id');
-
-                $members = [];
-                foreach ($accounts as $acc) {
-                    $detail = $accountDetails->get($acc->id);
-                    $name = $detail ? $detail->fullname : ($acc->fname . ' ' . $acc->lname);
-                    $avatar = null;
-                    if ($detail && $detail->profile) {
-                        $avatar = asset('assets/images/profile/' . $detail->profile);
-                    } elseif ($acc->pic) {
-                        $avatar = asset('assets/images/profile/' . $acc->pic);
-                    }
-
-                    $jobTitle = $detail ? ($detail->position ?? 'Staff') : 'Staff';
-                    $department = $detail ? ($detail->unit ?? 'Operations') : 'Operations';
-
-                    $members[] = [
-                        'id'            => (int)$acc->id,
-                        'name'          => $name,
-                        'avatar'        => $avatar,
-                        'jobTitle'      => $jobTitle,
-                        'department'    => $department,
-                        'role'          => 'Member',
-                        'isAdmin'       => false,
-                        'isCreator'     => false,
-                        'isCoAdmin'     => false,
-                        'isCurrentUser' => ((int)$acc->id === (int)$user->id),
-                        'online'        => true,
-                    ];
-                }
-
-                if ($page === 1) {
-                    usort($members, function ($a, $b) {
-                        if ($a['isCurrentUser']) return -1;
-                        if ($b['isCurrentUser']) return 1;
-                        return 0;
-                    });
-                }
-
-                $hasMore = ($page * $limit) < $totalCount;
+                $memberCount = Account::where('status', 1)->count();
 
                 return response()->json([
-                    'success'   => true,
-                    'is_system' => true,
-                    'data'      => [
+                    'success'      => true,
+                    'is_system'    => true,
+                    'member_count' => $memberCount,
+                    'members'      => [],
+                    'data'         => [
                         'conversationId'      => $conversation->id,
                         'conversationName'    => $conversation->name,
                         'conversationType'    => $conversation->type,
                         'isSystemChannel'     => true,
                         'isCurrentUserAdmin'  => false,
-                        'page'                => $page,
+                        'page'                => 1,
                         'limit'               => $limit,
-                        'hasMore'             => $hasMore,
-                        'has_more'            => $hasMore,
-                        'totalMembers'        => $totalCount,
-                        'memberCount'         => $totalCount,
-                        'members'             => $members,
+                        'hasMore'             => false,
+                        'has_more'            => false,
+                        'totalMembers'        => $memberCount,
+                        'memberCount'         => $memberCount,
+                        'members'             => [],
                         'description'         => $conversation->description ?: 'Team collaboration and discussion channel',
                     ],
-                    'message'   => 'General is a company-wide channel. All active employees have access.',
+                    'message'      => 'General is a company-wide channel. All active employees have access.',
                 ]);
             }
 
@@ -2318,7 +2286,7 @@ class MessagesController extends Controller
                     if ($hasIsAdmin) {
                         $insertData['is_admin'] = 0; // Newly added members are normal members
                     }
-                    DB::table('conversation_members')->insert($insertData);
+                    UpsertConversationMemberAction::insertRow($insertData);
                     $actuallyAddedIds[] = (int)$mId;
                 }
             }
@@ -2605,15 +2573,26 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            $conversations = Conversation::visibleTo($user)->get();
+            // Conversations the caller already belongs to, plus system channels for an active account.
+            // Public channels the caller merely can see are not touched: marking them read would add
+            // a membership row and bypass the channel's join rule.
+            $memberConversationIds = DB::table('conversation_members')
+                ->where('account_id', $user->id)
+                ->pluck('conversation_id');
+
+            $conversations = Conversation::visibleTo($user)
+                ->where(function ($q) use ($memberConversationIds, $user) {
+                    $q->whereIn('conversations.id', $memberConversationIds);
+                    if ((int) $user->status === 1) {
+                        $q->orWhere('conversations.is_system', true);
+                    }
+                })
+                ->get();
 
             foreach ($conversations as $conv) {
                 $maxId = (int) DB::table('messages')->where('conversation_id', $conv->id)->max('id');
                 if ($maxId > 0) {
-                    DB::table('conversation_members')->updateOrInsert(
-                        ['conversation_id' => $conv->id, 'account_id' => $user->id],
-                        ['last_read_message_id' => $maxId, 'updated_at' => now()]
-                    );
+                    UpsertConversationMemberAction::readPosition((int) $conv->id, (int) $user->id, $maxId);
                     Cache::put("last_read_{$conv->id}_{$user->id}", $maxId);
                 }
             }

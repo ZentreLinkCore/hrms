@@ -201,6 +201,9 @@ class SearchMessagesQuery extends Query
                     ->exists();
             }
 
+            // The same visibility rule as reading the conversation (manager-only channels included).
+            $isAuthorized = $isAuthorized && Conversation::isVisibleTo($targetChannel->id, $user);
+
             if ($isAuthorized) {
                 if ($targetChannel->type === 'direct' || $targetChannel->type === 'dm') {
                     $otherMember = DB::table('conversation_members as cm')
@@ -428,12 +431,18 @@ class SearchMessagesQuery extends Query
                     ->pluck('conversation_id')
                     ->toArray();
 
-                $systemConvIds = Conversation::where(function ($sq) {
-                    if (Schema::hasColumn('conversations', 'is_system')) {
-                        $sq->where('is_system', true);
+                // System channels (General) are searchable only by an active account; announcements
+                // stay searchable by everyone.
+                $isActive = (int) $user->status === 1;
+
+                $systemConvIds = Conversation::where(function ($sq) use ($isActive) {
+                    if ($isActive) {
+                        if (Schema::hasColumn('conversations', 'is_system')) {
+                            $sq->where('is_system', true);
+                        }
+                        $sq->orWhere('name', 'General');
                     }
-                    $sq->orWhere('name', 'General')
-                       ->orWhere('type', 'announcement');
+                    $sq->orWhere('type', 'announcement');
                 })
                 ->where(function ($stQuery) {
                     if (Schema::hasColumn('conversations', 'status')) {
@@ -444,7 +453,27 @@ class SearchMessagesQuery extends Query
                 ->toArray();
 
                 $allowedConvIds = array_values(array_unique(array_merge($allowedConvIds, $systemConvIds)));
+
+                if (!$isActive) {
+                    // A member row from before the account was deactivated must not reopen General.
+                    $systemOnlyIds = Conversation::where(function ($sq) {
+                        if (Schema::hasColumn('conversations', 'is_system')) {
+                            $sq->where('is_system', true);
+                        }
+                        $sq->orWhere('name', 'General');
+                    })->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+                    $allowedConvIds = array_values(array_diff(array_map('intval', $allowedConvIds), $systemOnlyIds));
+                }
             }
+
+            // Only conversations the caller may see at all (manager-only channels, private channels
+            // the caller left, ...), whatever a membership row or a system flag says.
+            $allowedConvIds = Conversation::visibleTo($user)
+                ->whereIn('conversations.id', $allowedConvIds)
+                ->pluck('conversations.id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
 
             if (empty($allowedConvIds)) {
                 return [

@@ -11,6 +11,7 @@ use App\Models\MessageAttachment;
 use App\Queries\Messages\GetMessagesQuery;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\ResolveMentionsAction;
+use App\Actions\Messages\UpsertConversationMemberAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +19,62 @@ use Illuminate\Support\Str;
 
 class SendMessageHandler extends Handler
 {
+    /** A send carrying the same client_id is a replay for this long after the first one. */
+    private const REPLAY_WINDOW_SECONDS = 2;
+
+    private const MAX_TEXT_LENGTH = 4000;
+
+    /**
+     * Send a message. When the request carries a client_id, the same sender repeating it in the
+     * same conversation within the replay window (a retry after a lost response, a double tap)
+     * gets the message that was already created: no second row, no second broadcast.
+     */
     public static function execute($params = [])
+    {
+        $user = auth()->user();
+        $conversationId = $params['conversation_id'] ?? null;
+        $clientId = self::normalizeClientId($params['client_id'] ?? null);
+
+        if (!$user || !$conversationId || $clientId === null) {
+            return self::send($params);
+        }
+
+        $replayKey = "send_replay_{$conversationId}_{$user->id}_" . md5($clientId);
+
+        // The lock makes check-then-create atomic, so two copies of one send cannot both create.
+        return Cache::lock("lock_{$replayKey}", 5)->block(3, function () use ($params, $user, $conversationId, $replayKey) {
+            $firstId = Cache::get($replayKey);
+            if ($firstId) {
+                $first = Message::with(['sender', 'reactions', 'attachments', 'parent.sender'])
+                    ->where('conversation_id', $conversationId)
+                    ->find($firstId);
+                if ($first) {
+                    return GetMessagesQuery::formatMessage($first, $user, 0);
+                }
+            }
+
+            $sent = self::send($params);
+            if (is_array($sent) && isset($sent['id'])) {
+                Cache::put($replayKey, $sent['id'], self::REPLAY_WINDOW_SECONDS);
+            }
+
+            return $sent;
+        });
+    }
+
+    /** The client's own id for this send: a short string, or null when absent or unusable. */
+    private static function normalizeClientId($value): ?string
+    {
+        if (!is_string($value) && !is_int($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        return $value === '' ? null : mb_substr($value, 0, 64);
+    }
+
+    private static function send($params = [])
     {
         $user = auth()->user();
         if (!$user) {
@@ -67,6 +123,14 @@ class SendMessageHandler extends Handler
             if (!$isMember) {
                 throw new \Exception('You must join this channel before sending messages.', 403);
             }
+        }
+
+        // A message needs something to say - text, an attachment or a linked ticket - and a bounded length.
+        if (trim((string) $text) === '' && empty($attachments) && empty($linkedTicketParam)) {
+            throw new \Exception('A message needs text or an attachment.', 422);
+        }
+        if (mb_strlen((string) $text) > self::MAX_TEXT_LENGTH) {
+            throw new \Exception('A message cannot exceed ' . self::MAX_TEXT_LENGTH . ' characters.', 422);
         }
 
         return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast, $params) {
@@ -243,10 +307,7 @@ class SendMessageHandler extends Handler
 
                 $conversation->touch();
                 // Also update the sender's last_read cache/DB and notify their other sessions/navbar
-                DB::table('conversation_members')->updateOrInsert(
-                    ['conversation_id' => $conversationId, 'account_id' => $user->id],
-                    ['last_read_message_id' => $message->id, 'updated_at' => now()]
-                );
+                UpsertConversationMemberAction::readPosition((int) $conversationId, (int) $user->id, (int) $message->id);
                 Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
                 // A thread reply also means the sender has seen that thread up to it
                 // (threads keep their own read positions - see AdvanceThreadReadAction).

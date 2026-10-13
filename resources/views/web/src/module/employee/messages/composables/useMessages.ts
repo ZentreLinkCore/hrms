@@ -39,8 +39,6 @@ export function useMessages() {
   // ─── UI State ──────────────────────────────────────────────────────────────
   const isLoading           = ref(false);
   const isMessagesLoading   = ref(false);
-  const isLoadingOlder      = ref(false);
-  const hasMoreMessages     = ref(false);
   const isTyping            = ref(false);
   const typingUser          = ref('');
   const showNewMessageModal = ref(false);
@@ -114,6 +112,11 @@ export function useMessages() {
   const getInitials    = (name?: string) => (name || '?').split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase();
   const getAvatarColor = (id?: number)  => ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'][(id || 0) % 7];
 
+  const scrollToBottom = () => {
+    const el = document.querySelector('.chat-messages-container');
+    if (el) setTimeout(() => { el.scrollTop = el.scrollHeight; }, 80);
+  };
+
   const updateSidebarPreview = (convId: number, latestMsg: Partial<MessageItem>) => {
     const conv = conversations.value.find(c => c.id === convId);
     if (!conv) return;
@@ -124,23 +127,17 @@ export function useMessages() {
     conversations.value = [conv, ...conversations.value.filter(c => c.id !== convId)];
   };
 
-  // ─── API: Initial load & real-time sync ─────────────────────────────────────
-  const fetchConversations = async (showLoading: boolean = true) => {
-    if (showLoading) {
-      isLoading.value = true;
-    }
+  // ─── API: Initial load only ────────────────────────────────────────────────
+  const fetchConversations = async () => {
+    isLoading.value = true;
     try {
       const res = await apiRequest.getConversations();
       conversations.value = res.data || [];
     } catch (err) {
       console.error('[useMessages] fetchConversations:', err);
-      if (showLoading) {
-        toast.error('Failed to load conversations');
-      }
+      toast.error('Failed to load conversations');
     } finally {
-      if (showLoading) {
-        isLoading.value = false;
-      }
+      isLoading.value = false;
     }
   };
 
@@ -173,17 +170,13 @@ export function useMessages() {
         const msg = payload.message;
         if (!msg) return;
 
-        const isSys = Boolean(
-          msg.isSystemEvent ||
-          msg.system_event ||
-          (msg.text && /(created|renamed the channel from|changed the channel description|archived|unarchived|joined|left|was added to|were added to|was removed from|were removed from|promoted to|changed to member|demoted to)\s+/i.test(msg.text))
-        );
-
-        // Skip if this is a normal message we sent ourselves (optimistic UI already added it)
-        const isOwnMessage = !isSys && currentUserId !== null && (int(msg.senderId) === int(currentUserId));
+        // Skip if this is a message we sent ourselves (optimistic UI already added it)
+        const isOwnMessage = currentUserId !== null && (int(msg.senderId) === int(currentUserId));
         if (isOwnMessage) {
           // Just replace the temp message with the real server ID
-          const tempIdx = chatMessages.value.findIndex(m => m.isSent && m.pending);
+          const tempIdx = chatMessages.value.findIndex(
+            m => m.isSent && m.id > 1_000_000_000 // temp IDs are Date.now()
+          );
           if (tempIdx !== -1) {
             chatMessages.value[tempIdx] = { ...msg, isSent: true };
           }
@@ -193,19 +186,16 @@ export function useMessages() {
         // Message from another user — push to list
         const existingIds = new Set(chatMessages.value.map(m => m.id));
         if (!existingIds.has(msg.id)) {
-          // If this is a thread-only reply (not broadcast), it belongs to its thread and does not appear in room
-          const isThreadOnly = Boolean((msg as any).reply_to_id || (msg as any).threadRootId) && !(msg as any).isThreadBroadcast;
-          if (!isThreadOnly) {
-            // Mark as not sent (received)
-            chatMessages.value.push({ ...msg, isSent: false });
-            updateSidebarPreview(convId, { ...msg, isSent: false });
+          // Mark as not sent (received)
+          chatMessages.value.push({ ...msg, isSent: false });
+          scrollToBottom();
+          updateSidebarPreview(convId, { ...msg, isSent: false });
 
-            // Mark active conversation as unread locally.
-            // The scroll-bottom event will trigger marking it as read on the server.
-            if (activeConversation.value && activeConversation.value.id === convId) {
-              activeConversation.value.unread = true;
-              activeConversation.value.unreadCount = (activeConversation.value.unreadCount || 0) + 1;
-            }
+          // Mark active conversation as unread locally.
+          // The scroll-bottom event will trigger marking it as read on the server.
+          if (activeConversation.value && activeConversation.value.id === convId) {
+            activeConversation.value.unread = true;
+            activeConversation.value.unreadCount = (activeConversation.value.unreadCount || 0) + 1;
           }
 
           // Clear typing state immediately
@@ -218,26 +208,7 @@ export function useMessages() {
         // Find the message and replace its reactions array with the server-authoritative data
         const msg = chatMessages.value.find(m => int(m.id) === int(payload.message_id));
         if (msg) {
-          const myId = currentUserId !== null ? int(currentUserId) : null;
-          msg.reactions = (payload.reactions || []).map(rx => {
-            const userReacted = (rx.userIds && myId !== null)
-              ? rx.userIds.map(Number).includes(myId)
-              : rx.userReacted;
-
-            let reactors = rx.reactors || [];
-            if (rx.reactorList && myId !== null) {
-              reactors = rx.reactorList.map(r => int(r.id) === myId ? 'You' : r.name);
-            }
-
-            return {
-              emoji: rx.emoji,
-              count: rx.count,
-              userReacted,
-              reactors,
-              userIds: rx.userIds,
-              reactorList: rx.reactorList,
-            };
-          });
+          msg.reactions = payload.reactions || [];
         }
       })
       .listen('.UserTyping', (payload: { sender_id: number | string; sender_name: string }) => {
@@ -296,9 +267,6 @@ export function useMessages() {
           conv.time             = last_message_time;
           // Bubble to top
           conversations.value = [conv, ...conversations.value.filter(c => c.id !== conversation_id)];
-        } else {
-          // If conversation is not found in the list (e.g. newly created channel or DM), fetch silently
-          fetchConversations(false);
         }
       });
   };
@@ -328,9 +296,8 @@ export function useMessages() {
     // Fetch messages once via API
     isMessagesLoading.value = true;
     try {
-      const res = await apiRequest.getMessages(conv.id, { limit: 25 });
-      chatMessages.value = res.data || res.messages || [];
-      hasMoreMessages.value = res.has_more ?? res.hasMore ?? false;
+      const res = await apiRequest.getMessages(conv.id);
+      chatMessages.value = res.data || [];
       showTicketPanel.value = !!activeLinkedTicket.value;
     } catch (err) {
       console.error('[useMessages] selectConversation:', err);
@@ -341,38 +308,8 @@ export function useMessages() {
 
     // Subscribe to this conversation's WebSocket channel (leaves previous automatically)
     subscribeToConversationChannel(conv.id);
-    // MessagesChatArea watches activeConversation and scrolls to the newest
-    // message itself — the container is its ref, so scrolling is its job.
-  };
 
-  // ─── Load Older Messages (Infinite scroll up) ─────────────────────────────
-  const loadOlderMessages = async (): Promise<MessageItem[]> => {
-    if (isLoadingOlder.value || isMessagesLoading.value || !hasMoreMessages.value || !activeConversation.value) {
-      return [];
-    }
-
-    const confirmed = chatMessages.value.filter(m => m.id && !m.pending);
-    if (confirmed.length === 0) return [];
-    const oldestId = confirmed[0]?.id;
-    if (!oldestId) return [];
-
-    isLoadingOlder.value = true;
-    try {
-      const res = await apiRequest.getMessages(activeConversation.value.id, {
-        before_id: oldestId,
-        limit: 25,
-      });
-      const older = res.data || res.messages || [];
-      hasMoreMessages.value = older.length > 0
-        ? (res.has_more ?? res.hasMore ?? false)
-        : false;
-      return older;
-    } catch (err) {
-      console.error('[useMessages] loadOlderMessages:', err);
-      return [];
-    } finally {
-      isLoadingOlder.value = false;
-    }
+    scrollToBottom();
   };
 
   // ─── Send Message ──────────────────────────────────────────────────────────
@@ -389,16 +326,9 @@ export function useMessages() {
 
     // Edit mode
     if (editingMessage.value) {
-      const msgId = editingMessage.value.id;
-      const msg = chatMessages.value.find(m => m.id === msgId);
+      const msg = chatMessages.value.find(m => m.id === editingMessage.value!.id);
       if (msg) { msg.text = text; msg.edited = true; }
       editingMessage.value = null;
-      if (activeConversation.value) {
-        apiRequest.editMessage(activeConversation.value.id, msgId, text).catch((err) => {
-          console.error('Failed to edit message on server', err);
-          toast.error('Failed to save message edit.');
-        });
-      }
       toast.success('Message updated.');
       return;
     }
@@ -408,7 +338,6 @@ export function useMessages() {
     const timeStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const tempMsg: MessageItem = {
       id: tempId, text, isSent: true, sender: 'You',
-      pending: true,
       time: timeStr, read: false,
       replyTo: currentReplyTo,
       attachments: currentAttachments,
@@ -416,6 +345,7 @@ export function useMessages() {
     };
     chatMessages.value.push(tempMsg);
     updateSidebarPreview(activeConversation.value.id, tempMsg);
+    scrollToBottom();
 
     // Persist via API (backend fires WebSocket event to others via broadcast())
     try {
@@ -557,25 +487,8 @@ export function useMessages() {
   };
 
   const deleteMessage = (msgId: number) => {
-    // Permanently remove the message from chatMessages immediately
-    chatMessages.value = chatMessages.value.filter(m => m.id !== msgId && (m as any).threadRootId !== msgId);
-
-    // Update latest message preview if this was the latest message
-    if (activeConversation.value) {
-      const remaining = chatMessages.value;
-      const newLatest = remaining.length > 0 ? remaining[remaining.length - 1] : null;
-      const newPreview = newLatest ? (newLatest.text || (newLatest.attachments?.length ? 'Attachment' : '')) : '';
-      activeConversation.value.lastMessage = newPreview;
-      const conv = conversations.value.find(c => c.id === activeConversation.value?.id);
-      if (conv) {
-        conv.lastMessage = newPreview;
-      }
-
-      apiRequest.deleteMessage(activeConversation.value.id, msgId).catch((err) => {
-        console.error('Failed to delete message on server', err);
-        toast.error('Failed to delete message.');
-      });
-    }
+    const msg = chatMessages.value.find(m => m.id === msgId);
+    if (msg) { msg.text = '🗑️ This message was deleted.'; msg.isDeleted = true; msg.attachments = []; msg.linkedTicket = null; }
     toast.success('Message deleted.');
   };
 
@@ -651,9 +564,6 @@ export function useMessages() {
     messageInput,
     isLoading,
     isMessagesLoading,
-    isLoadingOlder,
-    hasMoreMessages,
-    loadOlderMessages,
     isTyping,
     typingUser,
     showNewMessageModal,

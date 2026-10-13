@@ -62,10 +62,12 @@ class Conversation extends Model
      * Conversations the user may see, and so post, react, or mark read in:
      * any they are a member of, every public channel, and announcements.
      * Private channels and DMs stay limited to their members.
+     * Manager-only channels (role = 'manager') are visible only to role_access 1, 2 and 7,
+     * members or not.
      */
     public function scopeVisibleTo(Builder $query, $user): Builder
     {
-        return $query->where(function ($visible) use ($user) {
+        $query->where(function ($visible) use ($user) {
             $visible->whereHas('members', function ($mQuery) use ($user) {
                 $mQuery->where('account_id', $user->id);
             })
@@ -77,6 +79,15 @@ class Conversation extends Model
             })
             ->orWhere('type', 'announcement');
         });
+
+        if (!in_array((int) ($user->role_access ?? 0), [1, 2, 7], true)) {
+            $query->where(function ($notManagerOnly) {
+                $notManagerOnly->whereNull('conversations.role')
+                    ->orWhere('conversations.role', '!=', 'manager');
+            });
+        }
+
+        return $query;
     }
 
     /** Whether the user may see the conversation — see scopeVisibleTo(). */
