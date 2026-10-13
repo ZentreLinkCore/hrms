@@ -163,15 +163,15 @@ class ResolveMentionsAction extends Action
                     $type = 'all';
                     $targetId = 'all';
                     $displayName = 'all';
-                    $userIds = $memberIds;
+                    // The audience is every reader, never a list of accounts (see formatForViewer).
+                    $userIds = [];
                     break;
 
                 case 'here':
                     $type = 'here';
                     $targetId = 'here';
                     $displayName = 'here';
-                    // Active members in conversation
-                    $userIds = $memberIds;
+                    $userIds = [];
                     break;
 
                 case 'custom':
@@ -453,15 +453,22 @@ class ResolveMentionsAction extends Action
             $userIds = array_map('intval', $m['user_ids'] ?? []);
             $isTargeted = false;
 
-            if (!empty($userIds)) {
+            // @all / @here / @channel address every reader of the conversation, so they are never
+            // narrowed to a member list: a reader with no conversation_members row (General creates
+            // one only on first read) is still addressed, including on messages stored with a list.
+            $isBroadcast =
+                in_array($type, ['all', 'channel', 'here'], true) ||
+                in_array($m['target_id'] ?? '', ['all', 'here', 'channel'], true) ||
+                in_array(trim($m['mention_text'] ?? ''), ['@all', '@here', '@channel'], true);
+
+            if ($isBroadcast) {
+                $userIds = [];
+                $isTargeted = true;
+            } elseif (!empty($userIds)) {
                 $isTargeted = in_array((int)$viewerUserId, $userIds, true);
             } elseif ($type === 'user' && !empty($m['target_id'])) {
                 $isTargeted = (int)$m['target_id'] === (int)$viewerUserId;
-            } elseif (
-                in_array($type, ['all', 'channel', 'here', 'special'], true) ||
-                in_array($m['target_id'] ?? '', ['all', 'here', 'channel'], true) ||
-                in_array(trim($m['mention_text'] ?? ''), ['@all', '@here', '@channel'], true)
-            ) {
+            } elseif ($type === 'special') {
                 $isTargeted = true;
             }
 
