@@ -557,7 +557,12 @@ class MessagesController extends Controller
                 'channel'       => $result['channel'] ?? null,
                 'pagination'    => $result['pagination'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('[MessagesController::searchMessages] Error: ' . $e->getMessage(), [
+                'file'  => $e->getFile(),
+                'line'  => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
             $code = $e->getCode();
             $statusCode = is_numeric($code) && $code >= 400 && $code < 600 ? (int)$code : 500;
             return response()->json([
