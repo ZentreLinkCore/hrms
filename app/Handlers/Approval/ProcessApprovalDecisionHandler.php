@@ -167,6 +167,26 @@ class ProcessApprovalDecisionHandler extends Handler
                 $record->cancel_at = now();
                 $record->cancel_reason = $itemCancelReason;
                 $record->save();
+
+                // Notify applicant of rejection (FR-06, AC-10)
+                \App\Actions\Notifications\CreateNotificationAction::execute(
+                    (int) $record->idacct,
+                    "{$alias}.rejected",
+                    'applications_approvals',
+                    strtoupper($alias) . ' Request Declined',
+                    "Your " . strtoupper($alias) . " application was declined. Reason: " . ($itemCancelReason ?: 'None provided'),
+                    [
+                        'actor_idacct' => $userId,
+                        'resource_type' => $alias,
+                        'resource_id' => $id,
+                        'priority' => 'high',
+                        'data' => [
+                            'alias' => $alias,
+                            'id' => $id,
+                            'reason' => $itemCancelReason,
+                        ],
+                    ]
+                );
             } else {
                 // Approve current order level (AC-7, AC-9)
                 if ($firstPendingOrder !== null) {
@@ -196,6 +216,27 @@ class ProcessApprovalDecisionHandler extends Handler
 
                 if ($hasRemainingPending) {
                     $record->status = 0; // Still pending next tier (AC-7)
+                    // Notify next approver tier (FR-06)
+                    $nextApproverIds = \App\Actions\Notifications\ResolveNotificationRecipientsAction::execute([
+                        'scope' => 'approver_tier',
+                        'application' => $record,
+                    ]);
+                    foreach ($nextApproverIds as $nextApproverId) {
+                        \App\Actions\Notifications\CreateNotificationAction::execute(
+                            (int) $nextApproverId,
+                            'approval.pending',
+                            'applications_approvals',
+                            'Pending Approval Request',
+                            "A pending " . strtoupper($alias) . " application requires your review.",
+                            [
+                                'actor_idacct' => $record->idacct,
+                                'resource_type' => $alias,
+                                'resource_id' => $id,
+                                'priority' => 'high',
+                                'is_actionable' => true,
+                            ]
+                        );
+                    }
                 } else {
                     $record->status = 1; // Fully approved (AC-9)
                     $record->date_approve = now();
@@ -204,6 +245,25 @@ class ProcessApprovalDecisionHandler extends Handler
                     if ($alias === 'cs') {
                         SyncTimesheetShiftAction::execute($record->idacct, $record->date, $record->newshiftid);
                     }
+
+                    // Notify applicant of full approval (FR-06, AC-09)
+                    \App\Actions\Notifications\CreateNotificationAction::execute(
+                        (int) $record->idacct,
+                        "{$alias}.approved",
+                        'applications_approvals',
+                        strtoupper($alias) . ' Request Approved',
+                        "Your " . strtoupper($alias) . " application has been approved.",
+                        [
+                            'actor_idacct' => $userId,
+                            'resource_type' => $alias,
+                            'resource_id' => $id,
+                            'priority' => 'normal',
+                            'data' => [
+                                'alias' => $alias,
+                                'id' => $id,
+                            ],
+                        ]
+                    );
                 }
 
                 $record->approvers = json_encode($approvers);

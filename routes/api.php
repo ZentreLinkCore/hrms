@@ -7,6 +7,7 @@ use App\Http\Controllers\BiometricController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\global\TransactionLogsController;
+use App\Http\Controllers\global\NotificationsController;
 use App\Http\Controllers\AI\ChatbotController;
 use App\Http\Controllers\BroadcastAuthController;
 
@@ -57,6 +58,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
 
     Route::get('/transLogs', [TransactionLogsController::class, 'index']);
+
+    // Notifications Center & Settings Routes
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationsController::class, 'index']);
+        Route::get('/count', [NotificationsController::class, 'count']);
+        Route::post('/read-all', [NotificationsController::class, 'markAllRead']);
+        Route::get('/settings', [NotificationsController::class, 'getSettings']);
+        Route::put('/settings', [NotificationsController::class, 'updateSettings']);
+        Route::put('/preferences/{category}', [NotificationsController::class, 'updatePreference']);
+        Route::post('/{id}/read', [NotificationsController::class, 'markRead']);
+        Route::delete('/{id}', [NotificationsController::class, 'dismiss']);
+    });
 
     // Broadcasting auth for a client that has fallen back off Pusher onto
     // Reverb — see BroadcastAuthController for why the built-in

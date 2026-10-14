@@ -56,10 +56,32 @@ class ReleasePayslipsHandler extends Handler
                 });
             }
 
+            $releasedAccountIds = (clone $query)->pluck('idacct')->map(fn($id) => (int)$id)->toArray();
+
             $count = $query->update([
                 'released_at' => now(),
                 'released_by' => $params['officer_id'] ?? null
             ]);
+
+            if (!empty($releasedAccountIds)) {
+                \App\Actions\Notifications\CreateBatchNotificationsAction::execute(
+                    $releasedAccountIds,
+                    'payroll.payslip_released',
+                    'payroll_compensation',
+                    'Payslip Released',
+                    "Your payslip for period {$period->period} is now available for viewing.",
+                    [
+                        'resource_type' => 'payslip',
+                        'resource_id' => $periodId,
+                        'priority' => 'normal',
+                        'data' => [
+                            'period_id' => $periodId,
+                            'cycle' => $cycle,
+                            'period_name' => $period->period,
+                        ],
+                    ]
+                );
+            }
 
             return [
                 'success' => true,

@@ -130,6 +130,18 @@ const router = createRouter({
                     meta: { title: "Messages & Communication", lockViewport: true, hideSidebar: true, hideFooter: true, chatbot: false },
                 },
                 {
+                    path: "notifications",
+                    name: "notifications",
+                    component: () => import("@/src/module/employee/notifications/pages/NotificationsPage.vue"),
+                    meta: { title: "Notification Center" },
+                },
+                {
+                    path: "notifications/settings",
+                    name: "notification_settings",
+                    component: () => import("@/src/module/employee/notifications/pages/NotificationSettingsPage.vue"),
+                    meta: { title: "Notification Settings" },
+                },
+                {
                     // admin access
                     path: "/",
                     meta: { roles: [1, 7], portal: "adm_portal_access", chatbot: true },

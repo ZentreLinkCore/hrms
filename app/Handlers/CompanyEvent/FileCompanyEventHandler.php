@@ -85,7 +85,7 @@ class FileCompanyEventHandler extends Handler
             $content = $params['description'] ?? $summary;
 
             // Create the linked announcement (published = active, category = Company Event)
-            Announcement::create([
+            $announcement = Announcement::create([
                 'title'        => $params['title'],
                 'category'     => 'Company Event',
                 'importance'   => 'normal',
@@ -98,6 +98,25 @@ class FileCompanyEventHandler extends Handler
                 'published_at' => $params['start_date'],
                 'status'       => 1,
             ]);
+
+            // Dispatch announcement.created notification to active employees (FR-12, AC-24)
+            $recipientIds = \App\Actions\Notifications\ResolveNotificationRecipientsAction::execute([
+                'scope' => 'all',
+                'exclude_ids' => [Auth::id()],
+            ]);
+            \App\Actions\Notifications\CreateBatchNotificationsAction::execute(
+                $recipientIds,
+                'announcement.created',
+                'announcements',
+                $params['title'],
+                $summary,
+                [
+                    'actor_idacct' => Auth::id(),
+                    'resource_type' => 'announcement',
+                    'resource_id' => $announcement->id ?? null,
+                    'priority' => 'normal',
+                ]
+            );
 
             // Audit log
             $eventValue = "Activity/Event: " . $params['title'] . ", Duration: " . $params['start_date'] . " - " . $endDate;

@@ -156,6 +156,24 @@ class LockPayrollPeriodHandler extends Handler
                 'created_by' => $userId
             ]);
 
+            // Notify Payroll Officer that computation has closed (employees are strictly NOT notified)
+            \App\Actions\Notifications\CreateNotificationAction::execute(
+                (int) $userId,
+                'payroll.processing_completed',
+                'payroll_compensation',
+                'Payroll Processing Completed',
+                "Payroll period {$payPeriod->period} calculation has closed and is locked.",
+                [
+                    'resource_type' => 'pay_period',
+                    'resource_id' => $payPeriod->id,
+                    'priority' => 'normal',
+                    'data' => [
+                        'period_id' => $payPeriod->id,
+                        'cycle' => $cycle,
+                    ],
+                ]
+            );
+
             return true;
         });
     }
