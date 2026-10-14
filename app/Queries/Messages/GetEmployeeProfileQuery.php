@@ -32,6 +32,7 @@ class GetEmployeeProfileQuery extends Query
                 return null;
             }
             $employee = (object)[
+                'empid'          => $acc->empid ?? null,
                 'fullname'       => $acc->fname . ' ' . $acc->lname,
                 'position'       => 'Staff',
                 'unit'           => 'Operations',
@@ -62,6 +63,8 @@ class GetEmployeeProfileQuery extends Query
         $avatarColor  = $avatarColors[(int) $id % count($avatarColors)];
 
         return [
+            'id'               => $id,
+            'employeeId'       => $employee->empid ?? null,
             'name'             => $employee->fullname,
             'jobTitle'         => $employee->position ?? 'Staff',
             'department'       => $employee->unit ?? 'Operations',

@@ -817,48 +817,159 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            // Fetch public channels and announcements
-            $channels = Conversation::visibleTo($user)->whereIn('type', ['channel', 'announcement'])->get()->map(function ($conv) {
-                return [
-                    'id' => $conv->id,
-                    'name' => $conv->name,
-                    'department' => 'Company Channel',
-                    'isChannel' => true,
-                    'isAnnouncement' => $conv->type === 'announcement',
-                    'role' => $conv->role
-                ];
-            });
+            $search = trim((string) ($request->input('search') ?: $request->input('q') ?: ''));
+            $type = (string) ($request->input('type') ?: 'all'); // 'all', 'channels', 'colleagues'
+            $hasLimit = $request->has('limit');
+            $limit = $hasLimit ? max(1, min(100, $request->integer('limit'))) : null;
+            $page = max(1, $request->integer('page', 1));
+            $offset = $request->has('offset') ? max(0, $request->integer('offset')) : (($page - 1) * ($limit ?? 25));
 
-            // Fetch colleagues
+            // 1. Fetch public channels and announcements
+            $channels = collect();
+            if ($type === 'all' || $type === 'channels') {
+                $channelsQuery = Conversation::visibleTo($user)->whereIn('type', ['channel', 'announcement']);
+                if ($search !== '') {
+                    $channelsQuery->where('name', 'like', "%{$search}%");
+                }
+                $channels = $channelsQuery->get()->map(function ($conv) {
+                    return [
+                        'id' => $conv->id,
+                        'name' => $conv->name,
+                        'department' => 'Company Channel',
+                        'isChannel' => true,
+                        'isAnnouncement' => $conv->type === 'announcement',
+                        'role' => $conv->role
+                    ];
+                });
+            }
+
+            // 2. Fetch colleagues
             $colleaguesQuery = AccountDetailVW::where('status', '!=', 0);
             if (!$request->boolean('include_self')) {
                 $colleaguesQuery->where('id', '!=', $user->id);
             }
 
-            $colleagues = $colleaguesQuery
-                ->get()
-                ->map(function ($col) {
-                    $fname = trim($col->fname ?? '');
-                    $lname = trim($col->lname ?? '');
-                    $fnameLname = trim($fname . ' ' . $lname);
-                    return [
-                        'id' => $col->id,
-                        'name' => $fnameLname ?: $col->fullname,
-                        'fname' => $col->fname,
-                        'lname' => $col->lname,
-                        'nickname' => $col->nickname,
-                        'department' => $col->unit ?? 'Operations',
-                        'jobTitle' => $col->position ?? 'Staff',
-                        'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
-                    ];
+            if ($search !== '') {
+                $colleaguesQuery->where(function ($q) use ($search) {
+                    $q->where('fullname', 'like', "%{$search}%")
+                      ->orWhere('fname', 'like', "%{$search}%")
+                      ->orWhere('lname', 'like', "%{$search}%")
+                      ->orWhere('unit', 'like', "%{$search}%")
+                      ->orWhere('position', 'like', "%{$search}%");
                 });
+            }
 
-            // Merge channels first, then colleagues
-            $recipients = $channels->merge($colleagues)->values()->all();
+            // If only channels requested
+            if ($type === 'channels') {
+                $total = $channels->count();
+                $data = $hasLimit ? $channels->slice($offset, $limit)->values() : $channels;
+                return response()->json([
+                    'success' => true,
+                    'data' => $data->all(),
+                    'has_more' => $hasLimit ? ($offset + $limit) < $total : false,
+                    'total' => $total,
+                    'page' => $page,
+                ]);
+            }
+
+            // If unpaginated (legacy callers)
+            if (!$hasLimit) {
+                $colleagues = $colleaguesQuery
+                    ->get()
+                    ->map(function ($col) {
+                        $fname = trim($col->fname ?? '');
+                        $lname = trim($col->lname ?? '');
+                        $fnameLname = trim($fname . ' ' . $lname);
+                        return [
+                            'id' => $col->id,
+                            'name' => $fnameLname ?: $col->fullname,
+                            'fname' => $col->fname,
+                            'lname' => $col->lname,
+                            'nickname' => $col->nickname,
+                            'department' => $col->unit ?? 'Operations',
+                            'jobTitle' => $col->position ?? 'Staff',
+                            'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
+                        ];
+                    });
+
+                $merged = $channels->merge($colleagues)->values();
+                return response()->json([
+                    'success' => true,
+                    'data' => $merged->all(),
+                    'has_more' => false,
+                    'total' => $merged->count(),
+                ]);
+            }
+
+            // Paginated with limit (batched on backend)
+            $channelCount = $channels->count();
+            $colleagueCount = $colleaguesQuery->count();
+            $total = $channelCount + $colleagueCount;
+
+            $pageItems = collect();
+
+            if ($offset < $channelCount) {
+                // Slicing channels
+                $takeChannels = min($limit, $channelCount - $offset);
+                $pageItems = $channels->slice($offset, $takeChannels)->values();
+
+                $remainingLimit = $limit - $takeChannels;
+                if ($remainingLimit > 0 && $colleagueCount > 0) {
+                    $colleaguesBatch = $colleaguesQuery
+                        ->skip(0)
+                        ->take($remainingLimit)
+                        ->get()
+                        ->map(function ($col) {
+                            $fname = trim($col->fname ?? '');
+                            $lname = trim($col->lname ?? '');
+                            $fnameLname = trim($fname . ' ' . $lname);
+                            return [
+                                'id' => $col->id,
+                                'name' => $fnameLname ?: $col->fullname,
+                                'fname' => $col->fname,
+                                'lname' => $col->lname,
+                                'nickname' => $col->nickname,
+                                'department' => $col->unit ?? 'Operations',
+                                'jobTitle' => $col->position ?? 'Staff',
+                                'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
+                            ];
+                        });
+                    $pageItems = $pageItems->merge($colleaguesBatch);
+                }
+            } else {
+                // Offset is beyond channels: load directly from colleagues with SQL LIMIT & OFFSET
+                $colleagueOffset = $offset - $channelCount;
+                $colleaguesBatch = $colleaguesQuery
+                    ->skip($colleagueOffset)
+                    ->take($limit)
+                    ->get()
+                    ->map(function ($col) {
+                        $fname = trim($col->fname ?? '');
+                        $lname = trim($col->lname ?? '');
+                        $fnameLname = trim($fname . ' ' . $lname);
+                        return [
+                            'id' => $col->id,
+                            'name' => $fnameLname ?: $col->fullname,
+                            'fname' => $col->fname,
+                            'lname' => $col->lname,
+                            'nickname' => $col->nickname,
+                            'department' => $col->unit ?? 'Operations',
+                            'jobTitle' => $col->position ?? 'Staff',
+                            'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
+                        ];
+                    });
+                $pageItems = $colleaguesBatch;
+            }
+
+            $hasMore = ($offset + $limit) < $total;
 
             return response()->json([
                 'success' => true,
-                'data' => $recipients
+                'data' => $pageItems->values()->all(),
+                'has_more' => $hasMore,
+                'total' => $total,
+                'page' => $page,
+                'limit' => $limit,
             ]);
         } catch (\Throwable $e) {
             return $this->errorResponse($e);
