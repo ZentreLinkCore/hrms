@@ -15,6 +15,7 @@ use App\Models\Holiday;
 use App\Models\AppChangeShift;
 use App\Handlers\Shift\HandleShiftSchedule;
 use App\Actions\Shift\ResolveShiftForDateAction;
+use App\Queries\Timesheet\GetLastPunchQuery;
 use Carbon\Carbon;
 
 class AttendanceController extends Controller
@@ -263,7 +264,9 @@ class AttendanceController extends Controller
         ]);
 
         $user = $request->user();
-        $now = $request->timestamp ? Carbon::parse($request->timestamp) : Carbon::now();
+        $now = $request->filled('timestamp')
+            ? Carbon::parse($request->input('timestamp'))->tz(config('app.timezone'))
+            : now();
         $deviceId = $request->input('device_id', 'mobile_app');
 
         // 1. Enforce biometric device registration requirement
@@ -293,15 +296,14 @@ class AttendanceController extends Controller
                 ], 403);
             }
 
-            // Enforce 60-second cooldown per registered device to prevent accidental double-clocking
-            if ($device->last_used_at) {
-                $secondsSinceLastPunch = Carbon::parse($device->last_used_at)->diffInSeconds(Carbon::now());
-                if ($secondsSinceLastPunch < 60) {
-                    return response()->json([
-                        'status'  => 400,
-                        'message' => 'Please wait a moment before recording another punch.',
-                    ], 400);
-                }
+            // Enforce a 60-second cooldown on the employee's last attendance punch to prevent accidental
+            // double-clocking. Keyed on the timesheet, not the device, so it holds whichever device punched last.
+            $lastPunchAt = GetLastPunchQuery::execute(['account_id' => $user->id, 'at' => $now]);
+            if ($lastPunchAt && ($now->getTimestamp() - $lastPunchAt->getTimestamp()) < 60) {
+                return response()->json([
+                    'status'  => 400,
+                    'message' => 'Please wait a moment before recording another punch.',
+                ], 400);
             }
         }
 
@@ -344,7 +346,7 @@ class AttendanceController extends Controller
                 $datePart = $rawDate ? Carbon::parse($rawDate)->toDateString() : $today->toDateString();
                 $timePart = date('H:i:s', strtotime($timesheet->timein));
                 $timeInDateTime = Carbon::parse($datePart . ' ' . $timePart);
-                $hoursSinceTimeIn = $timeInDateTime->diffInHours(Carbon::now());
+                $hoursSinceTimeIn = $timeInDateTime->diffInHours(now());
 
                 if ($hoursSinceTimeIn >= 16) {
                     // Set timesheet to null so a new record will be created

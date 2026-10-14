@@ -49,15 +49,52 @@ Route::post('/application-details', [TKApplicationController::class, 'applicatio
 Route::prefix('messages')->group(function() {
     Route::get('/unread-count', [MessagesController::class, 'getUnreadCount']);
     Route::get('/conversations', [MessagesController::class, 'getConversations']);
+    Route::get('/conversations/{id}', [MessagesController::class, 'getConversation']);
+    Route::get('/message-detail/{id}', [MessagesController::class, 'getMessage']);
     Route::get('/conversations/{id}/messages', [MessagesController::class, 'getMessages']);
     Route::post('/conversations/{id}/messages', [MessagesController::class, 'sendMessage']);
     Route::post('/conversations/{id}/typing', [MessagesController::class, 'sendTypingEvent']);
     Route::post('/conversations/{id}/read', [MessagesController::class, 'markConversationAsRead']);
+    Route::post('/mark-all-read', [MessagesController::class, 'markAllAsRead']);
     Route::get('/recipients', [MessagesController::class, 'getRecipients']);
+    Route::get('/mentions/search', [MessagesController::class, 'searchMentions']);
+    Route::get('/search', [MessagesController::class, 'searchMessages']);
     Route::post('/conversations', [MessagesController::class, 'createConversation']);
+    Route::post('/conversations/{id}/manage', [MessagesController::class, 'updateConversation']);
+    Route::put('/conversations/{id}', [MessagesController::class, 'updateConversation']);
+    Route::post('/conversations/{id}/archive', [MessagesController::class, 'archiveConversation']);
+    Route::post('/conversations/{id}/join', [MessagesController::class, 'joinChannel']);
+    Route::get('/conversations/{id}/join-requests', [MessagesController::class, 'getJoinRequests']);
+    Route::post('/conversations/{id}/join-requests/{requestId}/approve', [MessagesController::class, 'approveJoinRequest']);
+    Route::post('/conversations/{id}/join-requests/{requestId}/decline', [MessagesController::class, 'declineJoinRequest']);
+    Route::delete('/conversations/{id}', [MessagesController::class, 'dropConversation']);
     Route::get('/employee-profile/{id}', [MessagesController::class, 'getEmployeeProfile']);
+    Route::get('/conversations/{conversationId}/pinned', [MessagesController::class, 'getPinnedMessages']);
+    Route::get('/conversations/{conversationId}/messages/{messageId}/replies', [MessagesController::class, 'getThreadReplies']);
+    Route::get('/conversations/{conversationId}/messages/{messageId}/seen', [MessagesController::class, 'getMessageSeenReceipts']);
+    Route::post('/conversations/{conversationId}/messages/{messageId}/read', [MessagesController::class, 'markThreadAsRead']);
     Route::post('/conversations/{conversationId}/messages/{messageId}/reactions', [MessagesController::class, 'toggleReaction']);
+    Route::post('/conversations/{conversationId}/messages/{messageId}/pin', [MessagesController::class, 'togglePin']);
+    Route::put('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'editMessage']);
+    Route::delete('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'deleteMessage']);
+    // A link preview fetches remote pages and an upload stores a file: each costs a PHP worker, so 30 a minute per user.
+    Route::post('/upload', [MessagesController::class, 'uploadAttachment'])->middleware('throttle:30,1');
+    Route::get('/link-preview', [MessagesController::class, 'getLinkPreview'])->middleware('throttle:30,1');
+    Route::post('/conversations/{conversationId}/messages/{messageId}/ticket-status', [MessagesController::class, 'updateTicketStatus']);
+    Route::get('/conversations/{id}/members', [MessagesController::class, 'getConversationMembers']);
+    Route::delete('/conversations/{id}/members/{memberId}', [MessagesController::class, 'removeConversationMember']);
+    Route::post('/conversations/{id}/members', [MessagesController::class, 'addConversationMembers']);
+    Route::put('/conversations/{id}/members/{memberId}/role', [MessagesController::class, 'updateMemberRole']);
+    Route::post('/conversations/{id}/members/{memberId}/role', [MessagesController::class, 'updateMemberRole']);
+
+    // Channel Sections (DB-persisted custom sections)
+    Route::get('/channel-sections', [MessagesController::class, 'getChannelSections']);
+    Route::post('/channel-sections', [MessagesController::class, 'saveChannelSection']);
+    Route::delete('/channel-sections/{id}', [MessagesController::class, 'deleteChannelSection']);
+    Route::post('/channel-sections/delete', [MessagesController::class, 'deleteChannelSection']);
+    Route::post('/channel-sections/move', [MessagesController::class, 'moveChannelToSection']);
 });
+
 
 // Payslips
 Route::get('/payslips', [EmployeePayslipController::class, 'index']);

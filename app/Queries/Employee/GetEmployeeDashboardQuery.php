@@ -413,16 +413,22 @@ class GetEmployeeDashboardQuery extends Query
         $applications = [];
 
         // 1. Leaves
-        $leaves = AppLeave::where('idacct', $idacct)
-            ->orderBy('id', 'desc')
+        $leaves = AppLeave::where('app_leave.idacct', $idacct)
+            ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
+            ->select('app_leave.*', 'leaves.type as leave_type_name', 'leaves.alias as leave_alias')
+            ->orderBy('app_leave.id', 'desc')
             ->limit(10)
             ->get();
 
         foreach ($leaves as $item) {
+            $leaveTypeStr = $item->leave_type_name ?: ($item->leave_alias ? ($item->leave_alias . ' Leave') : 'Leave Application');
+            if ($item->leave_alias && $item->leave_type_name && !str_contains(strtolower($item->leave_type_name), strtolower($item->leave_alias))) {
+                $leaveTypeStr = "{$item->leave_type_name} ({$item->leave_alias})";
+            }
             $applications[] = [
                 'id'           => (int) $item->id,
                 'type'         => 'leave',
-                'str_type'     => 'Leave',
+                'str_type'     => $leaveTypeStr,
                 'docnumber'    => (string) ($item->docnumber ?? ('LV-' . str_pad($item->id, 5, '0', STR_PAD_LEFT))),
                 'date'         => $item->date ? date('Y-m-d', strtotime($item->date)) : date('Y-m-d', strtotime($item->created_at)),
                 'date_applied' => $item->created_at ? $item->created_at->format('M d, Y') : '',
@@ -432,7 +438,7 @@ class GetEmployeeDashboardQuery extends Query
                 'date_approve' => $item->date_approve ?? null,
                 'cancel_at'    => $item->cancel_at ?? null,
                 'hrs'          => $item->hrs ?? 8,
-                'leave_type'   => 'Leave Application',
+                'leave_type'   => $leaveTypeStr,
                 'raw_date'     => $item->created_at ? $item->created_at->toDateTimeString() : date('Y-m-d H:i:s'),
             ];
         }

@@ -8,6 +8,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\global\GlobalController;
 use App\Http\Controllers\global\TransactionLogsController;
 use App\Http\Controllers\AI\ChatbotController;
+use App\Http\Controllers\BroadcastAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +35,9 @@ Route::prefix('biometric')->group(function () {
     Route::post('/check-device', [BiometricController::class, 'checkDeviceRegistration']);
 });
 
+// Broadcasting public config (for mobile and web clients to connect dynamically)
+Route::get('/broadcasting/config', [BroadcastAuthController::class, 'config']);
+
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/portalAccess', [GlobalController::class, 'portalAccess']);
     Route::get('/account', [AccountController::class, 'index']);
@@ -53,6 +57,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
 
     Route::get('/transLogs', [TransactionLogsController::class, 'index']);
+
+    // Broadcasting auth for a client that has fallen back off Pusher onto
+    // Reverb — see BroadcastAuthController for why the built-in
+    // /api/broadcasting/auth route (registered by withBroadcasting() in
+    // bootstrap/app.php) can't be reused for this.
+    Route::match(['get', 'post'], '/broadcasting/auth/{connection}', [BroadcastAuthController::class, 'authenticate']);
 
     // Portal route files (each inherits its prefix + auth:sanctum from here)
     Route::prefix('employee')->group(base_path('routes/api/employee.php'));

@@ -20,7 +20,8 @@ class ReactionUpdated implements ShouldBroadcastNow
     public function __construct(
         public readonly int   $conversationId,
         public readonly int   $messageId,
-        public readonly array $reactions   // pre-formatted reactions with reactors
+        public readonly array $reactions,  // pre-formatted reactions with reactors
+        public readonly int   $version     // monotonic per-message counter — see ToggleReactionHandler
     ) {}
 
     /**
@@ -50,6 +51,7 @@ class ReactionUpdated implements ShouldBroadcastNow
             'message_id'      => $this->messageId,
             'conversation_id' => $this->conversationId,
             'reactions'       => $this->reactions,
+            'version'         => $this->version,
         ];
     }
 }
