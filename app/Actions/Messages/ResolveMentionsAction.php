@@ -3,6 +3,7 @@
 namespace App\Actions\Messages;
 
 use App\Actions\Action;
+use App\Models\Account;
 use App\Models\AccountDetailVW;
 use App\Models\Conversation;
 use App\Models\CustomMention;
@@ -85,6 +86,7 @@ class ResolveMentionsAction extends Action
         $isRestrictedContext = $conversation && in_array($conversation->type, ['group', 'direct']) && !empty($memberIds);
 
         $resolved = [];
+        $sender = auth()->user();
 
         foreach ($rawMentions as $item) {
             $type = strtolower($item['type'] ?? 'user');
@@ -195,7 +197,14 @@ class ResolveMentionsAction extends Action
                             $userIds = array_map('intval', $cm->user_ids ?? []);
                         }
                     } elseif (!empty($targetId)) {
-                        $cm = CustomMention::find($targetId);
+                        $cm = CustomMention::where('status', 1)
+                            ->where(function ($q) use ($conversationId) {
+                                $q->whereNull('conversation_id');
+                                if ($conversationId) {
+                                    $q->orWhere('conversation_id', $conversationId);
+                                }
+                            })
+                            ->find($targetId);
                         if ($cm) {
                             $displayName = $cm->name;
                             $userIds = array_map('intval', $cm->user_ids ?? []);
@@ -210,13 +219,14 @@ class ResolveMentionsAction extends Action
                     $type = 'channel_link';
                     $targetId = $item['target_id'] ?? $item['channel_id'] ?? $item['id'] ?? null;
                     if (!empty($targetId)) {
-                        $ch = Conversation::find($targetId);
+                        $ch = Conversation::visibleTo($sender ?? self::everyoneViewer())->find($targetId);
                         if ($ch) {
                             $displayName = $ch->name;
                         }
                     } elseif (!empty($displayName)) {
                         $cleanName = ltrim($displayName, '#');
-                        $ch = Conversation::whereIn('type', ['channel', 'announcement'])
+                        $ch = Conversation::visibleTo($sender ?? self::everyoneViewer())
+                            ->whereIn('type', ['channel', 'announcement'])
                             ->where('name', $cleanName)
                             ->first();
                         if ($ch) {
@@ -236,89 +246,7 @@ class ResolveMentionsAction extends Action
                     continue 2;
 
                 case 'message_link':
-                    $type = 'message_link';
-                    $messageId = $item['message_id'] ?? $item['target_id'] ?? null;
-                    $convId = $item['conversation_id'] ?? $item['channel_id'] ?? null;
-                    $authorName = $item['author_name'] ?? $item['sender_name'] ?? null;
-                    $channelName = $item['channel_name'] ?? null;
-                    $messageText = $item['message_text'] ?? $item['text'] ?? null;
-                    $authorAvatar = $item['author_avatar'] ?? null;
-                    $createdAt = $item['created_at'] ?? null;
-
-                    if ($messageId) {
-                        $msg = DB::table('messages')->where('id', $messageId)->first();
-                        if ($msg) {
-                            $convId = $msg->conversation_id;
-                            $messageText = $msg->text ?? '';
-                            $createdAt = $msg->created_at;
-                            if ($msg->sender_id) {
-                                $author = AccountDetailVW::where('id', $msg->sender_id)->first();
-                                if ($author) {
-                                    $authorName = trim(($author->fname ?? '') . ' ' . ($author->lname ?? '')) ?: ($author->fullname ?? 'User');
-                                    $authorAvatar = \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($author->pic ?? null);
-                                }
-                            }
-                            if ($convId) {
-                                $conv = Conversation::find($convId);
-                                if ($conv) {
-                                    $channelName = $conv->name;
-                                }
-                            }
-                        }
-                    }
-
-                    $isDirect = false;
-                    $isPrivate = false;
-                    $convType = $item['conversation_type'] ?? null;
-                    if ($convId) {
-                        $conv = Conversation::find($convId);
-                        if ($conv) {
-                            $convType = $conv->type;
-                            $isPrivate = (bool)($conv->is_private ?? false);
-                            $channelName = $conv->name;
-                        }
-                    }
-                    $cleanAuthor = preg_replace('/^[💬🔍\s]+/u', '', $authorName ?? '') ?: ($authorName ?? 'Message');
-                    $cleanChannel = ltrim($channelName ?? '', '#');
-                    if (
-                        $convType === 'direct' ||
-                        !empty($item['is_direct']) ||
-                        empty($cleanChannel) ||
-                        strtolower($cleanChannel) === strtolower($cleanAuthor) ||
-                        strtolower($cleanChannel) === 'direct' ||
-                        strtolower($cleanChannel) === 'direct message' ||
-                        strtolower($cleanChannel) === 'channel'
-                    ) {
-                        $isDirect = true;
-                        $convType = 'direct';
-                        $isPrivate = false;
-                        $cleanChannel = '';
-                    }
-
-                    if ($isDirect) {
-                        $mentionText = $cleanAuthor ?: 'Message';
-                    } else {
-                        $prefix = $isPrivate ? 'in 🔒' : 'in #';
-                        $mentionText = ($cleanAuthor ?: 'Message') . ' ' . $prefix . ($cleanChannel ?: 'channel');
-                    }
-
-                    $resolved[] = [
-                        'type'              => 'message_link',
-                        'display_name'      => $mentionText,
-                        'mention_text'      => $mentionText,
-                        'target_id'         => $messageId,
-                        'message_id'        => $messageId,
-                        'conversation_id'   => $convId,
-                        'conversation_type' => $convType,
-                        'is_direct'         => $isDirect,
-                        'is_private'        => $isPrivate,
-                        'author_name'       => $authorName,
-                        'author_avatar'     => $authorAvatar,
-                        'channel_name'      => $isDirect ? '' : $cleanChannel,
-                        'message_text'      => $messageText,
-                        'created_at'        => $createdAt,
-                        'user_ids'          => [],
-                    ];
+                    $resolved[] = self::messageLinkMention($item, $sender);
                     continue 2;
             }
 
@@ -336,6 +264,148 @@ class ResolveMentionsAction extends Action
     }
 
     /**
+     * The details of a linked message ("app://message/45") as one viewer may see them. A message the
+     * viewer cannot read (Conversation::isVisibleTo) reveals nothing: not its text, author or avatar,
+     * and not the name of the conversation it lives in. $viewer null means "an employee who can read
+     * only what every employee can": the live broadcast is one payload for every subscriber.
+     */
+    private static function messageLinkMention(array $item, ?Account $viewer): array
+    {
+        $messageId = $item['message_id'] ?? $item['target_id'] ?? null;
+        $convId = $item['conversation_id'] ?? $item['channel_id'] ?? null;
+        $authorName = $item['author_name'] ?? $item['sender_name'] ?? null;
+        $channelName = $item['channel_name'] ?? null;
+        $messageText = $item['message_text'] ?? $item['text'] ?? null;
+        $authorAvatar = $item['author_avatar'] ?? null;
+        $createdAt = $item['created_at'] ?? null;
+
+        if ($messageId) {
+            $msg = DB::table('messages')->where('id', $messageId)->first();
+            if ($msg) {
+                $convId = $msg->conversation_id;
+                if (!self::canView((int) $convId, $viewer)) {
+                    return self::hiddenMessageLink($messageId);
+                }
+                $messageText = $msg->text ?? '';
+                $createdAt = $msg->created_at;
+                if ($msg->sender_id) {
+                    $author = AccountDetailVW::where('id', $msg->sender_id)->first();
+                    if ($author) {
+                        $authorName = trim(($author->fname ?? '') . ' ' . ($author->lname ?? '')) ?: ($author->fullname ?? 'User');
+                        $authorAvatar = \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($author->pic ?? null);
+                    }
+                }
+            }
+        }
+
+        // A bare conversation id (or a message that no longer exists) must not name a private channel either.
+        if ($convId && !self::canView((int) $convId, $viewer)) {
+            return self::hiddenMessageLink($messageId);
+        }
+
+        $isDirect = false;
+        $isPrivate = false;
+        $convType = $item['conversation_type'] ?? null;
+        if ($convId) {
+            $conv = Conversation::find($convId);
+            if ($conv) {
+                $convType = $conv->type;
+                $isPrivate = (bool)($conv->is_private ?? false);
+                $channelName = $conv->name;
+            }
+        }
+        $cleanAuthor = preg_replace('/^[💬🔍\s]+/u', '', $authorName ?? '') ?: ($authorName ?? 'Message');
+        $cleanChannel = ltrim($channelName ?? '', '#');
+        if (
+            $convType === 'direct' ||
+            !empty($item['is_direct']) ||
+            empty($cleanChannel) ||
+            strtolower($cleanChannel) === strtolower($cleanAuthor) ||
+            strtolower($cleanChannel) === 'direct' ||
+            strtolower($cleanChannel) === 'direct message' ||
+            strtolower($cleanChannel) === 'channel'
+        ) {
+            $isDirect = true;
+            $convType = 'direct';
+            $isPrivate = false;
+            $cleanChannel = '';
+        }
+
+        if ($isDirect) {
+            $mentionText = $cleanAuthor ?: 'Message';
+        } else {
+            $prefix = $isPrivate ? 'in 🔒' : 'in #';
+            $mentionText = ($cleanAuthor ?: 'Message') . ' ' . $prefix . ($cleanChannel ?: 'channel');
+        }
+
+        return [
+            'type'              => 'message_link',
+            'display_name'      => $mentionText,
+            'mention_text'      => $mentionText,
+            'target_id'         => $messageId,
+            'message_id'        => $messageId,
+            'conversation_id'   => $convId,
+            'conversation_type' => $convType,
+            'is_direct'         => $isDirect,
+            'is_private'        => $isPrivate,
+            'author_name'       => $authorName,
+            'author_avatar'     => $authorAvatar,
+            'channel_name'      => $isDirect ? '' : $cleanChannel,
+            'message_text'      => $messageText,
+            'created_at'        => $createdAt,
+            'user_ids'          => [],
+        ];
+    }
+
+    /** A link to a message the viewer may not read: only the id the sender typed, nothing about the message. */
+    private static function hiddenMessageLink($messageId): array
+    {
+        return [
+            'type'              => 'message_link',
+            'display_name'      => 'Message',
+            'mention_text'      => 'Message',
+            'target_id'         => $messageId,
+            'message_id'        => $messageId,
+            'conversation_id'   => null,
+            'conversation_type' => 'direct',
+            'is_direct'         => true,
+            'is_private'        => false,
+            'author_name'       => null,
+            'author_avatar'     => null,
+            'channel_name'      => '',
+            'message_text'      => null,
+            'created_at'        => null,
+            'user_ids'          => [],
+        ];
+    }
+
+    private static function canView(int $conversationId, ?Account $viewer): bool
+    {
+        return Conversation::isVisibleTo($conversationId, $viewer ?? self::everyoneViewer());
+    }
+
+    /** The account a mention is formatted for; null (viewer id 0) is the least-privileged employee. */
+    private static function viewerAccount(int $userId): ?Account
+    {
+        if ($userId <= 0) {
+            return null;
+        }
+        $auth = auth()->user();
+
+        return $auth && (int) $auth->id === $userId ? $auth : Account::find($userId);
+    }
+
+    /** An ordinary employee in no conversation: sees only what every employee can see. */
+    private static function everyoneViewer(): Account
+    {
+        $account = new Account();
+        $account->id = 0;
+        $account->role_access = 3;
+
+        return $account;
+    }
+
+    /**
      * Helper to format resolved mentions for a specific viewing user.
      * Appends authoritative `is_targeted: true/false`.
      */
@@ -346,8 +416,11 @@ class ResolveMentionsAction extends Action
             if ($type === 'channel_link') {
                 $targetId = $m['target_id'] ?? $m['channel_id'] ?? null;
                 $displayName = $m['display_name'] ?? '';
+                $viewer = self::viewerAccount($viewerUserId);
+                // The name of a channel the viewer cannot see is not revealed.
+                $displayName = 'channel';
                 if ($targetId) {
-                    $ch = Conversation::find($targetId);
+                    $ch = Conversation::visibleTo($viewer ?? self::everyoneViewer())->find($targetId);
                     if ($ch && !empty($ch->name)) {
                         $displayName = $ch->name;
                     }
@@ -365,89 +438,10 @@ class ResolveMentionsAction extends Action
             }
 
             if ($type === 'message_link') {
-                $targetId = $m['target_id'] ?? $m['message_id'] ?? null;
-                $authorName = $m['author_name'] ?? null;
-                $channelName = $m['channel_name'] ?? null;
-                $messageText = $m['message_text'] ?? null;
-                $authorAvatar = $m['author_avatar'] ?? null;
-                $createdAt = $m['created_at'] ?? null;
-                $conversationId = $m['conversation_id'] ?? null;
-
-                if ($targetId) {
-                    $msg = DB::table('messages')->where('id', $targetId)->first();
-                    if ($msg) {
-                        $conversationId = $msg->conversation_id;
-                        $messageText = $msg->text ?? '';
-                        $createdAt = $msg->created_at;
-                        if ($msg->sender_id) {
-                            $author = AccountDetailVW::where('id', $msg->sender_id)->first();
-                            if ($author) {
-                                $authorName = trim(($author->fname ?? '') . ' ' . ($author->lname ?? '')) ?: ($author->fullname ?? 'User');
-                                $authorAvatar = \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($author->pic ?? null);
-                            }
-                        }
-                        if ($conversationId) {
-                            $conv = Conversation::find($conversationId);
-                            if ($conv) {
-                                $channelName = $conv->name;
-                            }
-                        }
-                    }
-                }
-
-                $isDirect = false;
-                $isPrivate = false;
-                $convType = $m['conversation_type'] ?? null;
-                if ($conversationId) {
-                    $conv = Conversation::find($conversationId);
-                    if ($conv) {
-                        $convType = $conv->type;
-                        $isPrivate = (bool)($conv->is_private ?? false);
-                        $channelName = $conv->name;
-                    }
-                }
-                $cleanAuthor = preg_replace('/^[💬🔍\s]+/u', '', $authorName ?? '') ?: ($authorName ?? 'Message');
-                $cleanChannel = ltrim($channelName ?? '', '#');
-                if (
-                    $convType === 'direct' ||
-                    !empty($m['is_direct']) ||
-                    empty($cleanChannel) ||
-                    strtolower($cleanChannel) === strtolower($cleanAuthor) ||
-                    strtolower($cleanChannel) === 'direct' ||
-                    strtolower($cleanChannel) === 'direct message' ||
-                    strtolower($cleanChannel) === 'channel'
-                ) {
-                    $isDirect = true;
-                    $convType = 'direct';
-                    $isPrivate = false;
-                    $cleanChannel = '';
-                }
-
-                if ($isDirect) {
-                    $mentionText = $cleanAuthor ?: 'Message';
-                } else {
-                    $prefix = $isPrivate ? 'in 🔒' : 'in #';
-                    $mentionText = ($cleanAuthor ?: 'Message') . ' ' . $prefix . ($cleanChannel ?: 'channel');
-                }
-
-                return [
-                    'type'              => 'message_link',
-                    'display_name'      => $mentionText,
-                    'mention_text'      => $mentionText,
-                    'target_id'         => $targetId,
-                    'message_id'        => $targetId,
-                    'conversation_id'   => $conversationId,
-                    'conversation_type' => $convType,
-                    'is_direct'         => $isDirect,
-                    'is_private'        => $isPrivate,
-                    'author_name'       => $authorName,
-                    'author_avatar'     => $authorAvatar,
-                    'channel_name'      => $isDirect ? '' : $cleanChannel,
-                    'message_text'      => $messageText,
-                    'created_at'        => $createdAt,
-                    'user_ids'          => [],
-                    'is_targeted'       => false,
-                ];
+                return array_merge(
+                    self::messageLinkMention($m, self::viewerAccount($viewerUserId)),
+                    ['is_targeted' => false]
+                );
             }
 
             $userIds = array_map('intval', $m['user_ids'] ?? []);

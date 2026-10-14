@@ -363,7 +363,7 @@ class SearchMessagesQuery extends Query
                     ->toArray();
             } catch (\Throwable $e) {}
 
-            $matchingChannels = Conversation::whereIn('type', ['channel', 'announcement', 'group'])
+            $matchingChannels = Conversation::visibleTo($user)->whereIn('type', ['channel', 'announcement', 'group'])
                 ->where(function ($prvQuery) {
                     if (Schema::hasColumn('conversations', 'is_private')) {
                         $prvQuery->where('is_private', false)

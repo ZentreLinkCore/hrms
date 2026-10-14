@@ -2,6 +2,7 @@
 
 namespace App\Handlers\Messages;
 
+use App\Handlers\Approval\ProcessApprovalDecisionHandler;
 use App\Handlers\Handler;
 use App\Events\Messages\MessageSent;
 use App\Events\Messages\UnreadCountUpdated;
@@ -12,9 +13,11 @@ use App\Queries\Messages\GetMessagesQuery;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\ResolveMentionsAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SendMessageHandler extends Handler
@@ -23,6 +26,9 @@ class SendMessageHandler extends Handler
     private const REPLAY_WINDOW_SECONDS = 2;
 
     private const MAX_TEXT_LENGTH = 4000;
+
+    /** The only stored-file path UploadAttachmentHandler issues: storage/messages/<uuid>.<ext>. */
+    private const UPLOAD_PATH_PATTERN = '#^storage/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,8}$#i';
 
     /**
      * Send a message. When the request carries a client_id, the same sender repeating it in the
@@ -132,6 +138,7 @@ class SendMessageHandler extends Handler
         if (mb_strlen((string) $text) > self::MAX_TEXT_LENGTH) {
             throw new \Exception('A message cannot exceed ' . self::MAX_TEXT_LENGTH . ' characters.', 422);
         }
+        self::assertValidAttachments($attachments);
 
         return DB::transaction(function () use ($user, $conversationId, $text, $replyTo, $attachments, $linkedTicketParam, $isThreadBroadcast, $params) {
             // Resolve reply_to_id (could be passed directly, or nested inside replyTo object)
@@ -146,10 +153,17 @@ class SendMessageHandler extends Handler
                 }
             }
 
-            // Check if ticket is explicitly passed or text contains Ticket references to auto-link
+            // A reply's parent must be a message of this conversation: its text, sender and avatar are
+            // returned and broadcast with the reply, so a parent elsewhere would disclose that message.
+            if ($replyToId && !Message::where('conversation_id', $conversationId)->whereKey($replyToId)->exists()) {
+                throw new \Exception('The message you are replying to was not found.', 422);
+            }
+
+            // A card exists only when the client attaches one of the sender's own applications; it is
+            // verified and described from the application itself, never from what the request claims.
             $linkedTicket = (!empty($linkedTicketParam) && is_array($linkedTicketParam))
-                ? $linkedTicketParam
-                : self::parseTicketLinks($text);
+                ? self::ownedLinkedTicket($linkedTicketParam, $user)
+                : [];
 
             $mentionsParam = $params['mentions'] ?? [];
             $resolvedMentions = ResolveMentionsAction::execute([
@@ -190,7 +204,7 @@ class SendMessageHandler extends Handler
             foreach ($attachments as $att) {
                 MessageAttachment::create([
                     'message_id' => $message->id,
-                    'name' => $att['name'] ?? 'attachment.dat',
+                    'name' => self::safeAttachmentName($att['name'] ?? null),
                     'size' => $att['size'] ?? '0 KB',
                     'type' => $att['type'] ?? 'file',
                     'path' => $att['path'] ?? 'uploads/attachments/' . Str::random(20),
@@ -273,16 +287,44 @@ class SendMessageHandler extends Handler
                 'isUserTargeted' => collect(ResolveMentionsAction::formatForViewer($resolvedMentions, (int)$user->id))->contains('is_targeted', true),
             ];
 
-            // ── Broadcast: notify all conversation subscribers of new message ──────
-            try {
-                broadcast(new MessageSent($conversationId, $formattedMessage));
-            } catch (\Throwable $e) {
-                Log::warning('[SendMessageHandler] MessageSent broadcast failed: ' . $e->getMessage());
+            // ── Writes that belong to the transaction ─────────────────────────────────
+            $isThreadReply = !empty($message->reply_to_id);
+            $conversation = Conversation::find($conversationId);
+            if ($conversation) {
+                $conversation->touch();
+                // Also update the sender's last_read cache/DB (their other sessions and navbar are told below)
+                UpsertConversationMemberAction::readPosition((int) $conversationId, (int) $user->id, (int) $message->id);
+                Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
+                // A thread reply also means the sender has seen that thread up to it
+                // (threads keep their own read positions - see AdvanceThreadReadAction).
+                if ($isThreadReply && $threadRootId) {
+                    AdvanceThreadReadAction::execute([
+                        'thread_root_id' => (int) $threadRootId,
+                        'account_id'     => (int) $user->id,
+                        'message_id'     => (int) $message->id,
+                    ]);
+                }
             }
 
-            // ── Broadcast: update unread badge + sidebar preview for each member ──
-            $conversation = Conversation::with('members')->find($conversationId);
-            if ($conversation) {
+            // ── Broadcasts: only once the transaction has committed ────────────────────
+            // A broadcast inside the transaction reaches clients for a message that a later failure
+            // (a lock timeout, a rollback) removes, and holds the connection open for one network call
+            // per member. Each event is best effort: a failure is logged and never fails the send.
+            DB::afterCommit(function () use ($conversationId, $user, $message, $formattedMessage, $resolvedMentions, $text, $attachments, $timeStr, $isThreadReply, $conversation) {
+                try {
+                    // One payload for every subscriber, so linked messages are shown only as far as any
+                    // employee may read them; the sender's own response keeps the sender's view.
+                    $broadcastMessage = $formattedMessage;
+                    $broadcastMessage['mentions'] = ResolveMentionsAction::formatForViewer($resolvedMentions, 0);
+                    broadcast(new MessageSent($conversationId, $broadcastMessage));
+                } catch (\Throwable $e) {
+                    Log::warning('[SendMessageHandler] MessageSent broadcast failed: ' . $e->getMessage());
+                }
+
+                if (!$conversation) {
+                    return;
+                }
+
                 $previewText = 'Sent a message';
                 if (!empty(trim($text))) {
                     $cleaned = \App\Queries\Messages\GetConversationsQuery::stripCodeBlocks($text);
@@ -303,21 +345,6 @@ class SendMessageHandler extends Handler
                     }
                 }
 
-                $isThreadReply = !empty($message->reply_to_id);
-
-                $conversation->touch();
-                // Also update the sender's last_read cache/DB and notify their other sessions/navbar
-                UpsertConversationMemberAction::readPosition((int) $conversationId, (int) $user->id, (int) $message->id);
-                Cache::put("last_read_{$conversationId}_{$user->id}", $message->id);
-                // A thread reply also means the sender has seen that thread up to it
-                // (threads keep their own read positions - see AdvanceThreadReadAction).
-                if ($isThreadReply && $threadRootId) {
-                    AdvanceThreadReadAction::execute([
-                        'thread_root_id' => (int) $threadRootId,
-                        'account_id'     => (int) $user->id,
-                        'message_id'     => (int) $message->id,
-                    ]);
-                }
                 try {
                     broadcast(new UnreadCountUpdated(
                         userId: $user->id,
@@ -332,22 +359,26 @@ class SendMessageHandler extends Handler
                     Log::warning('[SendMessageHandler] Sender UnreadCountUpdated broadcast failed: ' . $e->getMessage());
                 }
 
-                $otherMembers = $conversation->members
-                    ->filter(fn($m) => (int)$m->id !== (int)$user->id);
+                // Every other member's unread count in ONE grouped query from their stored read position
+                // (not one count per member): messages after it that they did not send.
+                $unreadByMember = DB::table('conversation_members as cm')
+                    ->leftJoin('messages as um', function ($join) {
+                        $join->on('um.conversation_id', '=', 'cm.conversation_id')
+                            ->whereRaw('um.id > COALESCE(cm.last_read_message_id, 0)')
+                            ->whereRaw('um.sender_id != cm.account_id');
+                    })
+                    ->where('cm.conversation_id', $conversationId)
+                    ->where('cm.account_id', '!=', $user->id)
+                    ->groupBy('cm.account_id')
+                    ->selectRaw('cm.account_id as account_id, COUNT(um.id) as unread')
+                    ->pluck('unread', 'account_id');
 
-                foreach ($otherMembers as $member) {
-                    // Compute this member's current total unread count
-                    $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
-                    $unreadForThisConv = Message::where('conversation_id', $conversationId)
-                        ->where('id', '>', $lastReadId)
-                        ->where('sender_id', '!=', $member->id)
-                        ->count();
-
+                foreach ($unreadByMember as $memberId => $unreadForThisConv) {
                     try {
                         broadcast(new UnreadCountUpdated(
-                            userId: $member->id,
+                            userId: (int) $memberId,
                             conversationId: $conversationId,
-                            unreadCount: $unreadForThisConv,
+                            unreadCount: (int) $unreadForThisConv,
                             lastMessage: $previewText,
                             lastMessageTime: $timeStr,
                             lastMessageSent: false, // from recipient's perspective
@@ -357,10 +388,50 @@ class SendMessageHandler extends Handler
                         Log::warning('[SendMessageHandler] Recipient UnreadCountUpdated broadcast failed: ' . $e->getMessage());
                     }
                 }
-            }
+            });
 
             return $formattedMessage;
         });
+    }
+
+    /**
+     * An attachment path is stored and later used to delete a file, so it must be one the upload
+     * endpoint issued (and that still exists), or a remote media URL (a GIF), which is only ever a
+     * link. Anything else, in particular a path that climbs out of the storage folder, is refused.
+     */
+    private static function assertValidAttachments($attachments): void
+    {
+        if (!is_array($attachments)) {
+            throw new \Exception('Invalid attachment.', 422);
+        }
+        foreach ($attachments as $att) {
+            if (!is_array($att)) {
+                throw new \Exception('Invalid attachment.', 422);
+            }
+            $path = $att['path'] ?? null;
+            if ($path === null || $path === '') {
+                continue;
+            }
+            if (!is_string($path)) {
+                throw new \Exception('Invalid attachment.', 422);
+            }
+            if (preg_match('#^https?://#i', $path)) {
+                continue;
+            }
+            if (!preg_match(self::UPLOAD_PATH_PATTERN, $path) || !Storage::disk('public')->exists(substr($path, strlen('storage/')))) {
+                throw new \Exception('Invalid attachment.', 422);
+            }
+        }
+    }
+
+    /** A display name only: no directory part, no control characters, bounded length. */
+    private static function safeAttachmentName($name): string
+    {
+        $name = is_string($name) ? $name : '';
+        $name = preg_replace('#^.*[/\\\\]#', '', $name);
+        $name = trim(preg_replace('/[\x00-\x1F\x7F]/u', '', (string) $name));
+
+        return $name === '' ? 'attachment.dat' : mb_substr($name, 0, 255);
     }
 
     /**
@@ -374,40 +445,48 @@ class SendMessageHandler extends Handler
         return ($pixels !== false && $pixels > 0 && $pixels <= 20000) ? $pixels : null;
     }
 
-    private static function parseTicketLinks($text)
+    /**
+     * The card for an application the sender attaches to a message. It must be the sender's own
+     * application, found by its exact document number, otherwise 422: the card's details are read
+     * from the application, so any other application would show its owner's remarks and dates.
+     * Type, title, status and details come from the application, not from the request.
+     */
+    private static function ownedLinkedTicket(array $requested, $user): array
     {
-        // Matches patterns like #LV-2026-001, #ATT-2026-104, #PAY-2026-088
-        if (preg_match('/#(LV|ATT|PAY)-2026-\d+/', $text, $matches)) {
-            $ticketId = ltrim($matches[0], '#');
-            $prefix = $matches[1];
+        $docnumber = $requested['id'] ?? null;
+        $application = ((is_string($docnumber) || is_int($docnumber)) && $docnumber !== '')
+            ? ProcessApprovalDecisionHandler::findByDocnumber((string) $docnumber)
+            : null;
 
-            if ($prefix === 'LV') {
-                return [
-                    'id' => $ticketId,
-                    'type' => 'leave',
-                    'title' => 'Sick Leave Request (' . $ticketId . ')',
-                    'status' => 'Pending Approval',
-                    'status_color' => 'amber'
-                ];
-            } elseif ($prefix === 'ATT') {
-                return [
-                    'id' => $ticketId,
-                    'type' => 'attendance',
-                    'title' => 'Shift Log Adjustment Dispute (' . $ticketId . ')',
-                    'status' => 'In Progress',
-                    'status_color' => 'blue'
-                ];
-            } elseif ($prefix === 'PAY') {
-                return [
-                    'id' => $ticketId,
-                    'type' => 'payroll',
-                    'title' => 'OT Adjustments (' . $ticketId . ')',
-                    'status' => 'Resolved',
-                    'status_color' => 'green'
-                ];
-            }
+        if (!$application || (int) $application->idacct !== (int) $user->id) {
+            throw new \Exception('Invalid ticket.', 422);
         }
 
-        return [];
+        [$status, $color] = match ((int) $application->status) {
+            1 => ['Approved', 'success'],
+            2 => ['Declined', 'error'],
+            3 => ['Cancelled', 'default'],
+            default => ['Pending', 'warning'],
+        };
+        $details = GetMessagesQuery::resolveApplicationDetails(
+            $application->docnumber,
+            GetMessagesQuery::typeHintFor($application)
+        );
+        $fallbackType = [
+            'ot' => 'overtime', 'leave' => 'leave', 'obt' => 'obt', 'cs' => 'attendance', 'aa' => 'attendance',
+        ][ProcessApprovalDecisionHandler::aliasFor($application)] ?? 'general';
+
+        return array_merge(
+            ['dateApplied' => !empty($application->created_at) ? Carbon::parse($application->created_at)->format('M j, Y') : null],
+            $details,
+            [
+                'id'           => $application->docnumber,
+                'type'         => $details['type'] ?? $fallbackType,
+                'title'        => $details['title'] ?? 'Application Request',
+                'status'       => $status,
+                'statusColor'  => $color,
+                'status_color' => $color,
+            ]
+        );
     }
 }

@@ -26,7 +26,8 @@ class GetConversationsQuery extends Query
                 $stQuery->where('conversations.status', '!=', 0);
             }
         })
-        ->with(['members'])
+        // Only what the list reads from each member (id, name, picture) - not every Account column
+        ->with(['members' => fn ($members) => $members->select('accounts.id', 'accounts.fname', 'accounts.lname', 'accounts.pic')])
         ->get();
 
         if ($conversations->isEmpty()) {
@@ -34,6 +35,27 @@ class GetConversationsQuery extends Query
         }
 
         $conversationIds = $conversations->pluck('id')->toArray();
+
+        // Unread counts only make sense for conversations the user belongs to (a member, or a system /
+        // announcement channel): counting a public channel they have not joined is thrown away below.
+        $joinedConversationIds = $conversations->filter(function ($conv) use ($user) {
+            $isDefault = $conv->isSystemChannel()
+                || in_array(strtolower(trim($conv->name)), ['general', 'company announcements']);
+            $isSystem  = (bool) ($conv->is_system ?? $isDefault);
+
+            return $isSystem
+                || $conv->type === 'announcement'
+                || $conv->members->contains(fn ($m) => (int) $m->id === (int) $user->id);
+        })->pluck('id')->all();
+
+        // The position and unit of every direct-message partner, in one query instead of one per row.
+        $dmPartnerIds = $conversations
+            ->filter(fn ($conv) => in_array($conv->type, ['dm', 'direct']))
+            ->map(fn ($conv) => $conv->members->first(fn ($m) => (int) $m->id !== (int) $user->id)?->id)
+            ->filter()->unique()->values()->all();
+        $accountDetails = empty($dmPartnerIds)
+            ? collect()
+            : AccountDetailVW::whereIn('id', $dmPartnerIds)->get()->keyBy('id');
 
         // QUERY 2: Get the last message per conversation in a single JOIN query
         // Replaces N separate "Message::where(...)->orderBy(...)->first()" calls
@@ -60,7 +82,7 @@ class GetConversationsQuery extends Query
 
         // Read last_read positions from cache or database (in-memory optimized with fallback)
         $lastReadMap = [];
-        foreach ($conversationIds as $convId) {
+        foreach ($joinedConversationIds as $convId) {
             $lastReadMap[$convId] = (int) Cache::remember("last_read_{$convId}_{$user->id}", 86400, function () use ($convId, $user) {
                 $member = DB::table('conversation_members')
                     ->where('conversation_id', $convId)
@@ -81,7 +103,7 @@ class GetConversationsQuery extends Query
 
             $unreadCounts = DB::table('messages')
                 ->select('conversation_id', DB::raw('COUNT(*) as cnt'))
-                ->whereIn('conversation_id', $conversationIds)
+                ->whereIn('conversation_id', $joinedConversationIds)
                 ->where('sender_id', '!=', $user->id)
                 ->whereRaw("id > (CASE conversation_id {$caseWhen} ELSE 0 END)")
                 ->where(function ($delQuery) {
@@ -126,7 +148,7 @@ class GetConversationsQuery extends Query
         } catch (\Throwable $e) {}
 
         // Map to output — no more per-iteration DB queries
-        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap, $userPendingRequests, $pendingCounts) {
+        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap, $userPendingRequests, $pendingCounts, $accountDetails) {
             // Role-based visibility override for Manager discussions
             if ($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7])) {
                 return null;
@@ -173,7 +195,7 @@ class GetConversationsQuery extends Query
                     $name   = $otherMember->fname . ' ' . $otherMember->lname;
                     $online = true;
                     // Pull real position and unit from the account detail view
-                    $detail     = AccountDetailVW::find((int)$otherMember->id);
+                    $detail     = $accountDetails->get((int)$otherMember->id);
                     $jobTitle   = $detail?->position ?: 'Staff';
                     $department = $detail?->unit ?: 'Operations';
                     $avatar     = $otherMember->pic

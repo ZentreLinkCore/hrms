@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Auth;
  */
 class GetThreadRepliesQuery extends Query
 {
+    /** The newest replies returned for one thread (and the most loaded per reply level). */
+    private const MAX_REPLIES = 500;
+
     public static function execute($params = [])
     {
         $user = Auth::user();
@@ -90,6 +93,8 @@ class GetThreadRepliesQuery extends Query
                         ->where('text', '!=', 'You deleted this message');
                 })
                 ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
+                ->orderByDesc('id')
+                ->limit(self::MAX_REPLIES)
                 ->get();
 
             if ($childReplies->isEmpty()) {
@@ -104,6 +109,11 @@ class GetThreadRepliesQuery extends Query
         }
 
         $replies = $allReplies->sortBy('id')->values();
+        // A thread is bounded: the newest replies are returned and `has_more` says there are older ones.
+        $hasMoreReplies = $replies->count() > self::MAX_REPLIES;
+        if ($hasMoreReplies) {
+            $replies = $replies->slice(-self::MAX_REPLIES)->values();
+        }
 
         // Read receipts are a room-level concept; reuse the same figure the
         // conversation list uses so a reply's tick marks agree with the room.
@@ -130,6 +140,7 @@ class GetThreadRepliesQuery extends Query
                     $replyStats[$reply->id] ?? null
                 );
             })->all(),
+            'has_more' => $hasMoreReplies,
             // The thread's own read positions - independent of the conversation's.
             'read_receipts' => GetMessagesQuery::readReceiptsFor(
                 (int) $conversation->id,

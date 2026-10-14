@@ -20,6 +20,7 @@ use App\Handlers\Messages\TogglePinMessageHandler;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\GeneralAccessAction;
 use App\Actions\Messages\IsCurrentApproverAction;
+use App\Handlers\Approval\ProcessApprovalDecisionHandler;
 use App\Actions\Messages\RecordSystemEventAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
 use App\Models\AppOvertime;
@@ -150,7 +151,14 @@ class MessagesController extends Controller
                     'hasPendingJoinRequest'    => $hasPendingRequest,
                     'memberIds'                => $memberIds,
                     'totalMembers'             => count($memberIds),
-                    'members'                  => $convModel->members ?? [],
+                    // Public fields only: a member row is a full Account (tax, social-security and bank ids).
+                    'members'                  => ($convModel->members ?? collect())->map(fn($m) => [
+                        'id'     => (int) $m->id,
+                        'name'   => trim(($m->fname ?? '') . ' ' . ($m->lname ?? '')),
+                        'fname'  => $m->fname,
+                        'lname'  => $m->lname,
+                        'avatar' => \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($m->pic ?? null),
+                    ])->values()->all(),
                 ];
             }
 
@@ -226,7 +234,8 @@ class MessagesController extends Controller
             $sinceId  = $request->input('since_id');
             $beforeId = $request->input('before_id');
             $aroundId = $request->input('around_id') ?? $request->input('around');
-            $limit    = $request->input('limit', 25);
+            // A page of messages, never more than 100 whatever the client asks for.
+            $limit    = max(1, min(100, (int) $request->input('limit', 25)));
 
             $result = GetMessagesQuery::execute([
                 'conversation_id' => $id,
@@ -471,7 +480,10 @@ class MessagesController extends Controller
                         unreadCount: $remainingUnread,
                         lastMessage: mb_substr($targetMessage->text, 0, 80),
                         lastMessageTime: $timeStr,
-                        lastMessageSent: ((int)$targetMessage->sender_id === (int)$user->id)
+                        lastMessageSent: ((int)$targetMessage->sender_id === (int)$user->id),
+                        // The text above is the message that was READ, not the conversation's newest, so a
+                        // client must take only the unread count from this event and keep its own preview.
+                        isReadEcho: true
                     ));
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning('[MessagesController::markConversationAsRead] Broadcast failed: ' . $e->getMessage());
@@ -799,7 +811,7 @@ class MessagesController extends Controller
             }
 
             // Fetch public channels and announcements
-            $channels = Conversation::whereIn('type', ['channel', 'announcement'])->get()->map(function ($conv) {
+            $channels = Conversation::visibleTo($user)->whereIn('type', ['channel', 'announcement'])->get()->map(function ($conv) {
                 return [
                     'id' => $conv->id,
                     'name' => $conv->name,
@@ -1251,31 +1263,47 @@ class MessagesController extends Controller
 
             $targetAccountId = (int)$joinReq->account_id;
 
-            DB::table('channel_join_requests')->where('id', $requestId)->update([
-                'status'      => 'approved',
-                'reviewed_by' => $user->id,
-                'reviewed_at' => now(),
-                'updated_at'  => now(),
-            ]);
+            // channel_join_requests is unique on (conversation, account, status), so an earlier row with this
+            // same outcome for the account (approved, left, asked again) must go before this one can take it.
+            // The member row comes first and everything commits together; the event is recorded after.
+            $added = DB::transaction(function () use ($conversation, $requestId, $targetAccountId, $user) {
+                DB::table('channel_join_requests')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $targetAccountId)
+                    ->where('status', 'approved')
+                    ->where('id', '!=', $requestId)
+                    ->delete();
 
-            $alreadyMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $targetAccountId)
-                ->exists();
+                $alreadyMember = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $targetAccountId)
+                    ->exists();
 
-            if (!$alreadyMember) {
-                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-                $insertData = [
-                    'conversation_id' => $conversation->id,
-                    'account_id'      => $targetAccountId,
-                    'created_at'      => now(),
-                    'updated_at'      => now(),
-                ];
-                if ($hasIsAdmin) {
-                    $insertData['is_admin'] = 0;
+                if (!$alreadyMember) {
+                    $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
+                    $insertData = [
+                        'conversation_id' => $conversation->id,
+                        'account_id'      => $targetAccountId,
+                        'created_at'      => now(),
+                        'updated_at'      => now(),
+                    ];
+                    if ($hasIsAdmin) {
+                        $insertData['is_admin'] = 0;
+                    }
+                    UpsertConversationMemberAction::insertRow($insertData);
                 }
-                UpsertConversationMemberAction::insertRow($insertData);
 
+                DB::table('channel_join_requests')->where('id', $requestId)->update([
+                    'status'      => 'approved',
+                    'reviewed_by' => $user->id,
+                    'reviewed_at' => now(),
+                    'updated_at'  => now(),
+                ]);
+
+                return !$alreadyMember;
+            });
+
+            if ($added) {
                 RecordSystemEventAction::execute([
                     'conversation_id' => $conversation->id,
                     'event_type'      => 'member_joined',
@@ -1317,12 +1345,27 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
             }
 
-            DB::table('channel_join_requests')->where('id', $requestId)->where('conversation_id', $conversation->id)->update([
-                'status'      => 'declined',
-                'reviewed_by' => $user->id,
-                'reviewed_at' => now(),
-                'updated_at'  => now(),
-            ]);
+            $joinReq = DB::table('channel_join_requests')->where('id', $requestId)->where('conversation_id', $conversation->id)->first();
+            if (!$joinReq) {
+                return response()->json(['success' => false, 'message' => 'Join request not found.'], 404);
+            }
+
+            // Unique on (conversation, account, status): an earlier decline of the same account must not block this one.
+            DB::transaction(function () use ($conversation, $requestId, $joinReq, $user) {
+                DB::table('channel_join_requests')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', $joinReq->account_id)
+                    ->where('status', 'declined')
+                    ->where('id', '!=', $requestId)
+                    ->delete();
+
+                DB::table('channel_join_requests')->where('id', $requestId)->update([
+                    'status'      => 'declined',
+                    'reviewed_by' => $user->id,
+                    'reviewed_at' => now(),
+                    'updated_at'  => now(),
+                ]);
+            });
 
             return response()->json([
                 'success' => true,
@@ -1794,7 +1837,11 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
-            $status = $request->input('status', 'Approved');
+            // Only a real decision: any other word used to be written to the application as a decline.
+            $status = ucfirst(strtolower((string) $request->input('status', 'Approved')));
+            if (!in_array($status, ['Approved', 'Declined'], true)) {
+                return response()->json(['success' => false, 'message' => 'Status must be Approved or Declined.'], 422);
+            }
             $statusColor = $request->input('status_color', $status === 'Approved' ? 'success' : 'error');
 
             $message = \App\Models\Message::where('conversation_id', $conversationId)
@@ -1809,11 +1856,7 @@ class MessagesController extends Controller
             // approver may change either - the rule the manager portal enforces. The application is
             // matched by its exact document number, never by a number pulled out of the ticket id.
             $docnumber = $message->linked_ticket_id;
-            $appRecord = empty($docnumber) ? null : (AppOvertime::where('docnumber', $docnumber)->first()
-                ?: AppLeave::where('app_leave.docnumber', $docnumber)->first()
-                ?: AppOfficialBusinessTrip::where('docnumber', $docnumber)->first()
-                ?: AppChangeShift::where('app_shift.docnumber', $docnumber)->first()
-                ?: AppAdjustment::where('docnumber', $docnumber)->first());
+            $appRecord = ProcessApprovalDecisionHandler::findByDocnumber($docnumber);
 
             if (!$appRecord) {
                 return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
@@ -1826,57 +1869,46 @@ class MessagesController extends Controller
                 ], 403);
             }
 
-            $message->linked_ticket_status = $status;
-            $message->linked_ticket_status_color = $statusColor;
-            if ($message->linked_ticket_data && is_array($message->linked_ticket_data)) {
-                $ticketData = $message->linked_ticket_data;
-                $ticketData['status'] = $status;
-                $ticketData['statusColor'] = $statusColor;
-                $ticketData['status_color'] = $statusColor;
-                $message->linked_ticket_data = $ticketData;
-            }
-            $message->save();
+            // The application is decided by the same handler as the manager portal (one transaction, a row
+            // lock, the roster / pay-period lock, one approval tier at a time), and the card follows what
+            // became of the application: it only reads Approved or Declined once the application does.
+            try {
+                $cardStatus = DB::transaction(function () use ($appRecord, $user, $status, $statusColor, $request, $message) {
+                    ProcessApprovalDecisionHandler::execute([
+                        'model_class'   => get_class($appRecord),
+                        'alias'         => ProcessApprovalDecisionHandler::aliasFor($appRecord),
+                        'id'            => $appRecord->getKey(),
+                        'user_id'       => (int) $user->id,
+                        'status'        => $status === 'Approved' ? 1 : 2,
+                        'cancel_reason' => $request->input('reason', 'Declined via mobile conversation'),
+                    ]);
 
-            // 2. Synchronize the actual application in HRMS database tables
-            if (!empty($docnumber)) {
-                $isApproved = strtolower($status) === 'approved';
-                $statusCode = $isApproved ? 1 : 2;
+                    $resulting = (int) $appRecord->fresh()->status;
+                    $cardStatus = $resulting === 1 ? 'Approved' : ($resulting === 2 ? 'Declined' : null);
 
-                if ($appRecord) {
-                    if ($isApproved) {
-                        $appRecord->status = 1;
-                        $appRecord->date_approve = now();
-
-                        // Mark approvers tier as approved if present
-                        if (!empty($appRecord->approvers)) {
-                            $approvers = is_string($appRecord->approvers) ? json_decode($appRecord->approvers, true) : $appRecord->approvers;
-                            if (is_array($approvers)) {
-                                foreach ($approvers as &$appr) {
-                                    if (is_array($appr)) {
-                                        $appr['status'] = 1;
-                                    } elseif (is_object($appr)) {
-                                        $appr->status = 1;
-                                    }
-                                }
-                                unset($appr);
-                                $appRecord->approvers = json_encode($approvers);
-                            }
+                    if ($cardStatus !== null) {
+                        $color = $cardStatus === $status ? $statusColor : ($cardStatus === 'Approved' ? 'success' : 'error');
+                        $message->linked_ticket_status = $cardStatus;
+                        $message->linked_ticket_status_color = $color;
+                        if ($message->linked_ticket_data && is_array($message->linked_ticket_data)) {
+                            $ticketData = $message->linked_ticket_data;
+                            $ticketData['status'] = $cardStatus;
+                            $ticketData['statusColor'] = $color;
+                            $ticketData['status_color'] = $color;
+                            $message->linked_ticket_data = $ticketData;
                         }
-
-                        // Sync Timesheet if change shift
-                        if ($appRecord instanceof AppChangeShift) {
-                            if (class_exists(\App\Actions\Shift\SyncTimesheetShiftAction::class)) {
-                                \App\Actions\Shift\SyncTimesheetShiftAction::execute($appRecord->idacct, $appRecord->date, $appRecord->newshiftid);
-                            }
-                        }
-                    } else {
-                        $appRecord->status = 2; // Disapproved / Declined
-                        $appRecord->cancelby = $user->id;
-                        $appRecord->cancel_at = now();
-                        $appRecord->cancel_reason = $request->input('reason', 'Declined via mobile conversation');
+                        $message->save();
                     }
-                    $appRecord->save();
-                }
+
+                    return $cardStatus;
+                });
+            } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+                $payload = json_decode($e->getResponse()->getContent(), true);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $payload['message'] ?? 'The request could not be processed.',
+                ], $e->getResponse()->getStatusCode());
             }
 
             $fullTicket = array_merge(
@@ -1902,7 +1934,9 @@ class MessagesController extends Controller
                     'linkedTicket'               => $fullTicket,
                     'linked_ticket'              => $fullTicket,
                 ],
-                'message' => "Application request marked as {$status}",
+                'message' => $cardStatus !== null
+                    ? "Application request marked as {$cardStatus}"
+                    : 'Your approval was recorded. The request is waiting for the next approver.',
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -2108,6 +2142,12 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
+            // Members, roles and dropping are channel features: a direct message belongs to its two people,
+            // and one of them must not be able to add a third person to it or delete it for both.
+            if ($conversation->type !== 'channel') {
+                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
+            }
+
             // AC-36: Member management is disabled for system channels.
             if ($conversation->is_system) {
                 return response()->json([
@@ -2237,6 +2277,12 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
+            // Members, roles and dropping are channel features: a direct message belongs to its two people,
+            // and one of them must not be able to add a third person to it or delete it for both.
+            if ($conversation->type !== 'channel') {
+                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
+            }
+
             $memberIds = $request->input('member_ids', []);
             if (empty($memberIds)) {
                 return response()->json(['success' => false, 'message' => 'No members selected'], 400);
@@ -2322,6 +2368,12 @@ class MessagesController extends Controller
             $conversation = Conversation::find($id);
             if (!$conversation) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // Members, roles and dropping are channel features: a direct message belongs to its two people,
+            // and one of them must not be able to add a third person to it or delete it for both.
+            if ($conversation->type !== 'channel') {
+                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
             }
 
             // Verify caller has admin permission
@@ -2490,6 +2542,12 @@ class MessagesController extends Controller
             $conversation = Conversation::find($id);
             if (!$conversation) {
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
+
+            // Members, roles and dropping are channel features: a direct message belongs to its two people,
+            // and one of them must not be able to add a third person to it or delete it for both.
+            if ($conversation->type !== 'channel') {
+                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
             }
 
             // Default channels cannot be dropped

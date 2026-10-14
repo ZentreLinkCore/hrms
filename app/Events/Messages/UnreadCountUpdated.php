@@ -27,7 +27,8 @@ class UnreadCountUpdated implements ShouldBroadcastNow
         public readonly string $lastMessage,     // Preview text for sidebar
         public readonly string $lastMessageTime,
         public readonly bool   $lastMessageSent, // true if the current user sent it
-        public readonly bool   $isThreadReply = false
+        public readonly bool   $isThreadReply = false,
+        public readonly bool   $isReadEcho = false // the reader's own read, sent to their devices: not a new message
     ) {}
 
     public function broadcastOn(): array
@@ -52,6 +53,7 @@ class UnreadCountUpdated implements ShouldBroadcastNow
             'last_message_sent'      => $this->lastMessageSent,
             'is_thread_reply'        => $this->isThreadReply,
             'last_message_is_thread' => $this->isThreadReply,
+            'read_echo'              => $this->isReadEcho,
         ];
     }
 }

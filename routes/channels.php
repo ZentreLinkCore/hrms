@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Broadcast;
+use App\Actions\Messages\GeneralAccessAction;
 use App\Models\Conversation;
 
 /*
@@ -32,6 +33,10 @@ $conversationChannel = function ($user, $conversationId) {
     // and announcements. Private channels are members-only too - this feed carries their
     // messages and read positions.
     if (!Conversation::isVisibleTo($conversationId, $user)) return false;
+
+    // REST refuses an inactive account on a system channel (GeneralAccessAction), so the live feed must too.
+    $conversation = Conversation::find($conversationId);
+    if ($conversation && !GeneralAccessAction::check($conversation, $user)) return false;
 
     return ['id' => $user->id, 'name' => $user->fname . ' ' . $user->lname];
 };

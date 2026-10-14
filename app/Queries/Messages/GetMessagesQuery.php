@@ -10,7 +10,9 @@ use App\Models\AppLeave;
 use App\Models\AppOfficialBusinessTrip;
 use App\Models\AppChangeShift;
 use App\Models\AppAdjustment;
+use App\Actions\Messages\IsCurrentApproverAction;
 use App\Actions\Messages\ResolveMentionsAction;
+use App\Handlers\Approval\ProcessApprovalDecisionHandler;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
@@ -71,7 +73,7 @@ class GetMessagesQuery extends Query
         $sinceId  = $params['since_id'] ?? null;
         $beforeId = $params['before_id'] ?? null;
         $aroundId = $params['around_id'] ?? null;
-        $limit    = isset($params['limit']) && is_numeric($params['limit']) ? max(1, (int)$params['limit']) : 25;
+        $limit    = isset($params['limit']) && is_numeric($params['limit']) ? max(1, min(100, (int)$params['limit'])) : 25;
 
         $hasMore = false;
 
@@ -472,6 +474,38 @@ class GetMessagesQuery extends Query
             }
         }
 
+        // The linked HR card, with whether THIS viewer may decide it (the app hides Approve / Decline otherwise).
+        $linkedTicket = null;
+        if (!$isDeleted && $msg->linked_ticket_id) {
+            try {
+                $application = ProcessApprovalDecisionHandler::findByDocnumber((string) $msg->linked_ticket_id);
+            } catch (\Throwable $e) {
+                $application = null; // an application nobody can be shown is shown no details
+            }
+            $linkedTicket = self::buildLinkedTicketPayload($msg, $application);
+        }
+        if ($linkedTicket !== null) {
+            $canDecide = self::viewerCanDecide($msg, $user, $linkedTicket, $application);
+            $linkedTicket['can_approve'] = $canDecide;
+            $linkedTicket['canApprove'] = $canDecide;
+        }
+
+        // Mentions for THIS viewer, resolved once per message. Text with none of @ # :// 💬 cannot hold a
+        // mention, and resolving it loads the conversation and every member for nothing.
+        $viewerMentions = [];
+        if (!$msg->is_deleted) {
+            $rawMentions = $msg->mentions;
+            $mayHaveMentions = !empty($msg->text) && (bool) preg_match('/[@#]|:\/\/|💬/u', $msg->text);
+            if ($mayHaveMentions && (empty($rawMentions) || str_contains($msg->text, '#') || str_contains($msg->text, '://') || str_contains($msg->text, '💬'))) {
+                $rawMentions = ResolveMentionsAction::execute([
+                    'mentions'        => $rawMentions,
+                    'text'            => $msg->text,
+                    'conversation_id' => $msg->conversation_id,
+                ]);
+            }
+            $viewerMentions = !empty($rawMentions) ? ResolveMentionsAction::formatForViewer($rawMentions, (int)$user->id) : [];
+        }
+
         return [
             'id' => $msg->id,
             'text' => $displayText,
@@ -497,36 +531,12 @@ class GetMessagesQuery extends Query
             'replyToIsRoot' => $msg->parent ? is_null($msg->parent->reply_to_id) : null,
             'reactions' => $isDeleted ? [] : $reactionsGrouped,
             'attachments' => $isDeleted ? [] : self::formatAttachments($msg->attachments),
-            'linkedTicket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
-            'linked_ticket' => (!$isDeleted && $msg->linked_ticket_id) ? self::buildLinkedTicketPayload($msg) : null,
+            'linkedTicket' => $linkedTicket,
+            'linked_ticket' => $linkedTicket,
 
-            // Mention targets resolved authoritatively for the viewing user
-            'mentions' => (function () use ($msg, $user) {
-                if ($msg->is_deleted) return [];
-                $raw = $msg->mentions;
-                if (!empty($msg->text) && (empty($raw) || str_contains($msg->text, '#') || str_contains($msg->text, '://') || str_contains($msg->text, '💬'))) {
-                    $raw = ResolveMentionsAction::execute([
-                        'mentions'        => $raw,
-                        'text'            => $msg->text,
-                        'conversation_id' => $msg->conversation_id,
-                    ]);
-                }
-                return !empty($raw) ? ResolveMentionsAction::formatForViewer($raw, (int)$user->id) : [];
-            })(),
-            'isUserTargeted' => (function () use ($msg, $user) {
-                if ($msg->is_deleted) return false;
-                $raw = $msg->mentions;
-                if (!empty($msg->text) && (empty($raw) || str_contains($msg->text, '#') || str_contains($msg->text, '://') || str_contains($msg->text, '💬'))) {
-                    $raw = ResolveMentionsAction::execute([
-                        'mentions'        => $raw,
-                        'text'            => $msg->text,
-                        'conversation_id' => $msg->conversation_id,
-                    ]);
-                }
-                if (empty($raw)) return false;
-                $formatted = ResolveMentionsAction::formatForViewer($raw, (int)$user->id);
-                return collect($formatted)->contains('is_targeted', true);
-            })(),
+            // Mention targets resolved authoritatively for the viewing user (once, above)
+            'mentions' => $viewerMentions,
+            'isUserTargeted' => collect($viewerMentions)->contains('is_targeted', true),
 
             // System Event Metadata (Slack-style channel and membership events)
             'system_event'          => $msg->system_event ?? null,
@@ -577,9 +587,43 @@ class GetMessagesQuery extends Query
         })->all();
     }
 
-    protected static function buildLinkedTicketPayload($msg): array
+    /**
+     * Whether this viewer may approve or decline the application a pending card links to. The sender
+     * never can, and a card that is already decided has nothing left to decide.
+     */
+    private static function viewerCanDecide($msg, $viewer, array $ticket, $application): bool
     {
-        $resolvedApp = self::resolveApplicationDetails($msg->linked_ticket_id, $msg->linked_ticket_type);
+        if ((int) $msg->sender_id === (int) $viewer->id) {
+            return false;
+        }
+        if (!str_contains(strtolower((string) ($ticket['status'] ?? 'pending')), 'pending')) {
+            return false;
+        }
+
+        try {
+            return $application !== null
+                && IsCurrentApproverAction::execute(['application' => $application, 'account_id' => (int) $viewer->id]);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    protected static function buildLinkedTicketPayload($msg, $application = null): array
+    {
+        // The details of an application are read only for a card its OWNER sent. The application is found
+        // from a document number the sender chose, so for anyone else's card (or a row stored before that
+        // was checked) only the card's own id, type, title and status are returned.
+        if ($application === null || (int) $application->idacct !== (int) $msg->sender_id) {
+            return [
+                'id'          => $msg->linked_ticket_id,
+                'type'        => $msg->linked_ticket_type ?: 'general',
+                'title'       => $msg->linked_ticket_title ?: 'Application Request',
+                'status'      => $msg->linked_ticket_status ?: 'Pending',
+                'statusColor' => $msg->linked_ticket_status_color ?: 'warning',
+            ];
+        }
+
+        $resolvedApp = self::resolveApplicationDetails($msg->linked_ticket_id, self::typeHintFor($application));
         $existingData = is_array($msg->linked_ticket_data ?? null)
             ? $msg->linked_ticket_data
             : (is_string($msg->linked_ticket_data ?? null) ? json_decode($msg->linked_ticket_data, true) : []);
@@ -614,7 +658,15 @@ class GetMessagesQuery extends Query
         return $merged;
     }
 
-    protected static function resolveApplicationDetails(?string $docnumber, ?string $type = null): array
+    /** The word resolveApplicationDetails() needs to pick this application's table (not the card's display type). */
+    public static function typeHintFor($application): string
+    {
+        return [
+            'ot' => 'overtime', 'leave' => 'leave', 'obt' => 'obt', 'cs' => 'shift', 'aa' => 'adjustment',
+        ][ProcessApprovalDecisionHandler::aliasFor($application) ?? ''] ?? '';
+    }
+
+    public static function resolveApplicationDetails(?string $docnumber, ?string $type = null): array
     {
         if (empty($docnumber)) {
             return [];

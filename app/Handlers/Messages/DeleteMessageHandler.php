@@ -79,7 +79,7 @@ class DeleteMessageHandler extends Handler
                 // Delete physical storage files for all attachments across root and all replies
                 $attachments = MessageAttachment::whereIn('message_id', $deletedIds)->get();
                 foreach ($attachments as $att) {
-                    self::deleteAttachmentFile($att->path);
+                    self::deleteAttachmentFile($att->path, $deletedIds);
                 }
 
                 // Cascade delete all message attachments and reactions
@@ -104,7 +104,7 @@ class DeleteMessageHandler extends Handler
                 // Delete physical storage files for this reply's attachments
                 $attachments = $message->attachments()->get();
                 foreach ($attachments as $att) {
-                    self::deleteAttachmentFile($att->path);
+                    self::deleteAttachmentFile($att->path, [$message->id]);
                 }
 
                 // Delete attachments and reactions
@@ -229,9 +229,13 @@ class DeleteMessageHandler extends Handler
     }
 
     /**
-     * Delete attachment file from public disk and filesystem.
+     * Delete an attachment's file from the public disk, and only from there. The path is client-supplied
+     * data, so it can never climb out of the disk root, only issued upload paths are touched, and a file
+     * that another message still references is left alone.
+     *
+     * @param  array<int>  $deletingMessageIds  messages being deleted in this call
      */
-    private static function deleteAttachmentFile(?string $rawPath): void
+    private static function deleteAttachmentFile(?string $rawPath, array $deletingMessageIds = []): void
     {
         if (empty($rawPath)) {
             return;
@@ -239,21 +243,26 @@ class DeleteMessageHandler extends Handler
 
         $diskPath = preg_replace('/^\/?storage\//', '', $rawPath);
 
-        try {
-            if (Storage::disk('public')->exists($diskPath)) {
-                Storage::disk('public')->delete($diskPath);
-            }
-        } catch (\Throwable $e) {}
+        if (
+            str_contains($diskPath, '..')
+            || str_contains($diskPath, "\0")
+            || str_contains($diskPath, '\\')
+            || !str_starts_with($diskPath, 'messages/')
+        ) {
+            return;
+        }
+
+        $stillUsed = MessageAttachment::where('path', $rawPath)
+            ->whereNotIn('message_id', $deletingMessageIds)
+            ->exists();
+        if ($stillUsed) {
+            return;
+        }
 
         try {
-            $storageFilePath = storage_path('app/public/' . $diskPath);
-            if (file_exists($storageFilePath) && is_file($storageFilePath)) {
-                @unlink($storageFilePath);
-            }
-            $publicFilePath = public_path($rawPath);
-            if (file_exists($publicFilePath) && is_file($publicFilePath)) {
-                @unlink($publicFilePath);
-            }
-        } catch (\Throwable $e) {}
+            Storage::disk('public')->delete($diskPath);
+        } catch (\Throwable $e) {
+            Log::warning('[DeleteMessageHandler] Could not delete attachment file: ' . $e->getMessage());
+        }
     }
 }

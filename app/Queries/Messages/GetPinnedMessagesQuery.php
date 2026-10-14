@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Auth;
 
 class GetPinnedMessagesQuery extends Query
 {
+    /** The most recently pinned messages returned for one conversation. */
+    private const MAX_PINNED = 100;
+
     public static function execute($params = [])
     {
         $user = Auth::user();
@@ -38,6 +41,7 @@ class GetPinnedMessagesQuery extends Query
             ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->orderBy('pinned_at', 'desc')
             ->orderBy('id', 'desc')
+            ->limit(self::MAX_PINNED)
             ->get();
 
         return $pinnedMessages->map(function ($msg) use ($user) {
