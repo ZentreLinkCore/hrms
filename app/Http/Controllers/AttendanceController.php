@@ -15,6 +15,7 @@ use App\Models\Holiday;
 use App\Models\AppChangeShift;
 use App\Handlers\Shift\HandleShiftSchedule;
 use App\Actions\Shift\ResolveShiftForDateAction;
+use App\Queries\Timesheet\GetLastPunchQuery;
 use Carbon\Carbon;
 
 class AttendanceController extends Controller
@@ -293,6 +294,16 @@ class AttendanceController extends Controller
                     'status'  => 403,
                     'message' => 'This device is not enrolled for biometric punches. Please complete biometric setup on this device first.',
                 ], 403);
+            }
+
+            // Enforce a 60-second cooldown on the employee's last attendance punch to prevent accidental
+            // double-clocking. Keyed on the timesheet, not the device, so it holds whichever device punched last.
+            $lastPunchAt = GetLastPunchQuery::execute(['account_id' => $user->id, 'at' => $now]);
+            if ($lastPunchAt && ($now->getTimestamp() - $lastPunchAt->getTimestamp()) < 60) {
+                return response()->json([
+                    'status'  => 400,
+                    'message' => 'Please wait a moment before recording another punch.',
+                ], 400);
             }
         }
 

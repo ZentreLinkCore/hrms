@@ -65,13 +65,7 @@ class EditMessageHandler extends Handler
 
         // If this message was the latest in the conversation, update unread / last message preview
         $latestMessage = Message::where('conversation_id', $conversationId)
-            ->where(function ($delQuery) {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                    $delQuery->where('is_deleted', false);
-                }
-                $delQuery->where('text', '!=', 'This message was deleted.')
-                    ->where('text', '!=', 'You deleted this message');
-            })
+            ->visible()
             ->orderBy('id', 'desc')
             ->first();
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,6 +40,19 @@ class Message extends Model
         'mentions'            => 'array',
         'system_event'        => 'array',
     ];
+
+    /**
+     * Messages that still show: not flagged deleted, and not carrying one of the two
+     * placeholder texts that older deletes left in the text column.
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where(function ($notDeleted) {
+            $notDeleted->where('is_deleted', false)
+                ->where('text', '!=', 'This message was deleted.')
+                ->where('text', '!=', 'You deleted this message');
+        });
+    }
 
     public function conversation(): BelongsTo
     {

@@ -51,23 +51,14 @@ class GetMessagesQuery extends Query
 
         // Fetch messages for the conversation (excluding deleted messages)
         $messagesQuery = Message::where('conversation_id', $conversation->id)
-            ->where(function ($delQuery) {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                    $delQuery->where('is_deleted', false);
-                }
-                $delQuery->where('text', '!=', 'This message was deleted.')
-                    ->where('text', '!=', 'You deleted this message');
-            })
+            ->visible()
             ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->where(function ($threadQuery) {
                 // A thread reply belongs to its thread, not the room. The one
                 // exception is a reply whose author chose "Also send to
                 // #channel", which appears in both places.
-                $threadQuery->whereNull('reply_to_id');
-
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                    $threadQuery->orWhere('is_thread_broadcast', true);
-                }
+                $threadQuery->whereNull('reply_to_id')
+                    ->orWhere('is_thread_broadcast', true);
             });
 
         $sinceId  = $params['since_id'] ?? null;
@@ -215,13 +206,7 @@ class GetMessagesQuery extends Query
         }
 
         $directReplies = Message::whereIn('reply_to_id', $rootIds)
-            ->where(function ($delQuery) {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                    $delQuery->where('is_deleted', false);
-                }
-                $delQuery->where('text', '!=', 'This message was deleted.')
-                    ->where('text', '!=', 'You deleted this message');
-            })
+            ->visible()
             ->with(['sender:id,fname,lname,pic'])
             ->select('id', 'reply_to_id', 'sender_id', 'created_at')
             ->orderBy('id', 'asc')
@@ -267,13 +252,7 @@ class GetMessagesQuery extends Query
 
         $subReplies = !empty($replyToRoot)
             ? Message::whereIn('reply_to_id', array_keys($replyToRoot))
-                ->where(function ($delQuery) {
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                        $delQuery->where('is_deleted', false);
-                    }
-                    $delQuery->where('text', '!=', 'This message was deleted.')
-                        ->where('text', '!=', 'You deleted this message');
-                })
+                ->visible()
                 ->with(['sender:id,fname,lname,pic'])
                 ->select('id', 'reply_to_id', 'sender_id', 'created_at')
                 ->orderBy('id', 'asc')

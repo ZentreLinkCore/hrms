@@ -2,78 +2,25 @@
 
 namespace Tests\Unit;
 
+use App\Actions\Messages\ParseSearchSyntaxAction;
 use PHPUnit\Framework\TestCase;
 
 class SearchMessagesSyntaxTest extends TestCase
 {
     /**
-     * Helper mimicking the syntax extraction in SearchMessagesQuery
+     * Runs the real parser SearchMessagesQuery uses, with the query typed in the search box
+     * and any explicit request params.
      */
     private function parseSyntax(string $rawQuery, string $explicitChannel = '', array $params = []): array
     {
-        $channelParam = trim($explicitChannel ?: ($params['channel'] ?? $params['channel_name'] ?? $params['user'] ?? $params['colleague'] ?? ''));
-        $isDirectSyntax = false;
-        if ($channelParam !== '') {
-            if (str_starts_with($channelParam, '@') || isset($params['user']) || isset($params['colleague'])) {
-                $isDirectSyntax = true;
-            }
-            $channelParam = ltrim($channelParam, '#@');
+        if ($explicitChannel !== '') {
+            $params['channel'] = $explicitChannel;
         }
 
-        $queryStr = trim($rawQuery);
+        $res = ParseSearchSyntaxAction::execute(['q' => $rawQuery] + $params);
+        $res['target'] = $res['channel'];
 
-        $hasFile = !empty($params['has_file']) || !empty($params['has_files']) || !empty($params['attachment']);
-        $isPinned = !empty($params['is_pinned']) || !empty($params['pinned']);
-        $filterDays = isset($params['days']) && is_numeric($params['days']) ? (int)$params['days'] : null;
-        $fromParam = trim((string)($params['from'] ?? ''));
-
-        if (preg_match('/\bhas:(file|attachment|files|attachments)\b/iu', $queryStr)) {
-            $hasFile = true;
-            $queryStr = trim(preg_replace('/\bhas:(file|attachment|files|attachments)\b/iu', '', $queryStr));
-        }
-
-        if (preg_match('/\b(is:pinned|has:pin)\b/iu', $queryStr)) {
-            $isPinned = true;
-            $queryStr = trim(preg_replace('/\b(is:pinned|has:pin)\b/iu', '', $queryStr));
-        }
-
-        if (preg_match('/\bduring:(\d+)d\b/iu', $queryStr, $dMatches)) {
-            $filterDays = (int)$dMatches[1];
-            $queryStr = trim(preg_replace('/\bduring:(\d+)d\b/iu', '', $queryStr));
-        }
-
-        if ($fromParam === '' && preg_match('/\bfrom:(@?[^\s]+)/iu', $queryStr, $fMatches)) {
-            $fromParam = ltrim($fMatches[1], '@');
-            $queryStr = trim(preg_replace('/\bfrom:(@?[^\s]+)/iu', '', $queryStr));
-        }
-
-        if ($channelParam === '' && preg_match('/\bin:([#]?[^\s]+)/iu', $queryStr, $inMatches)) {
-            $isDirectSyntax = false;
-            $channelParam = ltrim($inMatches[1], '#');
-            $queryStr = trim(preg_replace('/\bin:([#]?[^\s]+)/iu', '', $queryStr));
-        }
-
-        if ($channelParam === '' && preg_match('/\bwith:(@?[^\s]+)/iu', $queryStr, $withMatches)) {
-            $isDirectSyntax = true;
-            $channelParam = ltrim($withMatches[1], '@');
-            $queryStr = trim(preg_replace('/\bwith:(@?[^\s]+)/iu', '', $queryStr));
-        }
-
-        if ($channelParam === '' && preg_match('/^([#@])([^\s]+)\s*(.*)$/u', $queryStr, $matches)) {
-            $isDirectSyntax = ($matches[1] === '@');
-            $channelParam = $matches[2];
-            $queryStr = trim($matches[3]);
-        }
-
-        return [
-            'target'      => $channelParam,
-            'is_direct'   => $isDirectSyntax,
-            'from'        => $fromParam,
-            'has_file'    => $hasFile,
-            'is_pinned'   => $isPinned,
-            'days'        => $filterDays,
-            'query'       => $queryStr,
-        ];
+        return $res;
     }
 
     public function test_extracts_channel_and_search_text(): void
@@ -153,5 +100,46 @@ class SearchMessagesSyntaxTest extends TestCase
         $this->assertSame('', $res['target']);
         $this->assertFalse($res['is_direct']);
         $this->assertSame('leave request', $res['query']);
+    }
+
+    public function test_explicit_channel_param_wins_over_typed_modifier(): void
+    {
+        $res = $this->parseSyntax('in:#Random budget', '#General');
+        $this->assertSame('General', $res['target']);
+        $this->assertFalse($res['is_direct']);
+        $this->assertSame('in:#Random budget', $res['query']);
+    }
+
+    public function test_explicit_user_param_is_a_direct_target(): void
+    {
+        $res = ParseSearchSyntaxAction::execute(['q' => 'invoice', 'user' => 'Maria-Santos']);
+        $this->assertSame('Maria-Santos', $res['channel']);
+        $this->assertTrue($res['is_direct']);
+        $this->assertSame('invoice', $res['query']);
+    }
+
+    public function test_leading_at_mention_is_a_direct_target(): void
+    {
+        $res = $this->parseSyntax('@Maria-Santos leave request');
+        $this->assertSame('Maria-Santos', $res['target']);
+        $this->assertTrue($res['is_direct']);
+        $this->assertSame('leave request', $res['query']);
+    }
+
+    public function test_explicit_sender_id_skips_the_typed_from_modifier(): void
+    {
+        $res = ParseSearchSyntaxAction::execute(['q' => 'from:@Maria memo', 'sender_id' => '42']);
+        $this->assertSame(42, $res['from_sender_id']);
+        $this->assertSame('', $res['from']);
+        $this->assertSame('from:@Maria memo', $res['query']);
+    }
+
+    public function test_explicit_params_set_filters_without_modifiers(): void
+    {
+        $res = ParseSearchSyntaxAction::execute(['query' => 'schedule', 'has_file' => 1, 'pinned' => 1, 'days' => '30']);
+        $this->assertTrue($res['has_file']);
+        $this->assertTrue($res['is_pinned']);
+        $this->assertSame(30, $res['days']);
+        $this->assertSame('schedule', $res['query']);
     }
 }

@@ -14,11 +14,19 @@ use App\Queries\Messages\GetThreadRepliesQuery;
 use App\Queries\Messages\GetPinnedMessagesQuery;
 use App\Queries\Messages\SearchMentionsQuery;
 use App\Queries\Messages\SearchMessagesQuery;
+use App\Handlers\Messages\AddConversationMembersHandler;
+use App\Handlers\Messages\ApproveJoinRequestHandler;
+use App\Handlers\Messages\DeclineJoinRequestHandler;
+use App\Handlers\Messages\DeleteMessageHandler;
+use App\Handlers\Messages\JoinChannelHandler;
+use App\Handlers\Messages\RemoveConversationMemberHandler;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Handlers\Messages\TogglePinMessageHandler;
+use App\Handlers\Messages\UpdateMemberRoleHandler;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\GeneralAccessAction;
+use App\Actions\Messages\IsChannelAdminAction;
 use App\Actions\Messages\IsCurrentApproverAction;
 use App\Handlers\Approval\ProcessApprovalDecisionHandler;
 use App\Actions\Messages\RecordSystemEventAction;
@@ -32,9 +40,37 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 class MessagesController extends Controller
 {
+    /**
+     * The JSON error for a failed request.
+     *
+     * A database or PHP error is logged and answered with a fixed message: its text carries SQL, table and
+     * key names, and its code is a string (an SQLSTATE such as '42S22') that is not an HTTP status. Any other
+     * exception is a deliberate, user-facing refusal: its message is kept, and its code is the status when
+     * that is a 4xx/5xx integer, otherwise $default (the status the catch answered with before).
+     */
+    private function errorResponse(\Throwable $e, int $default = 500): \Illuminate\Http\JsonResponse
+    {
+        if ($e instanceof \Illuminate\Database\QueryException || $e instanceof \PDOException || $e instanceof \Error) {
+            Log::error('[MessagesController] ' . $e->getMessage(), ['exception' => $e]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Something went wrong. Please try again.',
+            ], 500);
+        }
+
+        $code = $e->getCode();
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage(),
+        ], is_int($code) && $code >= 400 && $code <= 599 ? $code : $default);
+    }
+
     /**
      * Fetches the conversation and checks General system channel access for the
      * current user. Returns null if access is allowed, or a 403 JsonResponse if
@@ -93,10 +129,7 @@ class MessagesController extends Controller
                 'data' => $conversations
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -124,14 +157,17 @@ class MessagesController extends Controller
                 $requiresApproval = (bool)($convModel->requires_approval ?? false);
                 $hasPendingRequest = false;
                 try {
-                    if (\Illuminate\Support\Facades\Schema::hasTable('channel_join_requests')) {
-                        $hasPendingRequest = DB::table('channel_join_requests')
-                            ->where('conversation_id', $convModel->id)
-                            ->where('account_id', $user->id)
-                            ->where('status', 'pending')
-                            ->exists();
-                    }
-                } catch (\Throwable $e) {}
+                    $hasPendingRequest = DB::table('channel_join_requests')
+                        ->where('conversation_id', $convModel->id)
+                        ->where('account_id', $user->id)
+                        ->where('status', 'pending')
+                        ->exists();
+                } catch (\Throwable $e) {
+                    Log::warning('[MessagesController::getConversation] Could not check for a pending join request: ' . $e->getMessage(), [
+                        'conversation_id' => $convModel->id,
+                        'account_id'      => $user->id,
+                    ]);
+                }
 
                 $conversation = [
                     'id'                       => (int)$convModel->id,
@@ -167,10 +203,7 @@ class MessagesController extends Controller
                 'data' => $conversation
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -216,7 +249,7 @@ class MessagesController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -294,10 +327,7 @@ class MessagesController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -358,10 +388,7 @@ class MessagesController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -456,18 +483,10 @@ class MessagesController extends Controller
                     ->where('sender_id', '!=', $user->id)
                     ->where('id', '>', $effectiveReadId)
                     ->where(function ($threadQuery) {
-                        $threadQuery->whereNull('reply_to_id');
-                        if (Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                            $threadQuery->orWhere('is_thread_broadcast', true);
-                        }
+                        $threadQuery->whereNull('reply_to_id')
+                            ->orWhere('is_thread_broadcast', true);
                     })
-                    ->where(function ($delQuery) {
-                        if (Schema::hasColumn('messages', 'is_deleted')) {
-                            $delQuery->where('is_deleted', false);
-                        }
-                        $delQuery->where('text', '!=', 'This message was deleted.')
-                            ->where('text', '!=', 'You deleted this message');
-                    })
+                    ->visible()
                     ->count();
 
                 $timeStr = $targetMessage->created_at ? $targetMessage->created_at->format('h:i A') : 'Just now';
@@ -510,10 +529,7 @@ class MessagesController extends Controller
                 'remaining_unread' => 0,
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -556,10 +572,7 @@ class MessagesController extends Controller
                 'success' => true
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -585,11 +598,7 @@ class MessagesController extends Controller
                 'data' => $message
             ]);
         } catch (\Exception $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], $status);
+            return $this->errorResponse($e);
         }
     }
 
@@ -603,12 +612,7 @@ class MessagesController extends Controller
                 'meta'    => $result['meta'],
             ]);
         } catch (\Exception $e) {
-            $code = $e->getCode();
-            $statusCode = is_numeric($code) && $code >= 400 && $code < 600 ? (int)$code : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], $statusCode);
+            return $this->errorResponse($e);
         }
     }
 
@@ -631,12 +635,7 @@ class MessagesController extends Controller
                 'line'  => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
             ]);
-            $code = $e->getCode();
-            $statusCode = is_numeric($code) && $code >= 400 && $code < 600 ? (int)$code : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], $statusCode);
+            return $this->errorResponse($e);
         }
     }
 
@@ -682,10 +681,7 @@ class MessagesController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -747,10 +743,7 @@ class MessagesController extends Controller
                 'last_read_id' => $effectiveReadId,
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -795,10 +788,7 @@ class MessagesController extends Controller
                 'seen_count' => count($seenBy),
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -855,10 +845,7 @@ class MessagesController extends Controller
                 'data' => $recipients
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -870,9 +857,44 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
+            // Column sizes: conversations.name and .description are VARCHAR(255), .avatar is TEXT.
+            $request->validate([
+                'type'            => ['nullable', 'string', 'in:dm,direct,channel'],
+                'name'            => ['nullable', 'string', 'max:255'],
+                'description'     => ['nullable', 'string', 'max:255'],
+                'avatar'          => ['nullable', 'string', 'max:65535'],
+                'recipient_id'    => ['nullable', 'integer', 'min:1'],
+                'recipient_ids'   => ['nullable', 'array', 'max:1000'],
+                'recipient_ids.*' => ['integer', 'min:1'],
+                'admin_ids'       => ['nullable', 'array', 'max:1000'],
+                'admin_ids.*'     => ['integer', 'min:1'],
+            ]);
+
+            // The people named must be real accounts - one lookup for both lists.
+            $recipientList = collect($request->input('recipient_ids', []))->map(fn($id) => (int)$id);
+            $adminList = collect($request->input('admin_ids', []))->map(fn($id) => (int)$id);
+            $namedIds = $recipientList->merge($adminList)->unique()->values();
+            if ($namedIds->isNotEmpty()) {
+                $knownIds = DB::table('accounts')->whereIn('id', $namedIds)->pluck('id')->map(fn($id) => (int)$id);
+                foreach (['recipient_ids' => $recipientList, 'admin_ids' => $adminList] as $field => $ids) {
+                    if ($ids->diff($knownIds)->isNotEmpty()) {
+                        throw ValidationException::withMessages([$field => ['Some of the selected people do not exist.']]);
+                    }
+                }
+            }
+
             $type = $request->input('type', 'dm');
             $recipientIds = $request->input('recipient_ids', []);
             $recipientId = $request->input('recipient_id');
+
+            // A direct message needs someone else: the caller's own id is not a conversation. Nothing is written.
+            $targetIds = collect([$recipientId])->merge($recipientIds)->filter()->map(fn($id) => (int)$id)->unique();
+            if ($type !== 'channel' && $targetIds->count() === 1 && $targetIds->first() === (int)$user->id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You cannot start a direct message with yourself.',
+                ], 422);
+            }
 
             // Handle Group / Channel Conversation Creation
             if ($type === 'channel' || !empty($recipientIds)) {
@@ -903,21 +925,12 @@ class MessagesController extends Controller
                     'description' => $request->input('description', ($isPrivate ? 'Private' : 'Public') . ' discussion channel created by ' . $user->fname . ' ' . $user->lname),
                 ];
 
-                try {
-                    if (Schema::hasColumn('conversations', 'created_by')) {
-                        $convData['created_by'] = $user->id;
-                    }
-                } catch (\Throwable $e) {}
+                $convData['created_by'] = $user->id;
 
-                $conversation = Conversation::create($convData);
+                // The channel and its members commit together, so a failed attach leaves no orphan channel.
+                $conversation = DB::transaction(function () use ($convData, $memberIds, $adminIds) {
+                    $conversation = Conversation::create($convData);
 
-                try {
-                    $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-                } catch (\Throwable $e) {
-                    $hasIsAdmin = false;
-                }
-
-                if ($hasIsAdmin) {
                     $syncData = [];
                     foreach ($memberIds as $mId) {
                         $syncData[$mId] = [
@@ -925,11 +938,11 @@ class MessagesController extends Controller
                         ];
                     }
                     $conversation->members()->attach($syncData);
-                } else {
-                    $conversation->members()->attach($memberIds);
-                }
 
-                // Record channel_created system event
+                    return $conversation;
+                });
+
+                // Record channel_created system event (after the commit: it is broadcast as it is written)
                 $createdSysMsg = RecordSystemEventAction::execute([
                     'conversation_id' => $conversation->id,
                     'event_type'      => 'channel_created',
@@ -984,23 +997,27 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Recipient ID is required'], 400);
             }
 
-            // Check if conversation already exists
-            $conversation = Conversation::whereIn('type', ['dm', 'direct'])
-                ->whereHas('members', function ($q) use ($user) {
-                    $q->where('account_id', $user->id);
-                })
-                ->whereHas('members', function ($q) use ($recipientId) {
-                    $q->where('account_id', $recipientId);
-                })
-                ->first();
+            // Check if conversation already exists; otherwise create it with its two members in one transaction
+            $conversation = DB::transaction(function () use ($user, $recipientId) {
+                $existing = Conversation::whereIn('type', ['dm', 'direct'])
+                    ->whereHas('members', function ($q) use ($user) {
+                        $q->where('account_id', $user->id);
+                    })
+                    ->whereHas('members', function ($q) use ($recipientId) {
+                        $q->where('account_id', $recipientId);
+                    })
+                    ->first();
 
-            if (!$conversation) {
-                $recipient = Account::find($recipientId);
-                if (!$recipient) {
-                    return response()->json(['success' => false, 'message' => 'Recipient not found'], 404);
+                if ($existing) {
+                    return $existing;
                 }
 
-                $conversation = Conversation::create([
+                $recipient = Account::find($recipientId);
+                if (!$recipient) {
+                    throw new \Exception('Recipient not found', 404);
+                }
+
+                $created = Conversation::create([
                     'name' => $recipient->fname . ' ' . $recipient->lname,
                     'type' => 'dm',
                     'description' => 'Direct message chat',
@@ -1009,8 +1026,10 @@ class MessagesController extends Controller
                     'is_system' => false,
                 ]);
 
-                $conversation->members()->attach([$user->id, $recipient->id]);
-            }
+                $created->members()->attach([$user->id, $recipient->id]);
+
+                return $created;
+            });
 
             // Standardize output mapping for conversations
             $online = true;
@@ -1061,67 +1080,26 @@ class MessagesController extends Controller
                     'other_user_avatar' => $avatar,
                 ]
             ]);
-        } catch (\Exception $e) {
+        } catch (ValidationException $ve) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+                'message' => $ve->getMessage(),
+                'errors'  => $ve->errors(),
+            ], 422);
+        } catch (\Exception $e) {
+            return $this->errorResponse($e);
         }
     }
 
     public function joinChannel(Request $request, $id)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
+            $result = JoinChannelHandler::execute(['conversation_id' => $id]);
 
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Channel not found'], 404);
-            }
+            $conversations = GetConversationsQuery::execute();
+            $updatedConv = collect($conversations)->first(fn($c) => (int)($c['id'] ?? 0) === (int)$id);
 
-            // Private channels cannot be joined directly
-            if ($conversation->type === 'channel' && !empty($conversation->is_private)) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'This is a private channel. You must be added by a channel administrator.',
-                ], 403);
-            }
-
-            // Direct messages cannot be joined
-            if ($conversation->type === 'direct' || $conversation->type === 'dm') {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Cannot join a direct message.',
-                ], 400);
-            }
-
-            $exists = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->exists();
-
-            // If channel requires admin approval and user is not yet a member
-            $requiresApproval = (bool)($conversation->requires_approval ?? false);
-            if ($requiresApproval && !$exists) {
-                $existingRequest = DB::table('channel_join_requests')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $user->id)
-                    ->where('status', 'pending')
-                    ->first();
-
-                if (!$existingRequest) {
-                    DB::table('channel_join_requests')->updateOrInsert(
-                        ['conversation_id' => $conversation->id, 'account_id' => $user->id, 'status' => 'pending'],
-                        ['created_at' => now(), 'updated_at' => now()]
-                    );
-                }
-
-                $conversations = GetConversationsQuery::execute();
-                $updatedConv = collect($conversations)->first(fn($c) => (int)($c['id'] ?? 0) === (int)$id);
-
+            if ($result['requires_approval']) {
                 return response()->json([
                     'success'                  => true,
                     'requires_approval'        => true,
@@ -1132,46 +1110,14 @@ class MessagesController extends Controller
                 ]);
             }
 
-            if (!$exists) {
-                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-                $insertData = [
-                    'conversation_id' => $conversation->id,
-                    'account_id'      => $user->id,
-                    'created_at'      => now(),
-                    'updated_at'      => now(),
-                ];
-                if ($hasIsAdmin) {
-                    $insertData['is_admin'] = 0;
-                }
-                UpsertConversationMemberAction::insertRow($insertData);
-
-                // Clean up any pending join request
-                try {
-                    DB::table('channel_join_requests')
-                        ->where('conversation_id', $conversation->id)
-                        ->where('account_id', $user->id)
-                        ->delete();
-                } catch (\Throwable $e) {}
-
-                \App\Actions\Messages\RecordSystemEventAction::execute([
-                    'conversation_id' => $conversation->id,
-                    'event_type'      => 'member_joined',
-                    'actor_id'        => $user->id,
-                    'target_user_ids' => [$user->id],
-                ]);
-            }
-
-            $conversations = GetConversationsQuery::execute();
-            $updatedConv = collect($conversations)->first(fn($c) => (int)($c['id'] ?? 0) === (int)$id);
-
             return response()->json([
                 'success'      => true,
-                'message'      => 'You have joined #' . $conversation->name,
+                'message'      => 'You have joined #' . $result['channel_name'],
                 'data'         => $updatedConv,
                 'conversation' => $updatedConv,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1188,14 +1134,7 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
-            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
-            $isCoAdmin = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->where('is_admin', 1)
-                ->exists();
-
-            if (!$isCreator && !$isCoAdmin) {
+            if (!IsChannelAdminAction::execute(['conversation' => $conversation, 'account_id' => (int) $user->id])) {
                 return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
             }
 
@@ -1228,151 +1167,35 @@ class MessagesController extends Controller
                 'data'    => $requests,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
     public function approveJoinRequest(Request $request, $id, $requestId)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
-
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
-            $isCoAdmin = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->where('is_admin', 1)
-                ->exists();
-
-            if (!$isCreator && !$isCoAdmin) {
-                return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
-            }
-
-            $joinReq = DB::table('channel_join_requests')->where('id', $requestId)->where('conversation_id', $conversation->id)->first();
-            if (!$joinReq) {
-                return response()->json(['success' => false, 'message' => 'Join request not found.'], 404);
-            }
-
-            $targetAccountId = (int)$joinReq->account_id;
-
-            // channel_join_requests is unique on (conversation, account, status), so an earlier row with this
-            // same outcome for the account (approved, left, asked again) must go before this one can take it.
-            // The member row comes first and everything commits together; the event is recorded after.
-            $added = DB::transaction(function () use ($conversation, $requestId, $targetAccountId, $user) {
-                DB::table('channel_join_requests')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $targetAccountId)
-                    ->where('status', 'approved')
-                    ->where('id', '!=', $requestId)
-                    ->delete();
-
-                $alreadyMember = DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $targetAccountId)
-                    ->exists();
-
-                if (!$alreadyMember) {
-                    $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-                    $insertData = [
-                        'conversation_id' => $conversation->id,
-                        'account_id'      => $targetAccountId,
-                        'created_at'      => now(),
-                        'updated_at'      => now(),
-                    ];
-                    if ($hasIsAdmin) {
-                        $insertData['is_admin'] = 0;
-                    }
-                    UpsertConversationMemberAction::insertRow($insertData);
-                }
-
-                DB::table('channel_join_requests')->where('id', $requestId)->update([
-                    'status'      => 'approved',
-                    'reviewed_by' => $user->id,
-                    'reviewed_at' => now(),
-                    'updated_at'  => now(),
-                ]);
-
-                return !$alreadyMember;
-            });
-
-            if ($added) {
-                RecordSystemEventAction::execute([
-                    'conversation_id' => $conversation->id,
-                    'event_type'      => 'member_joined',
-                    'actor_id'        => $targetAccountId,
-                    'target_user_ids' => [$targetAccountId],
-                ]);
-            }
+            ApproveJoinRequestHandler::execute(['conversation_id' => $id, 'request_id' => $requestId]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Join request approved.',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
     public function declineJoinRequest(Request $request, $id, $requestId)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
-
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
-            $isCoAdmin = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->where('is_admin', 1)
-                ->exists();
-
-            if (!$isCreator && !$isCoAdmin) {
-                return response()->json(['success' => false, 'message' => 'Permission denied.'], 403);
-            }
-
-            $joinReq = DB::table('channel_join_requests')->where('id', $requestId)->where('conversation_id', $conversation->id)->first();
-            if (!$joinReq) {
-                return response()->json(['success' => false, 'message' => 'Join request not found.'], 404);
-            }
-
-            // Unique on (conversation, account, status): an earlier decline of the same account must not block this one.
-            DB::transaction(function () use ($conversation, $requestId, $joinReq, $user) {
-                DB::table('channel_join_requests')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $joinReq->account_id)
-                    ->where('status', 'declined')
-                    ->where('id', '!=', $requestId)
-                    ->delete();
-
-                DB::table('channel_join_requests')->where('id', $requestId)->update([
-                    'status'      => 'declined',
-                    'reviewed_by' => $user->id,
-                    'reviewed_at' => now(),
-                    'updated_at'  => now(),
-                ]);
-            });
+            DeclineJoinRequestHandler::execute(['conversation_id' => $id, 'request_id' => $requestId]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Join request declined.',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1389,33 +1212,24 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
-            // Check if this is a default system channel (#General or is_system = true)
-            $isSystemChannel = (bool)($conversation->is_system ?? false) || 
-                (int)$conversation->id === 1 || 
-                strtolower(trim($conversation->name)) === 'general';
+            // Check if this is a default system channel. Id 1 stays a literal: on a database seeded before
+            // is_system existed it is a default channel the migration back-fill did not flag.
+            $isSystemChannel = (bool)$conversation->is_system || (int)$conversation->id === 1;
 
             $isAdminRole = in_array((int)($user->role_access ?? 0), [1, 2]);
             $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
 
-            $memberPivot = null;
             $isMember = false;
             $isCoAdmin = false;
-            if (Schema::hasColumn('conversation_members', 'is_admin')) {
-                $memberPivot = DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $user->id)
-                    ->first();
-                if ($memberPivot) {
-                    $isMember = true;
-                    if (!empty($memberPivot->is_admin)) {
-                        $isCoAdmin = true;
-                    }
+            $memberPivot = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', $user->id)
+                ->first();
+            if ($memberPivot) {
+                $isMember = true;
+                if (!empty($memberPivot->is_admin)) {
+                    $isCoAdmin = true;
                 }
-            } else {
-                $isMember = DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $user->id)
-                    ->exists();
             }
 
             if ($isSystemChannel && !$isAdminRole) {
@@ -1498,10 +1312,7 @@ class MessagesController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage()
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1601,10 +1412,7 @@ class MessagesController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
     public function toggleReaction(Request $request, $conversationId, $messageId)
@@ -1625,9 +1433,9 @@ class MessagesController extends Controller
                 'version'   => $result['version'],
             ]);
         } catch (\Throwable $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
+            $response = $this->errorResponse($e);
             // A refused or bad request is not a server failure worth an error log
-            if ($status === 500) {
+            if ($response->getStatusCode() === 500) {
                 Log::error('[MessagesController::toggleReaction] Failed to toggle reaction: ' . $e->getMessage(), [
                     'conversation_id' => $conversationId,
                     'message_id'      => $messageId,
@@ -1636,10 +1444,7 @@ class MessagesController extends Controller
                 ]);
             }
 
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $status);
+            return $response;
         }
     }
 
@@ -1658,11 +1463,7 @@ class MessagesController extends Controller
                 'data'    => $data,
             ]);
         } catch (\Throwable $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $status);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1680,11 +1481,7 @@ class MessagesController extends Controller
                 'data'    => $data,
             ]);
         } catch (\Throwable $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $status);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1706,11 +1503,7 @@ class MessagesController extends Controller
                 'data'    => $data,
             ]);
         } catch (\Exception $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $status);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1730,11 +1523,7 @@ class MessagesController extends Controller
                 'data'    => $data,
             ]);
         } catch (\Exception $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $status);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1797,11 +1586,7 @@ class MessagesController extends Controller
                 'errors'  => $ve->errors(),
             ], 422);
         } catch (\Exception $e) {
-            $status = ($e->getCode() >= 400 && $e->getCode() < 600) ? $e->getCode() : 500;
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], $status);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1815,10 +1600,7 @@ class MessagesController extends Controller
 
             return response()->json($result);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1939,10 +1721,7 @@ class MessagesController extends Controller
                     : 'Your approval was recorded. The request is waiting for the next approver.',
             ]);
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage(),
-            ], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -1998,27 +1777,15 @@ class MessagesController extends Controller
                 ->where('account_id', $user->id)
                 ->first();
 
-            try {
-                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-            } catch (\Throwable $e) {
-                $hasIsAdmin = false;
-            }
-
-            try {
-                $hasCreatedBy = Schema::hasColumn('conversations', 'created_by');
-            } catch (\Throwable $e) {
-                $hasCreatedBy = false;
-            }
-
-            $isDefault = (bool)($conversation->is_system ?? false) || 
-                (int)$conversation->id === 1 || 
-                strtolower(trim($conversation->name)) === 'general';
+            // Id 1 stays a literal: on a database seeded before is_system existed it is a default channel
+            // the migration back-fill did not flag.
+            $isDefault = (bool)$conversation->is_system || (int)$conversation->id === 1;
 
             $isCurrentUserAdmin = false;
             if (!$isDefault) {
-                if ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
+                if (isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
                     $isCurrentUserAdmin = true;
-                } elseif ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
+                } elseif (isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
                     $isCurrentUserAdmin = true;
                 } elseif (empty($conversation->created_by) && in_array((int)($user->role_access ?? 0), [1, 2])) {
                     $isCurrentUserAdmin = true;
@@ -2071,8 +1838,8 @@ class MessagesController extends Controller
                 $jobTitle = $detail ? ($detail->position ?? 'Staff') : 'Staff';
                 $department = $detail ? ($detail->unit ?? 'Operations') : 'Operations';
 
-                $isCreator = (!$isDefault && $hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$accId);
-                $isCoAdmin = (!$isDefault && $hasIsAdmin && isset($record->is_admin) && (bool)$record->is_admin && !$isCreator);
+                $isCreator = (!$isDefault && isset($conversation->created_by) && (int)$conversation->created_by === (int)$accId);
+                $isCoAdmin = (!$isDefault && isset($record->is_admin) && (bool)$record->is_admin && !$isCreator);
                 $isAdmin = $isCreator || $isCoAdmin;
 
                 $roleTitle = 'Member';
@@ -2125,328 +1892,65 @@ class MessagesController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
     public function removeConversationMember(Request $request, $id, $memberId)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
-
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            // Members, roles and dropping are channel features: a direct message belongs to its two people,
-            // and one of them must not be able to add a third person to it or delete it for both.
-            if ($conversation->type !== 'channel') {
-                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
-            }
-
-            // AC-36: Member management is disabled for system channels.
-            if ($conversation->is_system) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Member management is disabled for system channels.',
-                ], 403);
-            }
-
-            $currentUserMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->first();
-
-            if (!$currentUserMember) {
-                return response()->json(['success' => false, 'message' => 'Unauthorized access to conversation'], 403);
-            }
-
-            try {
-                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-            } catch (\Throwable $e) {
-                $hasIsAdmin = false;
-            }
-
-            try {
-                $hasCreatedBy = Schema::hasColumn('conversations', 'created_by');
-            } catch (\Throwable $e) {
-                $hasCreatedBy = false;
-            }
-
-            $isCurrentUserAdmin = false;
-            if ($hasIsAdmin && isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
-                $isCurrentUserAdmin = true;
-            } elseif ($hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
-                $isCurrentUserAdmin = true;
-            }
-
-            $targetMemberId = (int)$memberId;
-            $isSelf = ((int)$user->id === $targetMemberId);
-
-            // Permission rule:
-            // Only channel creator or co-admins can remove other members (never role_access)!
-            if (!$isSelf && !$isCurrentUserAdmin) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Permission denied. Only channel creator or co-admins can remove members.'
-                ], 403);
-            }
-
-            $targetMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $targetMemberId)
-                ->first();
-
-            if (!$targetMember) {
-                return response()->json(['success' => false, 'message' => 'Member not found in this group'], 404);
-            }
-
-            // Lead Admin Leave Guard:
-            // If the user leaving is the Lead Admin (created_by), they cannot leave unless there is at least one other admin.
-            // When leaving, the 1st admin automatically succeeds as the new Lead Admin!
-            if ($isSelf && $hasCreatedBy && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
-                $otherAdmin = DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', '!=', $user->id)
-                    ->where('is_admin', 1)
-                    ->orderBy('id', 'asc')
-                    ->first();
-
-                if (!$otherAdmin) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'As the Lead Admin, you cannot leave this channel without setting at least one Co-Admin to take over leadership. Please assign a Co-Admin first, or drop/archive the channel.',
-                    ], 400);
-                }
-
-                // 1st admin becomes the new Lead Admin!
-                $newLeadAdminId = (int)$otherAdmin->account_id;
-                $conversation->created_by = $newLeadAdminId;
-                $conversation->save();
-
-                try {
-                    $newLeadUser = DB::table('accounts')->where('id', $newLeadAdminId)->first();
-                    $newLeadName = $newLeadUser ? trim($newLeadUser->fname . ' ' . $newLeadUser->lname) : 'A co-admin';
-                    $oldLeadName = trim($user->fname . ' ' . $user->lname);
-                    Message::create([
-                        'conversation_id' => $conversation->id,
-                        'sender_id'       => $user->id,
-                        'text'            => "👑 {$oldLeadName} left the channel. {$newLeadName} is now the Lead Admin.",
-                        'created_at'      => now(),
-                    ]);
-                } catch (\Throwable $e) {}
-            }
-
-            DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $targetMemberId)
-                ->delete();
-
-            // Record member_left (self) or member_removed (by actor) system event
-            RecordSystemEventAction::execute([
-                'conversation_id' => $conversation->id,
-                'event_type'      => $isSelf ? 'member_left' : 'member_removed',
-                'actor_id'        => $user->id,
-                'target_user_ids' => [$targetMemberId],
-            ]);
+            $result = RemoveConversationMemberHandler::execute(['conversation_id' => $id, 'member_id' => $memberId]);
 
             return response()->json([
                 'success'         => true,
-                'message'         => $isSelf ? 'You have left the group.' : 'Member removed successfully.',
-                'removedMemberId' => $targetMemberId,
+                'message'         => $result['is_self'] ? 'You have left the group.' : 'Member removed successfully.',
+                'removedMemberId' => $result['removed_member_id'],
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
     public function addConversationMembers(Request $request, $id)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
-
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            // Members, roles and dropping are channel features: a direct message belongs to its two people,
-            // and one of them must not be able to add a third person to it or delete it for both.
-            if ($conversation->type !== 'channel') {
-                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
-            }
-
-            $memberIds = $request->input('member_ids', []);
-            if (empty($memberIds)) {
-                return response()->json(['success' => false, 'message' => 'No members selected'], 400);
-            }
-
-            // Verify caller has admin permission (creator or co-admin ONLY, never role_access)
-            $currentUserMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->first();
-
-            $isCurrentUserAdmin = false;
-            if (Schema::hasColumn('conversation_members', 'is_admin') && $currentUserMember && !empty($currentUserMember->is_admin)) {
-                $isCurrentUserAdmin = true;
-            } elseif (Schema::hasColumn('conversations', 'created_by') && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
-                $isCurrentUserAdmin = true;
-            }
-
-            if (!$isCurrentUserAdmin) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Permission denied. Only channel creator or co-admins can add members.'
-                ], 403);
-            }
-
-            try {
-                $hasIsAdmin = Schema::hasColumn('conversation_members', 'is_admin');
-            } catch (\Throwable $e) {
-                $hasIsAdmin = false;
-            }
-
-            $actuallyAddedIds = [];
-
-            foreach ($memberIds as $mId) {
-                $exists = DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', (int)$mId)
-                    ->exists();
-
-                if (!$exists) {
-                    $insertData = [
-                        'conversation_id' => $conversation->id,
-                        'account_id'      => (int)$mId,
-                        'created_at'      => now(),
-                        'updated_at'      => now(),
-                    ];
-                    if ($hasIsAdmin) {
-                        $insertData['is_admin'] = 0; // Newly added members are normal members
-                    }
-                    UpsertConversationMemberAction::insertRow($insertData);
-                    $actuallyAddedIds[] = (int)$mId;
-                }
-            }
-
-            // Record member_joined (self-join) or member_added (by actor) system event
-            if (!empty($actuallyAddedIds)) {
-                $isSelfJoin = (count($actuallyAddedIds) === 1 && (int)$actuallyAddedIds[0] === (int)$user->id);
-                RecordSystemEventAction::execute([
-                    'conversation_id' => $conversation->id,
-                    'event_type'      => $isSelfJoin ? 'member_joined' : 'member_added',
-                    'actor_id'        => $user->id,
-                    'target_user_ids' => $actuallyAddedIds,
-                ]);
-            }
+            AddConversationMembersHandler::execute([
+                'conversation_id' => $id,
+                'member_ids'      => $request->input('member_ids', []),
+            ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Members added successfully.'
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
     public function updateMemberRole(Request $request, $id, $memberId)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
-
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            // Members, roles and dropping are channel features: a direct message belongs to its two people,
-            // and one of them must not be able to add a third person to it or delete it for both.
-            if ($conversation->type !== 'channel') {
-                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
-            }
-
-            // Verify caller has admin permission
-            $currentUserMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->first();
-
-            $isCurrentUserAdmin = false;
-            if (Schema::hasColumn('conversation_members', 'is_admin') && $currentUserMember && !empty($currentUserMember->is_admin)) {
-                $isCurrentUserAdmin = true;
-            } elseif (Schema::hasColumn('conversations', 'created_by') && isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
-                $isCurrentUserAdmin = true;
-            }
-
-            if (!$isCurrentUserAdmin) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Permission denied. Only channel admins can assign co-admins.'
-                ], 403);
-            }
-
-            $targetMemberId = (int)$memberId;
-
-            // Cannot modify creator's role
-            if (Schema::hasColumn('conversations', 'created_by') && isset($conversation->created_by) && (int)$conversation->created_by === $targetMemberId) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'The channel creator is the lead admin and their role cannot be changed.'
-                ], 400);
-            }
-
-            $targetMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $targetMemberId)
-                ->first();
-
-            if (!$targetMember) {
-                return response()->json(['success' => false, 'message' => 'Member not found in this channel'], 404);
-            }
-
             $isAdmin = $request->boolean('is_admin') || in_array(strtolower($request->input('role', '')), ['admin', 'co-admin']);
 
-            if (Schema::hasColumn('conversation_members', 'is_admin')) {
-                DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $targetMemberId)
-                    ->update([
-                        'is_admin'   => $isAdmin ? 1 : 0,
-                        'updated_at' => now(),
-                    ]);
-            }
-
-            // Record member_promoted or member_demoted system event
-            RecordSystemEventAction::execute([
-                'conversation_id' => $conversation->id,
-                'event_type'      => $isAdmin ? 'member_promoted' : 'member_demoted',
-                'actor_id'        => $user->id,
-                'target_user_ids' => [$targetMemberId],
+            $result = UpdateMemberRoleHandler::execute([
+                'conversation_id' => $id,
+                'member_id'       => $memberId,
+                'is_admin'        => $isAdmin,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => $isAdmin ? 'Member promoted to Co-Admin.' : 'Member role reverted to Member.',
                 'data' => [
-                    'conversationId' => (int)$conversation->id,
-                    'memberId'       => $targetMemberId,
-                    'isAdmin'        => (bool)$isAdmin,
+                    'conversationId' => $result['conversation_id'],
+                    'memberId'       => $result['member_id'],
+                    'isAdmin'        => $result['is_admin'],
                     'role'           => $isAdmin ? 'Co-Admin' : 'Member',
                 ]
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2527,7 +2031,7 @@ class MessagesController extends Controller
                 ]
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2550,10 +2054,9 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
             }
 
-            // Default channels cannot be dropped
-            $isDefaultChannel = (bool)($conversation->is_system ?? false) || 
-                (int)$conversation->id === 1 || 
-                strtolower(trim($conversation->name)) === 'general';
+            // Default channels cannot be dropped. Id 1 stays a literal: on a database seeded before is_system
+            // existed it is a default channel the migration back-fill did not flag.
+            $isDefaultChannel = (bool)$conversation->is_system || (int)$conversation->id === 1;
 
             if ($isDefaultChannel) {
                 return response()->json([
@@ -2584,14 +2087,15 @@ class MessagesController extends Controller
             $channelName = $conversation->name;
             $convId = (int)$conversation->id;
 
-            // Delete all associated messages, reactions, attachments, memberships, and conversation record from DB
-            DB::transaction(function () use ($convId, $conversation) {
-                $messageIds = DB::table('messages')
-                    ->where('conversation_id', $convId)
-                    ->pluck('id')
-                    ->all();
+            // Delete all associated messages, reactions, attachments, memberships, dependants, and conversation record from DB
+            $attachmentPaths = [];
 
-                if (!empty($messageIds)) {
+            DB::transaction(function () use ($convId, $conversation, &$attachmentPaths) {
+                // Messages go in chunks, so a long channel is never held in memory as one id list. The stored
+                // files are only noted here: they are deleted once the rows are gone for good (below).
+                DB::table('messages')->where('conversation_id', $convId)->chunkById(500, function ($messages) use (&$attachmentPaths) {
+                    $messageIds = $messages->pluck('id')->all();
+
                     // 1. Delete message reactions
                     if (Schema::hasTable('message_reactions')) {
                         DB::table('message_reactions')->whereIn('message_id', $messageIds)->delete();
@@ -2599,19 +2103,32 @@ class MessagesController extends Controller
 
                     // 2. Delete message attachments
                     if (Schema::hasTable('message_attachments')) {
+                        foreach (DB::table('message_attachments')->whereIn('message_id', $messageIds)->pluck('path') as $path) {
+                            $attachmentPaths[] = $path;
+                        }
                         DB::table('message_attachments')->whereIn('message_id', $messageIds)->delete();
                     }
 
                     // 3. Delete messages
-                    DB::table('messages')->where('conversation_id', $convId)->delete();
-                }
+                    DB::table('messages')->whereIn('id', $messageIds)->delete();
+                });
 
-                // 4. Delete conversation members
+                // 4. Delete what hangs off the channel itself: these tables have no foreign keys to cascade
+                DB::table('channel_section_items')->where('conversation_id', $convId)->delete();
+                DB::table('channel_join_requests')->where('conversation_id', $convId)->delete();
+                DB::table('custom_mentions')->where('conversation_id', $convId)->delete();
+
+                // 5. Delete conversation members
                 DB::table('conversation_members')->where('conversation_id', $convId)->delete();
 
-                // 5. Delete conversation record from DB
+                // 6. Delete conversation record from DB
                 $conversation->delete();
             });
+
+            // The rows are committed: now the uploaded files, by the same rules a deleted message follows.
+            foreach (array_unique($attachmentPaths) as $path) {
+                DeleteMessageHandler::deleteAttachmentFile($path);
+            }
 
             return response()->json([
                 'success'   => true,
@@ -2619,7 +2136,7 @@ class MessagesController extends Controller
                 'droppedId' => (int)$id,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2638,21 +2155,28 @@ class MessagesController extends Controller
                 ->where('account_id', $user->id)
                 ->pluck('conversation_id');
 
-            $conversations = Conversation::visibleTo($user)
+            $conversationIds = Conversation::visibleTo($user)
                 ->where(function ($q) use ($memberConversationIds, $user) {
                     $q->whereIn('conversations.id', $memberConversationIds);
                     if ((int) $user->status === 1) {
                         $q->orWhere('conversations.is_system', true);
                     }
                 })
-                ->get();
+                ->pluck('conversations.id');
 
-            foreach ($conversations as $conv) {
-                $maxId = (int) DB::table('messages')->where('conversation_id', $conv->id)->max('id');
-                if ($maxId > 0) {
-                    UpsertConversationMemberAction::readPosition((int) $conv->id, (int) $user->id, $maxId);
-                    Cache::put("last_read_{$conv->id}_{$user->id}", $maxId);
-                }
+            // The newest message of every conversation in one query, then every read position in one
+            // statement. A position only moves forward, so what is stored can be ahead of the newest id.
+            $newestIds = DB::table('messages')
+                ->whereIn('conversation_id', $conversationIds)
+                ->groupBy('conversation_id')
+                ->selectRaw('conversation_id, MAX(id) as max_id')
+                ->pluck('max_id', 'conversation_id')
+                ->all();
+
+            $storedPositions = UpsertConversationMemberAction::advanceReadPositions((int) $user->id, $newestIds);
+
+            foreach ($storedPositions as $conversationId => $lastReadId) {
+                Cache::put("last_read_{$conversationId}_{$user->id}", $lastReadId);
             }
 
             // Broadcast UnreadCountUpdated with 0 to current user so all badges clear immediately
@@ -2674,7 +2198,7 @@ class MessagesController extends Controller
                 'message' => 'All conversations marked as read'
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2687,7 +2211,7 @@ class MessagesController extends Controller
                 'data' => $sections,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2700,7 +2224,7 @@ class MessagesController extends Controller
                 'data'    => $section,
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2717,7 +2241,7 @@ class MessagesController extends Controller
                 'message' => 'Section deleted successfully',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 
@@ -2730,7 +2254,7 @@ class MessagesController extends Controller
                 'message' => 'Channel moved successfully',
             ]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+            return $this->errorResponse($e);
         }
     }
 }

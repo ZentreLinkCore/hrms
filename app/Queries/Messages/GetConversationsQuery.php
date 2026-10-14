@@ -8,6 +8,7 @@ use App\Models\Message;
 use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class GetConversationsQuery extends Query
 {
@@ -21,11 +22,7 @@ class GetConversationsQuery extends Query
         // QUERY 1: Fetch conversations with members eager loaded
         // Eager loading members eliminates N×1 queries for DM name/avatar lookups
         $conversations = Conversation::visibleTo($user)
-        ->where(function ($stQuery) {
-            if (\Illuminate\Support\Facades\Schema::hasColumn('conversations', 'status')) {
-                $stQuery->where('conversations.status', '!=', 0);
-            }
-        })
+        ->where('conversations.status', '!=', 0)
         // Only what the list reads from each member (id, name, picture) - not every Account column
         ->with(['members' => fn ($members) => $members->select('accounts.id', 'accounts.fname', 'accounts.lname', 'accounts.pic')])
         ->get();
@@ -61,13 +58,7 @@ class GetConversationsQuery extends Query
         // Replaces N separate "Message::where(...)->orderBy(...)->first()" calls
         // Includes thread replies so the latest conversation activity is always reflected
         $lastMessageSubquery = Message::whereIn('conversation_id', $conversationIds)
-            ->where(function ($delQuery) {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                    $delQuery->where('is_deleted', false);
-                }
-                $delQuery->where('text', '!=', 'This message was deleted.')
-                    ->where('text', '!=', 'You deleted this message');
-            })
+            ->visible()
             ->select('conversation_id', DB::raw('MAX(id) as max_id'))
             ->groupBy('conversation_id');
 
@@ -101,18 +92,12 @@ class GetConversationsQuery extends Query
                 ->map(fn($lastReadId, $convId) => "WHEN {$convId} THEN {$lastReadId}")
                 ->join(' ');
 
-            $unreadCounts = DB::table('messages')
+            $unreadCounts = Message::query()
                 ->select('conversation_id', DB::raw('COUNT(*) as cnt'))
                 ->whereIn('conversation_id', $joinedConversationIds)
                 ->where('sender_id', '!=', $user->id)
                 ->whereRaw("id > (CASE conversation_id {$caseWhen} ELSE 0 END)")
-                ->where(function ($delQuery) {
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                        $delQuery->where('is_deleted', false);
-                    }
-                    $delQuery->where('text', '!=', 'This message was deleted.')
-                        ->where('text', '!=', 'You deleted this message');
-                })
+                ->visible()
                 ->groupBy('conversation_id')
                 ->pluck('cnt', 'conversation_id');
         }
@@ -129,23 +114,24 @@ class GetConversationsQuery extends Query
         $userPendingRequests = [];
         $pendingCounts = [];
         try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('channel_join_requests')) {
-                $userPendingRequests = DB::table('channel_join_requests')
-                    ->where('account_id', $user->id)
-                    ->where('status', 'pending')
-                    ->whereIn('conversation_id', $conversationIds)
-                    ->pluck('status', 'conversation_id')
-                    ->toArray();
+            $userPendingRequests = DB::table('channel_join_requests')
+                ->where('account_id', $user->id)
+                ->where('status', 'pending')
+                ->whereIn('conversation_id', $conversationIds)
+                ->pluck('status', 'conversation_id')
+                ->toArray();
 
-                $pendingCounts = DB::table('channel_join_requests')
-                    ->where('status', 'pending')
-                    ->whereIn('conversation_id', $conversationIds)
-                    ->groupBy('conversation_id')
-                    ->select('conversation_id', DB::raw('COUNT(*) as cnt'))
-                    ->pluck('cnt', 'conversation_id')
-                    ->toArray();
-            }
-        } catch (\Throwable $e) {}
+            $pendingCounts = DB::table('channel_join_requests')
+                ->where('status', 'pending')
+                ->whereIn('conversation_id', $conversationIds)
+                ->groupBy('conversation_id')
+                ->select('conversation_id', DB::raw('COUNT(*) as cnt'))
+                ->pluck('cnt', 'conversation_id')
+                ->toArray();
+        } catch (\Throwable $e) {
+            // The join-request badges are optional; the list itself must still load.
+            Log::warning('[GetConversationsQuery] Could not load pending join requests: ' . $e->getMessage());
+        }
 
         // Map to output — no more per-iteration DB queries
         return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap, $userPendingRequests, $pendingCounts, $accountDetails) {

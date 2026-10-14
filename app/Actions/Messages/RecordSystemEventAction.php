@@ -42,12 +42,10 @@ class RecordSystemEventAction extends Action
                 return null;
             }
 
-            // General / default company channels: do not generate manual membership events
-            $isSystemChannel = (bool) (
-                ($conversation->is_system ?? false) ||
-                (int)$conversation->id === 1 ||
-                strtolower(trim($conversation->name)) === 'general'
-            );
+            // General / default company channels: do not generate manual membership events. Id 1 stays a
+            // literal: on a database seeded before is_system existed it is a default channel the migration
+            // back-fill did not flag.
+            $isSystemChannel = (bool) $conversation->is_system || (int)$conversation->id === 1;
             $membershipEvents = ['member_added', 'member_joined', 'member_left', 'member_removed'];
             if ($isSystemChannel && in_array($eventType, $membershipEvents)) {
                 return null;
@@ -90,11 +88,7 @@ class RecordSystemEventAction extends Action
                 'created_at'      => now(),
             ];
 
-            try {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'system_event')) {
-                    $msgData['system_event'] = $systemEventPayload;
-                }
-            } catch (\Throwable $e) {}
+            $msgData['system_event'] = $systemEventPayload;
 
             $message = Message::create($msgData);
 

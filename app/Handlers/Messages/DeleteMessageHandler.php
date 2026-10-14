@@ -118,18 +118,10 @@ class DeleteMessageHandler extends Handler
             // ── 3. Find the NEW latest message for conversation preview ──
             $latest = Message::where('conversation_id', $conversationId)
                 ->where(function ($threadQuery) {
-                    $threadQuery->whereNull('reply_to_id');
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_thread_broadcast')) {
-                        $threadQuery->orWhere('is_thread_broadcast', true);
-                    }
+                    $threadQuery->whereNull('reply_to_id')
+                        ->orWhere('is_thread_broadcast', true);
                 })
-                ->where(function ($delQuery) {
-                    if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                        $delQuery->where('is_deleted', false);
-                    }
-                    $delQuery->where('text', '!=', 'This message was deleted.')
-                        ->where('text', '!=', 'You deleted this message');
-                })
+                ->visible()
                 ->with(['attachments'])
                 ->orderBy('id', 'desc')
                 ->first();
@@ -186,13 +178,7 @@ class DeleteMessageHandler extends Handler
                 foreach ($otherMembers as $member) {
                     $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
                     $unreadForMember = Message::where('conversation_id', $conversationId)
-                        ->where(function ($delQuery) {
-                            if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                                $delQuery->where('is_deleted', false);
-                            }
-                            $delQuery->where('text', '!=', 'This message was deleted.')
-                                ->where('text', '!=', 'You deleted this message');
-                        })
+                        ->visible()
                         ->where('id', '>', $lastReadId)
                         ->where('sender_id', '!=', $member->id)
                         ->count();
@@ -233,9 +219,10 @@ class DeleteMessageHandler extends Handler
      * data, so it can never climb out of the disk root, only issued upload paths are touched, and a file
      * that another message still references is left alone.
      *
-     * @param  array<int>  $deletingMessageIds  messages being deleted in this call
+     * @param  array<int>  $deletingMessageIds  messages being deleted in this call (empty once their rows are already gone,
+     *                                           e.g. when a dropped channel's files are cleared after the commit)
      */
-    private static function deleteAttachmentFile(?string $rawPath, array $deletingMessageIds = []): void
+    public static function deleteAttachmentFile(?string $rawPath, array $deletingMessageIds = []): void
     {
         if (empty($rawPath)) {
             return;

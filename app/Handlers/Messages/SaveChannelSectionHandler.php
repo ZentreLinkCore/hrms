@@ -6,7 +6,6 @@ use App\Handlers\Handler;
 use App\Models\ChannelSection;
 use App\Models\ChannelSectionItem;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class SaveChannelSectionHandler extends Handler
 {
@@ -15,10 +14,6 @@ class SaveChannelSectionHandler extends Handler
         $user = auth()->user();
         if (!$user) {
             throw new \Exception('Unauthenticated');
-        }
-
-        if (!Schema::hasTable('channel_sections')) {
-            throw new \Exception('channel_sections table not found');
         }
 
         $id = $data['id'] ?? null;

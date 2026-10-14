@@ -31,13 +31,7 @@ class GetPinnedMessagesQuery extends Query
 
         $pinnedMessages = Message::where('conversation_id', $conversation->id)
             ->where('is_pinned', true)
-            ->where(function ($delQuery) {
-                if (\Illuminate\Support\Facades\Schema::hasColumn('messages', 'is_deleted')) {
-                    $delQuery->where('is_deleted', false);
-                }
-                $delQuery->where('text', '!=', 'This message was deleted.')
-                    ->where('text', '!=', 'You deleted this message');
-            })
+            ->visible()
             ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
             ->orderBy('pinned_at', 'desc')
             ->orderBy('id', 'desc')

@@ -4,7 +4,6 @@ namespace App\Queries\Messages;
 
 use App\Queries\Query;
 use App\Models\ChannelSection;
-use Illuminate\Support\Facades\Schema;
 
 class GetChannelSectionsQuery extends Query
 {
@@ -12,10 +11,6 @@ class GetChannelSectionsQuery extends Query
     {
         $user = auth()->user();
         if (!$user) {
-            return [];
-        }
-
-        if (!Schema::hasTable('channel_sections')) {
             return [];
         }
 

@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Schema;
 
 class Conversation extends Model
 {
@@ -72,10 +71,8 @@ class Conversation extends Model
                 $mQuery->where('account_id', $user->id);
             })
             ->orWhere(function ($chQuery) {
-                $chQuery->where('type', 'channel');
-                if (Schema::hasColumn('conversations', 'is_private')) {
-                    $chQuery->where('is_private', false);
-                }
+                $chQuery->where('type', 'channel')
+                    ->where('is_private', false);
             })
             ->orWhere('type', 'announcement');
         });
