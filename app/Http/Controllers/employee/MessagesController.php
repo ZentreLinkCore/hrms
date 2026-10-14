@@ -323,7 +323,8 @@ class MessagesController extends Controller
             $beforeId = $request->input('before_id');
             $aroundId = $request->input('around_id') ?? $request->input('around');
             // A page of messages, never more than 100 whatever the client asks for.
-            $limit    = max(1, min(100, (int) $request->input('limit', 25)));
+            $rawLimit = $request->input('limit');
+            $limit    = is_numeric($rawLimit) ? max(1, min(100, (int) $rawLimit)) : 25;
 
             $result = GetMessagesQuery::execute([
                 'conversation_id' => $id,

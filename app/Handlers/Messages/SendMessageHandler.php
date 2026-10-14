@@ -40,7 +40,7 @@ class SendMessageHandler extends Handler
     public const MAX_TEXT_LENGTH = 4000;
 
     /** The only stored-file path UploadAttachmentHandler issues: storage/messages/<uuid>.<ext>. */
-    private const UPLOAD_PATH_PATTERN = '#^storage/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,8}$#i';
+    private const UPLOAD_PATH_PATTERN = '#^storage/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,8}$#';
 
     /**
      * Send a message. When the request carries a client_id, the same sender repeating it in the
@@ -208,11 +208,14 @@ class SendMessageHandler extends Handler
                 Cache::forget("typing_{$conversationId}_{$replyToId}_{$user->id}");
             }
             $userName = trim($user->fname . ' ' . $user->lname);
-            try {
-                broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false));
-            } catch (\Throwable $e) {
-                Log::warning('[SendMessageHandler] UserTyping broadcast failed: ' . $e->getMessage());
-            }
+            // Broadcast only once the transaction has committed (no network call while locks are held).
+            DB::afterCommit(function () use ($conversationId, $user, $userName, $replyToId) {
+                try {
+                    broadcast(new \App\Events\Messages\UserTyping((int)$conversationId, (int)$user->id, $userName, $replyToId, false));
+                } catch (\Throwable $e) {
+                    Log::warning('[SendMessageHandler] UserTyping broadcast failed: ' . $e->getMessage());
+                }
+            });
 
             // Save attachments
             foreach ($attachments as $att) {
