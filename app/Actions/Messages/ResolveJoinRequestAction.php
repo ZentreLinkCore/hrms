@@ -42,4 +42,29 @@ class ResolveJoinRequestAction extends Action
 
         return ['conversation' => $conversation, 'join_request' => $joinRequest];
     }
+
+    /**
+     * Records a reviewer's decision on a request, but only while it is still pending: the update is
+     * `... where status = 'pending'`, so two admins resolving at once, or the same one twice, cannot flip an
+     * already decided request. Call it inside the caller's transaction: the exception rolls its writes back.
+     *
+     * @param  string  $status  'approved' | 'declined'
+     * @throws \Exception 409 the request is no longer pending
+     */
+    public static function settle(int $requestId, string $status, int $reviewerId): void
+    {
+        $changed = DB::table('channel_join_requests')
+            ->where('id', $requestId)
+            ->where('status', 'pending')
+            ->update([
+                'status'      => $status,
+                'reviewed_by' => $reviewerId,
+                'reviewed_at' => now(),
+                'updated_at'  => now(),
+            ]);
+
+        if ($changed === 0) {
+            throw new \Exception('This join request has already been resolved.', 409);
+        }
+    }
 }

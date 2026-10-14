@@ -35,7 +35,7 @@ class ConversationSeeder extends Seeder
                 'is_private'  => false,
                 'created_by'  => null,
                 'is_archived' => false,
-                'is_system'   => true,
+                'is_system'   => false, // AC-67 / AC-73: only General is system; reading announcements never adds a member row
                 'status'      => 1,
             ],
         ];
@@ -48,7 +48,8 @@ class ConversationSeeder extends Seeder
                 }
             }
 
-            Conversation::updateOrCreate(
+            // firstOrCreate: a row an admin already edited (description, archived, status, ...) is left alone.
+            Conversation::firstOrCreate(
                 [
                     'name' => $channelData['name'],
                     'type' => $channelData['type'],

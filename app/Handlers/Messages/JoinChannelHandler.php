@@ -6,6 +6,7 @@ use App\Actions\Messages\RecordSystemEventAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
 use App\Handlers\Handler;
 use App\Models\Conversation;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +19,8 @@ class JoinChannelHandler extends Handler
      *
      * @param  array  $params  {conversation_id}
      * @return array{requires_approval: bool, channel_name: string}
-     * @throws \Exception 401 unauthenticated, 404 no such channel, 403 private channel, 400 direct message
+     * @throws \Exception 401 unauthenticated, 404 no such channel (or one the user may not see), 403 private channel,
+     *                    400 direct message
      */
     public static function execute($params = []): array
     {
@@ -42,6 +44,12 @@ class JoinChannelHandler extends Handler
             throw new \Exception('Cannot join a direct message.', 400);
         }
 
+        // A manager-only channel (role = 'manager') is visible only to role_access 1, 2 and 7: anyone else is
+        // told it does not exist, so it can be neither joined nor told apart from an unknown id.
+        if (!Conversation::isVisibleTo($conversation->id, $user)) {
+            throw new \Exception('Channel not found', 404);
+        }
+
         $exists = DB::table('conversation_members')
             ->where('conversation_id', $conversation->id)
             ->where('account_id', $user->id)
@@ -58,10 +66,22 @@ class JoinChannelHandler extends Handler
                     ->first();
 
                 if (!$existingRequest) {
-                    DB::table('channel_join_requests')->updateOrInsert(
-                        ['conversation_id' => $conversation->id, 'account_id' => $user->id, 'status' => 'pending'],
-                        ['created_at' => now(), 'updated_at' => now()]
-                    );
+                    // channel_join_requests is unique on (conversation, account, status): a second tap (or a
+                    // second device) that gets here at the same time loses the race, and the request it
+                    // wanted exists already - the same "requested" answer, not an error.
+                    try {
+                        DB::table('channel_join_requests')->insert([
+                            'conversation_id' => $conversation->id,
+                            'account_id'      => $user->id,
+                            'status'          => 'pending',
+                            'created_at'      => now(),
+                            'updated_at'      => now(),
+                        ]);
+                    } catch (QueryException $e) {
+                        if (!UpsertConversationMemberAction::isDuplicateKey($e)) {
+                            throw $e;
+                        }
+                    }
                 }
             });
 

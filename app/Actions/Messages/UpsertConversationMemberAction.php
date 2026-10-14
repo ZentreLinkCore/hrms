@@ -102,7 +102,8 @@ class UpsertConversationMemberAction extends Action
         }
     }
 
-    private static function isDuplicateKey(QueryException $e): bool
+    /** Whether a database error is a duplicate-key violation (MySQL 1062), the loser of a race. */
+    public static function isDuplicateKey(QueryException $e): bool
     {
         return (int) ($e->errorInfo[1] ?? 0) === self::MYSQL_DUPLICATE_KEY;
     }

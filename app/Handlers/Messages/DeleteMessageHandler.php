@@ -2,14 +2,13 @@
 
 namespace App\Handlers\Messages;
 
+use App\Actions\Messages\CalculateMemberUnreadCountsAction;
 use App\Handlers\Handler;
-use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\MessageReaction;
 use App\Events\Messages\UnreadCountUpdated;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -54,6 +53,9 @@ class DeleteMessageHandler extends Handler
         return DB::transaction(function () use ($user, $conversationId, $messageId, $message) {
             $isRoot = empty($message->reply_to_id);
             $deletedIds = [$message->id];
+            // Stored files are unlinked only once the rows are gone for good (after the commit): a failure
+            // before it rolls the rows back, and their files must still be there.
+            $attachmentPaths = [];
 
             if ($isRoot) {
                 // ── 1. Thread Root Message Delete: collect the entire thread tree ──
@@ -76,11 +78,8 @@ class DeleteMessageHandler extends Handler
                     $currentParentIds = $childReplies->pluck('id')->all();
                 }
 
-                // Delete physical storage files for all attachments across root and all replies
-                $attachments = MessageAttachment::whereIn('message_id', $deletedIds)->get();
-                foreach ($attachments as $att) {
-                    self::deleteAttachmentFile($att->path, $deletedIds);
-                }
+                // Remember the stored files of all attachments across root and all replies
+                $attachmentPaths = MessageAttachment::whereIn('message_id', $deletedIds)->pluck('path')->all();
 
                 // Cascade delete all message attachments and reactions
                 MessageAttachment::whereIn('message_id', $deletedIds)->delete();
@@ -101,11 +100,8 @@ class DeleteMessageHandler extends Handler
                     ->where('reply_to_id', $message->id)
                     ->update(['reply_to_id' => $message->reply_to_id]);
 
-                // Delete physical storage files for this reply's attachments
-                $attachments = $message->attachments()->get();
-                foreach ($attachments as $att) {
-                    self::deleteAttachmentFile($att->path, [$message->id]);
-                }
+                // Remember the stored files of this reply's attachments
+                $attachmentPaths = $message->attachments()->pluck('path')->all();
 
                 // Delete attachments and reactions
                 $message->attachments()->delete();
@@ -155,9 +151,15 @@ class DeleteMessageHandler extends Handler
 
             $isThreadReply = ($latest && !empty($latest->reply_to_id));
 
-            // ── 4. Broadcast UnreadCountUpdated to sender and conversation members ──
-            $conversation = Conversation::with('members')->find($conversationId);
-            if ($conversation) {
+            // ── 4. After the commit: unlink the files and broadcast UnreadCountUpdated ──
+            // Nothing leaves the server for a delete that rolls back, and the connection is not held
+            // open for one network call per member. The rows are already deleted by then, so a file
+            // another message still references is found (and kept) by deleteAttachmentFile.
+            DB::afterCommit(function () use ($user, $conversationId, $attachmentPaths, $previewText, $timeStr, $isSentForUser, $isThreadReply, $latest) {
+                foreach (array_unique($attachmentPaths) as $path) {
+                    self::deleteAttachmentFile($path);
+                }
+
                 // Sender broadcast
                 try {
                     broadcast(new UnreadCountUpdated(
@@ -173,31 +175,34 @@ class DeleteMessageHandler extends Handler
                     Log::warning('[DeleteMessageHandler] Sender UnreadCountUpdated broadcast failed: ' . $e->getMessage());
                 }
 
-                // Other members broadcast
-                $otherMembers = $conversation->members->filter(fn($m) => (int)$m->id !== (int)$user->id);
-                foreach ($otherMembers as $member) {
-                    $lastReadId = (int) Cache::get("last_read_{$conversationId}_{$member->id}", 0);
-                    $unreadForMember = Message::where('conversation_id', $conversationId)
-                        ->visible()
-                        ->where('id', '>', $lastReadId)
-                        ->where('sender_id', '!=', $member->id)
-                        ->count();
+                // Other members: each one's count from their stored read position, in one grouped query.
+                // The delete is already committed, so a failure here is logged and never fails the request.
+                try {
+                    $unreadByMember = CalculateMemberUnreadCountsAction::execute([
+                        'conversation_id'   => $conversationId,
+                        'except_account_id' => (int) $user->id,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::warning('[DeleteMessageHandler] Member unread counts failed: ' . $e->getMessage());
+                    return;
+                }
 
+                foreach ($unreadByMember as $memberId => $unreadForMember) {
                     try {
                         broadcast(new UnreadCountUpdated(
-                            userId: $member->id,
+                            userId: (int) $memberId,
                             conversationId: $conversationId,
                             unreadCount: $unreadForMember,
                             lastMessage: $previewText,
                             lastMessageTime: $timeStr,
-                            lastMessageSent: ($latest && (int)$latest->sender_id === (int)$member->id),
+                            lastMessageSent: ($latest && (int)$latest->sender_id === (int)$memberId),
                             isThreadReply: $isThreadReply
                         ));
                     } catch (\Throwable $e) {
                         Log::warning('[DeleteMessageHandler] Recipient UnreadCountUpdated broadcast failed: ' . $e->getMessage());
                     }
                 }
-            }
+            });
 
             return [
                 'id'                 => $messageId,

@@ -6,11 +6,13 @@ use App\Handlers\Approval\ProcessApprovalDecisionHandler;
 use App\Handlers\Handler;
 use App\Events\Messages\MessageSent;
 use App\Events\Messages\UnreadCountUpdated;
+use App\Models\Account;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Queries\Messages\GetMessagesQuery;
 use App\Actions\Messages\AdvanceThreadReadAction;
+use App\Actions\Messages\CalculateMemberUnreadCountsAction;
 use App\Actions\Messages\ResolveMentionsAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
 use Illuminate\Support\Carbon;
@@ -22,10 +24,20 @@ use Illuminate\Support\Str;
 
 class SendMessageHandler extends Handler
 {
-    /** A send carrying the same client_id is a replay for this long after the first one. */
-    private const REPLAY_WINDOW_SECONDS = 2;
+    /**
+     * A send carrying the same client_id is a replay for this long after the first one. It has to outlast
+     * the client's request timeout (30 s) plus a manual retry tap: a retry after a lost response must get
+     * the original message back, not a duplicate.
+     */
+    private const REPLAY_WINDOW_SECONDS = 600;
 
-    private const MAX_TEXT_LENGTH = 4000;
+    /** Most files one message may carry. */
+    private const MAX_ATTACHMENTS = 10;
+
+    /** The kinds of attachment the app sends (the upload endpoint answers image, video, audio, pdf, excel or file). */
+    private const ATTACHMENT_TYPES = ['image', 'video', 'audio', 'voice', 'gif', 'pdf', 'excel', 'file'];
+
+    public const MAX_TEXT_LENGTH = 4000;
 
     /** The only stored-file path UploadAttachmentHandler issues: storage/messages/<uuid>.<ext>. */
     private const UPLOAD_PATH_PATTERN = '#^storage/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,8}$#i';
@@ -113,7 +125,7 @@ class SendMessageHandler extends Handler
         }
 
         $targetConversation = Conversation::find($conversationId);
-        if ($targetConversation && ($targetConversation->type === 'announcement' || strtolower(trim($targetConversation->name)) === 'company announcements')) {
+        if ($targetConversation && $targetConversation->type === 'announcement') {
             $isAdmin = in_array((int)$user->role_access, [1, 2, 4, 7]);
             $isCreator = $targetConversation->created_by && (int)$targetConversation->created_by === (int)$user->id;
             if (!$isAdmin && !$isCreator) {
@@ -121,7 +133,7 @@ class SendMessageHandler extends Handler
             }
         }
 
-        if ($targetConversation && $targetConversation->type === 'channel' && empty($targetConversation->is_system) && strtolower(trim($targetConversation->name)) !== 'general') {
+        if ($targetConversation && $targetConversation->type === 'channel' && empty($targetConversation->is_system)) {
             $isMember = DB::table('conversation_members')
                 ->where('conversation_id', $conversationId)
                 ->where('account_id', $user->id)
@@ -185,7 +197,9 @@ class SendMessageHandler extends Handler
                 'linked_ticket_status' => $linkedTicket['status'] ?? null,
                 'linked_ticket_status_color' => $linkedTicket['status_color'] ?? $linkedTicket['statusColor'] ?? null,
                 'linked_ticket_data' => $linkedTicket,
-                'mentions' => !empty($resolvedMentions) ? $resolvedMentions : null,
+                // [] = resolved, nothing to link; null is reserved for rows never resolved (legacy), which
+                // the list query re-resolves on every load.
+                'mentions' => $resolvedMentions ?: [],
             ]);
 
             // Clear typing state in Cache and broadcast typing stopped immediately
@@ -206,7 +220,7 @@ class SendMessageHandler extends Handler
                     'message_id' => $message->id,
                     'name' => self::safeAttachmentName($att['name'] ?? null),
                     'size' => $att['size'] ?? '0 KB',
-                    'type' => $att['type'] ?? 'file',
+                    'type' => isset($att['type']) ? strtolower($att['type']) : 'file',
                     'path' => $att['path'] ?? 'uploads/attachments/' . Str::random(20),
                     'width' => self::mediaDimension($att['width'] ?? null),
                     'height' => self::mediaDimension($att['height'] ?? null),
@@ -327,7 +341,7 @@ class SendMessageHandler extends Handler
 
                 $previewText = 'Sent a message';
                 if (!empty(trim($text))) {
-                    $cleaned = \App\Queries\Messages\GetConversationsQuery::stripCodeBlocks($text);
+                    $cleaned = GetMessagesQuery::stripCodeBlocks($text);
                     $previewText = mb_substr($cleaned ?: $text, 0, 80);
                 } elseif (!empty($message->linked_ticket_title)) {
                     $previewText = 'Ticket: ' . $message->linked_ticket_title;
@@ -361,17 +375,22 @@ class SendMessageHandler extends Handler
 
                 // Every other member's unread count in ONE grouped query from their stored read position
                 // (not one count per member): messages after it that they did not send.
-                $unreadByMember = DB::table('conversation_members as cm')
-                    ->leftJoin('messages as um', function ($join) {
-                        $join->on('um.conversation_id', '=', 'cm.conversation_id')
-                            ->whereRaw('um.id > COALESCE(cm.last_read_message_id, 0)')
-                            ->whereRaw('um.sender_id != cm.account_id');
-                    })
-                    ->where('cm.conversation_id', $conversationId)
-                    ->where('cm.account_id', '!=', $user->id)
-                    ->groupBy('cm.account_id')
-                    ->selectRaw('cm.account_id as account_id, COUNT(um.id) as unread')
-                    ->pluck('unread', 'account_id');
+                $unreadByMember = CalculateMemberUnreadCountsAction::execute([
+                    'conversation_id'   => (int) $conversationId,
+                    'except_account_id' => (int) $user->id,
+                ]);
+
+                // A manager-only channel is visible only to role_access 1, 2 and 7 (Conversation::scopeVisibleTo):
+                // a membership row held by anyone else must not receive previews of its messages. One query
+                // for the whole member list, not one per member.
+                if ($conversation->role === 'manager' && $unreadByMember->isNotEmpty()) {
+                    $mayRead = Account::whereIn('id', $unreadByMember->keys()->all())
+                        ->whereIn('role_access', [1, 2, 7])
+                        ->pluck('id')
+                        ->map(fn ($id) => (int) $id)
+                        ->all();
+                    $unreadByMember = $unreadByMember->only($mayRead);
+                }
 
                 foreach ($unreadByMember as $memberId => $unreadForThisConv) {
                     try {
@@ -401,11 +420,24 @@ class SendMessageHandler extends Handler
      */
     private static function assertValidAttachments($attachments): void
     {
-        if (!is_array($attachments)) {
+        if (!is_array($attachments) || count($attachments) > self::MAX_ATTACHMENTS) {
             throw new \Exception('Invalid attachment.', 422);
         }
         foreach ($attachments as $att) {
             if (!is_array($att)) {
+                throw new \Exception('Invalid attachment.', 422);
+            }
+            // Optional fields: when present they must be what the app sends, and fit their columns.
+            $type = $att['type'] ?? null;
+            if ($type !== null && (!is_string($type) || !in_array(strtolower($type), self::ATTACHMENT_TYPES, true))) {
+                throw new \Exception('Invalid attachment.', 422);
+            }
+            $size = $att['size'] ?? null;
+            if ($size !== null && (!is_string($size) || mb_strlen($size) > 20)) {
+                throw new \Exception('Invalid attachment.', 422);
+            }
+            $name = $att['name'] ?? null;
+            if ($name !== null && (!is_string($name) || mb_strlen($name) > 255)) {
                 throw new \Exception('Invalid attachment.', 422);
             }
             $path = $att['path'] ?? null;

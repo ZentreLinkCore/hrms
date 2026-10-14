@@ -16,7 +16,8 @@ class ApproveJoinRequestHandler extends Handler
      *
      * @param  array  $params  {conversation_id, request_id}
      * @return void
-     * @throws \Exception 401 unauthenticated, 404 conversation or request not found, 403 not a channel admin
+     * @throws \Exception 401 unauthenticated, 404 conversation or request not found, 403 not a channel admin,
+     *                    409 the request is no longer pending
      */
     public static function execute($params = []): void
     {
@@ -36,7 +37,7 @@ class ApproveJoinRequestHandler extends Handler
 
         // channel_join_requests is unique on (conversation, account, status), so an earlier row with this
         // same outcome for the account (approved, left, asked again) must go before this one can take it.
-        // The member row comes first and everything commits together; the event is recorded after.
+        // The request is claimed and the member row added in one transaction; the event is recorded after.
         $added = DB::transaction(function () use ($conversation, $requestId, $targetAccountId, $user) {
             DB::table('channel_join_requests')
                 ->where('conversation_id', $conversation->id)
@@ -44,6 +45,10 @@ class ApproveJoinRequestHandler extends Handler
                 ->where('status', 'approved')
                 ->where('id', '!=', $requestId)
                 ->delete();
+
+            // The request is claimed first: a request that is no longer pending (already approved, declined by
+            // another admin a moment ago) answers 409 and the transaction rolls everything back.
+            ResolveJoinRequestAction::settle((int) $requestId, 'approved', (int) $user->id);
 
             $alreadyMember = DB::table('conversation_members')
                 ->where('conversation_id', $conversation->id)
@@ -59,13 +64,6 @@ class ApproveJoinRequestHandler extends Handler
                     'updated_at'      => now(),
                 ]);
             }
-
-            DB::table('channel_join_requests')->where('id', $requestId)->update([
-                'status'      => 'approved',
-                'reviewed_by' => $user->id,
-                'reviewed_at' => now(),
-                'updated_at'  => now(),
-            ]);
 
             return !$alreadyMember;
         });

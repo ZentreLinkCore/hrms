@@ -46,12 +46,16 @@ class SaveChannelSectionHandler extends Handler
                     ->first();
             }
 
-            // If not found by original name, check by new name
+            // A section the caller has not saved before must not take over one that already uses the name: the
+            // update below would soft-delete every channel of that section that is missing from this list.
             if (!$section) {
-                $section = ChannelSection::where('account_id', $user->id)
+                $nameInUse = ChannelSection::where('account_id', $user->id)
                     ->where('name', $name)
                     ->where('status', 1)
-                    ->first();
+                    ->exists();
+                if ($nameInUse) {
+                    throw new \Exception("You already have a section named \"{$name}\".", 409);
+                }
             }
 
             if (!$section) {

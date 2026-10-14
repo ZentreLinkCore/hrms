@@ -39,33 +39,30 @@ class SearchMentionsQuery extends Query
             throw new \Exception('Unauthenticated', 401);
         }
 
-        $userVW = AccountDetailVW::find($user->id);
+        // Only the position and unit ids are read, for the `isSelf` flags.
+        $userVW = AccountDetailVW::select('id', 'pos_id', 'unit_id')->find($user->id);
 
-        $conversationId = $params['conversation_id'] ?? null;
+        $conversationId = isset($params['conversation_id']) && is_numeric($params['conversation_id']) ? (int)$params['conversation_id'] : null;
         $conversation = null;
         $isDirect = false;
-        $memberIds = [];
 
         if ($conversationId) {
-            $conversation = Conversation::with('members')->find($conversationId);
-            if ($conversation) {
-                $memberIds = $conversation->members->pluck('id')->map(fn($id) => (int)$id)->all();
-                $isDirect = in_array($conversation->type, ['direct', 'dm']);
-
-                // Ensure user belongs to conversation or conversation is public
-                $isMember = in_array((int)$user->id, $memberIds);
-                $isPublicChannel = $conversation->type === 'channel' && empty($conversation->is_private);
-                $isAnnouncement = $conversation->type === 'announcement';
-
-                if (!$isMember && !$isPublicChannel && !$isAnnouncement) {
-                    throw new \Exception('Access denied to conversation', 403);
-                }
+            // The same rule as reading the conversation: a member, a public channel, an announcement,
+            // and a manager-only channel only for roles 1, 2 and 7.
+            if (!Conversation::isVisibleTo($conversationId, $user)) {
+                throw new \Exception('Access denied to conversation', 403);
             }
+
+            $conversation = Conversation::select('id', 'type', 'is_system')->find($conversationId);
+            $isDirect = in_array($conversation?->type, ['direct', 'dm']);
         }
 
-        $rawQ = trim((string)($params['q'] ?? ''));
+        // `?q[]=x` is an array: only a string is search text.
+        $rawQ = is_string($params['q'] ?? null) ? trim($params['q']) : '';
         $q = ltrim($rawQ, '@');
         $qLower = strtolower($q);
+        // `\`, `%` and `_` in the typed text are literals, not LIKE wildcards.
+        $likeQ = addcslashes($q, '\\%_');
         $limit = isset($params['limit']) && is_numeric($params['limit']) ? min(50, max(5, (int)$params['limit'])) : 20;
 
         $people = [];
@@ -77,19 +74,28 @@ class SearchMentionsQuery extends Query
         // ── 1. PEOPLE (Employees) ────────────────────────────────────────────────
         // AC-44/AC-45: Only active employees (status = 1) appear in mention search.
         // Inactive/resigned employees are excluded regardless of channel type.
-        $peopleQuery = AccountDetailVW::where('status', 1);
+        // Only the columns the response uses: the view also carries salary, tax and bank numbers.
+        $peopleQuery = AccountDetailVW::select('id', 'fname', 'lname', 'nickname', 'fullname', 'position', 'unit', 'profile', 'pos_id', 'unit_id')
+            ->where('status', 1);
 
         if (!empty($q)) {
-            $peopleQuery->where(function ($query) use ($q) {
-                $query->where('fullname', 'LIKE', "%{$q}%")
-                      ->orWhere('fname', 'LIKE', "%{$q}%")
-                      ->orWhere('lname', 'LIKE', "%{$q}%")
-                      ->orWhere('nickname', 'LIKE', "%{$q}%")
-                      ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), 'LIKE', "%{$q}%");
+            $peopleQuery->where(function ($query) use ($likeQ) {
+                $query->where('fullname', 'LIKE', "%{$likeQ}%")
+                      ->orWhere('fname', 'LIKE', "%{$likeQ}%")
+                      ->orWhere('lname', 'LIKE', "%{$likeQ}%")
+                      ->orWhere('nickname', 'LIKE', "%{$likeQ}%")
+                      ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), 'LIKE', "%{$likeQ}%");
             });
-        } elseif ($conversation && !empty($memberIds)) {
-            // Initial @ state: prioritize colleagues in the active room
-            $peopleQuery->whereIn('id', $memberIds);
+        } elseif ($conversation) {
+            // Initial @ state: prioritize colleagues in the active room (member ids only, and only here).
+            $memberIds = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->pluck('account_id')
+                ->map(fn ($id) => (int)$id)
+                ->all();
+            if (!empty($memberIds)) {
+                $peopleQuery->whereIn('id', $memberIds);
+            }
         }
 
         $peopleRows = $peopleQuery->limit(min(12, $limit))->get();
@@ -109,9 +115,9 @@ class SearchMentionsQuery extends Query
                 'fname'       => $col->fname,
                 'lname'       => $col->lname,
                 'nickname'    => $col->nickname,
-                'department'  => $col->unit ?? 'Operations',
-                'jobTitle'    => $col->position ?? 'Staff',
-                'avatar'      => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
+                'department'  => $col->unit ?: null,
+                'jobTitle'    => $col->position ?: null,
+                'avatar'      => GetMessagesQuery::resolveAvatarUrl($col->profile),
                 'type'        => 'user',
                 'targetId'    => (int)$col->id,
                 'isSelf'      => $isSelf,
@@ -124,7 +130,7 @@ class SearchMentionsQuery extends Query
         if (!$isDirect || !empty($q)) {
             $posQuery = DB::table('positions')->where('status', '!=', 0);
             if (!empty($q)) {
-                $posQuery->where('name', 'LIKE', "%{$q}%");
+                $posQuery->where('name', 'LIKE', "%{$likeQ}%");
             }
             $posRows = $posQuery->limit(min(6, $limit))->get();
 
@@ -147,7 +153,7 @@ class SearchMentionsQuery extends Query
         if (!$isDirect || !empty($q)) {
             $unitQuery = DB::table('units')->where('status', '!=', 0);
             if (!empty($q)) {
-                $unitQuery->where('name', 'LIKE', "%{$q}%");
+                $unitQuery->where('name', 'LIKE', "%{$likeQ}%");
             }
             $unitRows = $unitQuery->limit(min(6, $limit))->get();
 
@@ -228,9 +234,9 @@ class SearchMentionsQuery extends Query
                 });
 
             if (!empty($q)) {
-                $customQuery->where(function ($query) use ($q) {
-                    $query->where('name', 'LIKE', "%{$q}%")
-                          ->orWhere('display_name', 'LIKE', "%{$q}%");
+                $customQuery->where(function ($query) use ($likeQ) {
+                    $query->where('name', 'LIKE', "%{$likeQ}%")
+                          ->orWhere('display_name', 'LIKE', "%{$likeQ}%");
                 });
             }
 
@@ -268,7 +274,7 @@ class SearchMentionsQuery extends Query
                 'query'           => $rawQ,
                 'limit'           => $limit,
                 'total'           => $total,
-                'conversation_id' => $conversationId ? (int)$conversationId : null,
+                'conversation_id' => $conversationId,
                 'is_direct'       => $isDirect,
                 'is_system'       => $conversation ? (bool)($conversation->is_system ?? false) : false,
             ],

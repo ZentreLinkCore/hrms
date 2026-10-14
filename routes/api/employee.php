@@ -77,8 +77,9 @@ Route::prefix('messages')->group(function() {
     Route::post('/conversations/{conversationId}/messages/{messageId}/pin', [MessagesController::class, 'togglePin']);
     Route::put('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'editMessage']);
     Route::delete('/conversations/{conversationId}/messages/{messageId}', [MessagesController::class, 'deleteMessage']);
-    Route::post('/upload', [MessagesController::class, 'uploadAttachment']);
-    Route::get('/link-preview', [MessagesController::class, 'getLinkPreview']);
+    // A link preview fetches remote pages and an upload stores a file: each costs a PHP worker, so 30 a minute per user.
+    Route::post('/upload', [MessagesController::class, 'uploadAttachment'])->middleware('throttle:30,1');
+    Route::get('/link-preview', [MessagesController::class, 'getLinkPreview'])->middleware('throttle:30,1');
     Route::post('/conversations/{conversationId}/messages/{messageId}/ticket-status', [MessagesController::class, 'updateTicketStatus']);
     Route::get('/conversations/{id}/members', [MessagesController::class, 'getConversationMembers']);
     Route::delete('/conversations/{id}/members/{memberId}', [MessagesController::class, 'removeConversationMember']);

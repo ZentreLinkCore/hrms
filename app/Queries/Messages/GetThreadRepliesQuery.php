@@ -40,7 +40,7 @@ class GetThreadRepliesQuery extends Query
 
         $root = Message::where('conversation_id', $conversation->id)
             ->visible()
-            ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
+            ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent' => GetMessagesQuery::parentInConversation($conversation->id), 'parent.sender'])
             ->find($rootId);
 
         if (!$root) {
@@ -53,7 +53,7 @@ class GetThreadRepliesQuery extends Query
             while ($root->reply_to_id !== null) {
                 $parent = Message::where('conversation_id', $conversation->id)
                     ->visible()
-                    ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
+                    ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent' => GetMessagesQuery::parentInConversation($conversation->id), 'parent.sender'])
                     ->find($root->reply_to_id);
 
                 if (!$parent || in_array($parent->id, $visitedIds, true)) {
@@ -64,23 +64,29 @@ class GetThreadRepliesQuery extends Query
             }
         }
 
-        // Collect all replies belonging to this thread tree (direct and sub-replies)
+        // Collect all replies belonging to this thread tree (direct and sub-replies). One row more than the
+        // bound is asked for at each level, so a level with more than the bound is known to have been cut.
         $threadMessageIds = [$root->id];
         $currentParentIds = [$root->id];
         $allReplies = collect();
+        $cut = false;
 
         while (!empty($currentParentIds)) {
             $childReplies = Message::where('conversation_id', $conversation->id)
                 ->whereIn('reply_to_id', $currentParentIds)
                 ->whereNotIn('id', $threadMessageIds)
                 ->visible()
-                ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
+                ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent' => GetMessagesQuery::parentInConversation($conversation->id), 'parent.sender'])
                 ->orderByDesc('id')
-                ->limit(self::MAX_REPLIES)
+                ->limit(self::MAX_REPLIES + 1)
                 ->get();
 
             if ($childReplies->isEmpty()) {
                 break;
+            }
+            if ($childReplies->count() > self::MAX_REPLIES) {
+                $cut = true;
+                $childReplies = $childReplies->take(self::MAX_REPLIES);
             }
 
             foreach ($childReplies as $child) {
@@ -91,21 +97,22 @@ class GetThreadRepliesQuery extends Query
         }
 
         $replies = $allReplies->sortBy('id')->values();
-        // A thread is bounded: the newest replies are returned and `has_more` says there are older ones.
-        $hasMoreReplies = $replies->count() > self::MAX_REPLIES;
-        if ($hasMoreReplies) {
+        // A thread is bounded: the newest replies are returned and `has_more` says there are older ones,
+        // whether they were cut at one level or by the total.
+        $hasMoreReplies = $cut || $replies->count() > self::MAX_REPLIES;
+        if ($replies->count() > self::MAX_REPLIES) {
             $replies = $replies->slice(-self::MAX_REPLIES)->values();
         }
 
         // Read receipts are a room-level concept; reuse the same figure the
         // conversation list uses so a reply's tick marks agree with the room.
-        $maxOtherReadId = (int) \Illuminate\Support\Facades\DB::table('conversation_members')
-            ->where('conversation_id', $conversation->id)
-            ->where('account_id', '!=', $user->id)
-            ->max('last_read_message_id');
+        $maxOtherReadId = GetMessagesQuery::maxOtherReadId((int) $conversation->id, (int) $user->id);
 
-        $rootStats = GetMessagesQuery::threadStatsFor([$root->id]);
-        $replyStats = GetMessagesQuery::threadStatsFor($replies->pluck('id')->all());
+        $rootStats = GetMessagesQuery::threadStatsFor([$root->id], (int) $conversation->id);
+        $replyStats = GetMessagesQuery::threadStatsFor($replies->pluck('id')->all(), (int) $conversation->id);
+
+        // The cards and links of the root and every reply, read once for the whole thread.
+        $page = GetMessagesQuery::pageContextFor(collect([$root])->concat($replies), $user);
 
         return [
             'root' => GetMessagesQuery::formatMessage(
@@ -113,15 +120,17 @@ class GetThreadRepliesQuery extends Query
                 $user,
                 $maxOtherReadId,
                 $rootStats[$root->id] ?? null,
-                $conversation
+                $conversation,
+                $page
             ),
-            'replies' => $replies->map(function ($reply) use ($user, $maxOtherReadId, $replyStats, $conversation) {
+            'replies' => $replies->map(function ($reply) use ($user, $maxOtherReadId, $replyStats, $conversation, $page) {
                 return GetMessagesQuery::formatMessage(
                     $reply,
                     $user,
                     $maxOtherReadId,
                     $replyStats[$reply->id] ?? null,
-                    $conversation
+                    $conversation,
+                    $page
                 );
             })->all(),
             'has_more' => $hasMoreReplies,

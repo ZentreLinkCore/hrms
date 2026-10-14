@@ -3,10 +3,12 @@
 namespace App\Handlers\Messages;
 
 use App\Handlers\Handler;
+use App\Actions\Messages\UpsertConversationMemberAction;
 use App\Events\Messages\ReactionUpdated;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\MessageReaction;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,7 @@ class ToggleReactionHandler extends Handler
      *
      * @param  array  $params  {conversation_id, message_id, emoji}
      * @return array           {reactions: formatted reactions array with reactor names, version: int}
-     * @throws \Exception
+     * @throws \Exception 401 unauthenticated, 400 a parameter is missing, 404 conversation or message not found
      */
     public static function execute($params = []): array
     {
@@ -41,18 +43,24 @@ class ToggleReactionHandler extends Handler
             throw new \Exception('Conversation not found', 404);
         }
 
-        // Verify message belongs to this conversation (security: prevent cross-conversation reactions)
-        $message = Message::where('id', $messageId)
-            ->where('conversation_id', $conversationId)
-            ->firstOrFail();
-
-        // Atomic Toggle: delete if exists, create if not.
+        // Toggle: delete if exists, create if not, with the message row locked so two taps at once take turns
+        // (and message_reactions is unique on message, account and emoji, so a race that still slips through
+        // cannot leave two rows).
         // NOTE: We do NOT query `where('emoji', $emoji)` in SQL because MySQL's default
         // `utf8mb4_unicode_ci` / `utf8mb4_general_ci` collation treats different supplementary-plane
         // emojis (e.g. 😂, 😮, 👍, 😢, 😡) as identical due to Unicode 5.2 collation weights!
         // Instead, we fetch the user's reactions by integer keys and perform strict PHP matching (===),
         // deleting by primary key id.
-        DB::transaction(function () use ($messageId, $user, $emoji, $message) {
+        DB::transaction(function () use ($conversationId, $messageId, $user, $emoji) {
+            // Verify message belongs to this conversation (security: prevent cross-conversation reactions)
+            $message = Message::where('id', $messageId)
+                ->where('conversation_id', $conversationId)
+                ->lockForUpdate()
+                ->first();
+            if (!$message) {
+                throw new \Exception('Message not found', 404);
+            }
+
             $normalizeEmoji = fn($str) => preg_replace('/[\x{FE0E}\x{FE0F}]/u', '', trim((string)$str));
             $normalizedTarget = $normalizeEmoji($emoji);
 
@@ -69,11 +77,19 @@ class ToggleReactionHandler extends Handler
             if ($matchingIds->isNotEmpty()) {
                 MessageReaction::whereIn('id', $matchingIds)->delete();
             } else {
-                MessageReaction::create([
-                    'message_id' => $messageId,
-                    'account_id' => $user->id,
-                    'emoji'      => $emoji,
-                ]);
+                try {
+                    MessageReaction::create([
+                        'message_id' => $messageId,
+                        'account_id' => $user->id,
+                        'emoji'      => $emoji,
+                    ]);
+                } catch (QueryException $e) {
+                    // The same toggle from another device got there first: the reaction exists, which is the
+                    // state this tap asked for.
+                    if (!UpsertConversationMemberAction::isDuplicateKey($e)) {
+                        throw $e;
+                    }
+                }
             }
 
             $message->touch();

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -40,6 +41,30 @@ abstract class DisposableDatabaseTestCase extends TestCase
 
         // No broadcast server in tests: events are accepted and dropped.
         config(['broadcasting.default' => 'null']);
+
+        $this->pinBroadcastCredentials();
+    }
+
+    /**
+     * Channel-auth tests sign with the Pusher credentials, so they must not depend on the
+     * developer's `.env` (the example file ships them empty, which signs as `:<sig>`).
+     *
+     * The pusher and reverb broadcasters are built, from the env values, while the application
+     * boots and routes/channels.php registers the channel rules on them; setting the config alone
+     * would not reach them. So drop them and register the rules again on fresh ones.
+     */
+    private function pinBroadcastCredentials(): void
+    {
+        config([
+            'broadcasting.connections.pusher.key'    => 'test-key',
+            'broadcasting.connections.pusher.secret' => 'test-secret',
+            'broadcasting.connections.pusher.app_id' => '1',
+        ]);
+
+        Broadcast::purge('pusher');
+        Broadcast::purge('reverb');
+
+        require base_path('routes/channels.php');
     }
 
     protected function nextSequence(): int

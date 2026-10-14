@@ -14,7 +14,8 @@ class DeclineJoinRequestHandler extends Handler
      *
      * @param  array  $params  {conversation_id, request_id}
      * @return void
-     * @throws \Exception 401 unauthenticated, 404 conversation or request not found, 403 not a channel admin
+     * @throws \Exception 401 unauthenticated, 404 conversation or request not found, 403 not a channel admin,
+     *                    409 the request is no longer pending
      */
     public static function execute($params = []): void
     {
@@ -40,12 +41,8 @@ class DeclineJoinRequestHandler extends Handler
                 ->where('id', '!=', $joinReq->id)
                 ->delete();
 
-            DB::table('channel_join_requests')->where('id', $joinReq->id)->update([
-                'status'      => 'declined',
-                'reviewed_by' => $user->id,
-                'reviewed_at' => now(),
-                'updated_at'  => now(),
-            ]);
+            // Only a pending request can be declined: an approved one (the member is in) answers 409.
+            ResolveJoinRequestAction::settle((int) $joinReq->id, 'declined', (int) $user->id);
         });
     }
 }

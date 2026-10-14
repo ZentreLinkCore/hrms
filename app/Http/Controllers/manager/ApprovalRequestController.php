@@ -3,20 +3,17 @@
 namespace App\Http\Controllers\manager;
 
 use App\Models\AppLeave;
-use App\Models\PayPeriod;
 use App\Models\AppOvertime;
 use Illuminate\Http\Request;
 use App\Models\AppAdjustment;
 use App\Models\AppChangeShift;
 use function PHPSTORM_META\map;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Models\AppOfficialBusinessTrip;
 use App\Queries\Leave\HandleLeavesQuery;
 use App\Queries\Overtime\HandleOvertimeQuery;
 
-use App\Actions\Shift\SyncTimesheetShiftAction;
 use App\Queries\ChangeShift\HandleChangeShiftQuery;
 use App\Queries\AttendanceAdjustment\HandleAttendanceAdjustmentQuery;
 use App\Queries\OfficialBusinessTrip\HandleOfficialBusinessTripQuery;

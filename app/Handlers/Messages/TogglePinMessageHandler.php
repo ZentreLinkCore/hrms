@@ -32,8 +32,11 @@ class TogglePinMessageHandler extends Handler
         }
 
         return DB::transaction(function () use ($user, $conversationId, $messageId) {
+            // Locked for the toggle: two taps at once read the same flag, and each would write the same result
+            // and announce it. The second one waits, then sees the first one's value and undoes it.
             $message = Message::where('conversation_id', $conversationId)
                 ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
+                ->lockForUpdate()
                 ->find($messageId);
 
             if (!$message) {
@@ -52,34 +55,40 @@ class TogglePinMessageHandler extends Handler
 
             $formatted = GetMessagesQuery::formatMessage($message, $user, 0);
 
-            // Broadcast real-time pin update to all conversation members
-            try {
-                broadcast(new MessagePinUpdated(
-                    conversationId: (int) $conversationId,
-                    messageId: (int) $messageId,
-                    isPinned: $nextPinned,
-                    pinnedAt: $message->pinned_at ? $message->pinned_at->toIso8601String() : null,
-                    pinnedBy: $message->pinned_by ? (int) $message->pinned_by : null,
-                    messagePayload: $formatted
-                ));
-            } catch (\Throwable $e) {
-                Log::warning('[TogglePinMessageHandler] MessagePinUpdated broadcast failed: ' . $e->getMessage());
-            }
+            $pinnedAt = $message->pinned_at ? $message->pinned_at->toIso8601String() : null;
+            $pinnedBy = $nextPinned ? ['id' => (int) $user->id, 'name' => trim($user->fname . ' ' . $user->lname)] : null;
 
-            // Record system event in the channel / conversation so it appears in the chat stream
-            try {
-                \App\Actions\Messages\RecordSystemEventAction::execute([
-                    'conversation_id' => (int) $conversationId,
-                    'event_type'      => $nextPinned ? 'message_pinned' : 'message_unpinned',
-                    'actor_id'        => (int) $user->id,
-                    'metadata'        => [
-                        'message_id' => (int) $messageId,
-                        'is_pinned'  => $nextPinned,
-                    ],
-                ]);
-            } catch (\Throwable $e) {
-                Log::warning('[TogglePinMessageHandler] RecordSystemEventAction failed: ' . $e->getMessage());
-            }
+            // Both announcements leave only once the pin is committed: inside the transaction they would reach
+            // clients for a change a later failure rolls back, and hold the row lock for the network calls.
+            DB::afterCommit(function () use ($conversationId, $messageId, $nextPinned, $pinnedAt, $pinnedBy, $user) {
+                // Real-time pin update to all conversation members: flags only, the same for every subscriber
+                try {
+                    broadcast(new MessagePinUpdated(
+                        conversationId: (int) $conversationId,
+                        messageId: (int) $messageId,
+                        isPinned: $nextPinned,
+                        pinnedAt: $pinnedAt,
+                        pinnedBy: $pinnedBy
+                    ));
+                } catch (\Throwable $e) {
+                    Log::warning('[TogglePinMessageHandler] MessagePinUpdated broadcast failed: ' . $e->getMessage());
+                }
+
+                // Record system event in the channel / conversation so it appears in the chat stream
+                try {
+                    \App\Actions\Messages\RecordSystemEventAction::execute([
+                        'conversation_id' => (int) $conversationId,
+                        'event_type'      => $nextPinned ? 'message_pinned' : 'message_unpinned',
+                        'actor_id'        => (int) $user->id,
+                        'metadata'        => [
+                            'message_id' => (int) $messageId,
+                            'is_pinned'  => $nextPinned,
+                        ],
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::warning('[TogglePinMessageHandler] RecordSystemEventAction failed: ' . $e->getMessage());
+                }
+            });
 
             return $formatted;
         });

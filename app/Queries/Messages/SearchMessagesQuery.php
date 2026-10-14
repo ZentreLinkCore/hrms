@@ -131,7 +131,7 @@ class SearchMessagesQuery extends Query
         if ($targetChannel && $conversationId > 0) {
             // Check visibility/authorization for the target channel or direct conversation
             $isAuthorized = false;
-            if ($targetChannel->is_system || strtolower((string)$targetChannel->name) === 'general') {
+            if ($targetChannel->is_system) {
                 $isAuthorized = (int)$user->status === 1;
             } elseif ($targetChannel->type === 'announcement' || (!$targetChannel->is_private && $targetChannel->type === 'channel')) {
                 $isAuthorized = true;
@@ -213,6 +213,10 @@ class SearchMessagesQuery extends Query
 
         $words = array_values(array_filter(explode(' ', $queryStr), fn($w) => trim($w) !== ''));
 
+        // The typed text is matched literally: `\`, `%` and `_` are escaped so they are not LIKE wildcards.
+        $likeQuery = addcslashes($queryStr, '\\%_');
+        $likeWords = array_map(fn ($w) => addcslashes($w, '\\%_'), $words);
+
         // ── 1. SEARCH USERS / COLLEAGUES (Name, Position, Department/Unit) ───────
         $usersList = [];
         if (!$conversationId && !$fromSenderId && !$hasFile && !$isPinned && !$filterDays && $page === 1 && $queryStr !== '') {
@@ -233,20 +237,22 @@ class SearchMessagesQuery extends Query
                     ->toArray();
             } catch (\Throwable $e) {}
 
-            $userQuery = AccountDetailVW::where('status', 1)
-                ->where(function ($q) use ($words, $queryStr) {
-                    $q->where('fullname', 'like', "%{$queryStr}%")
-                      ->orWhere('fname', 'like', "%{$queryStr}%")
-                      ->orWhere('lname', 'like', "%{$queryStr}%")
-                      ->orWhere('nickname', 'like', "%{$queryStr}%")
-                      ->orWhere('position', 'like', "%{$queryStr}%")
-                      ->orWhere('unit', 'like', "%{$queryStr}%")
-                      ->orWhereRaw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, ''))) LIKE ?", ["%{$queryStr}%"])
-                      ->orWhereRaw("TRIM(CONCAT(COALESCE(lname, ''), ' ', COALESCE(fname, ''))) LIKE ?", ["%{$queryStr}%"]);
+            // Only the columns the result reads: the view also carries salary, tax and bank numbers.
+            $userQuery = AccountDetailVW::select('id', 'fname', 'lname', 'nickname', 'fullname', 'position', 'unit', 'profile', 'pos_id', 'unit_id')
+                ->where('status', 1)
+                ->where(function ($q) use ($likeWords, $likeQuery) {
+                    $q->where('fullname', 'like', "%{$likeQuery}%")
+                      ->orWhere('fname', 'like', "%{$likeQuery}%")
+                      ->orWhere('lname', 'like', "%{$likeQuery}%")
+                      ->orWhere('nickname', 'like', "%{$likeQuery}%")
+                      ->orWhere('position', 'like', "%{$likeQuery}%")
+                      ->orWhere('unit', 'like', "%{$likeQuery}%")
+                      ->orWhereRaw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, ''))) LIKE ?", ["%{$likeQuery}%"])
+                      ->orWhereRaw("TRIM(CONCAT(COALESCE(lname, ''), ' ', COALESCE(fname, ''))) LIKE ?", ["%{$likeQuery}%"]);
 
-                    if (count($words) > 1) {
-                        $q->orWhere(function ($multi) use ($words) {
-                            foreach ($words as $w) {
+                    if (count($likeWords) > 1) {
+                        $q->orWhere(function ($multi) use ($likeWords) {
+                            foreach ($likeWords as $w) {
                                 $multi->where(function ($sub) use ($w) {
                                     $sub->where('fullname', 'like', "%{$w}%")
                                         ->orWhere('fname', 'like', "%{$w}%")
@@ -310,9 +316,9 @@ class SearchMessagesQuery extends Query
                              ->orWhereNull('is_private');
                 })
                 ->where('conversations.status', '!=', 0)
-                ->where(function ($q) use ($words, $queryStr) {
-                    $q->where('name', 'like', "%{$queryStr}%")
-                      ->orWhere('description', 'like', "%{$queryStr}%");
+                ->where(function ($q) use ($likeQuery) {
+                    $q->where('name', 'like', "%{$likeQuery}%")
+                      ->orWhere('description', 'like', "%{$likeQuery}%");
                 })
                 ->limit(15)
                 ->get();
@@ -373,7 +379,6 @@ class SearchMessagesQuery extends Query
                 $systemConvIds = Conversation::where(function ($sq) use ($isActive) {
                     if ($isActive) {
                         $sq->where('is_system', true);
-                        $sq->orWhere('name', 'General');
                     }
                     $sq->orWhere('type', 'announcement');
                 })
@@ -384,11 +389,9 @@ class SearchMessagesQuery extends Query
                 $allowedConvIds = array_values(array_unique(array_merge($allowedConvIds, $systemConvIds)));
 
                 if (!$isActive) {
-                    // A member row from before the account was deactivated must not reopen General.
-                    $systemOnlyIds = Conversation::where(function ($sq) {
-                        $sq->where('is_system', true);
-                        $sq->orWhere('name', 'General');
-                    })->pluck('id')->map(fn ($id) => (int) $id)->all();
+                    // A member row from before the account was deactivated must not reopen a system channel.
+                    $systemOnlyIds = Conversation::where('is_system', true)
+                        ->pluck('id')->map(fn ($id) => (int) $id)->all();
 
                     $allowedConvIds = array_values(array_diff(array_map('intval', $allowedConvIds), $systemOnlyIds));
                 }
@@ -438,17 +441,17 @@ class SearchMessagesQuery extends Query
         }
 
         if ($queryStr !== '') {
-            if (count($words) > 1) {
-                $queryBuilder->where(function ($sub) use ($words, $queryStr) {
-                    $sub->where('text', 'like', "%{$queryStr}%")
-                        ->orWhere(function ($allWordsQuery) use ($words) {
-                            foreach ($words as $word) {
+            if (count($likeWords) > 1) {
+                $queryBuilder->where(function ($sub) use ($likeWords, $likeQuery) {
+                    $sub->where('text', 'like', "%{$likeQuery}%")
+                        ->orWhere(function ($allWordsQuery) use ($likeWords) {
+                            foreach ($likeWords as $word) {
                                 $allWordsQuery->where('text', 'like', "%{$word}%");
                             }
                         });
                 });
             } else {
-                $queryBuilder->where('text', 'like', "%{$queryStr}%");
+                $queryBuilder->where('text', 'like', "%{$likeQuery}%");
             }
         }
 
@@ -458,6 +461,25 @@ class SearchMessagesQuery extends Query
 
         $items = [];
         $currentUserId = (int)$user->id;
+
+        // The partner of every direct message the caller wrote a hit in, named with one query for the page.
+        $ownDmIds = collect($paginator->items())
+            ->filter(fn ($m) => (int)$m->sender_id === $currentUserId
+                && $m->conversation && in_array($m->conversation->type, ['direct', 'dm']))
+            ->pluck('conversation_id')->unique()->values()->all();
+        $partnerNames = [];
+        if (!empty($ownDmIds)) {
+            $partners = DB::table('conversation_members as cm')
+                ->join('accounts as a', 'cm.account_id', '=', 'a.id')
+                ->whereIn('cm.conversation_id', $ownDmIds)
+                ->where('cm.account_id', '!=', $currentUserId)
+                ->orderBy('cm.id')
+                ->select('cm.conversation_id', 'a.fname', 'a.lname')
+                ->get();
+            foreach ($partners as $partner) {
+                $partnerNames[(int)$partner->conversation_id] ??= trim("{$partner->fname} {$partner->lname}");
+            }
+        }
 
         foreach ($paginator->items() as $msg) {
             $sender = $msg->sender;
@@ -487,15 +509,7 @@ class SearchMessagesQuery extends Query
 
             if ($conv && ($convType === 'direct' || $convType === 'dm')) {
                 if ($isSelf) {
-                    $otherAccount = DB::table('conversation_members as cm')
-                        ->join('accounts as a', 'cm.account_id', '=', 'a.id')
-                        ->where('cm.conversation_id', $conv->id)
-                        ->where('cm.account_id', '!=', $currentUserId)
-                        ->select('a.fname', 'a.lname')
-                        ->first();
-                    if ($otherAccount) {
-                        $convName = trim("{$otherAccount->fname} {$otherAccount->lname}");
-                    }
+                    $convName = $partnerNames[(int)$conv->id] ?? $convName;
                 } else {
                     $convName = $senderName;
                 }

@@ -35,11 +35,7 @@ class GetConversationsQuery extends Query
         // Unread counts only make sense for conversations the user belongs to (a member, or a system /
         // announcement channel): counting a public channel they have not joined is thrown away below.
         $joinedConversationIds = $conversations->filter(function ($conv) use ($user) {
-            $isDefault = $conv->isSystemChannel()
-                || in_array(strtolower(trim($conv->name)), ['general', 'company announcements']);
-            $isSystem  = (bool) ($conv->is_system ?? $isDefault);
-
-            return $isSystem
+            return $conv->isSystemChannel()
                 || $conv->type === 'announcement'
                 || $conv->members->contains(fn ($m) => (int) $m->id === (int) $user->id);
         })->pluck('id')->all();
@@ -135,15 +131,15 @@ class GetConversationsQuery extends Query
         }
 
         // Map to output — no more per-iteration DB queries
-        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $otherLastReadMap, $userPendingRequests, $pendingCounts, $accountDetails) {
+        return $conversations->map(function ($conv) use ($user, $lastMessages, $unreadCounts, $lastReadMap, $otherLastReadMap, $userPendingRequests, $pendingCounts, $accountDetails) {
             // Role-based visibility override for Manager discussions
             if ($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7])) {
                 return null;
             }
 
-            $isDefault = $conv->isSystemChannel()
-                || in_array(strtolower(trim($conv->name)), ['general', 'company announcements']);
-            $isSystem  = (bool)($conv->is_system ?? $isDefault);
+            // Only the `is_system` flag marks a system channel, never its name or its id.
+            $isSystem  = $conv->isSystemChannel();
+            $isDefault = $isSystem;
             $memberIds = $conv->members->pluck('id')->map(fn($id) => (int)$id)->all();
             $isMember  = in_array((int)$user->id, $memberIds, true) || $isSystem || $conv->type === 'announcement';
 
@@ -169,7 +165,6 @@ class GetConversationsQuery extends Query
             }
 
             $name        = $conv->name;
-            $online      = false;
             $jobTitle    = '';
             $department  = '';
             $avatar      = null;
@@ -180,17 +175,13 @@ class GetConversationsQuery extends Query
                 $otherMember = $conv->members->first(fn($m) => (int)$m->id !== (int)$user->id);
                 if ($otherMember) {
                     $name   = $otherMember->fname . ' ' . $otherMember->lname;
-                    $online = true;
-                    // Pull real position and unit from the account detail view
+                    // Pull real position and unit from the account detail view; none stays empty
                     $detail     = $accountDetails->get((int)$otherMember->id);
-                    $jobTitle   = $detail?->position ?: 'Staff';
-                    $department = $detail?->unit ?: 'Operations';
-                    $avatar     = $otherMember->pic
-                        ? asset('assets/images/profile/' . $otherMember->pic)
-                        : null;
+                    $jobTitle   = $detail?->position ?: '';
+                    $department = $detail?->unit ?: '';
+                    $avatar     = GetMessagesQuery::resolveAvatarUrl($otherMember->pic);
                 }
             } else {
-                $online = true; // Channels always active
                 $avatar = $conv->avatar;
             }
 
@@ -198,7 +189,7 @@ class GetConversationsQuery extends Query
             $lastAttachmentType = null;
             if ($lastMessage) {
                 if (!empty(trim($lastMessage->text ?? '')) && $lastMessage->text !== 'This message was deleted.' && $lastMessage->text !== 'You deleted this message') {
-                    $lastMessageText = self::stripCodeBlocks($lastMessage->text);
+                    $lastMessageText = GetMessagesQuery::stripCodeBlocks($lastMessage->text);
                 } elseif ($lastMessage->linked_ticket_title) {
                     $lastMessageText = 'Ticket: ' . $lastMessage->linked_ticket_title;
                 } elseif ($lastMessage->attachments && $lastMessage->attachments->isNotEmpty()) {
@@ -216,11 +207,6 @@ class GetConversationsQuery extends Query
                     }
                 }
             }
-
-            $isSystem = isset($conv->is_system)
-                ? (bool) $conv->is_system
-                : ($conv->type !== 'dm' && $conv->type !== 'direct' && (empty($conv->created_by) || in_array((int)$conv->id, [1, 2])));
-            $isDefault = $isSystem;
 
             $isCurrentUserAdmin = false;
             $adminIds = [];
@@ -287,16 +273,15 @@ class GetConversationsQuery extends Query
                 'unread'          => $unreadCount > 0,
                 'unreadCount'     => $unreadCount,
                 'last_read_message_id' => $lastReadMap[$conv->id] ?? 0,
-                'online'          => $online,
                 'description'     => $conv->description,
                 'jobTitle'        => $jobTitle,
                 'department'      => $department,
-                'role'            => ($conv->type === 'dm' || $conv->type === 'direct') ? ($jobTitle ?: 'Staff') : ($conv->department ?: ($conv->role === 'all' ? null : $conv->role)),
+                'role'            => ($conv->type === 'dm' || $conv->type === 'direct') ? ($jobTitle ?: null) : ($conv->department ?: ($conv->role === 'all' ? null : $conv->role)),
                 'isAdmin'         => $isCurrentUserAdmin,
                 'isCurrentUserAdmin' => $isCurrentUserAdmin,
                 'other_user_id'   => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember) ? (int)$otherMember->id : null,
                 'other_user_name' => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember) ? ($otherMember->fname . ' ' . $otherMember->lname) : null,
-                'other_user_avatar' => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember && $otherMember->pic) ? asset('assets/images/profile/' . $otherMember->pic) : null,
+                'other_user_avatar' => (($conv->type === 'dm' || $conv->type === 'direct') && $otherMember) ? $avatar : null,
                 'lastMessageTimestamp' => $lastMessage
                     ? $lastMessage->created_at->timestamp
                     : ($conv->updated_at ? $conv->updated_at->timestamp : 0),
@@ -309,23 +294,11 @@ class GetConversationsQuery extends Query
     }
 
     /**
-     * Strips markdown codeblock and inline code formatting from last message previews.
+     * Kept for the two callers that still use this class; the logic lives in
+     * GetMessagesQuery::stripCodeBlocks().
      */
     public static function stripCodeBlocks(?string $text): string
     {
-        if (!$text) {
-            return '';
-        }
-        // 1. Remove closed code blocks ```[lang]?\n(code)\n``` -> (code)
-        $str = preg_replace('/```(?:[a-zA-Z0-9_#-]+)?[\r\n]*([\s\S]*?)```/u', '$1', $text);
-        // 2. Remove unclosed code blocks ```[lang]?\n(code) -> (code)
-        $str = preg_replace('/```(?:[a-zA-Z0-9_#-]+)?[\r\n]*([\s\S]*)/u', '$1', $str);
-        // 3. Remove inline code backticks `code` -> code
-        $str = preg_replace('/`([^`\r\n]+)`/u', '$1', $str);
-        // 4. Remove any stray triple backticks
-        $str = str_replace('```', '', $str);
-        // 5. Replace newlines with spaces for clean single-line preview display
-        $str = preg_replace('/\s+/u', ' ', $str);
-        return trim($str);
+        return GetMessagesQuery::stripCodeBlocks($text);
     }
 }

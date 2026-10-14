@@ -11,6 +11,13 @@ use Illuminate\Support\Facades\DB;
 
 class ResolveMentionsAction extends Action
 {
+    /** The columns of `vw_accounts_details` a name lookup reads (the view also holds salary, TIN, SSS ...). */
+    private const EMPLOYEE_NAME_COLUMNS = ['id', 'fname', 'lname', 'fullname'];
+
+    /** What a message link shows of the message and its author: nothing else is read. */
+    private const LINKED_MESSAGE_COLUMNS = ['id', 'conversation_id', 'sender_id', 'text', 'created_at'];
+    private const LINKED_AUTHOR_COLUMNS = ['id', 'fname', 'lname', 'pic'];
+
     /**
      * Resolve target audience (user IDs) for each mention in a message.
      *
@@ -19,18 +26,19 @@ class ResolveMentionsAction extends Action
      *   'text' => string (optional text to parse mentions if explicit ones not passed),
      *   'conversation_id' => int|Conversation,
      *   'current_user_id' => int (optional),
+     *   'lookups' => array (optional, from linkLookupsFor(): the link targets of a whole page, read once),
      * ]
      * @return array Resolved mentions with authoritative `user_ids`
      */
     public static function execute($params = [])
     {
         $conversationId = $params['conversation_id'] ?? null;
+        $conversation = null;
         if ($conversationId instanceof Conversation) {
             $conversation = $conversationId;
             $conversationId = $conversation->id;
-        } else {
-            $conversation = $conversationId ? Conversation::with('members')->find($conversationId) : null;
         }
+        $lookups = $params['lookups'] ?? null;
 
         $rawMentions = $params['mentions'] ?? [];
         $text = $params['text'] ?? '';
@@ -44,9 +52,13 @@ class ResolveMentionsAction extends Action
                 $rawMentions = [];
             }
         }
+        if (!is_array($rawMentions)) {
+            $rawMentions = [];
+        }
 
-        // Parse mentions and deep links from text
-        $textMentions = !empty($text) ? self::parseMentionsFromText($text, $conversation) : [];
+        // Parse mentions and deep links from text. A name the composer already sent as a structured user
+        // mention is not looked up again from the text.
+        $textMentions = !empty($text) ? self::parseMentionsFromText($text, $rawMentions) : [];
         if (empty($rawMentions)) {
             $rawMentions = $textMentions;
         } elseif (!empty($textMentions)) {
@@ -79,11 +91,24 @@ class ResolveMentionsAction extends Action
             return [];
         }
 
-        $memberIds = $conversation && $conversation->members
-            ? $conversation->members->pluck('id')->map(fn($id) => (int)$id)->all()
-            : [];
+        // Position, department and custom-group audiences are narrowed to the members when only the members
+        // can read the conversation (a DM or a private channel); in a public channel or an announcement
+        // everyone reads the message, so everyone is addressed. The conversation is read (once) only when a
+        // mention needs this, and its members are never loaded: the narrowing is a query on
+        // `conversation_members`.
+        $closed = null;
+        $isClosedConversation = function () use (&$closed, &$conversation, $conversationId): bool {
+            if ($closed === null) {
+                if ($conversationId && $conversation === null) {
+                    $conversation = Conversation::find($conversationId);
+                }
+                $closed = $conversation !== null
+                    && ($conversation->type === 'dm' || ($conversation->type === 'channel' && (bool) $conversation->is_private));
+            }
 
-        $isRestrictedContext = $conversation && in_array($conversation->type, ['group', 'direct']) && !empty($memberIds);
+            return $closed;
+        };
+        $memberIdsQuery = fn () => DB::table('conversation_members')->where('conversation_id', $conversationId);
 
         $resolved = [];
         $sender = auth()->user();
@@ -109,6 +134,7 @@ class ResolveMentionsAction extends Action
                                   ->orWhere('nickname', $cleanName)
                                   ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), 'LIKE', "%{$cleanName}%");
                             })
+                            ->select(self::EMPLOYEE_NAME_COLUMNS)
                             ->first();
                         if ($found) {
                             $targetId = $found->id;
@@ -127,14 +153,11 @@ class ResolveMentionsAction extends Action
                         }
                     }
                     if (!empty($targetId)) {
-                        $candidates = AccountDetailVW::where('pos_id', $targetId)
-                            ->where('status', '!=', 0)
-                            ->pluck('id')
-                            ->map(fn($id) => (int)$id)
-                            ->all();
-                        $userIds = $isRestrictedContext
-                            ? array_values(array_intersect($candidates, $memberIds))
-                            : $candidates;
+                        $holders = AccountDetailVW::where('pos_id', $targetId)->where('status', '!=', 0);
+                        if ($isClosedConversation()) {
+                            $holders->whereIn('id', $memberIdsQuery()->select('account_id'));
+                        }
+                        $userIds = $holders->pluck('id')->map(fn($id) => (int)$id)->all();
                     }
                     break;
 
@@ -149,14 +172,11 @@ class ResolveMentionsAction extends Action
                         }
                     }
                     if (!empty($targetId)) {
-                        $candidates = AccountDetailVW::where('unit_id', $targetId)
-                            ->where('status', '!=', 0)
-                            ->pluck('id')
-                            ->map(fn($id) => (int)$id)
-                            ->all();
-                        $userIds = $isRestrictedContext
-                            ? array_values(array_intersect($candidates, $memberIds))
-                            : $candidates;
+                        $members = AccountDetailVW::where('unit_id', $targetId)->where('status', '!=', 0);
+                        if ($isClosedConversation()) {
+                            $members->whereIn('id', $memberIdsQuery()->select('account_id'));
+                        }
+                        $userIds = $members->pluck('id')->map(fn($id) => (int)$id)->all();
                     }
                     break;
 
@@ -210,8 +230,9 @@ class ResolveMentionsAction extends Action
                             $userIds = array_map('intval', $cm->user_ids ?? []);
                         }
                     }
-                    if ($isRestrictedContext && !empty($userIds)) {
-                        $userIds = array_values(array_intersect($userIds, $memberIds));
+                    if (!empty($userIds) && $isClosedConversation()) {
+                        $present = $memberIdsQuery()->whereIn('account_id', $userIds)->pluck('account_id')->map(fn($id) => (int)$id)->all();
+                        $userIds = array_values(array_intersect($userIds, $present));
                     }
                     break;
 
@@ -219,7 +240,7 @@ class ResolveMentionsAction extends Action
                     $type = 'channel_link';
                     $targetId = $item['target_id'] ?? $item['channel_id'] ?? $item['id'] ?? null;
                     if (!empty($targetId)) {
-                        $ch = Conversation::visibleTo($sender ?? self::everyoneViewer())->find($targetId);
+                        $ch = self::visibleConversation($targetId, $sender, $lookups);
                         // A channel the sender cannot see is not named, here or in the stored mention
                         // (the text parser may already have copied its name into $displayName).
                         $displayName = $ch ? $ch->name : 'channel';
@@ -246,7 +267,7 @@ class ResolveMentionsAction extends Action
                     continue 2;
 
                 case 'message_link':
-                    $resolved[] = self::messageLinkMention($item, $sender);
+                    $resolved[] = self::messageLinkMention($item, $sender, $lookups);
                     continue 2;
             }
 
@@ -268,51 +289,57 @@ class ResolveMentionsAction extends Action
      * viewer cannot read (Conversation::isVisibleTo) reveals nothing: not its text, author or avatar,
      * and not the name of the conversation it lives in. $viewer null means "an employee who can read
      * only what every employee can": the live broadcast is one payload for every subscriber.
+     *
+     * What the chip shows about a message comes from the database, never from the request: a `message_id`
+     * that matches no row is a hidden link (id only), and the text, avatar and time of an item are never
+     * copied, so a forged `{message_id: 999999, author_name: "CEO", message_text: "..."}` shows nothing.
+     *
+     * @param  array|null  $lookups  from linkLookupsFor(): the messages, channels and authors of a whole page
      */
-    private static function messageLinkMention(array $item, ?Account $viewer): array
+    private static function messageLinkMention(array $item, ?Account $viewer, ?array $lookups = null): array
     {
         $messageId = $item['message_id'] ?? $item['target_id'] ?? null;
         $convId = $item['conversation_id'] ?? $item['channel_id'] ?? null;
         $authorName = $item['author_name'] ?? $item['sender_name'] ?? null;
         $channelName = $item['channel_name'] ?? null;
-        $messageText = $item['message_text'] ?? $item['text'] ?? null;
-        $authorAvatar = $item['author_avatar'] ?? null;
-        $createdAt = $item['created_at'] ?? null;
+        $messageText = null;
+        $authorAvatar = null;
+        $createdAt = null;
 
         if ($messageId) {
-            $msg = DB::table('messages')->where('id', $messageId)->first();
-            if ($msg) {
-                $convId = $msg->conversation_id;
-                if (!self::canView((int) $convId, $viewer)) {
-                    return self::hiddenMessageLink($messageId);
-                }
-                $messageText = $msg->text ?? '';
-                $createdAt = $msg->created_at;
-                if ($msg->sender_id) {
-                    $author = AccountDetailVW::where('id', $msg->sender_id)->first();
-                    if ($author) {
-                        $authorName = trim(($author->fname ?? '') . ' ' . ($author->lname ?? '')) ?: ($author->fullname ?? 'User');
-                        $authorAvatar = \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($author->pic ?? null);
-                    }
+            $msg = is_numeric($messageId) ? self::linkedMessage((int) $messageId, $lookups) : null;
+            if (!$msg || !self::visibleConversation($msg->conversation_id, $viewer, $lookups)) {
+                return self::hiddenMessageLink($messageId);
+            }
+            $convId = $msg->conversation_id;
+            $messageText = $msg->text ?? '';
+            $createdAt = $msg->created_at;
+            $authorName = null;
+            if ($msg->sender_id) {
+                $author = self::linkedAuthor((int) $msg->sender_id, $lookups);
+                if ($author) {
+                    $authorName = trim(($author->fname ?? '') . ' ' . ($author->lname ?? '')) ?: 'User';
+                    $authorAvatar = \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($author->pic ?? null);
                 }
             }
         }
 
-        // A bare conversation id (or a message that no longer exists) must not name a private channel either.
-        if ($convId && !self::canView((int) $convId, $viewer)) {
-            return self::hiddenMessageLink($messageId);
+        // A bare conversation id must not name a private channel either.
+        $conv = null;
+        if ($convId) {
+            $conv = self::visibleConversation($convId, $viewer, $lookups);
+            if (!$conv) {
+                return self::hiddenMessageLink($messageId);
+            }
         }
 
         $isDirect = false;
         $isPrivate = false;
         $convType = $item['conversation_type'] ?? null;
-        if ($convId) {
-            $conv = Conversation::find($convId);
-            if ($conv) {
-                $convType = $conv->type;
-                $isPrivate = (bool)($conv->is_private ?? false);
-                $channelName = $conv->name;
-            }
+        if ($conv) {
+            $convType = $conv->type;
+            $isPrivate = (bool)($conv->is_private ?? false);
+            $channelName = $conv->name;
         }
         $cleanAuthor = preg_replace('/^[💬🔍\s]+/u', '', $authorName ?? '') ?: ($authorName ?? 'Message');
         $cleanChannel = ltrim($channelName ?? '', '#');
@@ -379,9 +406,109 @@ class ResolveMentionsAction extends Action
         ];
     }
 
-    private static function canView(int $conversationId, ?Account $viewer): bool
+    /**
+     * The conversation, when $viewer may see it (Conversation::visibleTo), else null. Read from $lookups when
+     * the page preloaded it for this viewer, otherwise with one query.
+     */
+    private static function visibleConversation($conversationId, ?Account $viewer, ?array $lookups = null): ?Conversation
     {
-        return Conversation::isVisibleTo($conversationId, $viewer ?? self::everyoneViewer());
+        if (!is_numeric($conversationId)) {
+            return null;
+        }
+        $conversationId = (int) $conversationId;
+        if ($lookups !== null && $lookups['viewer_id'] === (int) ($viewer->id ?? 0) && array_key_exists($conversationId, $lookups['conversations'])) {
+            return $lookups['conversations'][$conversationId];
+        }
+
+        return Conversation::visibleTo($viewer ?? self::everyoneViewer())->find($conversationId);
+    }
+
+    private static function linkedMessage(int $messageId, ?array $lookups = null): ?object
+    {
+        if ($lookups !== null && array_key_exists($messageId, $lookups['messages'])) {
+            return $lookups['messages'][$messageId];
+        }
+
+        return DB::table('messages')->where('id', $messageId)->first(self::LINKED_MESSAGE_COLUMNS);
+    }
+
+    private static function linkedAuthor(int $accountId, ?array $lookups = null): ?Account
+    {
+        if ($lookups !== null && array_key_exists($accountId, $lookups['authors'])) {
+            return $lookups['authors'][$accountId];
+        }
+
+        return Account::select(self::LINKED_AUTHOR_COLUMNS)->find($accountId);
+    }
+
+    /**
+     * Everything the link mentions of a whole page point at, read with three queries however many links
+     * there are: the linked messages, the conversations $viewer may see among the ones involved, and the
+     * authors of the messages found. Pass the result as `lookups` to execute() / formatForViewer(); an id
+     * the page did not announce is simply looked up on its own.
+     *
+     * @param  array<int, array>  $mentionLists  the stored mentions of each message of the page
+     * @return array{viewer_id: int, messages: array, conversations: array, authors: array}
+     */
+    public static function linkLookupsFor(array $mentionLists, ?Account $viewer): array
+    {
+        $channelIds = [];
+        $messageIds = [];
+        foreach ($mentionLists as $mentions) {
+            foreach ((array) $mentions as $mention) {
+                $type = $mention['type'] ?? '';
+                if ($type === 'channel_link') {
+                    $id = $mention['target_id'] ?? $mention['channel_id'] ?? null;
+                    if (is_numeric($id)) {
+                        $channelIds[] = (int) $id;
+                    }
+                } elseif ($type === 'message_link') {
+                    $messageId = $mention['message_id'] ?? $mention['target_id'] ?? null;
+                    if (is_numeric($messageId) && (int) $messageId > 0) {
+                        $messageIds[] = (int) $messageId;
+                    }
+                    $id = $mention['conversation_id'] ?? $mention['channel_id'] ?? null;
+                    if (is_numeric($id)) {
+                        $channelIds[] = (int) $id;
+                    }
+                }
+            }
+        }
+
+        $lookups = ['viewer_id' => (int) ($viewer->id ?? 0), 'messages' => [], 'conversations' => [], 'authors' => []];
+
+        $messageIds = array_values(array_unique($messageIds));
+        if ($messageIds) {
+            $lookups['messages'] = array_fill_keys($messageIds, null);
+            foreach (DB::table('messages')->whereIn('id', $messageIds)->get(self::LINKED_MESSAGE_COLUMNS) as $row) {
+                $lookups['messages'][(int) $row->id] = $row;
+                $channelIds[] = (int) $row->conversation_id;
+            }
+        }
+
+        $channelIds = array_values(array_unique($channelIds));
+        if ($channelIds) {
+            $lookups['conversations'] = array_fill_keys($channelIds, null);
+            foreach (Conversation::visibleTo($viewer ?? self::everyoneViewer())->whereIn('id', $channelIds)->get() as $conversation) {
+                $lookups['conversations'][(int) $conversation->id] = $conversation;
+            }
+        }
+
+        $authorIds = [];
+        foreach ($lookups['messages'] as $row) {
+            if ($row && $row->sender_id && isset($lookups['conversations'][(int) $row->conversation_id])) {
+                $authorIds[] = (int) $row->sender_id;
+            }
+        }
+        $authorIds = array_values(array_unique($authorIds));
+        if ($authorIds) {
+            $lookups['authors'] = array_fill_keys($authorIds, null);
+            foreach (Account::select(self::LINKED_AUTHOR_COLUMNS)->whereIn('id', $authorIds)->get() as $author) {
+                $lookups['authors'][(int) $author->id] = $author;
+            }
+        }
+
+        return $lookups;
     }
 
     /** The account a mention is formatted for; null (viewer id 0) is the least-privileged employee. */
@@ -409,18 +536,28 @@ class ResolveMentionsAction extends Action
      * Helper to format resolved mentions for a specific viewing user.
      * Appends authoritative `is_targeted: true/false`.
      */
-    public static function formatForViewer(array $mentions, int $viewerUserId): array
+    public static function formatForViewer(array $mentions, int $viewerUserId, ?array $lookups = null): array
     {
-        return array_map(function ($m) use ($viewerUserId) {
+        // The viewer's account is only needed to resolve a link, and then only once for the whole list.
+        $viewerLoaded = false;
+        $viewerAccount = null;
+        $viewer = function () use (&$viewerLoaded, &$viewerAccount, $viewerUserId): ?Account {
+            if (!$viewerLoaded) {
+                $viewerAccount = self::viewerAccount($viewerUserId);
+                $viewerLoaded = true;
+            }
+
+            return $viewerAccount;
+        };
+
+        return array_map(function ($m) use ($viewerUserId, $viewer, $lookups) {
             $type = $m['type'] ?? 'user';
             if ($type === 'channel_link') {
                 $targetId = $m['target_id'] ?? $m['channel_id'] ?? null;
-                $displayName = $m['display_name'] ?? '';
-                $viewer = self::viewerAccount($viewerUserId);
                 // The name of a channel the viewer cannot see is not revealed.
                 $displayName = 'channel';
                 if ($targetId) {
-                    $ch = Conversation::visibleTo($viewer ?? self::everyoneViewer())->find($targetId);
+                    $ch = self::visibleConversation($targetId, $viewer(), $lookups);
                     if ($ch && !empty($ch->name)) {
                         $displayName = $ch->name;
                     }
@@ -439,7 +576,7 @@ class ResolveMentionsAction extends Action
 
             if ($type === 'message_link') {
                 return array_merge(
-                    self::messageLinkMention($m, self::viewerAccount($viewerUserId)),
+                    self::messageLinkMention($m, $viewer(), $lookups),
                     ['is_targeted' => false]
                 );
             }
@@ -480,8 +617,11 @@ class ResolveMentionsAction extends Action
 
     /**
      * Fallback parser to discover @mentions, channel links, and message links in plain text when structured tokens aren't sent.
+     *
+     * @param  array  $structured  the structured mentions the composer sent: a `@name` the text repeats for
+     *                             one of its user mentions is that mention, not a second person to look up
      */
-    protected static function parseMentionsFromText(string $text, ?Conversation $conversation): array
+    protected static function parseMentionsFromText(string $text, array $structured = []): array
     {
         $mentions = [];
 
@@ -503,12 +643,21 @@ class ResolveMentionsAction extends Action
         }
 
         // 1.5 Check raw 💬 ... in [🔒#]channel patterns
-        if (preg_match_all('/💬\s*([^\n#🔒]+?)\s+in\s+([#🔒])([a-zA-Z0-9_\-\.]+)/u', $text, $chipMatches, PREG_SET_ORDER)) {
+        $chipSpans = [];
+        if (preg_match_all('/💬\s*([^\n#🔒]+?)\s+in\s+([#🔒])([a-zA-Z0-9_\-\.]+)/u', $text, $chipMatches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
             foreach ($chipMatches as $cm) {
-                $authorName = trim($cm[1]);
-                $isPrivate = ($cm[2] === '🔒');
-                $channelName = trim($cm[3]);
-                $ch = Conversation::where('name', $channelName)->orWhere('name', '#' . $channelName)->first();
+                $chipSpans[] = [$cm[0][1], $cm[0][1] + strlen($cm[0][0])];
+                $authorName = trim($cm[1][0]);
+                $isPrivate = ($cm[2][0] === '🔒');
+                $channelName = trim($cm[3][0]);
+                // Only a channel the sender may see, like every other channel lookup here: a private channel the
+                // sender is not in resolves exactly like a channel that does not exist.
+                $ch = Conversation::visibleTo(auth()->user() ?? self::everyoneViewer())
+                    ->whereIn('type', ['channel', 'announcement'])
+                    ->where(function ($q) use ($channelName) {
+                        $q->where('name', $channelName)->orWhere('name', '#' . $channelName);
+                    })
+                    ->first();
                 $prefix = $isPrivate ? '🔒' : '#';
                 $mentions[] = [
                     'type'            => 'message_link',
@@ -523,10 +672,17 @@ class ResolveMentionsAction extends Action
             }
         }
 
-        // 1.6 Check raw 💬 Author (Direct Message) patterns
-        if (preg_match_all('/💬\s*([^\n#🔒]+?)(?=[,;:!?\s]|$)/u', $text, $dmMatches, PREG_SET_ORDER)) {
+        // 1.6 Check raw 💬 Author (Direct Message) patterns, except the 💬 of a chip matched above (its
+        // author's first word is not a direct-message link of its own).
+        if (preg_match_all('/💬\s*([^\n#🔒]+?)(?=[,;:!?\s]|$)/u', $text, $dmMatches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
             foreach ($dmMatches as $dm) {
-                $rawContent = trim($dm[1]);
+                $offset = $dm[0][1];
+                foreach ($chipSpans as [$from, $to]) {
+                    if ($offset >= $from && $offset < $to) {
+                        continue 2;
+                    }
+                }
+                $rawContent = trim($dm[1][0]);
                 if (empty($rawContent) || str_contains($rawContent, ' in ')) {
                     continue;
                 }
@@ -584,13 +740,42 @@ class ResolveMentionsAction extends Action
             }
         }
 
-        if (!preg_match_all('/@([a-zA-Z0-9_.\s-]+?)(?=[,;:!?\s]|$)/u', $text, $matches)) {
+        if (!preg_match_all('/@([a-zA-Z0-9_.\s-]+?)(?=[,;:!?\s]|$)/u', $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE)) {
             return $mentions;
         }
 
-        $names = array_unique(array_filter(array_map('trim', $matches[1] ?? [])));
+        // Where the text repeats a structured user mention ("@Maria Clara"): a `@name` token inside such a span
+        // is that person, and the token (cut at the first space) must not be looked up as someone else.
+        $structuredSpans = [];
+        foreach ($structured as $item) {
+            if (!in_array(strtolower($item['type'] ?? 'user'), ['user', 'employee', 'people'], true)) {
+                continue;
+            }
+            $shown = trim((string) ($item['mention_text'] ?? ('@' . ltrim((string) ($item['display_name'] ?? $item['name'] ?? ''), '@'))));
+            if ($shown === '' || $shown === '@') {
+                continue;
+            }
+            for ($from = 0; ($at = stripos($text, $shown, $from)) !== false; $from = $at + 1) {
+                $structuredSpans[] = [$at, $at + strlen($shown)];
+            }
+        }
 
-        foreach ($names as $rawName) {
+        $names = [];
+        foreach ($matches as $match) {
+            $name = trim($match[1][0]);
+            $start = $match[0][1];
+            if ($name === '' || isset($names[$name])) {
+                continue;
+            }
+            foreach ($structuredSpans as [$from, $to]) {
+                if ($start >= $from && $start < $to) {
+                    continue 2;
+                }
+            }
+            $names[$name] = true;
+        }
+
+        foreach (array_map("strval", array_keys($names)) as $rawName) {
             $lower = strtolower($rawName);
 
             if (in_array($lower, ['all', 'channel'])) {
@@ -623,14 +808,9 @@ class ResolveMentionsAction extends Action
                 continue;
             }
 
-            // Check employee
-            $emp = AccountDetailVW::where('status', '!=', 0)
-                ->where(function ($q) use ($rawName) {
-                    $q->where('fullname', 'LIKE', "%{$rawName}%")
-                      ->orWhere('nickname', $rawName)
-                      ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), 'LIKE', "%{$rawName}%");
-                })
-                ->first();
+            // Check employee: only a unique exact match (nickname or full name) is a person; "@ma" or an
+            // ambiguous first name mentions nobody instead of an arbitrary account that contains it.
+            $emp = self::uniqueEmployeeNamed($rawName);
 
             if ($emp) {
                 $displayName = trim($emp->fname . ' ' . $emp->lname) ?: $emp->fullname;
@@ -639,5 +819,21 @@ class ResolveMentionsAction extends Action
         }
 
         return $mentions;
+    }
+
+    /** The one active employee whose nickname or full name is exactly $name, or null when none or several are. */
+    private static function uniqueEmployeeNamed(string $name): ?AccountDetailVW
+    {
+        $matches = AccountDetailVW::where('status', '!=', 0)
+            ->where(function ($q) use ($name) {
+                $q->where('nickname', $name)
+                  ->orWhere('fullname', $name)
+                  ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), $name);
+            })
+            ->select(self::EMPLOYEE_NAME_COLUMNS)
+            ->limit(2)
+            ->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
     }
 }

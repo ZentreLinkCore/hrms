@@ -6,16 +6,15 @@ use App\Actions\Messages\IsChannelAdminAction;
 use App\Actions\Messages\RecordSystemEventAction;
 use App\Handlers\Handler;
 use App\Models\Conversation;
-use App\Models\Message;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class RemoveConversationMemberHandler extends Handler
 {
     /**
      * Removes a member from a channel, or lets a member leave it. Only the creator or a co-admin removes
-     * someone else. When the Lead Admin leaves, the first other admin takes over as Lead Admin.
+     * someone else, and nobody removes the Lead Admin: they can only leave. When the Lead Admin leaves, the
+     * first other admin takes over as Lead Admin.
      *
      * @param  array  $params  {conversation_id, member_id}
      * @return array{removed_member_id: int, is_self: bool}
@@ -69,6 +68,12 @@ class RemoveConversationMemberHandler extends Handler
             throw new \Exception('Permission denied. Only channel creator or co-admins can remove members.', 403);
         }
 
+        // The Lead Admin keeps the role for good (UpdateMemberRoleHandler protects it the same way): a co-admin
+        // cannot remove them, which would leave created_by - and so every admin power - with someone outside.
+        if (!$isSelf && isset($conversation->created_by) && (int) $conversation->created_by === $targetMemberId) {
+            throw new \Exception('The channel creator is the lead admin and cannot be removed. They can leave the channel themselves.', 403);
+        }
+
         $targetMember = DB::table('conversation_members')
             ->where('conversation_id', $conversation->id)
             ->where('account_id', $targetMemberId)
@@ -97,28 +102,11 @@ class RemoveConversationMemberHandler extends Handler
             $newLeadAdminId = (int) $otherAdmin->account_id;
         }
 
-        DB::transaction(function () use ($conversation, $user, $targetMemberId, $newLeadAdminId) {
+        DB::transaction(function () use ($conversation, $targetMemberId, $newLeadAdminId) {
             if ($newLeadAdminId !== null) {
                 // 1st admin becomes the new Lead Admin!
                 $conversation->created_by = $newLeadAdminId;
                 $conversation->save();
-
-                try {
-                    $newLeadUser = DB::table('accounts')->where('id', $newLeadAdminId)->first();
-                    $newLeadName = $newLeadUser ? trim($newLeadUser->fname . ' ' . $newLeadUser->lname) : 'A co-admin';
-                    $oldLeadName = trim($user->fname . ' ' . $user->lname);
-                    Message::create([
-                        'conversation_id' => $conversation->id,
-                        'sender_id'       => $user->id,
-                        'text'            => "👑 {$oldLeadName} left the channel. {$newLeadName} is now the Lead Admin.",
-                        'created_at'      => now(),
-                    ]);
-                } catch (\Throwable $e) {
-                    Log::warning('[RemoveConversationMemberHandler] Could not post the Lead Admin handover message: ' . $e->getMessage(), [
-                        'conversation_id' => $conversation->id,
-                        'new_lead_admin'  => $newLeadAdminId,
-                    ]);
-                }
             }
 
             DB::table('conversation_members')
@@ -134,6 +122,16 @@ class RemoveConversationMemberHandler extends Handler
             'actor_id'        => $user->id,
             'target_user_ids' => [$targetMemberId],
         ]);
+
+        // The Lead Admin handover has its own event, after the "left" one it follows from.
+        if ($newLeadAdminId !== null) {
+            RecordSystemEventAction::execute([
+                'conversation_id' => $conversation->id,
+                'event_type'      => 'lead_admin_changed',
+                'actor_id'        => $user->id,
+                'target_user_ids' => [$newLeadAdminId],
+            ]);
+        }
 
         return ['removed_member_id' => $targetMemberId, 'is_self' => $isSelf];
     }

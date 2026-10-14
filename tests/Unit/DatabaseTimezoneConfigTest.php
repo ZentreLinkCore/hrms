@@ -18,14 +18,11 @@ class DatabaseTimezoneConfigTest extends TestCase
 {
     public function test_finding_15_the_mysql_connection_does_not_force_a_session_time_zone(): void
     {
-        $configured = config('database.connections.mysql.timezone');
-
-        // Only an explicit DB_TIMEZONE may set it; there is no built-in default such as '+08:00'.
-        $explicit = env('DB_TIMEZONE');
-        $this->assertSame(
-            $explicit === null || $explicit === '' ? null : $explicit,
-            $configured === '' ? null : $configured,
-            'config/database.php forces a MySQL session time zone that DB_TIMEZONE did not ask for.'
+        // config/database.php has no `timezone` key at all, so the connection never forces a session
+        // zone whatever the environment exports (DB_TIMEZONE is read by nothing).
+        $this->assertNull(
+            config('database.connections.mysql.timezone'),
+            'config/database.php forces a MySQL session time zone.'
         );
     }
 

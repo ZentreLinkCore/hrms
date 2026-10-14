@@ -59,11 +59,11 @@ class DmMembershipGuardTest extends MessagesFeatureTestCase
         $this->refusedForChannelsOnly($response);
         $this->assertDmUntouched();
 
-        // Carol still cannot read the history: the endpoint answers an empty page for a conversation she may not see.
+        // Carol still cannot read the history: the endpoint answers 404 for a conversation she may not see.
         $this->actingAs($this->carol, 'sanctum')
             ->getJson(self::BASE . "/{$this->dm->id}/messages")
-            ->assertOk()
-            ->assertJson(['success' => true, 'data' => []]);
+            ->assertStatus(404)
+            ->assertExactJson(['success' => false, 'message' => 'Conversation not found']);
     }
 
     #[Test]

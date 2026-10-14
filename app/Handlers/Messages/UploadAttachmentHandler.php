@@ -134,7 +134,12 @@ class UploadAttachmentHandler extends Handler
             throw new \Exception('This file type is not allowed.', 422);
         }
 
-        $reqType = strtolower($params['type'] ?? '');
+        // A free-form hint from the request: anything but a string (type[]=x) is a bad request, not a crash.
+        $reqTypeParam = $params['type'] ?? '';
+        if (!is_string($reqTypeParam)) {
+            throw new \Exception('Invalid attachment type.', 422);
+        }
+        $reqType = strtolower($reqTypeParam);
 
         // Categorize attachment type matching existing table column values
         if (

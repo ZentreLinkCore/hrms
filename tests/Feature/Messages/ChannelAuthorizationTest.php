@@ -74,7 +74,8 @@ class ChannelAuthorizationTest extends MessagesFeatureTestCase
 
         $response->assertOk();
         $this->assertArrayHasKey('auth', $response->json());
-        $this->assertMatchesRegularExpression('/^[^:]+:[0-9a-f]{64}$/', $response->json('auth'));
+        // Signed with the credentials the base class pins, whatever the environment holds.
+        $this->assertMatchesRegularExpression('/^test-key:[0-9a-f]{64}$/', $response->json('auth'));
     }
 
     #[Test]

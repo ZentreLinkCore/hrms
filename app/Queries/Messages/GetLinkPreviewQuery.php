@@ -2,11 +2,24 @@
 
 namespace App\Queries\Messages;
 
+use App\Support\CappedResponseBody;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class GetLinkPreviewQuery
 {
+    /** How long a real preview is cached. */
+    private const PREVIEW_TTL_SECONDS = 86400;
+
+    /**
+     * How long the degraded fallback card (a transient failure, a blocked host, a redirect to a private
+     * address) is cached: minutes, so a page that was only briefly unreachable is retried soon.
+     */
+    private const FALLBACK_TTL_SECONDS = 300;
+
+    /** The hosts whose links are shown as a YouTube card. */
+    private const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'];
+
     public static function execute(array $params = []): array
     {
         $url = trim($params['url'] ?? '');
@@ -19,19 +32,28 @@ class GetLinkPreviewQuery
 
         $cacheKey = 'link_preview:' . md5($url);
 
-        return Cache::remember($cacheKey, 86400, function () use ($url) {
-            return self::fetchMetadata($url);
-        });
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $degraded = false;
+        $result = self::fetchMetadata($url, $degraded);
+        Cache::put($cacheKey, $result, $degraded ? self::FALLBACK_TTL_SECONDS : self::PREVIEW_TTL_SECONDS);
+
+        return $result;
     }
 
-    private static function fetchMetadata(string $url): array
+    /** @param bool $degraded set to true when the plain fallback card is returned instead of a real preview */
+    private static function fetchMetadata(string $url, bool &$degraded = false): array
     {
         $parsed = parse_url($url);
         $host = $parsed['host'] ?? '';
         $domain = preg_replace('/^www\./', '', $host);
 
-        // 1. Check if YouTube
-        if (preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/i', $url, $ytMatches)) {
+        // 1. Check if YouTube: the HOST must be YouTube's, a YouTube-looking path or query on another
+        // host (https://evil.example/?u=youtube.com/watch?v=...) is an ordinary website.
+        if (in_array(strtolower($host), self::YOUTUBE_HOSTS, true) && preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/|youtube\.com\/shorts\/)([^"&?\/\s]{11})/i', $url, $ytMatches)) {
             $videoId = $ytMatches[1];
             $thumbnail = "https://img.youtube.com/vi/{$videoId}/hqdefault.jpg";
             $title = 'YouTube Video';
@@ -56,7 +78,7 @@ class GetLinkPreviewQuery
                 'success' => true,
                 'data' => [
                     'url' => $url,
-                    'domain' => 'youtube.com',
+                    'domain' => $domain,
                     'title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'),
                     'description' => html_entity_decode($description, ENT_QUOTES, 'UTF-8'),
                     'image' => $thumbnail,
@@ -73,6 +95,8 @@ class GetLinkPreviewQuery
             // redirect into one yields the plain fallback card, never a request from this server.
             $html = self::fetchPublicPage($url);
             if ($html === null || $html === '') {
+                $degraded = true;
+
                 return self::fallbackMetadata($url, $domain, $host);
             }
 
@@ -143,6 +167,8 @@ class GetLinkPreviewQuery
                 ],
             ];
         } catch (\Throwable $e) {
+            $degraded = true;
+
             return self::fallbackMetadata($url, $domain, $host);
         }
     }
@@ -170,37 +196,92 @@ class GetLinkPreviewQuery
             $parts = parse_url($url);
             $host = trim((string) $parts['host'], '[]');
             $port = $parts['port'] ?? (strtolower($parts['scheme']) === 'http' ? 80 : 443);
-            $pinned = str_contains($ip, ':') ? "[{$ip}]" : $ip;
 
+            $result = self::fetchPinned($url, $host, $port, $ip);
+
+            if ($result['status'] >= 300 && $result['status'] < 400) {
+                if ($result['location'] === '') {
+                    return null;
+                }
+                $url = self::absoluteLocation($url, $result['location']);
+                continue;
+            }
+
+            if ($result['status'] < 200 || $result['status'] >= 300) {
+                return null;
+            }
+
+            return $result['body'];
+        }
+
+        return null;
+    }
+
+    /**
+     * One GET whose connection goes to $pinnedIp whatever $host resolves to now. It performs NO address
+     * validation of its own: the caller has already checked $pinnedIp (publicIpFor).
+     *
+     * A body larger than the cap is not an error: the transfer is aborted at the cap and the page read
+     * so far is returned. Any other failure (connection refused, timeout) is thrown.
+     *
+     * @return array{status: int, location: string, body: string}
+     */
+    public static function fetchPinned(string $url, string $host, int $port, string $pinnedIp): array
+    {
+        $body = new CappedResponseBody(self::MAX_BODY_BYTES);
+        $status = null;
+
+        try {
             $response = Http::timeout(4)
                 ->withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 (compatible; ViberPreview/1.0)',
                     'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
                 ])
-                ->withOptions([
-                    'allow_redirects' => false,
-                    'stream' => true,
-                    'curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$pinned}"]],
+                ->withOptions(self::requestOptions($host, $port, $pinnedIp, $body) + [
+                    'on_headers' => function ($psrResponse) use (&$status) {
+                        $status = $psrResponse->getStatusCode();
+                    },
                 ])
                 ->get($url);
-
-            if ($response->redirect()) {
-                $location = trim((string) $response->header('Location'));
-                if ($location === '') {
-                    return null;
-                }
-                $url = self::absoluteLocation($url, $location);
-                continue;
+        } catch (\Throwable $e) {
+            // The cap aborts the transfer of an oversized page: that is a page read up to the cap.
+            if ($body->isTruncated() && $status !== null) {
+                return ['status' => $status, 'location' => '', 'body' => $body->contents()];
             }
 
-            if (!$response->successful()) {
-                return null;
-            }
-
-            return (string) $response->toPsrResponse()->getBody()->read(self::MAX_BODY_BYTES);
+            throw $e;
         }
 
-        return null;
+        return [
+            'status' => $response->status(),
+            'location' => trim((string) $response->header('Location')),
+            'body' => substr($response->body(), 0, self::MAX_BODY_BYTES),
+        ];
+    }
+
+    /**
+     * The HTTP client options of a pinned request.
+     *
+     * No `stream` option: it makes Guzzle use the PHP stream handler, which ignores `curl` options, so
+     * the pin below would silently not apply (DNS rebinding) and only one chunk of the body would be read.
+     * The cap is a `sink` that refuses bytes past it (cURL then aborts), cURL is limited to http(s),
+     * and redirects are not followed here so the caller can validate each target.
+     *
+     * @return array<string, mixed>
+     */
+    public static function requestOptions(string $host, int $port, string $pinnedIp, ?CappedResponseBody $body = null): array
+    {
+        $body ??= new CappedResponseBody(self::MAX_BODY_BYTES);
+        $pinned = str_contains($pinnedIp, ':') ? "[{$pinnedIp}]" : $pinnedIp;
+
+        return [
+            'allow_redirects' => false,
+            'sink' => $body->toResource(),
+            'curl' => [
+                CURLOPT_RESOLVE => ["{$host}:{$port}:{$pinned}"],
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+            ],
+        ];
     }
 
     /**

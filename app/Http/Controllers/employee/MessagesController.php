@@ -6,40 +6,40 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Models\Account;
 use App\Models\AccountDetailVW;
+use App\Queries\Messages\GetConversationMembersQuery;
 use App\Queries\Messages\GetConversationsQuery;
+use App\Queries\Messages\GetEmployeeProfileQuery;
 use App\Queries\Messages\GetMessagesQuery;
 use App\Queries\Messages\GetThreadRepliesQuery;
+use App\Queries\Messages\GetUnreadCountQuery;
 use App\Queries\Messages\GetPinnedMessagesQuery;
 use App\Queries\Messages\SearchMentionsQuery;
 use App\Queries\Messages\SearchMessagesQuery;
 use App\Handlers\Messages\AddConversationMembersHandler;
 use App\Handlers\Messages\ApproveJoinRequestHandler;
 use App\Handlers\Messages\DeclineJoinRequestHandler;
+use App\Handlers\Messages\CreateConversationHandler;
 use App\Handlers\Messages\DeleteMessageHandler;
+use App\Handlers\Messages\DropConversationHandler;
 use App\Handlers\Messages\JoinChannelHandler;
 use App\Handlers\Messages\RemoveConversationMemberHandler;
 use App\Handlers\Messages\SendMessageHandler;
 use App\Handlers\Messages\ToggleReactionHandler;
 use App\Handlers\Messages\TogglePinMessageHandler;
 use App\Handlers\Messages\UpdateMemberRoleHandler;
+use App\Handlers\Messages\UpdateTicketStatusHandler;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\GeneralAccessAction;
 use App\Actions\Messages\IsChannelAdminAction;
-use App\Actions\Messages\IsCurrentApproverAction;
-use App\Handlers\Approval\ProcessApprovalDecisionHandler;
 use App\Actions\Messages\RecordSystemEventAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
-use App\Models\AppOvertime;
-use App\Models\AppLeave;
-use App\Models\AppOfficialBusinessTrip;
-use App\Models\AppChangeShift;
-use App\Models\AppAdjustment;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\ValidationException;
 
 class MessagesController extends Controller
@@ -47,14 +47,44 @@ class MessagesController extends Controller
     /**
      * The JSON error for a failed request.
      *
-     * A database or PHP error is logged and answered with a fixed message: its text carries SQL, table and
-     * key names, and its code is a string (an SQLSTATE such as '42S22') that is not an HTTP status. Any other
-     * exception is a deliberate, user-facing refusal: its message is kept, and its code is the status when
-     * that is a 4xx/5xx integer, otherwise $default (the status the catch answered with before).
+     * Only an exception a handler threw on purpose is shown to the user: its class is exactly `\Exception`
+     * (`throw new \Exception($message, <http status>)`), its message is kept, and its code is the status when
+     * that is a 4xx/5xx integer, otherwise $default (the status the catch answered with before). A validation
+     * error is a 422 with its field errors and a prepared HttpResponseException keeps its own status and message.
+     * A missing model is a 404 and a cache lock that timed out a 503, both without detail.
+     *
+     * Everything else is a bug or an outage (a database error, a TypeError, a Redis RuntimeException, a PHP
+     * warning turned into an ErrorException): its text carries SQL, table, host and file names and its code
+     * may be a string (an SQLSTATE such as '42S22'), so it is logged and answered with a fixed message.
      */
     private function errorResponse(\Throwable $e, int $default = 500): \Illuminate\Http\JsonResponse
     {
-        if ($e instanceof \Illuminate\Database\QueryException || $e instanceof \PDOException || $e instanceof \Error) {
+        if ($e instanceof ValidationException) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+                'errors'  => $e->errors(),
+            ], 422);
+        }
+
+        if ($e instanceof HttpResponseException) {
+            $payload = json_decode($e->getResponse()->getContent(), true);
+
+            return response()->json([
+                'success' => false,
+                'message' => is_array($payload) && isset($payload['message']) ? $payload['message'] : 'The request could not be processed.',
+            ], $e->getResponse()->getStatusCode());
+        }
+
+        if ($e instanceof ModelNotFoundException) {
+            return response()->json(['success' => false, 'message' => 'Not found'], 404);
+        }
+
+        if ($e instanceof LockTimeoutException) {
+            return response()->json(['success' => false, 'message' => 'Please try again.'], 503);
+        }
+
+        if (get_class($e) !== \Exception::class) {
             Log::error('[MessagesController] ' . $e->getMessage(), ['exception' => $e]);
 
             return response()->json([
@@ -69,6 +99,25 @@ class MessagesController extends Controller
             'success' => false,
             'message' => $e->getMessage(),
         ], is_int($code) && $code >= 400 && $code <= 599 ? $code : $default);
+    }
+
+    /**
+     * Whether $avatar is a channel photo the app can load: an http(s) URL (what an upload answers with), a
+     * `data:image/` URI, or the `storage/messages/<uuid>.<ext>` path an upload is stored under. A path from
+     * somebody's device (`file://`, `content://`) or any other scheme is refused: every member would get a
+     * broken picture.
+     */
+    private static function isStorableChannelAvatar(string $avatar): bool
+    {
+        if (preg_match('~^https?://[^\s/]+~i', $avatar) === 1 && filter_var($avatar, FILTER_VALIDATE_URL) !== false) {
+            return true;
+        }
+
+        if (str_starts_with($avatar, 'data:image/')) {
+            return true;
+        }
+
+        return preg_match('~^storage/messages/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9]{1,10}$~', $avatar) === 1;
     }
 
     /**
@@ -128,7 +177,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data' => $conversations
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -202,7 +251,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data' => $conversation
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -248,7 +297,7 @@ class MessagesController extends Controller
                     'created_at_formatted' => $message->created_at ? $message->created_at->format('M jS, g:i A') : null,
                 ]
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -263,6 +312,12 @@ class MessagesController extends Controller
 
             // AC-32 / AC-34: block inactive users from reading General messages.
             if ($denied = $this->checkSystemChannelAccess($id)) return $denied;
+
+            // The page and the typing state are for someone who may read the conversation. The same 404 as the
+            // sibling endpoints, so the answer does not confirm that a private conversation exists either.
+            if (!Conversation::isVisibleTo($id, $user)) {
+                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
+            }
 
             $sinceId  = $request->input('since_id');
             $beforeId = $request->input('before_id');
@@ -289,23 +344,30 @@ class MessagesController extends Controller
             $isOtherUserTyping = false;
             $typingUser        = '';
 
+            // The conversation was found and checked above, so its members are read without loading it again.
             $allMemberIds = Cache::remember("conv_all_members_{$id}", 300, function () use ($id) {
-                $conversation = Conversation::find($id);
-                if (!$conversation) return [];
-                return $conversation
-                    ->members()
-                    ->pluck('accounts.id')
+                return DB::table('conversation_members')
+                    ->where('conversation_id', $id)
+                    ->pluck('account_id')
                     ->toArray();
             });
 
+            // One cache round trip for every other member's typing key, not one per member.
+            $typingKeys = [];
             foreach ($allMemberIds as $memberId) {
                 if ((int)$memberId === (int)$user->id) {
                     continue; // Skip the currently logged-in user
                 }
-                if (Cache::has("typing_{$id}_{$memberId}")) {
-                    $isOtherUserTyping = true;
-                    $typingUser        = Cache::get("typing_{$id}_{$memberId}");
-                    break;
+                $typingKeys[] = "typing_{$id}_{$memberId}";
+            }
+
+            if (!empty($typingKeys)) {
+                foreach (Cache::many($typingKeys) as $typist) {
+                    if ($typist !== null) {
+                        $isOtherUserTyping = true;
+                        $typingUser        = $typist;
+                        break;
+                    }
                 }
             }
 
@@ -326,7 +388,7 @@ class MessagesController extends Controller
                     'user'      => $typingUser,
                 ],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -339,55 +401,8 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            // QUERY 1: Get conversation IDs where the user is an actual member (or system channel / announcement)
-            $conversations = Conversation::where(function ($query) use ($user) {
-                $query->whereHas('members', function ($mQuery) use ($user) {
-                    $mQuery->where('account_id', $user->id);
-                })
-                ->orWhere('is_system', true)
-                ->orWhere('type', 'announcement');
-            })->get();
-
-            $accessibleIds = $conversations->filter(function ($conv) use ($user) {
-                return !($conv->role === 'manager' && !in_array((int)$user->role_access, [1, 2, 7]));
-            })->pluck('id')->toArray();
-
-            if (empty($accessibleIds)) {
-                return response()->json(['success' => true, 'unread_count' => 0]);
-            }
-
-            // Read last_read positions from cache or database (in-memory optimized with fallback)
-            $lastReadMap = [];
-            foreach ($accessibleIds as $convId) {
-                $lastReadMap[$convId] = (int) Cache::remember("last_read_{$convId}_{$user->id}", 86400, function () use ($convId, $user) {
-                    $member = DB::table('conversation_members')
-                        ->where('conversation_id', $convId)
-                        ->where('account_id', $user->id)
-                        ->first();
-                    return $member ? (int) $member->last_read_message_id : 0;
-                });
-            }
-
-            // QUERY 2: Single aggregated count using CASE WHEN per conversation threshold
-            // Replaces N separate count() queries with one SQL statement
-            $caseWhen = collect($lastReadMap)
-                ->map(fn($lastReadId, $convId) => "WHEN {$convId} THEN {$lastReadId}")
-                ->join(' ');
-
-            $totalUnread = DB::table('messages')
-                ->whereIn('conversation_id', $accessibleIds)
-                ->where('sender_id', '!=', $user->id)
-                ->whereRaw("id > (CASE conversation_id {$caseWhen} ELSE 0 END)")
-                ->count();
-
-            return response()->json([
-                'success'      => true,
-                'unread_count' => $totalUnread,
-                'data'         => [
-                    'unread_count' => $totalUnread,
-                ],
-            ]);
-        } catch (\Exception $e) {
+            return response()->json(GetUnreadCountQuery::execute());
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -528,7 +543,7 @@ class MessagesController extends Controller
                 'last_read_id'     => $effectiveReadId,
                 'remaining_unread' => 0,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -571,7 +586,7 @@ class MessagesController extends Controller
             return response()->json([
                 'success' => true
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -597,7 +612,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data' => $message
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -611,7 +626,7 @@ class MessagesController extends Controller
                 'data'    => $result['data'],
                 'meta'    => $result['meta'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -677,10 +692,11 @@ class MessagesController extends Controller
                     'root'               => $result['root'],
                     'replies'            => $result['replies'],
                     'user_last_read_id'  => $threadUserLastReadId,
+                    'has_more'           => (bool) ($result['has_more'] ?? false),
                     'read_receipts'      => $result['read_receipts'] ?? [],
                 ]
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -742,7 +758,7 @@ class MessagesController extends Controller
                 'message'      => 'Thread read position updated',
                 'last_read_id' => $effectiveReadId,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -787,7 +803,7 @@ class MessagesController extends Controller
                 'seen_by'    => $seenBy,
                 'seen_count' => count($seenBy),
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -833,7 +849,6 @@ class MessagesController extends Controller
                         'department' => $col->unit ?? 'Operations',
                         'jobTitle' => $col->position ?? 'Staff',
                         'avatar' => $col->profile ? asset('assets/images/profile/' . $col->profile) : null,
-                        'online' => true // Simulating active status
                     ];
                 });
 
@@ -844,7 +859,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data' => $recipients
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -870,223 +885,16 @@ class MessagesController extends Controller
                 'admin_ids.*'     => ['integer', 'min:1'],
             ]);
 
-            // The people named must be real accounts - one lookup for both lists.
-            $recipientList = collect($request->input('recipient_ids', []))->map(fn($id) => (int)$id);
-            $adminList = collect($request->input('admin_ids', []))->map(fn($id) => (int)$id);
-            $namedIds = $recipientList->merge($adminList)->unique()->values();
-            if ($namedIds->isNotEmpty()) {
-                $knownIds = DB::table('accounts')->whereIn('id', $namedIds)->pluck('id')->map(fn($id) => (int)$id);
-                foreach (['recipient_ids' => $recipientList, 'admin_ids' => $adminList] as $field => $ids) {
-                    if ($ids->diff($knownIds)->isNotEmpty()) {
-                        throw ValidationException::withMessages([$field => ['Some of the selected people do not exist.']]);
-                    }
-                }
-            }
-
-            $type = $request->input('type', 'dm');
-            $recipientIds = $request->input('recipient_ids', []);
-            $recipientId = $request->input('recipient_id');
-
-            // A direct message needs someone else: the caller's own id is not a conversation. Nothing is written.
-            $targetIds = collect([$recipientId])->merge($recipientIds)->filter()->map(fn($id) => (int)$id)->unique();
-            if ($type !== 'channel' && $targetIds->count() === 1 && $targetIds->first() === (int)$user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You cannot start a direct message with yourself.',
-                ], 422);
-            }
-
-            // Handle Group / Channel Conversation Creation
-            if ($type === 'channel' || !empty($recipientIds)) {
-                $groupName = trim($request->input('name', ''));
-                if (empty($groupName)) {
-                    $groupName = 'Team Group';
-                }
-
-                $memberIds = collect($recipientIds)
-                    ->map(fn($id) => (int)$id)
-                    ->push((int)$user->id)
-                    ->unique()
-                    ->values()
-                    ->all();
-
-                $isPrivate = $request->boolean('is_private') || $request->input('privacy') === 'private';
-                $adminIds = collect($request->input('admin_ids', []))
-                    ->map(fn($id) => (int)$id)
-                    ->push((int)$user->id)
-                    ->unique()
-                    ->values()
-                    ->all();
-
-                $convData = [
-                    'name'        => $groupName,
-                    'type'        => 'channel',
-                    'is_private'  => $isPrivate,
-                    'description' => $request->input('description', ($isPrivate ? 'Private' : 'Public') . ' discussion channel created by ' . $user->fname . ' ' . $user->lname),
-                ];
-
-                $convData['created_by'] = $user->id;
-
-                // The channel and its members commit together, so a failed attach leaves no orphan channel.
-                $conversation = DB::transaction(function () use ($convData, $memberIds, $adminIds) {
-                    $conversation = Conversation::create($convData);
-
-                    $syncData = [];
-                    foreach ($memberIds as $mId) {
-                        $syncData[$mId] = [
-                            'is_admin' => in_array((int)$mId, $adminIds) ? 1 : 0,
-                        ];
-                    }
-                    $conversation->members()->attach($syncData);
-
-                    return $conversation;
-                });
-
-                // Record channel_created system event (after the commit: it is broadcast as it is written)
-                $createdSysMsg = RecordSystemEventAction::execute([
-                    'conversation_id' => $conversation->id,
-                    'event_type'      => 'channel_created',
-                    'actor_id'        => $user->id,
-                ]);
-
-                // If initial members were added alongside creator, record member_added event
-                $otherMemberIds = collect($memberIds)->filter(fn($id) => (int)$id !== (int)$user->id)->values()->all();
-                $memberAddedMsg = null;
-                if (!empty($otherMemberIds)) {
-                    $memberAddedMsg = RecordSystemEventAction::execute([
-                        'conversation_id' => $conversation->id,
-                        'event_type'      => 'member_added',
-                        'actor_id'        => $user->id,
-                        'target_user_ids' => $otherMemberIds,
-                    ]);
-                }
-
-                $previewText = $memberAddedMsg ? $memberAddedMsg->text : ($createdSysMsg ? $createdSysMsg->text : "{$user->fname} {$user->lname} created #{$conversation->name}.");
-
-                return response()->json([
-                    'success' => true,
-                    'data' => [
-                        'id'                 => $conversation->id,
-                        'name'               => $conversation->name,
-                        'type'               => 'channel',
-                        'isDefault'          => false,
-                        'created_by'         => (int)$user->id,
-                        'isPrivate'          => (bool)$conversation->is_private,
-                        'is_private'         => (bool)$conversation->is_private,
-                        'avatar'             => null,
-                        'lastMessage'        => $previewText,
-                        'lastMessageSent'    => false,
-                        'lastMessageRead'    => true,
-                        'time'               => 'Just now',
-                        'unread'             => false,
-                        'unreadCount'        => 0,
-                        'online'             => true,
-                        'description'        => $conversation->description,
-                        'jobTitle'           => $isPrivate ? 'Private Channel' : 'Team Discussion Channel',
-                        'department'         => 'Operations',
-                        'role'               => null,
-                        'isAdmin'            => true,
-                        'isCurrentUserAdmin' => true,
-                        'adminIds'           => $adminIds,
-                        'memberIds'          => $memberIds,
-                    ]
-                ]);
-            }
-
-            if (!$recipientId) {
-                return response()->json(['success' => false, 'message' => 'Recipient ID is required'], 400);
-            }
-
-            // Check if conversation already exists; otherwise create it with its two members in one transaction
-            $conversation = DB::transaction(function () use ($user, $recipientId) {
-                $existing = Conversation::whereIn('type', ['dm', 'direct'])
-                    ->whereHas('members', function ($q) use ($user) {
-                        $q->where('account_id', $user->id);
-                    })
-                    ->whereHas('members', function ($q) use ($recipientId) {
-                        $q->where('account_id', $recipientId);
-                    })
-                    ->first();
-
-                if ($existing) {
-                    return $existing;
-                }
-
-                $recipient = Account::find($recipientId);
-                if (!$recipient) {
-                    throw new \Exception('Recipient not found', 404);
-                }
-
-                $created = Conversation::create([
-                    'name' => $recipient->fname . ' ' . $recipient->lname,
-                    'type' => 'dm',
-                    'description' => 'Direct message chat',
-                    'status' => 1,
-                    'created_by' => $user->id,
-                    'is_system' => false,
-                ]);
-
-                $created->members()->attach([$user->id, $recipient->id]);
-
-                return $created;
-            });
-
-            // Standardize output mapping for conversations
-            $online = true;
-            $jobTitle = 'Staff';
-            $department = 'Operations';
-
-            $otherMember = $conversation->members()->where('accounts.id', '!=', $user->id)->first();
-            if ($otherMember) {
-                $online = true;
-                $roleLabel = 'Staff';
-                if ((int)$otherMember->role_access === 1 || (int)$otherMember->role_access === 7) {
-                    $roleLabel = 'Administrator';
-                } elseif ((int)$otherMember->role_access === 2) {
-                    $roleLabel = 'Manager';
-                } elseif ((int)$otherMember->role_access === 4) {
-                    $roleLabel = 'HR Specialist';
-                } elseif ((int)$otherMember->role_access === 6) {
-                    $roleLabel = 'Payroll Specialist';
-                }
-                $jobTitle = $roleLabel;
-            }
-
-            $avatar = null;
-            if ($otherMember && $otherMember->pic) {
-                $avatar = asset('assets/images/profile/' . $otherMember->pic);
-            }
+            $data = CreateConversationHandler::execute(
+                $request->only(['type', 'name', 'description', 'recipient_id', 'recipient_ids', 'admin_ids', 'privacy'])
+                + ['is_private' => $request->boolean('is_private')]
+            );
 
             return response()->json([
                 'success' => true,
-                'data' => [
-                    'id' => $conversation->id,
-                    'name' => $otherMember ? ($otherMember->fname . ' ' . $otherMember->lname) : $conversation->name,
-                    'type' => 'dm',
-                    'avatar' => $avatar,
-                    'lastMessage' => 'No messages yet',
-                    'lastMessageSent' => false,
-                    'lastMessageRead' => true,
-                    'time' => 'Just now',
-                    'unread' => false,
-                    'unreadCount' => 0,
-                    'online' => $online,
-                    'description' => $conversation->description,
-                    'jobTitle' => $jobTitle,
-                    'department' => $department,
-                    'role' => $jobTitle,
-                    'other_user_id' => $otherMember ? (int)$otherMember->id : (int)$recipientId,
-                    'other_user_name' => $otherMember ? ($otherMember->fname . ' ' . $otherMember->lname) : null,
-                    'other_user_avatar' => $avatar,
-                ]
+                'data' => $data,
             ]);
-        } catch (ValidationException $ve) {
-            return response()->json([
-                'success' => false,
-                'message' => $ve->getMessage(),
-                'errors'  => $ve->errors(),
-            ], 422);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1116,7 +924,7 @@ class MessagesController extends Controller
                 'data'         => $updatedConv,
                 'conversation' => $updatedConv,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1166,7 +974,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data'    => $requests,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1180,7 +988,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'Join request approved.',
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1194,7 +1002,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'Join request declined.',
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1212,9 +1020,15 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
             }
 
-            // Check if this is a default system channel. Id 1 stays a literal: on a database seeded before
-            // is_system existed it is a default channel the migration back-fill did not flag.
-            $isSystemChannel = (bool)$conversation->is_system || (int)$conversation->id === 1;
+            // Name, description, privacy and the photo are channel features: a direct message belongs to its two
+            // people, and an administrator must not be able to rename (or write a system event into) someone else's.
+            if ($conversation->type !== 'channel') {
+                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
+            }
+
+            // Check if this is a default system channel: the is_system flag (the migration back-fill flags the
+            // legacy default channels), never an id or a name.
+            $isSystemChannel = (bool)$conversation->is_system;
 
             $isAdminRole = in_array((int)($user->role_access ?? 0), [1, 2]);
             $isCreator = isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id;
@@ -1244,6 +1058,26 @@ class MessagesController extends Controller
                     'success' => false,
                     'message' => 'Permission denied. Only channel creator, co-admins, or members can manage channel details.'
                 ], 403);
+            }
+
+            // Column sizes: conversations.name and .description are VARCHAR(255), .avatar is TEXT.
+            $request->validate([
+                'name'              => ['nullable', 'string', 'max:255'],
+                'description'       => ['nullable', 'string', 'max:255'],
+                'avatar'            => ['bail', 'nullable', 'string', 'max:65535', function ($attribute, $value, $fail) {
+                    if (is_string($value) && !self::isStorableChannelAvatar($value)) {
+                        $fail('The avatar must be an uploaded image URL.');
+                    }
+                }],
+                'privacy'           => ['nullable', 'string', 'max:20'],
+                'is_private'        => ['nullable', 'boolean'],
+                'requires_approval' => ['nullable', 'boolean'],
+                'requiresApproval'  => ['nullable', 'boolean'],
+            ]);
+
+            // A channel is not given the name of a default company channel (the app tells them apart by name).
+            if ($request->filled('name') && !$isSystemChannel && trim($request->input('name')) !== $conversation->name) {
+                CreateConversationHandler::assertNameIsNotReserved(trim($request->input('name')));
             }
 
             $oldName = $conversation->name;
@@ -1311,7 +1145,7 @@ class MessagesController extends Controller
                     'requiresApproval'  => (bool)$conversation->requires_approval,
                 ]
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1319,102 +1153,20 @@ class MessagesController extends Controller
     public function getEmployeeProfile(Request $request, $id)
     {
         try {
-            $employee = AccountDetailVW::find($id);
-            if (!$employee) {
-                $acc = Account::find($id);
-                if (!$acc) {
-                    return response()->json(['success' => false, 'message' => 'Employee profile not found'], 404);
-                }
-                $employee = (object)[
-                    'fullname'       => $acc->fname . ' ' . $acc->lname,
-                    'position'       => 'Staff',
-                    'unit'           => 'Operations',
-                    'unit_id'        => null,
-                    'pos_id'         => null,
-                    'email'          => $acc->email,
-                    'contact_number' => $acc->cnumber ?? $acc->pnumber ?? null,
-                ];
+            $profile = GetEmployeeProfileQuery::execute(['id' => $id]);
+            if ($profile === null) {
+                return response()->json(['success' => false, 'message' => 'Employee profile not found'], 404);
             }
-
-            // --- Employment Status ---
-            $jobRecord = \DB::table('accountjob')
-                ->where('idacct', $id)
-                ->select('empstat')
-                ->first();
-
-            $empStatusLabel = 'Active';
-            if ($jobRecord && $jobRecord->empstat) {
-                $statusRow = \DB::table('employee_status')
-                    ->where('id', $jobRecord->empstat)
-                    ->value('type');
-                if ($statusRow) {
-                    $empStatusLabel = $statusRow;
-                }
-            }
-
-            // --- Direct Supervisor ---
-            // Find the approver matrix for this employee's unit + position
-            $unitId = $employee->unit_id ?? null;
-            $posId  = $employee->pos_id  ?? null;
-            $supervisor = null;
-
-            if ($unitId) {
-                // Find matrix rows for this unit
-                $matrices = \DB::table('approver_matrix')
-                    ->where('unitid', $unitId)
-                    ->where('status', 1)
-                    ->pluck('id');
-
-                // If posId available, narrow to matrix whose posid JSON contains this position
-                if ($posId && $matrices->isNotEmpty()) {
-                    $narrowed = \DB::table('approver_matrix')
-                        ->where('unitid', $unitId)
-                        ->where('status', 1)
-                        ->whereRaw('JSON_CONTAINS(posid, ?)', [json_encode($posId)])
-                        ->pluck('id');
-                    if ($narrowed->isNotEmpty()) {
-                        $matrices = $narrowed;
-                    }
-                }
-
-                if ($matrices->isNotEmpty()) {
-                    // First approver (sort = 1) of the matched matrix
-                    $approverAcctId = \DB::table('approver_list')
-                        ->whereIn('approver_matrix_id', $matrices)
-                        ->where('status', 1)
-                        ->orderBy('sort')
-                        ->value('idacct');
-
-                    if ($approverAcctId) {
-                        $approverDetail = AccountDetailVW::find($approverAcctId);
-                        if ($approverDetail) {
-                            $supervisor = trim($approverDetail->fullname)
-                                . ' (' . ucwords(strtolower($approverDetail->position ?? 'Supervisor')) . ')';
-                        }
-                    }
-                }
-            }
-
-            $avatarColors = ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'];
-            $avatarColor  = $avatarColors[$id % count($avatarColors)];
 
             return response()->json([
                 'success' => true,
-                'data' => [
-                    'name'             => $employee->fullname,
-                    'jobTitle'         => $employee->position ?? 'Staff',
-                    'department'       => $employee->unit ?? 'Operations',
-                    'employmentStatus' => $empStatusLabel,
-                    'email'            => $employee->email,
-                    'phone'            => $employee->contact_number ?? null,
-                    'reportingManager' => $supervisor,
-                    'avatarColor'      => $avatarColor,
-                ],
+                'data' => $profile,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
+
     public function toggleReaction(Request $request, $conversationId, $messageId)
     {
         try {
@@ -1472,13 +1224,14 @@ class MessagesController extends Controller
         try {
             if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
 
-            $data = GetPinnedMessagesQuery::execute([
+            $result = GetPinnedMessagesQuery::page([
                 'conversation_id' => $conversationId,
             ]);
 
             return response()->json([
-                'success' => true,
-                'data'    => $data,
+                'success'  => true,
+                'data'     => $result['messages'],
+                'has_more' => $result['has_more'],
             ]);
         } catch (\Throwable $e) {
             return $this->errorResponse($e);
@@ -1502,7 +1255,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data'    => $data,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1513,7 +1266,7 @@ class MessagesController extends Controller
             // AC-34 (write guard): inactive users cannot delete messages in General.
             if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
 
-            $data = \App\Handlers\Messages\DeleteMessageHandler::execute([
+            $data = DeleteMessageHandler::execute([
                 'conversation_id' => $conversationId,
                 'message_id'      => $messageId,
             ]);
@@ -1522,7 +1275,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data'    => $data,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1585,7 +1338,7 @@ class MessagesController extends Controller
                 'message' => $ve->getMessage(),
                 'errors'  => $ve->errors(),
             ], 422);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1599,7 +1352,7 @@ class MessagesController extends Controller
             ]);
 
             return response()->json($result);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1615,112 +1368,17 @@ class MessagesController extends Controller
             // AC-75: an inactive account cannot act on a System channel's messages.
             if ($denied = $this->checkSystemChannelAccess($conversationId)) return $denied;
 
-            if (!Conversation::isVisibleTo($conversationId, $user)) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            // Only a real decision: any other word used to be written to the application as a decline.
-            $status = ucfirst(strtolower((string) $request->input('status', 'Approved')));
-            if (!in_array($status, ['Approved', 'Declined'], true)) {
-                return response()->json(['success' => false, 'message' => 'Status must be Approved or Declined.'], 422);
-            }
-            $statusColor = $request->input('status_color', $status === 'Approved' ? 'success' : 'error');
-
-            $message = \App\Models\Message::where('conversation_id', $conversationId)
-                ->where('id', $messageId)
-                ->first();
-
-            if (!$message) {
-                return response()->json(['success' => false, 'message' => 'Message not found'], 404);
-            }
-
-            // The card and the HR application change together, and only the application's current
-            // approver may change either - the rule the manager portal enforces. The application is
-            // matched by its exact document number, never by a number pulled out of the ticket id.
-            $docnumber = $message->linked_ticket_id;
-            $appRecord = ProcessApprovalDecisionHandler::findByDocnumber($docnumber);
-
-            if (!$appRecord) {
-                return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
-            }
-
-            if (!IsCurrentApproverAction::execute(['application' => $appRecord, 'account_id' => (int) $user->id])) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Only the approver of this application can change its status.',
-                ], 403);
-            }
-
-            // The application is decided by the same handler as the manager portal (one transaction, a row
-            // lock, the roster / pay-period lock, one approval tier at a time), and the card follows what
-            // became of the application: it only reads Approved or Declined once the application does.
-            try {
-                $cardStatus = DB::transaction(function () use ($appRecord, $user, $status, $statusColor, $request, $message) {
-                    ProcessApprovalDecisionHandler::execute([
-                        'model_class'   => get_class($appRecord),
-                        'alias'         => ProcessApprovalDecisionHandler::aliasFor($appRecord),
-                        'id'            => $appRecord->getKey(),
-                        'user_id'       => (int) $user->id,
-                        'status'        => $status === 'Approved' ? 1 : 2,
-                        'cancel_reason' => $request->input('reason', 'Declined via mobile conversation'),
-                    ]);
-
-                    $resulting = (int) $appRecord->fresh()->status;
-                    $cardStatus = $resulting === 1 ? 'Approved' : ($resulting === 2 ? 'Declined' : null);
-
-                    if ($cardStatus !== null) {
-                        $color = $cardStatus === $status ? $statusColor : ($cardStatus === 'Approved' ? 'success' : 'error');
-                        $message->linked_ticket_status = $cardStatus;
-                        $message->linked_ticket_status_color = $color;
-                        if ($message->linked_ticket_data && is_array($message->linked_ticket_data)) {
-                            $ticketData = $message->linked_ticket_data;
-                            $ticketData['status'] = $cardStatus;
-                            $ticketData['statusColor'] = $color;
-                            $ticketData['status_color'] = $color;
-                            $message->linked_ticket_data = $ticketData;
-                        }
-                        $message->save();
-                    }
-
-                    return $cardStatus;
-                });
-            } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
-                $payload = json_decode($e->getResponse()->getContent(), true);
-
-                return response()->json([
-                    'success' => false,
-                    'message' => $payload['message'] ?? 'The request could not be processed.',
-                ], $e->getResponse()->getStatusCode());
-            }
-
-            $fullTicket = array_merge(
-                is_array($message->linked_ticket_data) ? $message->linked_ticket_data : [],
-                [
-                    'id'          => $message->linked_ticket_id,
-                    'type'        => $message->linked_ticket_type,
-                    'title'       => $message->linked_ticket_title,
-                    'status'      => $message->linked_ticket_status,
-                    'statusColor' => $message->linked_ticket_status_color,
-                ]
+            $result = UpdateTicketStatusHandler::execute(
+                $request->only(['status', 'status_color', 'reason'])
+                + ['conversation_id' => $conversationId, 'message_id' => $messageId]
             );
 
             return response()->json([
                 'success' => true,
-                'data'    => [
-                    'message_id'                 => $message->id,
-                    'linked_ticket_id'           => $message->linked_ticket_id,
-                    'linked_ticket_type'         => $message->linked_ticket_type,
-                    'linked_ticket_title'        => $message->linked_ticket_title,
-                    'linked_ticket_status'       => $message->linked_ticket_status,
-                    'linked_ticket_status_color' => $message->linked_ticket_status_color,
-                    'linkedTicket'               => $fullTicket,
-                    'linked_ticket'              => $fullTicket,
-                ],
-                'message' => $cardStatus !== null
-                    ? "Application request marked as {$cardStatus}"
-                    : 'Your approval was recorded. The request is waiting for the next approver.',
+                'data'    => $result['data'],
+                'message' => $result['message'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1733,165 +1391,13 @@ class MessagesController extends Controller
                 return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
             }
 
-            $conversation = Conversation::visibleTo($user)->find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            $page = max(1, (int)$request->input('page', 1));
-            $limit = max(1, min(100, (int)$request->input('limit', (int)$request->input('per_page', 30))));
-            $search = trim((string)$request->input('search', ''));
-
-            // General and Announcement channels: every active company employee has access, so there
-            // is no member list to return - only how many people that is.
-            if ($conversation->is_system) {
-                $memberCount = Account::where('status', 1)->count();
-
-                return response()->json([
-                    'success'      => true,
-                    'is_system'    => true,
-                    'member_count' => $memberCount,
-                    'members'      => [],
-                    'data'         => [
-                        'conversationId'      => $conversation->id,
-                        'conversationName'    => $conversation->name,
-                        'conversationType'    => $conversation->type,
-                        'isSystemChannel'     => true,
-                        'isCurrentUserAdmin'  => false,
-                        'page'                => 1,
-                        'limit'               => $limit,
-                        'hasMore'             => false,
-                        'has_more'            => false,
-                        'totalMembers'        => $memberCount,
-                        'member_count'        => $memberCount,
-                        'members'             => [],
-                        'description'         => $conversation->description ?: 'Team collaboration and discussion channel',
-                    ],
-                    'message'      => 'General is a company-wide channel. All active employees have access.',
-                ]);
-            }
-
-            // Null for a public-channel viewer who has not taken part yet
-            $currentUserMember = DB::table('conversation_members')
-                ->where('conversation_id', $conversation->id)
-                ->where('account_id', $user->id)
-                ->first();
-
-            // Id 1 stays a literal: on a database seeded before is_system existed it is a default channel
-            // the migration back-fill did not flag.
-            $isDefault = (bool)$conversation->is_system || (int)$conversation->id === 1;
-
-            $isCurrentUserAdmin = false;
-            if (!$isDefault) {
-                if (isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id) {
-                    $isCurrentUserAdmin = true;
-                } elseif (isset($currentUserMember->is_admin) && $currentUserMember->is_admin) {
-                    $isCurrentUserAdmin = true;
-                } elseif (empty($conversation->created_by) && in_array((int)($user->role_access ?? 0), [1, 2])) {
-                    $isCurrentUserAdmin = true;
-                }
-            }
-
-            $query = DB::table('conversation_members as cm')
-                ->where('cm.conversation_id', $conversation->id);
-
-            if (!empty($search)) {
-                $query->join('accounts as a', 'a.id', '=', 'cm.account_id')
-                    ->where(function ($q) use ($search) {
-                        $q->where('a.fname', 'like', "%{$search}%")
-                          ->orWhere('a.lname', 'like', "%{$search}%")
-                          ->orWhere('a.nickname', 'like', "%{$search}%");
-                    });
-            }
-
-            $totalCount = $query->count();
-
-            $memberRecords = $query
-                ->select('cm.*')
-                ->offset(($page - 1) * $limit)
-                ->limit($limit)
-                ->get()
-                ->keyBy('account_id');
-
-            $memberAccountIds = $memberRecords->keys()->all();
-
-            $accountDetails = AccountDetailVW::whereIn('id', $memberAccountIds)
-                ->get()
-                ->keyBy('id');
-
-            $accounts = Account::whereIn('id', $memberAccountIds)->get()->keyBy('id');
-
-            $members = [];
-            foreach ($memberAccountIds as $accId) {
-                $record = $memberRecords[$accId];
-                $detail = $accountDetails->get($accId);
-                $account = $accounts->get($accId);
-
-                $name = $detail ? $detail->fullname : ($account ? ($account->fname . ' ' . $account->lname) : 'Member #' . $accId);
-                $avatar = null;
-                if ($detail && $detail->profile) {
-                    $avatar = asset('assets/images/profile/' . $detail->profile);
-                } elseif ($account && $account->pic) {
-                    $avatar = asset('assets/images/profile/' . $account->pic);
-                }
-
-                $jobTitle = $detail ? ($detail->position ?? 'Staff') : 'Staff';
-                $department = $detail ? ($detail->unit ?? 'Operations') : 'Operations';
-
-                $isCreator = (!$isDefault && isset($conversation->created_by) && (int)$conversation->created_by === (int)$accId);
-                $isCoAdmin = (!$isDefault && isset($record->is_admin) && (bool)$record->is_admin && !$isCreator);
-                $isAdmin = $isCreator || $isCoAdmin;
-
-                $roleTitle = 'Member';
-                if ($isCreator) {
-                    $roleTitle = 'Lead Admin';
-                } elseif ($isCoAdmin) {
-                    $roleTitle = 'Co-Admin';
-                }
-
-                $members[] = [
-                    'id'            => (int)$accId,
-                    'name'          => $name,
-                    'avatar'        => $avatar,
-                    'jobTitle'      => $jobTitle,
-                    'department'    => $department,
-                    'role'          => $roleTitle,
-                    'isAdmin'       => (bool)$isAdmin,
-                    'isCreator'     => (bool)$isCreator,
-                    'isCoAdmin'     => (bool)$isCoAdmin,
-                    'isCurrentUser' => ((int)$accId === (int)$user->id),
-                    'online'        => true,
-                ];
-            }
-
-            if ($page === 1) {
-                usort($members, function ($a, $b) {
-                    if ($a['isCurrentUser']) return -1;
-                    if ($b['isCurrentUser']) return 1;
-                    if ($a['isAdmin'] !== $b['isAdmin']) return $a['isAdmin'] ? -1 : 1;
-                    return strcasecmp($a['name'], $b['name']);
-                });
-            }
-
-            $hasMore = ($page * $limit) < $totalCount;
-
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'conversationId'     => $conversation->id,
-                    'conversationName'   => $conversation->name,
-                    'conversationType'   => $conversation->type,
-                    'description'        => $conversation->description,
-                    'isCurrentUserAdmin' => (bool)$isCurrentUserAdmin,
-                    'page'               => $page,
-                    'limit'              => $limit,
-                    'hasMore'            => $hasMore,
-                    'has_more'           => $hasMore,
-                    'totalMembers'       => $totalCount,
-                    'members'            => $members,
-                ]
-            ]);
-        } catch (\Exception $e) {
+            return response()->json(GetConversationMembersQuery::execute([
+                'conversation_id' => $id,
+                'page'            => $request->input('page', 1),
+                'limit'           => $request->input('limit', (int)$request->input('per_page', 30)),
+                'search'          => $request->input('search', ''),
+            ]));
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1906,7 +1412,7 @@ class MessagesController extends Controller
                 'message'         => $result['is_self'] ? 'You have left the group.' : 'Member removed successfully.',
                 'removedMemberId' => $result['removed_member_id'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1923,7 +1429,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'Members added successfully.'
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1949,7 +1455,7 @@ class MessagesController extends Controller
                     'role'           => $isAdmin ? 'Co-Admin' : 'Member',
                 ]
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -1991,8 +1497,9 @@ class MessagesController extends Controller
                 ]);
             }
 
-            // Default channels cannot be archived
-            if (empty($conversation->created_by) || (int)$conversation->id <= 6) {
+            // Default channels cannot be archived: a system channel, or one with no creator (Company Announcements
+            // is not flagged is_system, and has no creator)
+            if (empty($conversation->created_by) || (bool)$conversation->is_system) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Default company channels cannot be archived.'
@@ -2030,7 +1537,7 @@ class MessagesController extends Controller
                     'isArchived'  => (bool)$conversation->is_archived,
                 ]
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -2038,104 +1545,14 @@ class MessagesController extends Controller
     public function dropConversation(Request $request, $id)
     {
         try {
-            $user = auth()->user();
-            if (!$user) {
-                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
-            }
-
-            $conversation = Conversation::find($id);
-            if (!$conversation) {
-                return response()->json(['success' => false, 'message' => 'Conversation not found'], 404);
-            }
-
-            // Members, roles and dropping are channel features: a direct message belongs to its two people,
-            // and one of them must not be able to add a third person to it or delete it for both.
-            if ($conversation->type !== 'channel') {
-                return response()->json(['success' => false, 'message' => 'This is only available for channels.'], 403);
-            }
-
-            // Default channels cannot be dropped. Id 1 stays a literal: on a database seeded before is_system
-            // existed it is a default channel the migration back-fill did not flag.
-            $isDefaultChannel = (bool)$conversation->is_system || (int)$conversation->id === 1;
-
-            if ($isDefaultChannel) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Default company channels cannot be dropped.'
-                ], 400);
-            }
-
-            // Lead Admin (creator) or channel admin can drop the channel
-            $isLeadAdmin = (isset($conversation->created_by) && (int)$conversation->created_by === (int)$user->id);
-            if (!$isLeadAdmin) {
-                $userPivot = DB::table('conversation_members')
-                    ->where('conversation_id', $conversation->id)
-                    ->where('account_id', $user->id)
-                    ->first();
-                if ($userPivot && !empty($userPivot->is_admin)) {
-                    $isLeadAdmin = true;
-                }
-            }
-
-            if (!$isLeadAdmin && (int)$user->role_access !== 1) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Permission denied. Only a channel admin can drop this channel.'
-                ], 403);
-            }
-
-            $channelName = $conversation->name;
-            $convId = (int)$conversation->id;
-
-            // Delete all associated messages, reactions, attachments, memberships, dependants, and conversation record from DB
-            $attachmentPaths = [];
-
-            DB::transaction(function () use ($convId, $conversation, &$attachmentPaths) {
-                // Messages go in chunks, so a long channel is never held in memory as one id list. The stored
-                // files are only noted here: they are deleted once the rows are gone for good (below).
-                DB::table('messages')->where('conversation_id', $convId)->chunkById(500, function ($messages) use (&$attachmentPaths) {
-                    $messageIds = $messages->pluck('id')->all();
-
-                    // 1. Delete message reactions
-                    if (Schema::hasTable('message_reactions')) {
-                        DB::table('message_reactions')->whereIn('message_id', $messageIds)->delete();
-                    }
-
-                    // 2. Delete message attachments
-                    if (Schema::hasTable('message_attachments')) {
-                        foreach (DB::table('message_attachments')->whereIn('message_id', $messageIds)->pluck('path') as $path) {
-                            $attachmentPaths[] = $path;
-                        }
-                        DB::table('message_attachments')->whereIn('message_id', $messageIds)->delete();
-                    }
-
-                    // 3. Delete messages
-                    DB::table('messages')->whereIn('id', $messageIds)->delete();
-                });
-
-                // 4. Delete what hangs off the channel itself: these tables have no foreign keys to cascade
-                DB::table('channel_section_items')->where('conversation_id', $convId)->delete();
-                DB::table('channel_join_requests')->where('conversation_id', $convId)->delete();
-                DB::table('custom_mentions')->where('conversation_id', $convId)->delete();
-
-                // 5. Delete conversation members
-                DB::table('conversation_members')->where('conversation_id', $convId)->delete();
-
-                // 6. Delete conversation record from DB
-                $conversation->delete();
-            });
-
-            // The rows are committed: now the uploaded files, by the same rules a deleted message follows.
-            foreach (array_unique($attachmentPaths) as $path) {
-                DeleteMessageHandler::deleteAttachmentFile($path);
-            }
+            $result = DropConversationHandler::execute(['conversation_id' => $id]);
 
             return response()->json([
                 'success'   => true,
-                'message'   => "Channel #{$channelName} and its messages have been dropped and removed from the database.",
-                'droppedId' => (int)$id,
+                'message'   => "Channel #{$result['channel_name']} and its messages have been dropped and removed from the database.",
+                'droppedId' => $result['dropped_id'],
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -2197,7 +1614,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'All conversations marked as read'
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -2210,7 +1627,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data' => $sections,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -2223,7 +1640,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'data'    => $section,
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -2240,7 +1657,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'Section deleted successfully',
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }
@@ -2253,7 +1670,7 @@ class MessagesController extends Controller
                 'success' => true,
                 'message' => 'Channel moved successfully',
             ]);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }
     }

@@ -11,6 +11,10 @@ use Illuminate\Queue\SerializesModels;
 /**
  * Fired when a user pins or unpins a message in a conversation.
  * Broadcasts the updated pin status to all members in real-time.
+ *
+ * The payload is the same for every subscriber, so it carries flags only: a message formatted for the
+ * pinner ("You", isSent, canDecide) would be wrong for everyone else. A client that needs the message
+ * itself refetches GET /pinned.
  */
 class MessagePinUpdated implements ShouldBroadcastNow
 {
@@ -21,8 +25,8 @@ class MessagePinUpdated implements ShouldBroadcastNow
         public readonly int     $messageId,
         public readonly bool    $isPinned,
         public readonly ?string $pinnedAt = null,
-        public readonly ?int    $pinnedBy = null,
-        public readonly ?array  $messagePayload = null
+        /** @var array{id: int, name: string}|null who pinned it; null when the message is unpinned */
+        public readonly ?array  $pinnedBy = null
     ) {}
 
     /**
@@ -54,7 +58,6 @@ class MessagePinUpdated implements ShouldBroadcastNow
             'is_pinned'       => $this->isPinned,
             'pinned_at'       => $this->pinnedAt,
             'pinned_by'       => $this->pinnedBy,
-            'message'         => $this->messagePayload,
         ];
     }
 }

@@ -52,7 +52,7 @@ class GetMessagesQuery extends Query
         // Fetch messages for the conversation (excluding deleted messages)
         $messagesQuery = Message::where('conversation_id', $conversation->id)
             ->visible()
-            ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent.sender'])
+            ->with(['sender', 'reactions.user:id,fname,lname', 'attachments', 'parent' => self::parentInConversation($conversation->id), 'parent.sender'])
             ->where(function ($threadQuery) {
                 // A thread reply belongs to its thread, not the room. The one
                 // exception is a reply whose author chose "Also send to
@@ -111,8 +111,6 @@ class GetMessagesQuery extends Query
                     ->get();
             }
 
-            $minBeforeId = $beforeBatch->isNotEmpty() ? $beforeBatch->min('id') : $targetId;
-
             // Messages after anchor
             $afterBatch = (clone $messagesQuery)
                 ->where('id', '>', $targetId)
@@ -161,10 +159,7 @@ class GetMessagesQuery extends Query
         }
 
         // Get max last_read_message_id for OTHER members of this conversation
-        $maxOtherReadId = (int) \Illuminate\Support\Facades\DB::table('conversation_members')
-            ->where('conversation_id', $conversation->id)
-            ->where('account_id', '!=', $user->id)
-            ->max('last_read_message_id');
+        $maxOtherReadId = self::maxOtherReadId((int) $conversation->id, (int) $user->id);
 
         // Current authenticated user's last_read_message_id
         $userLastReadId = (int) \Illuminate\Support\Facades\Cache::remember("last_read_{$conversation->id}_{$user->id}", 86400, function () use ($conversation, $user) {
@@ -177,11 +172,19 @@ class GetMessagesQuery extends Query
 
         // Reply counts for the roots in this batch, so the UI can show the
         // "N replies" affordance without a second round trip.
-        $threadStats = self::threadStatsFor($messages->pluck('id')->all());
+        $threadStats = self::threadStatsFor($messages->pluck('id')->all(), (int) $conversation->id);
 
-        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId, $threadStats, $conversation) {
-            return self::formatMessage($msg, $user, $maxOtherReadId, $threadStats[$msg->id] ?? null, $conversation);
+        // What the page's cards and links need, read once for the whole page (never once per message).
+        $page = self::pageContextFor($messages, $user);
+
+        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId, $threadStats, $conversation, $page) {
+            return self::formatMessage($msg, $user, $maxOtherReadId, $threadStats[$msg->id] ?? null, $conversation, $page);
         })->all();
+
+        // A poll that brought nothing new carries no receipts: the list is only for placing readers under
+        // messages the client is about to show, and a quiet poll has none (a `since_id` request is
+        // answered again on every foreground and reconnect).
+        $quietPoll = $sinceId !== null && is_numeric($sinceId) && $messages->isEmpty();
 
         return [
             'messages'          => $formattedMessages,
@@ -189,23 +192,49 @@ class GetMessagesQuery extends Query
             'max_other_read_id' => $maxOtherReadId,
             'user_last_read_id' => $userLastReadId,
             'reaction_updates'  => $reactionUpdates,
-            'read_receipts'     => self::readReceiptsFor((int) $conversation->id, (int) $user->id),
+            'read_receipts'     => $quietPoll ? [] : self::readReceiptsFor((int) $conversation->id, (int) $user->id),
         ];
+    }
+
+    /**
+     * The highest position any OTHER member of the conversation has read to: a message of the viewer's is
+     * "read" once it is at or below it.
+     */
+    public static function maxOtherReadId(int $conversationId, int $viewerId): int
+    {
+        return (int) \Illuminate\Support\Facades\DB::table('conversation_members')
+            ->where('conversation_id', $conversationId)
+            ->where('account_id', '!=', $viewerId)
+            ->max('last_read_message_id');
+    }
+
+    /**
+     * The `parent` constraint every list uses: a reply's parent must be a message of the same conversation.
+     * Rows stored before the send path checked this may point anywhere, and the parent's text, sender and
+     * thread statistics would otherwise be shown to the readers of the OTHER conversation.
+     */
+    public static function parentInConversation(int $conversationId): \Closure
+    {
+        return fn ($query) => $query->where('conversation_id', $conversationId);
     }
 
     /**
      * Reply count and last-reply time for each of the given root message ids.
      *
+     * Only replies of $conversationId count: a row of another conversation whose `reply_to_id` points here
+     * (legacy data) must not add its author, time or count to this thread.
+     *
      * @param  array<int>  $rootIds
      * @return array<int, object>  keyed by root message id
      */
-    public static function threadStatsFor(array $rootIds): array
+    public static function threadStatsFor(array $rootIds, int $conversationId): array
     {
         if (empty($rootIds)) {
             return [];
         }
 
-        $directReplies = Message::whereIn('reply_to_id', $rootIds)
+        $directReplies = Message::where('conversation_id', $conversationId)
+            ->whereIn('reply_to_id', $rootIds)
             ->visible()
             ->with(['sender:id,fname,lname,pic'])
             ->select('id', 'reply_to_id', 'sender_id', 'created_at')
@@ -251,7 +280,8 @@ class GetMessagesQuery extends Query
         }
 
         $subReplies = !empty($replyToRoot)
-            ? Message::whereIn('reply_to_id', array_keys($replyToRoot))
+            ? Message::where('conversation_id', $conversationId)
+                ->whereIn('reply_to_id', array_keys($replyToRoot))
                 ->visible()
                 ->with(['sender:id,fname,lname,pic'])
                 ->select('id', 'reply_to_id', 'sender_id', 'created_at')
@@ -289,12 +319,20 @@ class GetMessagesQuery extends Query
         return $rootStats;
     }
 
+    /** The most readers one `read_receipts` list carries (see readReceiptsFor). */
+    public const MAX_READ_RECEIPTS = 50;
+
     /**
      * Read positions of everyone else in the conversation, for Messenger-style seen
      * avatars: the client puts each reader on the latest loaded message whose id is
      * <= their last_read_message_id, so one list serves the whole page - no per-message
      * lookups. Only active accounts that are members are listed, never the viewer, and
      * no one who has not read anything yet.
+     *
+     * The list is bounded: at most MAX_READ_RECEIPTS readers, the ones furthest along first (highest
+     * position, then most recently seen), so a channel with 1,500 readers sends about 10 KB instead of 300 KB
+     * on every page and poll. The readers dropped are the ones whose avatars would sit furthest up the history.
+     * (The long-press "Seen by" list is not capped: see seenByFor.)
      *
      * With $threadRootId, positions are that thread's own read positions (kept in the
      * cache by markThreadAsRead), not the conversation's.
@@ -303,7 +341,17 @@ class GetMessagesQuery extends Query
      */
     public static function readReceiptsFor(int $conversationId, int $viewerId, ?int $threadRootId = null): array
     {
-        $members = \Illuminate\Support\Facades\DB::table('conversation_members')
+        return self::readerPositions($conversationId, $viewerId, $threadRootId, self::MAX_READ_RECEIPTS);
+    }
+
+    /**
+     * Every reader's position, furthest first, up to $limit readers (null = all of them).
+     *
+     * @return array<int, array{id:int, name:string, avatar:?string, last_read_message_id:int, seen_at:?string, seen_time:?string}>
+     */
+    private static function readerPositions(int $conversationId, int $viewerId, ?int $threadRootId, ?int $limit): array
+    {
+        $query = \Illuminate\Support\Facades\DB::table('conversation_members')
             ->join('accounts', 'accounts.id', '=', 'conversation_members.account_id')
             ->where('conversation_members.conversation_id', $conversationId)
             ->where('conversation_members.account_id', '!=', $viewerId)
@@ -315,8 +363,20 @@ class GetMessagesQuery extends Query
                 'accounts.fname',
                 'accounts.lname',
                 'accounts.pic',
-            ])
-            ->get();
+            ]);
+
+        if ($threadRootId === null) {
+            // The conversation's own positions are in the table: order and cut there, so a big channel never
+            // hands thousands of rows to PHP.
+            $query->where('conversation_members.last_read_message_id', '>', 0)
+                ->orderByDesc('conversation_members.last_read_message_id')
+                ->orderByDesc('conversation_members.updated_at')
+                ->orderBy('conversation_members.account_id');
+            if ($limit !== null) {
+                $query->limit($limit);
+            }
+        }
+        $members = $query->get();
 
         $threadPositions = [];
         if ($threadRootId !== null && $members->isNotEmpty()) {
@@ -348,21 +408,30 @@ class GetMessagesQuery extends Query
             ];
         }
 
+        if ($threadRootId !== null) {
+            // Thread positions live in the cache, so they are ordered and cut here.
+            usort($receipts, fn ($a, $b) => $b['last_read_message_id'] <=> $a['last_read_message_id']);
+            if ($limit !== null) {
+                $receipts = array_slice($receipts, 0, $limit);
+            }
+        }
+
         return $receipts;
     }
 
     /**
      * The long-press "Seen by" list for one message: everyone but the viewer and the
      * message's sender whose read position is at or past it. Same source and rules as
-     * readReceiptsFor(), so on the newest message it lists exactly the readers whose seen
-     * avatars sit under it. With $threadRootId, the thread's own positions are used.
+     * readReceiptsFor() but without its cap (it is asked for one message at a time, on demand), so on the
+     * newest message it lists every reader, including those whose avatar the capped list left out. With
+     * $threadRootId, the thread's own positions are used.
      *
      * @return array<int, array>  most recently seen first
      */
     public static function seenByFor(int $conversationId, int $viewerId, int $messageId, int $senderId, ?int $threadRootId = null): array
     {
         $readers = array_values(array_filter(
-            self::readReceiptsFor($conversationId, $viewerId, $threadRootId),
+            self::readerPositions($conversationId, $viewerId, $threadRootId, null),
             fn ($r) => $r['id'] !== $senderId && $r['last_read_message_id'] >= $messageId
         ));
         if (!$readers) {
@@ -398,23 +467,23 @@ class GetMessagesQuery extends Query
         return "thread_last_read_{$threadRootId}_{$accountId}";
     }
 
+    /** The file names the profile uploader falls back to when an account has no photo of its own. */
+    private const DEFAULT_AVATARS = ['default.webp', 'default.png', 'default.jpg'];
+
+    /**
+     * The URL of an account's photo, or null when it has none. Only the known default images stand for "no
+     * photo", recognised by their file name (the last path segment, exactly): a photo is never hidden because
+     * its name or host merely contains a word such as "mock" or "placeholder".
+     */
     public static function resolveAvatarUrl(?string $pic): ?string
     {
         if (empty($pic)) {
             return null;
         }
         $trimmed = trim($pic);
-        $lower = strtolower($trimmed);
-        if (
-            $lower === 'default.webp' ||
-            $lower === 'default.png' ||
-            $lower === 'default.jpg' ||
-            str_ends_with($lower, '/default.webp') ||
-            str_ends_with($lower, '/default.png') ||
-            str_ends_with($lower, '/default.jpg') ||
-            str_contains($lower, 'placeholder') ||
-            str_contains($lower, 'mock')
-        ) {
+        $path = parse_url($trimmed, PHP_URL_PATH);
+        $fileName = strtolower(basename(is_string($path) && $path !== '' ? $path : $trimmed));
+        if (in_array($fileName, self::DEFAULT_AVATARS, true)) {
             return null;
         }
         return str_starts_with($trimmed, 'http') ? $trimmed : asset('assets/images/profile/' . $trimmed);
@@ -430,10 +499,11 @@ class GetMessagesQuery extends Query
      * @param  object|null  $threadStat  row from threadStatsFor(), when this
      *                                   message is a thread root
      * @param  Conversation|null  $conversation  the conversation the caller already loaded, so
-     *                                   mention resolution does not reload it (and every member)
-     *                                   for each message of a page
+     *                                   mention resolution does not reload it for each message of a page
+     * @param  array|null  $page         from pageContextFor(): the HR cards and the link targets of the
+     *                                   whole page, read once. Without it each message looks its own up.
      */
-    public static function formatMessage($msg, $user, int $maxOtherReadId, $threadStat = null, ?Conversation $conversation = null): array
+    public static function formatMessage($msg, $user, int $maxOtherReadId, $threadStat = null, ?Conversation $conversation = null, ?array $page = null): array
     {
         // Format reactions using canonical handler helper (ensures REST and real-time shapes match identically)
         $reactionsGrouped = \App\Handlers\Messages\ToggleReactionHandler::formatReactions($msg->reactions, (int)$user->id);
@@ -445,7 +515,7 @@ class GetMessagesQuery extends Query
         $isRead = $isSentByMe ? ($maxOtherReadId >= $msg->id) : true;
         $isDeleted = (bool) ($msg->is_deleted || $msg->text === 'This message was deleted.' || $msg->text === 'You deleted this message');
         $displayText = $isDeleted ? ($isSentByMe ? 'You deleted this message' : 'This message was deleted') : $msg->text;
-        $isEdited = !$isDeleted && (bool) ($msg->is_edited || ($msg->updated_at && $msg->created_at && $msg->updated_at->diffInSeconds($msg->created_at) > 1));
+        $isEdited = !$isDeleted && (bool) $msg->is_edited;
 
         $threadRootId = null;
         if ($msg->reply_to_id) {
@@ -459,12 +529,16 @@ class GetMessagesQuery extends Query
         // The linked HR card, with whether THIS viewer may decide it (the app hides Approve / Decline otherwise).
         $linkedTicket = null;
         if (!$isDeleted && $msg->linked_ticket_id) {
-            try {
-                $application = ProcessApprovalDecisionHandler::findByDocnumber((string) $msg->linked_ticket_id);
-            } catch (\Throwable $e) {
-                $application = null; // an application nobody can be shown is shown no details
+            if ($page !== null) {
+                $application = $page['applications'][self::docnumberKey($msg->linked_ticket_id)] ?? null;
+            } else {
+                try {
+                    $application = ProcessApprovalDecisionHandler::findByDocnumber((string) $msg->linked_ticket_id);
+                } catch (\Throwable $e) {
+                    $application = null; // an application nobody can be shown is shown no details
+                }
             }
-            $linkedTicket = self::buildLinkedTicketPayload($msg, $application);
+            $linkedTicket = self::buildLinkedTicketPayload($msg, $application, $page !== null);
         }
         if ($linkedTicket !== null) {
             $canDecide = self::viewerCanDecide($msg, $user, $linkedTicket, $application);
@@ -472,20 +546,22 @@ class GetMessagesQuery extends Query
             $linkedTicket['canApprove'] = $canDecide;
         }
 
-        // Mentions for THIS viewer, resolved once per message. Text with none of @ # :// 💬 cannot hold a
-        // mention, and resolving it loads the conversation and every member for nothing.
+        // Mentions for THIS viewer. What was resolved at send time is stored with the message (`[]` when the
+        // text held nothing to resolve) and is only formatted here; only a row stored before that (null) is
+        // resolved again, and only when its text can hold a mention at all (@ # :// 💬).
         $viewerMentions = [];
         if (!$msg->is_deleted) {
+            $links = $page['links'] ?? null;
             $rawMentions = $msg->mentions;
-            $mayHaveMentions = !empty($msg->text) && (bool) preg_match('/[@#]|:\/\/|💬/u', $msg->text);
-            if ($mayHaveMentions && (empty($rawMentions) || str_contains($msg->text, '#') || str_contains($msg->text, '://') || str_contains($msg->text, '💬'))) {
+            if ($rawMentions === null && !empty($msg->text) && preg_match('/[@#]|:\/\/|💬/u', $msg->text)) {
                 $rawMentions = ResolveMentionsAction::execute([
                     'mentions'        => $rawMentions,
                     'text'            => $msg->text,
                     'conversation_id' => $conversation ?? $msg->conversation_id,
+                    'lookups'         => $links,
                 ]);
             }
-            $viewerMentions = !empty($rawMentions) ? ResolveMentionsAction::formatForViewer($rawMentions, (int)$user->id) : [];
+            $viewerMentions = !empty($rawMentions) ? ResolveMentionsAction::formatForViewer($rawMentions, (int)$user->id, $links) : [];
         }
 
         return [
@@ -590,7 +666,11 @@ class GetMessagesQuery extends Query
         }
     }
 
-    protected static function buildLinkedTicketPayload($msg, $application = null): array
+    /**
+     * @param  bool  $preloaded  $application came from pageContextFor() and carries the columns of its
+     *                           details, so they are read from it instead of looked up again
+     */
+    protected static function buildLinkedTicketPayload($msg, $application = null, bool $preloaded = false): array
     {
         // The details of an application are read only for a card its OWNER sent. The application is found
         // from a document number the sender chose, so for anyone else's card (or a row stored before that
@@ -605,7 +685,9 @@ class GetMessagesQuery extends Query
             ];
         }
 
-        $resolvedApp = self::resolveApplicationDetails($msg->linked_ticket_id, self::typeHintFor($application));
+        $resolvedApp = $preloaded
+            ? self::detailsForApplication($application)
+            : self::resolveApplicationDetails($msg->linked_ticket_id, self::typeHintFor($application));
         $existingData = is_array($msg->linked_ticket_data ?? null)
             ? $msg->linked_ticket_data
             : (is_string($msg->linked_ticket_data ?? null) ? json_decode($msg->linked_ticket_data, true) : []);
@@ -648,6 +730,202 @@ class GetMessagesQuery extends Query
         ][ProcessApprovalDecisionHandler::aliasFor($application) ?? ''] ?? '';
     }
 
+    /** Leave applications with their leave type: the query resolveApplicationDetails() and applicationsFor() share. */
+    private static function leaveWithTypeQuery()
+    {
+        return AppLeave::leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
+            ->select('app_leave.*', 'leaves.type as leave_type_name', 'leaves.alias as leave_alias');
+    }
+
+    /** Change-shift applications with the old and new shift: the query resolveApplicationDetails() and applicationsFor() share. */
+    private static function changeShiftWithShiftsQuery()
+    {
+        return AppChangeShift::leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
+            ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id')
+            ->select(
+                'app_shift.*',
+                'new_shift.type as new_shift_type',
+                'new_shift.stime as new_shift_stime',
+                'new_shift.ftime as new_shift_ftime',
+                'old_shift.type as old_shift_type',
+                'old_shift.stime as old_shift_stime',
+                'old_shift.ftime as old_shift_ftime'
+            );
+    }
+
+    /** A document number compared the way the database compares it (case and trailing spaces ignored). */
+    private static function docnumberKey($docnumber): string
+    {
+        return strtolower(rtrim((string) $docnumber));
+    }
+
+    /**
+     * The applications the cards of a page link to, found with one query per application table (at most five
+     * for the whole page, however many cards it holds) in the order ProcessApprovalDecisionHandler::
+     * findByDocnumber() tries them: the first table holding a document number wins.
+     *
+     * @return array<string, \Illuminate\Database\Eloquent\Model>  keyed by docnumberKey()
+     */
+    private static function applicationsFor($messages): array
+    {
+        $remaining = [];
+        foreach ($messages as $msg) {
+            $isDeleted = $msg->is_deleted || $msg->text === 'This message was deleted.' || $msg->text === 'You deleted this message';
+            if ($msg->linked_ticket_id && !$isDeleted) {
+                $remaining[self::docnumberKey($msg->linked_ticket_id)] = (string) $msg->linked_ticket_id;
+            }
+        }
+
+        $loaders = [
+            fn (array $docs) => AppOvertime::whereIn('docnumber', $docs)->get(),
+            fn (array $docs) => self::leaveWithTypeQuery()->whereIn('app_leave.docnumber', $docs)->get(),
+            fn (array $docs) => AppOfficialBusinessTrip::whereIn('docnumber', $docs)->get(),
+            fn (array $docs) => self::changeShiftWithShiftsQuery()->whereIn('app_shift.docnumber', $docs)->get(),
+            fn (array $docs) => AppAdjustment::whereIn('docnumber', $docs)->get(),
+        ];
+
+        $found = [];
+        foreach ($loaders as $load) {
+            if (!$remaining) {
+                break;
+            }
+            try {
+                $rows = $load(array_values($remaining));
+            } catch (\Throwable $e) {
+                continue; // an application table that cannot be read shows no card details
+            }
+            foreach ($rows as $row) {
+                $key = self::docnumberKey($row->getRawOriginal('docnumber'));
+                if (isset($remaining[$key])) {
+                    $found[$key] = $row;
+                    unset($remaining[$key]);
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * What a whole page needs besides its own rows, read once: the applications its HR cards link to, and the
+     * channels, messages and authors its link mentions point at. Pass the result to formatMessage() for every
+     * message of the page.
+     *
+     * @return array{applications: array, links: array}
+     */
+    public static function pageContextFor($messages, $viewer): array
+    {
+        $mentionLists = [];
+        foreach ($messages as $msg) {
+            if (!$msg->is_deleted && !empty($msg->mentions)) {
+                $mentionLists[] = $msg->mentions;
+            }
+        }
+
+        return [
+            'applications' => self::applicationsFor($messages),
+            'links'        => ResolveMentionsAction::linkLookupsFor($mentionLists, $viewer),
+        ];
+    }
+
+    /** The card details of an application that was loaded by applicationsFor() (it carries its joined columns). */
+    private static function detailsForApplication($application): array
+    {
+        return match (ProcessApprovalDecisionHandler::aliasFor($application)) {
+            'ot'    => self::overtimeDetails($application),
+            'leave' => self::leaveDetails($application),
+            'obt'   => self::tripDetails($application),
+            'cs'    => self::changeShiftDetails($application),
+            'aa'    => self::adjustmentDetails($application),
+            default => [],
+        };
+    }
+
+    private static function overtimeDetails($ot): array
+    {
+        $planhrs = $ot->planhrs ?? $ot->hrs;
+        $hrsStr = $planhrs ? "{$planhrs} hrs" : null;
+        return [
+            'id'           => $ot->docnumber,
+            'type'         => 'overtime',
+            'title'        => 'Overtime Request',
+            'remarks'      => $ot->remarks,
+            'date'         => $ot->date_from ? ('Date: ' . date('Y-m-d', strtotime($ot->date_from))) : ($ot->date ? "Date: {$ot->date}" : null),
+            'effectiveDate'=> $ot->date_from ? date('Y-m-d', strtotime($ot->date_from)) : $ot->date,
+            'startTime'    => $ot->stime ? date('h:i A', strtotime($ot->stime)) : null,
+            'endTime'      => $ot->etime ? date('h:i A', strtotime($ot->etime)) : null,
+            'plannedHours' => $hrsStr,
+            'totalHours'   => $hrsStr,
+        ];
+    }
+
+    private static function leaveDetails($lv): array
+    {
+        $leaveTypeStr = $lv->leave_type_name ?: ($lv->leave_alias ? "{$lv->leave_alias} Leave" : 'Leave Application');
+        if ($lv->leave_alias && $lv->leave_type_name && !str_contains(strtolower($lv->leave_type_name), strtolower($lv->leave_alias))) {
+            $leaveTypeStr = "{$lv->leave_type_name} ({$lv->leave_alias})";
+        }
+        return [
+            'id'           => $lv->docnumber,
+            'type'         => 'leave',
+            'title'        => $leaveTypeStr,
+            'leaveType'    => $leaveTypeStr,
+            'remarks'      => $lv->remarks,
+            'date'         => $lv->date ? "Date: " . date('Y-m-d', strtotime($lv->date)) : null,
+            'effectiveDate'=> $lv->date ? date('Y-m-d', strtotime($lv->date)) : null,
+            'totalHours'   => $lv->hrs ? "{$lv->hrs} hrs" : '8 hrs',
+        ];
+    }
+
+    private static function tripDetails($obt): array
+    {
+        return [
+            'id'           => $obt->docnumber,
+            'type'         => 'obt',
+            'title'        => 'Official Business Trip',
+            'tripType'     => $obt->obt_type ?? 'Client Meeting',
+            'remarks'      => $obt->remarks,
+            'date'         => $obt->date ? "Date: " . date('Y-m-d', strtotime($obt->date)) : null,
+            'effectiveDate'=> $obt->date ? date('Y-m-d', strtotime($obt->date)) : null,
+            'startTime'    => $obt->stime ? date('h:i A', strtotime($obt->stime)) : null,
+            'endTime'      => $obt->etime ? date('h:i A', strtotime($obt->etime)) : null,
+            'totalHours'   => $obt->hrs ? "{$obt->hrs} hrs" : '8 hrs',
+        ];
+    }
+
+    private static function changeShiftDetails($cs): array
+    {
+        $formatShiftStr = function ($stype, $stime, $ftime) {
+            if (!$stype && !$stime) return 'Regular Shift (8:00 AM - 5:00 PM)';
+            $timeStr = ($stime && $ftime) ? ' (' . date('g:i A', strtotime($stime)) . ' - ' . date('g:i A', strtotime($ftime)) . ')' : '';
+            return ($stype ?: 'Custom Shift') . $timeStr;
+        };
+        return [
+            'id'           => $cs->docnumber,
+            'type'         => 'attendance',
+            'title'        => 'Change Shift Request',
+            'remarks'      => $cs->remarks,
+            'date'         => $cs->date ? "Date: " . date('Y-m-d', strtotime($cs->date)) : null,
+            'effectiveDate'=> $cs->date ? date('Y-m-d', strtotime($cs->date)) : null,
+            'oldShift'     => $formatShiftStr($cs->old_shift_type, $cs->old_shift_stime, $cs->old_shift_ftime),
+            'newShift'     => $formatShiftStr($cs->new_shift_type, $cs->new_shift_stime, $cs->new_shift_ftime),
+        ];
+    }
+
+    private static function adjustmentDetails($aa): array
+    {
+        return [
+            'id'           => $aa->docnumber,
+            'type'         => 'attendance',
+            'title'        => 'Attendance Adjustment',
+            'remarks'      => $aa->remarks,
+            'date'         => $aa->date ? "Date: " . date('Y-m-d', strtotime($aa->date)) : null,
+            'effectiveDate'=> $aa->date ? date('Y-m-d', strtotime($aa->date)) : null,
+            'timeIn'       => $aa->stime ? date('h:i A', strtotime($aa->stime)) : null,
+            'timeOut'      => $aa->etime ? date('h:i A', strtotime($aa->etime)) : null,
+        ];
+    }
+
     public static function resolveApplicationDetails(?string $docnumber, ?string $type = null): array
     {
         if (empty($docnumber)) {
@@ -661,44 +939,15 @@ class GetMessagesQuery extends Query
         if (str_starts_with($idUpper, 'OT') || str_contains($typeLower, 'ot') || str_contains($typeLower, 'overtime')) {
             $ot = AppOvertime::where('docnumber', $docnumber)->first();
             if ($ot) {
-                $planhrs = $ot->planhrs ?? $ot->hrs;
-                $hrsStr = $planhrs ? "{$planhrs} hrs" : null;
-                return [
-                    'id'           => $ot->docnumber,
-                    'type'         => 'overtime',
-                    'title'        => 'Overtime Request',
-                    'remarks'      => $ot->remarks,
-                    'date'         => $ot->date_from ? ('Date: ' . date('Y-m-d', strtotime($ot->date_from))) : ($ot->date ? "Date: {$ot->date}" : null),
-                    'effectiveDate'=> $ot->date_from ? date('Y-m-d', strtotime($ot->date_from)) : $ot->date,
-                    'startTime'    => $ot->stime ? date('h:i A', strtotime($ot->stime)) : null,
-                    'endTime'      => $ot->etime ? date('h:i A', strtotime($ot->etime)) : null,
-                    'plannedHours' => $hrsStr,
-                    'totalHours'   => $hrsStr,
-                ];
+                return self::overtimeDetails($ot);
             }
         }
 
         // 2. Leave (starts with LV or type leave)
         if (str_starts_with($idUpper, 'LV') || str_contains($typeLower, 'leave')) {
-            $lv = AppLeave::where('app_leave.docnumber', $docnumber)
-                ->leftJoin('leaves', 'app_leave.idleave', '=', 'leaves.id')
-                ->select('app_leave.*', 'leaves.type as leave_type_name', 'leaves.alias as leave_alias')
-                ->first();
+            $lv = self::leaveWithTypeQuery()->where('app_leave.docnumber', $docnumber)->first();
             if ($lv) {
-                $leaveTypeStr = $lv->leave_type_name ?: ($lv->leave_alias ? "{$lv->leave_alias} Leave" : 'Leave Application');
-                if ($lv->leave_alias && $lv->leave_type_name && !str_contains(strtolower($lv->leave_type_name), strtolower($lv->leave_alias))) {
-                    $leaveTypeStr = "{$lv->leave_type_name} ({$lv->leave_alias})";
-                }
-                return [
-                    'id'           => $lv->docnumber,
-                    'type'         => 'leave',
-                    'title'        => $leaveTypeStr,
-                    'leaveType'    => $leaveTypeStr,
-                    'remarks'      => $lv->remarks,
-                    'date'         => $lv->date ? "Date: " . date('Y-m-d', strtotime($lv->date)) : null,
-                    'effectiveDate'=> $lv->date ? date('Y-m-d', strtotime($lv->date)) : null,
-                    'totalHours'   => $lv->hrs ? "{$lv->hrs} hrs" : '8 hrs',
-                ];
+                return self::leaveDetails($lv);
             }
         }
 
@@ -706,52 +955,15 @@ class GetMessagesQuery extends Query
         if (str_starts_with($idUpper, 'OBT') || str_contains($typeLower, 'obt') || str_contains($typeLower, 'trip')) {
             $obt = AppOfficialBusinessTrip::where('docnumber', $docnumber)->first();
             if ($obt) {
-                return [
-                    'id'           => $obt->docnumber,
-                    'type'         => 'obt',
-                    'title'        => 'Official Business Trip',
-                    'tripType'     => $obt->obt_type ?? 'Client Meeting',
-                    'remarks'      => $obt->remarks,
-                    'date'         => $obt->date ? "Date: " . date('Y-m-d', strtotime($obt->date)) : null,
-                    'effectiveDate'=> $obt->date ? date('Y-m-d', strtotime($obt->date)) : null,
-                    'startTime'    => $obt->stime ? date('h:i A', strtotime($obt->stime)) : null,
-                    'endTime'      => $obt->etime ? date('h:i A', strtotime($obt->etime)) : null,
-                    'totalHours'   => $obt->hrs ? "{$obt->hrs} hrs" : '8 hrs',
-                ];
+                return self::tripDetails($obt);
             }
         }
 
         // 4. Change Shift (starts with CS or type cs/shift)
         if (str_starts_with($idUpper, 'CS') || str_contains($typeLower, 'cs') || str_contains($typeLower, 'shift')) {
-            $cs = AppChangeShift::where('app_shift.docnumber', $docnumber)
-                ->leftJoin('shift as new_shift', 'app_shift.newshiftid', '=', 'new_shift.id')
-                ->leftJoin('shift as old_shift', 'app_shift.oldshiftid', '=', 'old_shift.id')
-                ->select(
-                    'app_shift.*',
-                    'new_shift.type as new_shift_type',
-                    'new_shift.stime as new_shift_stime',
-                    'new_shift.ftime as new_shift_ftime',
-                    'old_shift.type as old_shift_type',
-                    'old_shift.stime as old_shift_stime',
-                    'old_shift.ftime as old_shift_ftime'
-                )
-                ->first();
+            $cs = self::changeShiftWithShiftsQuery()->where('app_shift.docnumber', $docnumber)->first();
             if ($cs) {
-                $formatShiftStr = function ($stype, $stime, $ftime) {
-                    if (!$stype && !$stime) return 'Regular Shift (8:00 AM - 5:00 PM)';
-                    $timeStr = ($stime && $ftime) ? ' (' . date('g:i A', strtotime($stime)) . ' - ' . date('g:i A', strtotime($ftime)) . ')' : '';
-                    return ($stype ?: 'Custom Shift') . $timeStr;
-                };
-                return [
-                    'id'           => $cs->docnumber,
-                    'type'         => 'attendance',
-                    'title'        => 'Change Shift Request',
-                    'remarks'      => $cs->remarks,
-                    'date'         => $cs->date ? "Date: " . date('Y-m-d', strtotime($cs->date)) : null,
-                    'effectiveDate'=> $cs->date ? date('Y-m-d', strtotime($cs->date)) : null,
-                    'oldShift'     => $formatShiftStr($cs->old_shift_type, $cs->old_shift_stime, $cs->old_shift_ftime),
-                    'newShift'     => $formatShiftStr($cs->new_shift_type, $cs->new_shift_stime, $cs->new_shift_ftime),
-                ];
+                return self::changeShiftDetails($cs);
             }
         }
 
@@ -759,16 +971,7 @@ class GetMessagesQuery extends Query
         if (str_starts_with($idUpper, 'AA') || str_contains($typeLower, 'aa') || str_contains($typeLower, 'adjustment')) {
             $aa = AppAdjustment::where('docnumber', $docnumber)->first();
             if ($aa) {
-                return [
-                    'id'           => $aa->docnumber,
-                    'type'         => 'attendance',
-                    'title'        => 'Attendance Adjustment',
-                    'remarks'      => $aa->remarks,
-                    'date'         => $aa->date ? "Date: " . date('Y-m-d', strtotime($aa->date)) : null,
-                    'effectiveDate'=> $aa->date ? date('Y-m-d', strtotime($aa->date)) : null,
-                    'timeIn'       => $aa->stime ? date('h:i A', strtotime($aa->stime)) : null,
-                    'timeOut'      => $aa->etime ? date('h:i A', strtotime($aa->etime)) : null,
-                ];
+                return self::adjustmentDetails($aa);
             }
         }
 
@@ -788,17 +991,6 @@ class GetMessagesQuery extends Query
         }
 
         return [];
-    }
-
-    private static function formatMessageTime(Carbon $dateTime)
-    {
-        if ($dateTime->isToday()) {
-            return $dateTime->format('h:i A');
-        } elseif ($dateTime->isYesterday()) {
-            return 'Yesterday ' . $dateTime->format('h:i A');
-        } else {
-            return $dateTime->format('M d, h:i A');
-        }
     }
 
     public static function stripCodeBlocks(?string $text): string

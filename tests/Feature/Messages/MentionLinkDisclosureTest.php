@@ -244,7 +244,8 @@ class MentionLinkDisclosureTest extends MessagesFeatureTestCase
         // No mention is made, so the reply cannot tell whether a private channel of that name exists.
         $this->assertSame([], $response->json('data.mentions'));
         $this->assertStringNotContainsString((string) $this->private->id, json_encode($response->json('data.mentions')));
-        $this->assertNull(Message::findOrFail($response->json('data.id'))->mentions);
+        // Nothing resolved: stored as an empty list (resolved, nothing), never null (null means never resolved).
+        $this->assertSame([], Message::findOrFail($response->json('data.id'))->mentions);
     }
 
     // ───────── the same link, viewed by people with different access (formatForViewer) ─────────

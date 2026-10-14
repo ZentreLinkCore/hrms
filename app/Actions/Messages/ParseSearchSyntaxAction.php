@@ -33,9 +33,11 @@ class ParseSearchSyntaxAction extends Action
      */
     public static function execute($params = [])
     {
-        $queryStr = trim((string)($params['q'] ?? $params['query'] ?? ''));
+        // `?q[]=x` arrives as an array: only a string is search text, anything else is an empty search.
+        $rawQuery = $params['q'] ?? $params['query'] ?? '';
+        $queryStr = is_string($rawQuery) ? trim($rawQuery) : '';
 
-        $channelParam = trim((string)($params['channel'] ?? $params['channel_name'] ?? $params['user'] ?? $params['colleague'] ?? ''));
+        $channelParam = self::scalarText($params['channel'] ?? $params['channel_name'] ?? $params['user'] ?? $params['colleague'] ?? '');
         $isDirectSyntax = false;
         if ($channelParam !== '') {
             if (str_starts_with($channelParam, '@') || isset($params['user']) || isset($params['colleague'])) {
@@ -48,7 +50,7 @@ class ParseSearchSyntaxAction extends Action
         $isPinned = !empty($params['is_pinned']) || !empty($params['pinned']);
         $filterDays = isset($params['days']) && is_numeric($params['days']) ? (int)$params['days'] : null;
         $fromSenderId = isset($params['sender_id']) && is_numeric($params['sender_id']) ? (int)$params['sender_id'] : null;
-        $fromParam = trim((string)($params['from'] ?? ''));
+        $fromParam = self::scalarText($params['from'] ?? '');
 
         // Slack search modifier extractions:
         // 1. has:file or has:attachment
@@ -107,5 +109,11 @@ class ParseSearchSyntaxAction extends Action
             'is_pinned'      => $isPinned,
             'days'           => $filterDays,
         ];
+    }
+
+    /** A request param as trimmed text; an array (`?channel[]=x`) or any other non-scalar is empty. */
+    private static function scalarText(mixed $value): string
+    {
+        return is_string($value) || is_int($value) || is_float($value) ? trim((string)$value) : '';
     }
 }
