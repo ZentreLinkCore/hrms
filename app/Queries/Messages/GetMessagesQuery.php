@@ -179,8 +179,8 @@ class GetMessagesQuery extends Query
         // "N replies" affordance without a second round trip.
         $threadStats = self::threadStatsFor($messages->pluck('id')->all());
 
-        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId, $threadStats) {
-            return self::formatMessage($msg, $user, $maxOtherReadId, $threadStats[$msg->id] ?? null);
+        $formattedMessages = $messages->map(function ($msg) use ($user, $maxOtherReadId, $threadStats, $conversation) {
+            return self::formatMessage($msg, $user, $maxOtherReadId, $threadStats[$msg->id] ?? null, $conversation);
         })->all();
 
         return [
@@ -429,8 +429,11 @@ class GetMessagesQuery extends Query
      *
      * @param  object|null  $threadStat  row from threadStatsFor(), when this
      *                                   message is a thread root
+     * @param  Conversation|null  $conversation  the conversation the caller already loaded, so
+     *                                   mention resolution does not reload it (and every member)
+     *                                   for each message of a page
      */
-    public static function formatMessage($msg, $user, int $maxOtherReadId, $threadStat = null): array
+    public static function formatMessage($msg, $user, int $maxOtherReadId, $threadStat = null, ?Conversation $conversation = null): array
     {
         // Format reactions using canonical handler helper (ensures REST and real-time shapes match identically)
         $reactionsGrouped = \App\Handlers\Messages\ToggleReactionHandler::formatReactions($msg->reactions, (int)$user->id);
@@ -479,7 +482,7 @@ class GetMessagesQuery extends Query
                 $rawMentions = ResolveMentionsAction::execute([
                     'mentions'        => $rawMentions,
                     'text'            => $msg->text,
-                    'conversation_id' => $msg->conversation_id,
+                    'conversation_id' => $conversation ?? $msg->conversation_id,
                 ]);
             }
             $viewerMentions = !empty($rawMentions) ? ResolveMentionsAction::formatForViewer($rawMentions, (int)$user->id) : [];

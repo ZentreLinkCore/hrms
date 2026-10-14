@@ -7,7 +7,6 @@ use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\AccountDetailVW;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class GetConversationsQuery extends Query
@@ -71,16 +70,18 @@ class GetConversationsQuery extends Query
             ->get()
             ->keyBy('conversation_id');
 
-        // Read last_read positions from cache or database (in-memory optimized with fallback)
+        // The viewer's read position in every joined conversation, in one query (a cache lookup per
+        // conversation is a query per conversation on the `database` cache store). A conversation with
+        // no member row yet (a system channel never opened) has read nothing: 0.
+        $storedPositions = empty($joinedConversationIds)
+            ? collect()
+            : DB::table('conversation_members')
+                ->where('account_id', $user->id)
+                ->whereIn('conversation_id', $joinedConversationIds)
+                ->pluck('last_read_message_id', 'conversation_id');
         $lastReadMap = [];
         foreach ($joinedConversationIds as $convId) {
-            $lastReadMap[$convId] = (int) Cache::remember("last_read_{$convId}_{$user->id}", 86400, function () use ($convId, $user) {
-                $member = DB::table('conversation_members')
-                    ->where('conversation_id', $convId)
-                    ->where('account_id', $user->id)
-                    ->first();
-                return $member ? (int) $member->last_read_message_id : 0;
-            });
+            $lastReadMap[$convId] = (int) $storedPositions->get($convId, 0);
         }
 
         // QUERY 3: Get unread counts for ALL conversations in a single query

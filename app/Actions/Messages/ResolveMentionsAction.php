@@ -220,9 +220,9 @@ class ResolveMentionsAction extends Action
                     $targetId = $item['target_id'] ?? $item['channel_id'] ?? $item['id'] ?? null;
                     if (!empty($targetId)) {
                         $ch = Conversation::visibleTo($sender ?? self::everyoneViewer())->find($targetId);
-                        if ($ch) {
-                            $displayName = $ch->name;
-                        }
+                        // A channel the sender cannot see is not named, here or in the stored mention
+                        // (the text parser may already have copied its name into $displayName).
+                        $displayName = $ch ? $ch->name : 'channel';
                     } elseif (!empty($displayName)) {
                         $cleanName = ltrim($displayName, '#');
                         $ch = Conversation::visibleTo($sender ?? self::everyoneViewer())
@@ -546,7 +546,7 @@ class ResolveMentionsAction extends Action
         if (preg_match_all('/(?:hrms|testing_application|app):\/\/channel\/(\d+)|https?:\/\/[^\s]+[\?&]id=(\d+)(?!.*[\?&]message_id=)/i', $text, $chMatches, PREG_SET_ORDER)) {
             foreach ($chMatches as $chMatch) {
                 $channelId = (int)($chMatch[1] ?: $chMatch[2]);
-                $ch = Conversation::find($channelId);
+                $ch = Conversation::visibleTo(auth()->user() ?? self::everyoneViewer())->find($channelId);
                 $displayName = $ch ? $ch->name : 'channel';
                 $cleanDisplay = ltrim($displayName, '#');
                 $mentions[] = [
@@ -564,7 +564,9 @@ class ResolveMentionsAction extends Action
             $chNames = array_unique(array_filter(array_map('trim', $hashMatches[1] ?? [])));
             foreach ($chNames as $chName) {
                 $cleanName = ltrim($chName, '#');
-                $ch = Conversation::whereIn('type', ['channel', 'announcement'])
+                // Only a channel the sender may see: typing a private channel's name must not reveal its id.
+                $ch = Conversation::visibleTo(auth()->user() ?? self::everyoneViewer())
+                    ->whereIn('type', ['channel', 'announcement'])
                     ->where(function ($q) use ($cleanName) {
                         $q->where('name', $cleanName)
                           ->orWhere('name', '#' . $cleanName);

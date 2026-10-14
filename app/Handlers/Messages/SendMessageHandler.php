@@ -396,8 +396,8 @@ class SendMessageHandler extends Handler
 
     /**
      * An attachment path is stored and later used to delete a file, so it must be one the upload
-     * endpoint issued (and that still exists), or a remote media URL (a GIF), which is only ever a
-     * link. Anything else, in particular a path that climbs out of the storage folder, is refused.
+     * endpoint issued and that still exists. Anything else, in particular a path that climbs out of
+     * the storage folder, an absolute path or a URL, is refused.
      */
     private static function assertValidAttachments($attachments): void
     {
@@ -414,9 +414,6 @@ class SendMessageHandler extends Handler
             }
             if (!is_string($path)) {
                 throw new \Exception('Invalid attachment.', 422);
-            }
-            if (preg_match('#^https?://#i', $path)) {
-                continue;
             }
             if (!preg_match(self::UPLOAD_PATH_PATTERN, $path) || !Storage::disk('public')->exists(substr($path, strlen('storage/')))) {
                 throw new \Exception('Invalid attachment.', 422);

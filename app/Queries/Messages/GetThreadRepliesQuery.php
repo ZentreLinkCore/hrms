@@ -112,14 +112,16 @@ class GetThreadRepliesQuery extends Query
                 $root,
                 $user,
                 $maxOtherReadId,
-                $rootStats[$root->id] ?? null
+                $rootStats[$root->id] ?? null,
+                $conversation
             ),
-            'replies' => $replies->map(function ($reply) use ($user, $maxOtherReadId, $replyStats) {
+            'replies' => $replies->map(function ($reply) use ($user, $maxOtherReadId, $replyStats, $conversation) {
                 return GetMessagesQuery::formatMessage(
                     $reply,
                     $user,
                     $maxOtherReadId,
-                    $replyStats[$reply->id] ?? null
+                    $replyStats[$reply->id] ?? null,
+                    $conversation
                 );
             })->all(),
             'has_more' => $hasMoreReplies,

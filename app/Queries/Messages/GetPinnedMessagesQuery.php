@@ -38,8 +38,8 @@ class GetPinnedMessagesQuery extends Query
             ->limit(self::MAX_PINNED)
             ->get();
 
-        return $pinnedMessages->map(function ($msg) use ($user) {
-            return GetMessagesQuery::formatMessage($msg, $user, 0);
+        return $pinnedMessages->map(function ($msg) use ($user, $conversation) {
+            return GetMessagesQuery::formatMessage($msg, $user, 0, null, $conversation);
         })->values()->all();
     }
 }
