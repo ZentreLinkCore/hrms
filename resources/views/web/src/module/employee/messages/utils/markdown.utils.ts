@@ -181,6 +181,8 @@ export function applyMarkdownFormat(
   const end = textarea.selectionEnd || 0;
   const text = textarea.value;
   const selected = text.slice(start, end);
+  // List and quote markers start a new line only when the caret is not already at one
+  const lineBreak = start === 0 || text[start - 1] === '\n' ? '' : '\n';
 
   let prefix = '';
   let suffix = '';
@@ -223,13 +225,13 @@ export function applyMarkdownFormat(
       placeholder = 'link';
       break;
     case 'orderedList':
-      prefix = '\n1. ';
+      prefix = `${lineBreak}1. `;
       break;
     case 'bulletList':
-      prefix = '\n• ';
+      prefix = `${lineBreak}• `;
       break;
     case 'quote':
-      prefix = '\n> ';
+      prefix = `${lineBreak}> `;
       break;
   }
 
