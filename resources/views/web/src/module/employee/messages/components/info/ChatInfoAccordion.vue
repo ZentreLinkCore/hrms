@@ -26,8 +26,10 @@
         :is-loading="isThreadLoading"
         :current-user-id="currentUserId"
         :current-user-name="currentUserName"
+        :conversation-id="conversation?.id"
+        :conversation-type="conversation?.type"
         @close="$emit('close-thread')"
-        @send-reply="(text, broadcast) => $emit('send-thread-reply', text, broadcast)"
+        @send-reply="(text, broadcast, mentions) => $emit('send-thread-reply', text, broadcast, mentions)"
         @toggle-reaction="(msgId, emoji) => $emit('toggle-reaction', msgId, emoji)"
       />
     </div>
@@ -282,7 +284,7 @@ defineEmits<{
   (e: 'view-profile', id?: number): void;
   (e: 'focus-search'): void;
   (e: 'close-thread'): void;
-  (e: 'send-thread-reply', text: string, isBroadcast: boolean): void;
+  (e: 'send-thread-reply', text: string, isBroadcast: boolean, mentions: any[]): void;
   (e: 'toggle-reaction', msgId: number, emoji: string): void;
 }>();
 

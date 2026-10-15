@@ -198,7 +198,7 @@
           @close="showChatInfoPanel = false"
           @view-profile="viewEmployeeProfile"
           @close-thread="closeThread"
-          @send-thread-reply="sendThreadReply"
+          @send-thread-reply="(text, broadcast, mentions) => sendThreadReply(text, broadcast, [], mentions)"
           @toggle-reaction="toggleReaction"
         />
       </div>

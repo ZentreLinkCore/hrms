@@ -124,6 +124,8 @@
           :is-loading="isThreadLoading"
           :current-user-id="currentUserId"
           :current-user-name="currentUserName"
+          :conversation-id="conversationId"
+          :conversation-type="conversation?.type"
           @close="activeThreadRoot = null"
           @send-reply="sendThreadReply"
           @toggle-reaction="toggleReaction"
@@ -325,7 +327,7 @@ const openThread = async (msg: MessageItem) => {
   }
 };
 
-const sendThreadReply = async (text: string, isBroadcast: boolean) => {
+const sendThreadReply = async (text: string, isBroadcast: boolean, mentions: any[] = []) => {
   if (!activeThreadRoot.value) return;
   const parentId = activeThreadRoot.value.id;
   const trimmed = text.trim();
@@ -344,6 +346,7 @@ const sendThreadReply = async (text: string, isBroadcast: boolean) => {
     time: timeStr,
     read: false,
     reactions: [],
+    mentions,
   };
   threadReplies.value.push(tempReply);
 
@@ -363,7 +366,9 @@ const sendThreadReply = async (text: string, isBroadcast: boolean) => {
       trimmed,
       parentId,
       [],
-      isBroadcast
+      isBroadcast,
+      null,
+      mentions
     );
     if (res.success && res.data) {
       const idx = threadReplies.value.findIndex(m => m.id === tempId);
