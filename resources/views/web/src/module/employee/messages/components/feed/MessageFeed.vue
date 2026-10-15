@@ -49,7 +49,7 @@
           </div>
 
           <!-- Message Row -->
-          <SlackMessageRow
+          <MessageRow
             :message="item.message"
             :is-grouped="item.isGrouped"
             :current-user-id="currentUserId"
@@ -94,7 +94,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted } from 'vue';
-import SlackMessageRow from './SlackMessageRow.vue';
+import MessageRow from './MessageRow.vue';
 import { shouldGroupWithPrevious } from '../../utils/messages.utils';
 import type { MessageItem } from '../../types/types.messages';
 

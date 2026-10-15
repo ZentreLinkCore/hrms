@@ -129,7 +129,7 @@
         </button>
       </div>
 
-      <!-- Slack Thread Preview Pill -->
+      <!-- Thread Preview Pill -->
       <div v-if="replyCount > 0" class="mt-2">
         <button
           type="button"

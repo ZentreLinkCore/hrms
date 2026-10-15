@@ -23,7 +23,7 @@
         />
       </div>
 
-      <!-- 2. Center Column: Workplace Slack-Style Conversation Area (Flex-1) -->
+      <!-- 2. Center Column: Workplace Conversation Area (Flex-1) -->
       <div
         v-if="activeConversation"
         class="flex-1 min-h-0 h-full flex flex-col bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden"
@@ -130,7 +130,7 @@
         </div>
 
         <!-- Center Feed Body -->
-        <SlackMessageFeed
+        <MessageFeed
           ref="feedRef"
           :messages="chatMessages"
           :is-loading="isMessagesLoading"
@@ -147,7 +147,7 @@
         />
 
         <!-- Center Composer Footer -->
-        <SlackMessageComposer
+        <MessageComposer
           v-model="messageInput"
           :conversation-id="activeConversation?.id"
           :current-user-id="currentUserId"
@@ -282,8 +282,8 @@ import { useToast } from 'vue-toastification';
 import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 import MessagesSidebar from '../components/MessagesSidebar.vue';
-import SlackMessageFeed from '../components/feed/SlackMessageFeed.vue';
-import SlackMessageComposer from '../components/composer/SlackMessageComposer.vue';
+import MessageFeed from '../components/feed/MessageFeed.vue';
+import MessageComposer from '../components/composer/MessageComposer.vue';
 import ChatInfoAccordion from '../components/info/ChatInfoAccordion.vue';
 import { useMessages } from '../composables/useMessages';
 import { getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';

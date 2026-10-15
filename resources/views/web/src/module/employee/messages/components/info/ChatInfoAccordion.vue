@@ -19,7 +19,7 @@
 
     <!-- Active Thread Stream Mode (takes over right panel when a thread is open) -->
     <div v-if="activeThreadRoot" class="flex-1 flex flex-col min-h-0">
-      <SlackThreadPanel
+      <ThreadPanel
         :root-message="activeThreadRoot"
         :replies="threadReplies"
         :channel-name="conversation?.name"
@@ -251,7 +251,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import SlackThreadPanel from '../thread/SlackThreadPanel.vue';
+import ThreadPanel from '../thread/ThreadPanel.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
 import type { MessageConversation, MessageItem } from '../../types/types.messages';
 

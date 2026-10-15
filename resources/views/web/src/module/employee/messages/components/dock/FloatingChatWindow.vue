@@ -96,7 +96,7 @@
     <!-- Window Body & Slide-Over Threads (only when not minimized) -->
     <div v-if="!isMinimized" class="relative flex-1 min-h-0 flex flex-col bg-white dark:bg-slate-900">
       <!-- Main Feed -->
-      <SlackMessageFeed
+      <MessageFeed
         ref="feedRef"
         :messages="messages"
         :is-loading="isLoading"
@@ -117,7 +117,7 @@
         v-if="activeThreadRoot"
         class="absolute inset-0 z-30 transition-transform"
       >
-        <SlackThreadPanel
+        <ThreadPanel
           :root-message="activeThreadRoot"
           :replies="threadReplies"
           :channel-name="conversationTitle"
@@ -131,7 +131,7 @@
       </div>
 
       <!-- Bottom Composer -->
-      <SlackMessageComposer
+      <MessageComposer
         v-model="composerText"
         :conversation-id="conversationId"
         :current-user-id="currentUserId"
@@ -152,9 +152,9 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
-import SlackMessageFeed from '../feed/SlackMessageFeed.vue';
-import SlackMessageComposer from '../composer/SlackMessageComposer.vue';
-import SlackThreadPanel from '../thread/SlackThreadPanel.vue';
+import MessageFeed from '../feed/MessageFeed.vue';
+import MessageComposer from '../composer/MessageComposer.vue';
+import ThreadPanel from '../thread/ThreadPanel.vue';
 import { useFloatingChat } from '../../composables/useFloatingChat';
 import { useMessagesApi } from '../../api/messages.api';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';

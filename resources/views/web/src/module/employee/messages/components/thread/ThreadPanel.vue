@@ -76,7 +76,7 @@
 
       <!-- Replies List -->
       <div v-else class="space-y-1">
-        <SlackMessageRow
+        <MessageRow
           v-for="reply in replies"
           :key="reply.id"
           :message="reply"
@@ -190,7 +190,7 @@
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue';
 import { Bold, Italic, Code, SquareCode, Send, X } from 'lucide-vue-next';
-import SlackMessageRow from '../feed/SlackMessageRow.vue';
+import MessageRow from '../feed/MessageRow.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
 import { renderFormattedMessageHtml, applyMarkdownFormat } from '../../utils/markdown.utils';
 import type { MessageItem } from '../../types/types.messages';

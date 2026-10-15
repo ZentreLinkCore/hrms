@@ -72,7 +72,7 @@
       </div>
     </div>
 
-    <!-- Unified Slack Card Container -->
+    <!-- Unified Card Container -->
     <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:border-amber-500/50 transition-all overflow-hidden">
       <!-- Formatting Toolbar Docked on Top ONLY when isFormattingOpen is active (Mobapp Parity) -->
       <transition
@@ -124,7 +124,7 @@
         </div>
       </div>
 
-      <!-- Bottom Slack Toolbar inside Card: [ (+)  Aa  ☺  @ ] ... [ Send ] -->
+      <!-- Bottom Toolbar inside Card: [ (+)  Aa  ☺  @ ] ... [ Send ] -->
       <div class="px-2.5 pb-2 pt-1 flex items-center justify-between border-t border-slate-100/60 dark:border-slate-800/60">
         <!-- Left Tools Row -->
         <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
