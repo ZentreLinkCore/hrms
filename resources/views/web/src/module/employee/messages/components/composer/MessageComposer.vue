@@ -2,9 +2,9 @@
   <div class="p-3 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700/80 transition-colors relative">
     <!-- Mention Autocomplete Popover (Mobapp Categorized MentionPickerPanel) -->
     <MentionPickerPanel
-      v-if="showMentionPicker"
+      v-if="mentionTarget"
       ref="mentionPopoverRef"
-      :search-query="mentionQuery"
+      :search-query="mentionTarget.query"
       :conversation-id="conversationId"
       :current-user-id="currentUserId"
       :current-user-name="currentUserName"
@@ -72,6 +72,26 @@
       </div>
     </div>
 
+    <!-- Thread mode: "Also send to ..." (mobapp ThreadModal parity) -->
+    <label v-if="showAlsoSend" class="mb-2 px-0.5 flex w-fit items-center gap-2 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        :checked="alsoSendToChannel"
+        @change="$emit('update:alsoSendToChannel', ($event.target as HTMLInputElement).checked)"
+        class="w-4 h-4 rounded-sm border-slate-300 dark:border-slate-600 accent-amber-500 cursor-pointer"
+      />
+      <span
+        class="text-xs"
+        :class="alsoSendToChannel ? 'font-semibold text-slate-800 dark:text-slate-100' : 'font-medium text-slate-500 dark:text-slate-400'"
+      >
+        Also send {{ alsoSendLabel }}
+      </span>
+    </label>
+
+    <p v-if="isOverLimit" role="alert" class="mb-2 px-0.5 text-xs font-semibold text-red-600 dark:text-red-400">
+      Message is too long (max {{ MAX_MESSAGE_LENGTH }} characters).
+    </p>
+
     <!-- Unified Card Container -->
     <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:border-amber-500/50 transition-all overflow-hidden">
       <!-- Formatting Toolbar Docked on Top ONLY when isFormattingOpen is active (Mobapp Parity) -->
@@ -85,42 +105,62 @@
       >
         <RichTextFormatToolbar
           v-if="isFormattingOpen"
-          :active-formats="computedActiveFormats"
+          :active-formats="activeFormats"
           @format="formatText"
         />
       </transition>
 
-      <!-- Textarea / CodeBlock Input Area -->
-      <div class="px-3.5 py-1.5 flex flex-col justify-center min-h-[44px]">
-        <!-- Normal Textarea (Visible if NOT in code mode OR if there is preceding text before code) -->
-        <textarea
-          v-if="!isCodeMode || internalText.length > 0"
-          ref="textareaRef"
-          v-model="internalText"
-          rows="1"
-          :placeholder="isCodeMode ? 'Add a message before code...' : placeholderText"
-          @keydown="handleKeydown"
-          @input="handleInput"
-          @click="checkMentionTrigger"
-          @keyup="checkMentionTrigger"
-          class="w-full bg-transparent text-[13.5px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[24px] max-h-[140px] overflow-y-auto leading-normal font-sans py-0.5 block"
-          :class="{ 'mb-2': isCodeMode }"
-        ></textarea>
+      <!-- Block Input Area: text lines and code block cards in message order (mobapp block composer) -->
+      <div ref="blocksScrollRef" class="px-3.5 py-1.5 max-h-[220px] overflow-y-auto">
+        <div class="min-h-[32px] flex flex-col justify-center" @mousedown.self.prevent="focusLastBlock">
+          <div
+            v-for="(block, index) in blocks"
+            :key="block.id"
+            class="relative w-full"
+            :class="block.type === 'code'
+              ? [
+                  'rounded-md border bg-[#F1F5F9] dark:bg-[#141E30] transition-colors',
+                  block.id === focusedBlockId
+                    ? 'border-[#94A3B8] dark:border-[#475569]'
+                    : 'border-[#CBD5E1] dark:border-[#334155]',
+                  index < blocks.length - 1 ? 'mb-1.5' : '',
+                  index > 0 && blocks[index - 1].type === 'text' ? 'mt-1' : '',
+                ]
+              : ''"
+          >
+            <!-- Picked @mentions highlighted behind the transparent textarea text (same metrics, color only) -->
+            <div
+              v-if="highlightRuns[block.id]"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words"
+              :class="[blockMetricsClass(block), blockTextColorClass(block)]"
+            ><template v-for="(run, runIndex) in highlightRuns[block.id]" :key="runIndex"><span
+                v-if="run.mention"
+                :class="run.mention.isSelf ? 'text-[#9C5A22] dark:text-[#E2A35A]' : 'text-sky-700 dark:text-sky-400'"
+              >{{ run.text }}</span><template v-else>{{ run.text }}</template></template></div>
 
-        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard, NO X button) -->
-        <div
-          v-if="isCodeMode"
-          class="relative w-full rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] transition-all focus-within:border-slate-400 dark:focus-within:border-slate-500 overflow-hidden"
-        >
-          <textarea
-            ref="codeTextareaRef"
-            v-model="codeText"
-            rows="2"
-            placeholder="Type code here…"
-            @keydown="handleCodeKeydown"
-            @input="adjustCodeHeight"
-            class="w-full bg-transparent font-mono text-[13px] leading-5 text-[#0F172A] dark:text-[#E2E8F0] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden resize-none min-h-[36px] max-h-[200px] overflow-y-auto block px-3 py-2"
-          ></textarea>
+            <textarea
+              :ref="(el) => setBlockRef(block.id, el)"
+              :value="block.text"
+              rows="1"
+              :placeholder="blockPlaceholder(block)"
+              :aria-label="block.type === 'code' ? 'Code block' : 'Message'"
+              :spellcheck="block.type !== 'code'"
+              class="relative block w-full bg-transparent resize-none overflow-hidden focus:outline-hidden placeholder-slate-400 dark:placeholder-slate-500"
+              :class="[
+                blockMetricsClass(block),
+                highlightRuns[block.id]
+                  ? 'text-transparent caret-slate-900 dark:caret-slate-100 selection:bg-amber-300/40 dark:selection:bg-amber-500/30'
+                  : blockTextColorClass(block),
+              ]"
+              @input="handleBlockInput(block, $event)"
+              @keydown="handleBlockKeydown(block, $event)"
+              @keyup="handleBlockKeyup(block, $event)"
+              @click="refreshMentionQuery(block.id)"
+              @focus="handleBlockFocus(block)"
+              @blur="handleBlockBlur(block)"
+            ></textarea>
+          </div>
         </div>
       </div>
 
@@ -129,26 +169,29 @@
         <!-- Left Tools Row -->
         <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
           <!-- File Upload Button (+) -->
-          <input
-            ref="fileInputRef"
-            type="file"
-            multiple
-            class="hidden"
-            @change="handleFileUpload"
-          />
-          <button
-            type="button"
-            @click="triggerFileInput"
-            title="Attach file"
-            class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-          >
-            <Plus class="w-4 h-4" :stroke-width="2.2" />
-          </button>
+          <template v-if="allowAttachments">
+            <input
+              ref="fileInputRef"
+              type="file"
+              multiple
+              class="hidden"
+              @change="handleFileUpload"
+            />
+            <button
+              type="button"
+              @click="triggerFileInput"
+              title="Attach file"
+              class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            >
+              <Plus class="w-4 h-4" :stroke-width="2.2" />
+            </button>
+          </template>
 
           <!-- Aa Formatting Toggle Button (Matches Mobapp Aa Toggle) -->
           <button
             type="button"
-            @click="isFormattingOpen = !isFormattingOpen"
+            @mousedown.prevent
+            @click="toggleFormatting"
             title="Format text"
             class="px-2 py-0.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center justify-center select-none"
             :class="isFormattingOpen
@@ -162,6 +205,7 @@
           <div class="relative" ref="emojiContainerRef">
             <button
               type="button"
+              @mousedown.prevent
               @click="showEmojiMenu = !showEmojiMenu"
               title="Add emoji"
               class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
@@ -179,6 +223,7 @@
                 v-for="e in QUICK_EMOJIS"
                 :key="e"
                 type="button"
+                @mousedown.prevent
                 @click="insertEmoji(e)"
                 class="w-7 h-7 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-base transition-transform active:scale-125 cursor-pointer"
               >
@@ -190,10 +235,11 @@
           <!-- Mention Button (@) -->
           <button
             type="button"
+            @mousedown.prevent
             @click="triggerMentionManual"
             title="Mention colleague (@)"
             class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-            :class="{ 'text-amber-600 bg-amber-50 dark:bg-amber-950/40': showMentionPicker }"
+            :class="{ 'text-amber-600 bg-amber-50 dark:bg-amber-950/40': mentionTarget }"
           >
             <AtSign class="w-4 h-4" :stroke-width="2.2" />
           </button>
@@ -203,7 +249,9 @@
         <button
           type="button"
           :disabled="!canSend"
+          @mousedown.prevent
           @click="submitMessage"
+          title="Send"
           class="inline-flex items-center justify-center p-2 rounded-xl transition-all shadow-xs cursor-pointer"
           :class="canSend
             ? 'bg-amber-500 hover:bg-amber-600 text-white active:scale-95'
@@ -222,9 +270,32 @@ import { Plus, Send, Smile, AtSign, X } from 'lucide-vue-next';
 import RichTextFormatToolbar, { type FormatActionType } from './RichTextFormatToolbar.vue';
 import MentionPickerPanel from './MentionPickerPanel.vue';
 import { applyMarkdownFormat, type MentionItem } from '../../utils/markdown.utils';
+import {
+  MAX_MESSAGE_LENGTH,
+  type BlockEdit,
+  type ComposerBlock,
+  type ComposerMention,
+  type MentionRun,
+  blocksHaveContent,
+  collapseDeletedMention,
+  convertTypedFence,
+  createTextBlock,
+  extractMentions,
+  getMentionQuery,
+  handleBackspaceAtStart,
+  handleCodeEnter,
+  insertMentionText,
+  mergeMentions,
+  messageLength,
+  parseMarkdownToBlocks,
+  serializeBlocksToMarkdown,
+  splitKnownMentions,
+  toggleCodeBlock,
+} from '../../utils/composer.utils';
 import type { MessageItem, Attachment } from '../../types/types.messages';
 
 const QUICK_EMOJIS = ['👍', '❤️', '🔥', '🎉', '😊', '👏', '🙏', '💯', '🚀', '✅', '👀', '💡', '😂', '✨', '⚡'];
+const BROADCAST_MENTION_TYPES = ['all', 'here', 'channel'];
 
 const props = withDefaults(
   defineProps<{
@@ -236,6 +307,12 @@ const props = withDefaults(
     conversationId?: number;
     currentUserId?: number | string | null;
     currentUserName?: string | null;
+    /** Shows the (+) attach button; off where the parent cannot send attachments (thread replies). */
+    allowAttachments?: boolean;
+    /** Thread mode: the "Also send ..." checkbox above the card. */
+    showAlsoSend?: boolean;
+    alsoSendToChannel?: boolean;
+    alsoSendLabel?: string;
   }>(),
   {
     modelValue: '',
@@ -246,11 +323,16 @@ const props = withDefaults(
     conversationId: undefined,
     currentUserId: null,
     currentUserName: '',
+    allowAttachments: true,
+    showAlsoSend: false,
+    alsoSendToChannel: false,
+    alsoSendLabel: 'to channel',
   }
 );
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
+  (e: 'update:alsoSendToChannel', value: boolean): void;
   (e: 'send', text: string, mentions?: any[]): void;
   (e: 'cancel-reply'): void;
   (e: 'cancel-edit'): void;
@@ -258,32 +340,48 @@ const emit = defineEmits<{
   (e: 'remove-attachment', id: number): void;
 }>();
 
-const internalText = ref(props.modelValue);
-const textareaRef = ref<HTMLTextAreaElement | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const showEmojiMenu = ref(false);
 const emojiContainerRef = ref<HTMLElement | null>(null);
-
-// Code Block Mode state (Mobapp Parity)
-const isCodeMode = ref(false);
-const codeText = ref('');
-const codeTextareaRef = ref<HTMLTextAreaElement | null>(null);
-
-// Formatting Toolbar toggle state
+const blocksScrollRef = ref<HTMLElement | null>(null);
 const isFormattingOpen = ref(false);
-const activeFormats = ref<Partial<Record<FormatActionType, boolean>>>({});
 
-const computedActiveFormats = computed(() => ({
-  ...activeFormats.value,
-  codeBlock: isCodeMode.value,
+// ── Block state (mobapp MessageInputBar block model) ────────────────────────
+const blocks = ref<ComposerBlock[]>(parseMarkdownToBlocks(props.modelValue || ''));
+const focusedBlockId = ref<string>(blocks.value[blocks.value.length - 1].id);
+const blockRefs = new Map<string, HTMLTextAreaElement>();
+// What we last sent up through v-model, so our own echo is not parsed back into blocks
+let lastEmittedValue = props.modelValue || '';
+
+// Picked mentions, matched against the block text by their '@name'
+const mentions = ref<ComposerMention[]>([]);
+const mentionTarget = ref<{ blockId: string; start: number; query: string } | null>(null);
+const mentionPopoverRef = ref<any>(null);
+
+const focusedBlock = computed(
+  () => blocks.value.find((block) => block.id === focusedBlockId.value) || blocks.value[blocks.value.length - 1]
+);
+
+const activeFormats = computed<Partial<Record<FormatActionType, boolean>>>(() => ({
+  codeBlock: focusedBlock.value?.type === 'code',
 }));
 
-// Mention state
-const showMentionPicker = ref(false);
-const mentionQuery = ref('');
-const mentionStartIndex = ref<number>(-1);
-const mentionPopoverRef = ref<any>(null);
-const structuredMentions = ref<any[]>([]);
+const serializedMessage = computed(() => serializeBlocksToMarkdown(blocks.value));
+const isOverLimit = computed(() => messageLength(serializedMessage.value) > MAX_MESSAGE_LENGTH);
+
+const canSend = computed(
+  () => (blocksHaveContent(blocks.value) || props.attachments.length > 0) && !isOverLimit.value
+);
+
+const highlightRuns = computed(() => {
+  const runsByBlock: Record<string, MentionRun<ComposerMention>[] | null> = {};
+  if (mentions.value.length === 0) return runsByBlock;
+  for (const block of blocks.value) {
+    const runs = splitKnownMentions(block.text, mentions.value);
+    runsByBlock[block.id] = runs.some((run) => run.mention) ? runs : null;
+  }
+  return runsByBlock;
+});
 
 const placeholderText = computed(() => {
   if (props.editingMessage) return 'Edit your message...';
@@ -291,205 +389,174 @@ const placeholderText = computed(() => {
   return props.placeholder;
 });
 
-const canSend = computed(() => {
-  const hasText = internalText.value.trim().length > 0;
-  const hasCode = isCodeMode.value && codeText.value.trim().length > 0;
-  return hasText || hasCode || props.attachments.length > 0;
-});
+const blockPlaceholder = (block: ComposerBlock) => {
+  if (block.type === 'code') return 'Type code here…';
+  return blocks.value.length === 1 ? placeholderText.value : 'Add text…';
+};
 
-const parseIncomingValue = (val: string) => {
-  if (!val) {
-    internalText.value = '';
-    codeText.value = '';
-    isCodeMode.value = false;
-    return;
-  }
-  const codeBlockMatch = val.match(/^([\s\S]*?)```(?:[a-zA-Z0-9_\-]+)?\r?\n([\s\S]*?)```([\s\S]*)$/);
-  if (codeBlockMatch) {
-    const before = (codeBlockMatch[1] || '').trim();
-    const code = (codeBlockMatch[2] || '').replace(/^[\r\n]+|[\r\n]+$/g, '');
-    const after = (codeBlockMatch[3] || '').trim();
-    internalText.value = [before, after].filter(Boolean).join('\n');
-    codeText.value = code;
-    isCodeMode.value = true;
+// Shared by the textarea and its highlight backdrop: they must lay text out identically
+const blockMetricsClass = (block: ComposerBlock) =>
+  block.type === 'code'
+    ? 'font-mono text-[13px] leading-5 px-3 py-2'
+    : 'font-sans text-[13.5px] leading-[21px] py-0.5';
+
+const blockTextColorClass = (block: ComposerBlock) =>
+  block.type === 'code' ? 'text-[#0F172A] dark:text-[#E2E8F0]' : 'text-slate-900 dark:text-slate-100';
+
+// ── Focus & sizing ───────────────────────────────────────────────────────────
+const setBlockRef = (id: string, el: unknown) => {
+  if (el) {
+    blockRefs.set(id, el as HTMLTextAreaElement);
   } else {
-    internalText.value = val;
-    codeText.value = '';
-    isCodeMode.value = false;
+    blockRefs.delete(id);
   }
+};
+
+const resizeTextarea = (el: HTMLTextAreaElement) => {
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
+};
+
+const resizeAllBlocks = () => {
+  blockRefs.forEach(resizeTextarea);
+};
+
+const focusBlock = (id: string, caret?: number) =>
   nextTick(() => {
-    adjustHeight();
-    adjustCodeHeight();
+    resizeAllBlocks();
+    const el = blockRefs.get(id);
+    if (!el) return;
+    el.focus();
+    if (caret !== undefined) {
+      const pos = Math.max(0, Math.min(caret, el.value.length));
+      el.setSelectionRange(pos, pos);
+    }
   });
+
+const focusLastBlock = () => {
+  const last = blocks.value[blocks.value.length - 1];
+  focusBlock(last.id, last.text.length);
+};
+
+const applyEdit = (edit: BlockEdit | null): boolean => {
+  if (!edit) return false;
+  blocks.value = edit.blocks;
+  focusedBlockId.value = edit.focusId;
+  mentionTarget.value = null;
+  focusBlock(edit.focusId, edit.caret);
+  return true;
+};
+
+const findBlock = (id: string) => blocks.value.find((block) => block.id === id);
+
+// ── v-model sync ─────────────────────────────────────────────────────────────
+const mentionsFromMessage = (message: MessageItem | null): ComposerMention[] => {
+  const list = Array.isArray(message?.mentions) ? message!.mentions : [];
+  return list
+    .filter((m: any) => m && (m.mention_text || m.display_name))
+    .map((m: any) => {
+      const displayName = m.display_name || String(m.mention_text).replace(/^@/, '');
+      const type = m.type || 'user';
+      return {
+        type,
+        target_id: m.target_id ?? null,
+        display_name: displayName,
+        mention_text: String(m.mention_text || '').startsWith('@') ? m.mention_text : `@${displayName}`,
+        isSelf:
+          BROADCAST_MENTION_TYPES.includes(type) ||
+          (type === 'user' && props.currentUserId != null && String(m.target_id) === String(props.currentUserId)),
+      };
+    });
+};
+
+const loadValue = (value: string) => {
+  const next = parseMarkdownToBlocks(value);
+  // Keep the first block's id so its textarea (and focus) survives the reload
+  next[0] = { ...next[0], id: blocks.value[0]?.id ?? next[0].id };
+  blocks.value = next;
+  mentions.value = value ? mentionsFromMessage(props.editingMessage) : [];
+  mentionTarget.value = null;
+  const last = next[next.length - 1];
+  focusedBlockId.value = last.id;
+  if (value) {
+    focusBlock(last.id, last.text.length);
+  } else {
+    nextTick(resizeAllBlocks);
+  }
 };
 
 watch(
   () => props.modelValue,
-  (val) => {
-    parseIncomingValue(val || '');
+  (value) => {
+    const next = value || '';
+    if (next === lastEmittedValue) return;
+    lastEmittedValue = next;
+    loadValue(next);
   }
 );
 
-watch(internalText, (val) => {
-  emit('update:modelValue', val);
+watch(serializedMessage, (markdown) => {
+  if (markdown === lastEmittedValue) return;
+  lastEmittedValue = markdown;
+  emit('update:modelValue', markdown);
 });
 
-// Toggle code mode ON/OFF with mobapp behavior
-const toggleCodeMode = (explicitState?: boolean) => {
-  const nextState = explicitState !== undefined ? explicitState : !isCodeMode.value;
-  if (nextState) {
-    // Turning code mode ON:
-    // IMPORTANT: DO NOT clear or remove internalText! Text typed daan remains as message text!
-    isCodeMode.value = true;
-    if (!codeText.value) {
-      codeText.value = '';
-    }
-    nextTick(() => {
-      if (codeTextareaRef.value) {
-        codeTextareaRef.value.focus();
-        adjustCodeHeight();
-      }
-    });
-  } else {
-    // Turning code mode OFF:
-    isCodeMode.value = false;
-    // If there is code text, convert/append to internalText
-    if (codeText.value.trim().length > 0) {
-      if (internalText.value.trim().length > 0) {
-        internalText.value += `\n${codeText.value.trim()}`;
-      } else {
-        internalText.value = codeText.value.trim();
-      }
-      codeText.value = '';
-    }
-    nextTick(() => {
-      if (textareaRef.value) {
-        textareaRef.value.focus();
-        adjustHeight();
-      }
-    });
+watch(blocks, () => nextTick(resizeAllBlocks), { deep: true });
+
+// Starting a reply or an edit puts the caret in the composer
+watch(
+  () => [props.replyingTo, props.editingMessage],
+  ([replyingTo, editingMessage]) => {
+    if (!replyingTo && !editingMessage) return;
+    const block = focusedBlock.value;
+    if (block) focusBlock(block.id, block.text.length);
   }
+);
+
+// ── Block input & keys ───────────────────────────────────────────────────────
+const handleBlockFocus = (block: ComposerBlock) => {
+  focusedBlockId.value = block.id;
+  refreshMentionQuery(block.id);
 };
 
-// Markdown formatting helper
-const formatText = (type: FormatActionType) => {
-  if (type === 'codeBlock') {
-    toggleCodeMode();
-    return;
-  }
-  if (!textareaRef.value) return;
-  const { nextText, nextCursor } = applyMarkdownFormat(textareaRef.value, type);
-  internalText.value = nextText;
-  nextTick(() => {
-    if (textareaRef.value) {
-      textareaRef.value.focus();
-      textareaRef.value.setSelectionRange(nextCursor, nextCursor);
-      adjustHeight();
-    }
-  });
+// Mobapp trims a code block's trailing blank lines when it loses focus
+const handleBlockBlur = (block: ComposerBlock) => {
+  if (block.type !== 'code') return;
+  const clean = block.text.replace(/[\r\n\s]+$/, '');
+  if (clean !== block.text) block.text = clean;
 };
 
-const handleInput = () => {
-  adjustHeight();
-  checkMentionTrigger();
+const handleBlockInput = (block: ComposerBlock, e: Event) => {
+  const el = e.target as HTMLTextAreaElement;
+  const nextText = el.value;
 
-  // Mobapp parity: automatically detect typing ``` in text
-  if (internalText.value.includes('```')) {
-    const parts = internalText.value.split('```');
-    const before = parts[0] || '';
-    const after = parts.slice(1).join('```') || '';
-    // The text BEFORE ``` remains in internalText!
-    internalText.value = before.replace(/[\r\n]+$/, '');
-    // The code block starts with after (or empty)
-    codeText.value = after.replace(/^[\r\n]+/, '');
-    isCodeMode.value = true;
-    nextTick(() => {
-      if (codeTextareaRef.value) {
-        codeTextareaRef.value.focus();
-        adjustCodeHeight();
-      }
-    });
-  }
-};
-
-const handleCodeKeydown = (e: KeyboardEvent) => {
-  // 1. Submit on Ctrl+Enter or Cmd+Enter
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    submitMessage();
-    return;
-  }
-
-  // 2. Tab indents with 2 spaces
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    if (!codeTextareaRef.value) return;
-    const start = codeTextareaRef.value.selectionStart || 0;
-    const end = codeTextareaRef.value.selectionEnd || 0;
-    const val = codeText.value;
-    codeText.value = val.substring(0, start) + '  ' + val.substring(end);
-    nextTick(() => {
-      if (codeTextareaRef.value) {
-        codeTextareaRef.value.selectionStart = codeTextareaRef.value.selectionEnd = start + 2;
-        adjustCodeHeight();
-      }
-    });
-    return;
-  }
-
-  // 3. Backspace when code is empty exits code mode and returns to text input
-  if (e.key === 'Backspace' && codeText.value === '') {
-    e.preventDefault();
-    isCodeMode.value = false;
-    nextTick(() => {
-      if (textareaRef.value) {
-        textareaRef.value.focus();
-        const len = internalText.value.length;
-        textareaRef.value.setSelectionRange(len, len);
-      }
-    });
-    return;
-  }
-
-  // 4. Double enter on empty line exits code mode (Mobapp parity)
-  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-    if (codeText.value.endsWith('\n')) {
-      e.preventDefault();
-      codeText.value = codeText.value.replace(/\n$/, '');
-      isCodeMode.value = false;
-      nextTick(() => {
-        if (textareaRef.value) {
-          textareaRef.value.focus();
-          const len = internalText.value.length;
-          textareaRef.value.setSelectionRange(len, len);
-        }
-      });
+  if (!(e as InputEvent).isComposing) {
+    const collapsed = collapseDeletedMention(block.text, nextText, mentions.value);
+    if (collapsed) {
+      block.text = collapsed.text;
+      el.value = collapsed.text;
+      el.setSelectionRange(collapsed.caret, collapsed.caret);
+      resizeTextarea(el);
+      refreshMentionQuery(block.id);
       return;
     }
   }
 
-  // 5. ArrowUp at start of code moves focus to text input above
-  if (e.key === 'ArrowUp' && codeTextareaRef.value?.selectionStart === 0) {
-    if (textareaRef.value && internalText.value.length > 0) {
-      e.preventDefault();
-      textareaRef.value.focus();
-      const len = internalText.value.length;
-      textareaRef.value.setSelectionRange(len, len);
-    }
+  block.text = nextText;
+  if (block.type === 'text' && nextText.includes('```') && applyEdit(convertTypedFence(blocks.value, block.id))) {
+    return;
   }
+  resizeTextarea(el);
+  refreshMentionQuery(block.id);
 };
 
-const adjustCodeHeight = () => {
-  if (codeTextareaRef.value) {
-    codeTextareaRef.value.style.height = 'auto';
-    const nextH = Math.min(Math.max(codeTextareaRef.value.scrollHeight, 36), 200);
-    codeTextareaRef.value.style.height = `${nextH}px`;
-  }
-};
+const FORMAT_SHORTCUTS: Record<string, FormatActionType> = { b: 'bold', i: 'italic', u: 'underline', k: 'link' };
 
-const handleKeydown = (e: KeyboardEvent) => {
-  // If mention picker is active, handle navigation
-  if (showMentionPicker.value) {
+const handleBlockKeydown = (block: ComposerBlock, e: KeyboardEvent) => {
+  if (e.isComposing) return;
+
+  // Mention picker navigation
+  if (mentionTarget.value) {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       mentionPopoverRef.value?.navigateNext();
@@ -512,82 +579,119 @@ const handleKeydown = (e: KeyboardEvent) => {
     }
   }
 
-  // Keyboard formatting shortcuts
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
-    if (e.key === 'b' || e.key === 'B') {
-      e.preventDefault();
-      formatText('bold');
-      return;
-    }
-    if (e.key === 'i' || e.key === 'I') {
-      e.preventDefault();
-      formatText('italic');
-      return;
-    }
-    if (e.key === 'u' || e.key === 'U') {
-      e.preventDefault();
-      formatText('underline');
-      return;
-    }
-    if (e.key === 'k' || e.key === 'K') {
-      e.preventDefault();
-      formatText('link');
-      return;
-    }
-  }
+  const el = e.target as HTMLTextAreaElement;
+  const start = el.selectionStart ?? 0;
+  const end = el.selectionEnd ?? 0;
+  const isCollapsed = start === end;
 
-  // ArrowDown at end of text input moves focus to code block below
-  if (e.key === 'ArrowDown' && isCodeMode.value && textareaRef.value) {
-    const cursor = textareaRef.value.selectionStart || 0;
-    if (cursor >= internalText.value.length) {
-      e.preventDefault();
-      codeTextareaRef.value?.focus();
-      codeTextareaRef.value?.setSelectionRange(0, 0);
-      return;
-    }
-  }
-
-  // Normal submit on Enter (Shift+Enter for newline)
-  if (e.key === 'Enter' && !e.shiftKey) {
+  // Ctrl/Cmd+Enter sends from any block, code included
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
     submitMessage();
+    return;
+  }
+
+  // Formatting shortcuts; like the toolbar they do nothing inside code
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+    const format = FORMAT_SHORTCUTS[e.key.toLowerCase()];
+    if (format) {
+      e.preventDefault();
+      formatText(format);
+      return;
+    }
+  }
+
+  if (e.key === 'Enter' && !e.shiftKey && !e.altKey) {
+    if (block.type === 'code') {
+      // Enter on an empty code line leaves the code; otherwise it is a line break
+      if (isCollapsed && applyEdit(handleCodeEnter(blocks.value, block.id, start))) e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    submitMessage();
+    return;
+  }
+
+  if (e.key === 'Tab' && !e.shiftKey && block.type === 'code') {
+    e.preventDefault();
+    replaceSelection(block, el, '  ');
+    return;
+  }
+
+  if (e.key === 'Backspace' && isCollapsed && start === 0) {
+    if (applyEdit(handleBackspaceAtStart(blocks.value, block.id))) e.preventDefault();
+    return;
+  }
+
+  // Arrow keys cross from one block into the next
+  const index = blocks.value.findIndex((b) => b.id === block.id);
+  if (e.key === 'ArrowUp' && isCollapsed && start === 0 && index > 0) {
+    e.preventDefault();
+    const previous = blocks.value[index - 1];
+    focusBlock(previous.id, previous.text.length);
+    return;
+  }
+  if (e.key === 'ArrowDown' && isCollapsed && end === el.value.length && index < blocks.value.length - 1) {
+    e.preventDefault();
+    focusBlock(blocks.value[index + 1].id, 0);
   }
 };
 
-const submitMessage = () => {
-  if (!canSend.value) return;
+const CARET_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
 
-  let textToSend = internalText.value.trim();
-  if (isCodeMode.value && codeText.value.trim().length > 0) {
-    const cleanCode = codeText.value.replace(/^[\r\n]+|[\r\n]+$/g, '');
-    const codeBlockMd = `\`\`\`\n${cleanCode}\n\`\`\``;
-    textToSend = textToSend ? `${textToSend}\n${codeBlockMd}` : codeBlockMd;
-  }
-
-  emit('send', textToSend, structuredMentions.value);
-  internalText.value = '';
-  codeText.value = '';
-  isCodeMode.value = false;
-  structuredMentions.value = [];
-  closeMentionPicker();
-  nextTick(() => {
-    adjustHeight();
-    adjustCodeHeight();
-  });
+const handleBlockKeyup = (block: ComposerBlock, e: KeyboardEvent) => {
+  if (CARET_KEYS.includes(e.key) && !mentionTarget.value) refreshMentionQuery(block.id);
 };
 
-const adjustHeight = () => {
-  if (textareaRef.value) {
-    textareaRef.value.style.height = 'auto';
-    const nextH = Math.min(Math.max(textareaRef.value.scrollHeight, 24), 140);
-    textareaRef.value.style.height = `${nextH}px`;
+const replaceSelection = (block: ComposerBlock, el: HTMLTextAreaElement, insert: string) => {
+  const start = el.selectionStart ?? block.text.length;
+  const end = el.selectionEnd ?? start;
+  block.text = block.text.slice(0, start) + insert + block.text.slice(end);
+  return focusBlock(block.id, start + insert.length);
+};
+
+// ── Toolbar actions ──────────────────────────────────────────────────────────
+const toggleFormatting = () => {
+  isFormattingOpen.value = !isFormattingOpen.value;
+  const block = focusedBlock.value;
+  if (block && document.activeElement !== blockRefs.get(block.id)) focusBlock(block.id);
+};
+
+const formatText = (type: FormatActionType) => {
+  const block = focusedBlock.value;
+  if (!block) return;
+  const el = blockRefs.get(block.id);
+
+  if (type === 'codeBlock') {
+    applyEdit(toggleCodeBlock(blocks.value, block.id, el?.selectionStart ?? block.text.length));
+    return;
   }
+
+  // Mobapp: inline formats do nothing inside a code block
+  if (block.type === 'code' || !el) return;
+  const { nextText, nextCursor } = applyMarkdownFormat(el, type);
+  block.text = nextText;
+  focusBlock(block.id, nextCursor);
+};
+
+const insertAtCaret = (insert: string) => {
+  const block = focusedBlock.value;
+  if (!block) return;
+  const el = blockRefs.get(block.id);
+  if (!el) {
+    block.text += insert;
+    return focusBlock(block.id, block.text.length);
+  }
+  return replaceSelection(block, el, insert);
+};
+
+const insertEmoji = (emoji: string) => {
+  showEmojiMenu.value = false;
+  insertAtCaret(emoji);
 };
 
 const triggerFileInput = () => {
-  if (fileInputRef.value) {
-    fileInputRef.value.click();
-  }
+  fileInputRef.value?.click();
 };
 
 const handleFileUpload = (e: Event) => {
@@ -607,136 +711,94 @@ const handleFileUpload = (e: Event) => {
   target.value = '';
 };
 
-const insertEmoji = (emoji: string) => {
-  if (!textareaRef.value) {
-    internalText.value += emoji;
-    showEmojiMenu.value = false;
+// ── Mentions ─────────────────────────────────────────────────────────────────
+// Works in text and code blocks alike; inside code the '@name' stays plain text (mobapp)
+const refreshMentionQuery = (blockId: string) => {
+  const block = findBlock(blockId);
+  const el = blockRefs.get(blockId);
+  if (!block || !el || el.selectionStart !== el.selectionEnd) {
+    mentionTarget.value = null;
     return;
   }
-  const start = textareaRef.value.selectionStart || 0;
-  const end = textareaRef.value.selectionEnd || 0;
-  const text = internalText.value;
-  internalText.value = text.slice(0, start) + emoji + text.slice(end);
-  showEmojiMenu.value = false;
-  nextTick(() => {
-    if (textareaRef.value) {
-      textareaRef.value.focus();
-      const pos = start + emoji.length;
-      textareaRef.value.setSelectionRange(pos, pos);
-      adjustHeight();
-    }
-  });
-};
-
-// ── Mention Autocomplete Logic ──────────────────────────────────────────────
-const checkMentionTrigger = () => {
-  if (!textareaRef.value) return;
-  const cursor = textareaRef.value.selectionStart || 0;
-  const textBeforeCursor = internalText.value.slice(0, cursor);
-
-  // Find last @ before cursor
-  const lastAtIndex = textBeforeCursor.lastIndexOf('@');
-  if (lastAtIndex !== -1) {
-    // Only valid if @ is preceded by start of line or whitespace
-    const charBeforeAt = lastAtIndex > 0 ? textBeforeCursor[lastAtIndex - 1] : ' ';
-    if (/\s/.test(charBeforeAt) || lastAtIndex === 0) {
-      const query = textBeforeCursor.slice(lastAtIndex + 1);
-      // Query should not contain spaces or linebreaks
-      if (!/\s/.test(query) && query.length <= 25) {
-        mentionQuery.value = query;
-        mentionStartIndex.value = lastAtIndex;
-        showMentionPicker.value = true;
-        return;
-      }
-    }
-  }
-
-  showMentionPicker.value = false;
-  mentionStartIndex.value = -1;
+  const match = getMentionQuery(block.text, el.selectionStart);
+  mentionTarget.value = match ? { blockId, start: match.start, query: match.query } : null;
 };
 
 const triggerMentionManual = () => {
-  if (!textareaRef.value) {
-    internalText.value += '@';
-    mentionQuery.value = '';
-    showMentionPicker.value = true;
-    return;
-  }
-  const cursor = textareaRef.value.selectionStart || 0;
-  const text = internalText.value;
-  const charBefore = cursor > 0 ? text[cursor - 1] : ' ';
-  const addSpace = !/\s/.test(charBefore) && cursor > 0 ? ' ' : '';
-  const insert = `${addSpace}@`;
-  internalText.value = text.slice(0, cursor) + insert + text.slice(cursor);
-  mentionStartIndex.value = cursor + addSpace.length;
-  mentionQuery.value = '';
-  showMentionPicker.value = true;
-  nextTick(() => {
-    if (textareaRef.value) {
-      textareaRef.value.focus();
-      const newCursor = cursor + insert.length;
-      textareaRef.value.setSelectionRange(newCursor, newCursor);
-      adjustHeight();
-    }
-  });
+  const block = focusedBlock.value;
+  if (!block) return;
+  const el = blockRefs.get(block.id);
+  const caret = el?.selectionStart ?? block.text.length;
+  const charBefore = caret > 0 ? block.text[caret - 1] : ' ';
+  const insert = /\s/.test(charBefore) ? '@' : ' @';
+  insertAtCaret(insert)?.then(() => refreshMentionQuery(block.id));
 };
 
 const handleSelectMention = (item: MentionItem) => {
-  if (!textareaRef.value || mentionStartIndex.value === -1) {
-    internalText.value += `@${item.display_name} `;
-    closeMentionPicker();
-    return;
-  }
+  const target = mentionTarget.value;
+  const block = target ? findBlock(target.blockId) : null;
+  if (!target || !block) return;
 
-  const cursor = textareaRef.value.selectionStart || 0;
-  const text = internalText.value;
-  const beforeAt = text.slice(0, mentionStartIndex.value);
-  const afterQuery = text.slice(cursor);
+  const el = blockRefs.get(block.id);
+  const caret = el?.selectionStart ?? target.start + target.query.length + 1;
+  const mentionText = `@${item.display_name}`;
+  const next = insertMentionText(block.text, target.start, Math.max(caret, target.start + 1), mentionText);
+  block.text = next.text;
 
-  const mentionTag = `@${item.display_name} `;
-  internalText.value = beforeAt + mentionTag + afterQuery;
-
-  // Track structured mention token
-  structuredMentions.value.push({
+  mentions.value = mergeMentions(mentions.value, {
     type: item.type,
-    target_id: item.id,
+    target_id: item.id ?? null,
     display_name: item.display_name,
-    mention_text: `@${item.display_name}`,
+    mention_text: mentionText,
+    isSelf: Boolean(item.isSelf),
   });
 
   closeMentionPicker();
-  nextTick(() => {
-    if (textareaRef.value) {
-      textareaRef.value.focus();
-      const nextPos = beforeAt.length + mentionTag.length;
-      textareaRef.value.setSelectionRange(nextPos, nextPos);
-      adjustHeight();
-    }
-  });
+  focusedBlockId.value = block.id;
+  focusBlock(block.id, next.caret);
 };
 
 const closeMentionPicker = () => {
-  showMentionPicker.value = false;
-  mentionStartIndex.value = -1;
-  mentionQuery.value = '';
+  mentionTarget.value = null;
 };
 
+// ── Send ─────────────────────────────────────────────────────────────────────
+const submitMessage = () => {
+  if (!canSend.value) return;
+
+  const markdown = serializedMessage.value;
+  emit('send', markdown, extractMentions(blocks.value, mentions.value));
+
+  const firstId = blocks.value[0].id;
+  blocks.value = [createTextBlock('', firstId)];
+  focusedBlockId.value = firstId;
+  mentions.value = [];
+  closeMentionPicker();
+  focusBlock(firstId, 0);
+};
+
+// ── Lifecycle ────────────────────────────────────────────────────────────────
 const handleClickOutside = (e: MouseEvent) => {
   if (emojiContainerRef.value && !emojiContainerRef.value.contains(e.target as Node)) {
     showEmojiMenu.value = false;
   }
 };
 
+// Wrapping changes when the composer is resized (thread panel, dock window)
+let resizeObserver: ResizeObserver | null = null;
+
 onMounted(() => {
   document.addEventListener('click', handleClickOutside);
-  parseIncomingValue(props.modelValue || '');
-  nextTick(() => {
-    adjustHeight();
-    adjustCodeHeight();
-  });
+  if (typeof ResizeObserver !== 'undefined' && blocksScrollRef.value) {
+    resizeObserver = new ResizeObserver(() => resizeAllBlocks());
+    resizeObserver.observe(blocksScrollRef.value);
+  }
+  nextTick(resizeAllBlocks);
 });
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside);
+  resizeObserver?.disconnect();
+  resizeObserver = null;
 });
 </script>
