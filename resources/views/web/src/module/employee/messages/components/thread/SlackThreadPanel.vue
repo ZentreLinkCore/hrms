@@ -155,7 +155,7 @@
           ></textarea>
         </div>
 
-        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard) -->
+        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard, NO X button) -->
         <div
           v-if="isReplyCodeMode"
           class="relative w-full rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] transition-all focus-within:border-slate-400 dark:focus-within:border-slate-500 overflow-hidden mb-2"
@@ -168,16 +168,6 @@
             @keydown="handleReplyCodeKeydown"
             class="w-full bg-transparent font-mono text-[13px] leading-5 text-[#0F172A] dark:text-[#E2E8F0] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden resize-none min-h-[36px] max-h-36 overflow-y-auto block px-3 py-2"
           ></textarea>
-
-          <!-- Discreet close/remove button -->
-          <button
-            type="button"
-            @click="toggleReplyCodeMode(false)"
-            title="Exit code block"
-            class="absolute top-1.5 right-1.5 p-1 rounded-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-          >
-            <X class="w-3.5 h-3.5" />
-          </button>
         </div>
 
         <!-- Submit Row -->
@@ -251,22 +241,16 @@ const renderedRootContent = computed(() => {
 const toggleReplyCodeMode = (explicitState?: boolean) => {
   const next = explicitState !== undefined ? explicitState : !isReplyCodeMode.value;
   if (next) {
-    if (replyTextareaRef.value) {
-      const start = replyTextareaRef.value.selectionStart || 0;
-      const end = replyTextareaRef.value.selectionEnd || 0;
-      if (start !== end) {
-        replyCodeText.value = replyText.value.slice(start, end);
-        replyText.value = replyText.value.slice(0, start) + replyText.value.slice(end);
-      } else if (!replyCodeText.value && replyText.value.trim().length > 0) {
-        replyCodeText.value = replyText.value.trim();
-        replyText.value = '';
-      }
-    }
+    // IMPORTANT: DO NOT clear or remove replyText! Text typed daan remains as message text!
     isReplyCodeMode.value = true;
+    if (!replyCodeText.value) {
+      replyCodeText.value = '';
+    }
     nextTick(() => {
       replyCodeTextareaRef.value?.focus();
     });
   } else {
+    isReplyCodeMode.value = false;
     if (replyCodeText.value.trim().length > 0) {
       if (replyText.value.trim().length > 0) {
         replyText.value += `\n${replyCodeText.value.trim()}`;
@@ -275,7 +259,6 @@ const toggleReplyCodeMode = (explicitState?: boolean) => {
       }
       replyCodeText.value = '';
     }
-    isReplyCodeMode.value = false;
     nextTick(() => {
       replyTextareaRef.value?.focus();
     });
@@ -285,8 +268,8 @@ const toggleReplyCodeMode = (explicitState?: boolean) => {
 const handleReplyInput = () => {
   if (replyText.value.includes('```')) {
     const parts = replyText.value.split('```');
-    replyText.value = (parts[0] || '').trim();
-    replyCodeText.value = (parts.slice(1).join('```') || '').trim();
+    replyText.value = (parts[0] || '').replace(/[\r\n]+$/, '');
+    replyCodeText.value = (parts.slice(1).join('```') || '').replace(/^[\r\n]+/, '');
     isReplyCodeMode.value = true;
     nextTick(() => {
       replyCodeTextareaRef.value?.focus();
@@ -316,14 +299,28 @@ const handleReplyCodeKeydown = (e: KeyboardEvent) => {
   }
   if (e.key === 'Backspace' && replyCodeText.value === '') {
     e.preventDefault();
-    toggleReplyCodeMode(false);
+    isReplyCodeMode.value = false;
+    nextTick(() => {
+      if (replyTextareaRef.value) {
+        replyTextareaRef.value.focus();
+        const len = replyText.value.length;
+        replyTextareaRef.value.setSelectionRange(len, len);
+      }
+    });
     return;
   }
   if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
     if (replyCodeText.value.endsWith('\n')) {
       e.preventDefault();
       replyCodeText.value = replyCodeText.value.replace(/\n$/, '');
-      toggleReplyCodeMode(false);
+      isReplyCodeMode.value = false;
+      nextTick(() => {
+        if (replyTextareaRef.value) {
+          replyTextareaRef.value.focus();
+          const len = replyText.value.length;
+          replyTextareaRef.value.setSelectionRange(len, len);
+        }
+      });
       return;
     }
   }

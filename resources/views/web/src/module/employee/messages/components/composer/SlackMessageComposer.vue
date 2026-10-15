@@ -107,7 +107,7 @@
           :class="{ 'mb-2': isCodeMode }"
         ></textarea>
 
-        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard) -->
+        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard, NO X button) -->
         <div
           v-if="isCodeMode"
           class="relative w-full rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] transition-all focus-within:border-slate-400 dark:focus-within:border-slate-500 overflow-hidden"
@@ -121,16 +121,6 @@
             @input="adjustCodeHeight"
             class="w-full bg-transparent font-mono text-[13px] leading-5 text-[#0F172A] dark:text-[#E2E8F0] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden resize-none min-h-[36px] max-h-[200px] overflow-y-auto block px-3 py-2"
           ></textarea>
-
-          <!-- Discreet close/remove button -->
-          <button
-            type="button"
-            @click="toggleCodeMode(false)"
-            title="Exit code block"
-            class="absolute top-1.5 right-1.5 p-1 rounded-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-          >
-            <X class="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
 
@@ -348,20 +338,12 @@ watch(internalText, (val) => {
 const toggleCodeMode = (explicitState?: boolean) => {
   const nextState = explicitState !== undefined ? explicitState : !isCodeMode.value;
   if (nextState) {
-    // If text was selected in textarea, move selected text to codeText
-    if (textareaRef.value) {
-      const start = textareaRef.value.selectionStart || 0;
-      const end = textareaRef.value.selectionEnd || 0;
-      if (start !== end) {
-        const selected = internalText.value.slice(start, end);
-        codeText.value = selected;
-        internalText.value = internalText.value.slice(0, start) + internalText.value.slice(end);
-      } else if (!codeText.value && internalText.value.trim().length > 0) {
-        codeText.value = internalText.value.trim();
-        internalText.value = '';
-      }
-    }
+    // Turning code mode ON:
+    // IMPORTANT: DO NOT clear or remove internalText! Text typed daan remains as message text!
     isCodeMode.value = true;
+    if (!codeText.value) {
+      codeText.value = '';
+    }
     nextTick(() => {
       if (codeTextareaRef.value) {
         codeTextareaRef.value.focus();
@@ -369,7 +351,9 @@ const toggleCodeMode = (explicitState?: boolean) => {
       }
     });
   } else {
-    // Turning code mode OFF: fold codeText back into normal text if non-empty
+    // Turning code mode OFF:
+    isCodeMode.value = false;
+    // If there is code text, convert/append to internalText
     if (codeText.value.trim().length > 0) {
       if (internalText.value.trim().length > 0) {
         internalText.value += `\n${codeText.value.trim()}`;
@@ -378,7 +362,6 @@ const toggleCodeMode = (explicitState?: boolean) => {
       }
       codeText.value = '';
     }
-    isCodeMode.value = false;
     nextTick(() => {
       if (textareaRef.value) {
         textareaRef.value.focus();
@@ -415,8 +398,10 @@ const handleInput = () => {
     const parts = internalText.value.split('```');
     const before = parts[0] || '';
     const after = parts.slice(1).join('```') || '';
-    internalText.value = before.trim();
-    codeText.value = after.trim();
+    // The text BEFORE ``` remains in internalText!
+    internalText.value = before.replace(/[\r\n]+$/, '');
+    // The code block starts with after (or empty)
+    codeText.value = after.replace(/^[\r\n]+/, '');
     isCodeMode.value = true;
     nextTick(() => {
       if (codeTextareaRef.value) {
@@ -452,10 +437,17 @@ const handleCodeKeydown = (e: KeyboardEvent) => {
     return;
   }
 
-  // 3. Backspace when code is empty exits code mode
+  // 3. Backspace when code is empty exits code mode and returns to text input
   if (e.key === 'Backspace' && codeText.value === '') {
     e.preventDefault();
-    toggleCodeMode(false);
+    isCodeMode.value = false;
+    nextTick(() => {
+      if (textareaRef.value) {
+        textareaRef.value.focus();
+        const len = internalText.value.length;
+        textareaRef.value.setSelectionRange(len, len);
+      }
+    });
     return;
   }
 
@@ -464,8 +456,25 @@ const handleCodeKeydown = (e: KeyboardEvent) => {
     if (codeText.value.endsWith('\n')) {
       e.preventDefault();
       codeText.value = codeText.value.replace(/\n$/, '');
-      toggleCodeMode(false);
+      isCodeMode.value = false;
+      nextTick(() => {
+        if (textareaRef.value) {
+          textareaRef.value.focus();
+          const len = internalText.value.length;
+          textareaRef.value.setSelectionRange(len, len);
+        }
+      });
       return;
+    }
+  }
+
+  // 5. ArrowUp at start of code moves focus to text input above
+  if (e.key === 'ArrowUp' && codeTextareaRef.value?.selectionStart === 0) {
+    if (textareaRef.value && internalText.value.length > 0) {
+      e.preventDefault();
+      textareaRef.value.focus();
+      const len = internalText.value.length;
+      textareaRef.value.setSelectionRange(len, len);
     }
   }
 };
@@ -523,6 +532,17 @@ const handleKeydown = (e: KeyboardEvent) => {
     if (e.key === 'k' || e.key === 'K') {
       e.preventDefault();
       formatText('link');
+      return;
+    }
+  }
+
+  // ArrowDown at end of text input moves focus to code block below
+  if (e.key === 'ArrowDown' && isCodeMode.value && textareaRef.value) {
+    const cursor = textareaRef.value.selectionStart || 0;
+    if (cursor >= internalText.value.length) {
+      e.preventDefault();
+      codeTextareaRef.value?.focus();
+      codeTextareaRef.value?.setSelectionRange(0, 0);
       return;
     }
   }
