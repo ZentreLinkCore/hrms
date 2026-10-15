@@ -1,10 +1,10 @@
 <template>
   <div
-    class="bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 flex flex-col h-full overflow-hidden select-none"
+    class="bg-white dark:bg-slate-800 flex flex-col h-full overflow-hidden select-none"
   >
     <!-- Top Header: "Chats" + Action Icons -->
-    <div class="px-4 pt-4 pb-2 flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 shrink-0">
-      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+    <div class="px-4 py-3 min-h-[57px] flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/80 shrink-0">
+      <h2 class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
         Chats
       </h2>
 

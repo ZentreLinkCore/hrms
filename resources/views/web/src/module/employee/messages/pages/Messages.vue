@@ -1,13 +1,13 @@
 <template>
-  <div class="relative flex flex-col p-3 md:p-5 lg:p-6 gap-4 h-full overflow-hidden bg-slate-50 dark:bg-slate-900/50">
+  <div class="relative flex flex-col h-full overflow-hidden bg-white dark:bg-slate-900">
     <!-- Global loading overlay -->
     <LoadingState :is-visible="isLoading" message="Loading conversations..." />
 
-    <!-- ── 3-Column Desktop Layout ──────────────────────────── -->
-    <div class="flex-1 min-h-0 flex gap-4 overflow-hidden">
+    <!-- ── 3-Column Desktop Layout (Unified Docked Panels) ──── -->
+    <div class="flex-1 min-h-0 flex overflow-hidden">
       <!-- 1. Left Column: Chats Sidebar (320px–360px) -->
       <div
-        class="w-full lg:w-80 xl:w-88 shrink-0 min-h-0 h-full flex flex-col transition-all duration-200"
+        class="w-full lg:w-80 xl:w-88 shrink-0 min-h-0 h-full flex flex-col border-r border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 transition-all duration-200"
         :class="{ 'hidden lg:flex': activeConversation }"
       >
         <MessagesSidebar
@@ -26,10 +26,10 @@
       <!-- 2. Center Column: Workplace Conversation Area (Flex-1) -->
       <div
         v-if="activeConversation"
-        class="flex-1 min-h-0 h-full flex flex-col bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden"
+        class="flex-1 min-h-0 h-full flex flex-col bg-white dark:bg-slate-900 min-w-0 overflow-hidden"
       >
         <!-- Center Chat Header -->
-        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700/60 bg-white dark:bg-slate-800/95 flex items-center justify-between shrink-0">
+        <div class="px-4 py-3 min-h-[57px] border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 flex items-center justify-between shrink-0">
           <!-- Back button (mobile) & Participant Details -->
           <div class="flex items-center gap-3 min-w-0">
             <!-- Mobile back button -->
@@ -166,7 +166,7 @@
       <!-- Empty State when No Conversation is Selected (Desktop) -->
       <div
         v-else
-        class="hidden lg:flex flex-1 min-h-0 h-full flex-col items-center justify-center bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm p-8 text-center text-slate-400"
+        class="hidden lg:flex flex-1 min-h-0 h-full flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-900/50 p-8 text-center text-slate-400"
       >
         <div class="w-16 h-16 rounded-3xl bg-teal-50 dark:bg-teal-950/40 text-teal-500 flex items-center justify-center mb-4 shadow-sm">
           <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -184,7 +184,7 @@
       <!-- 3. Right Column: Collapsible Details & Info Accordion Panel (320px–360px) -->
       <div
         v-if="activeConversation && showChatInfoPanel"
-        class="hidden xl:flex w-80 2xl:w-88 shrink-0 min-h-0 h-full flex-col bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 overflow-hidden transition-all duration-200"
+        class="hidden xl:flex w-80 2xl:w-88 shrink-0 min-h-0 h-full flex-col bg-white dark:bg-slate-800 border-l border-slate-200/80 dark:border-slate-700/80 overflow-hidden transition-all duration-200"
       >
         <ChatInfoAccordion
           :conversation="activeConversation"
