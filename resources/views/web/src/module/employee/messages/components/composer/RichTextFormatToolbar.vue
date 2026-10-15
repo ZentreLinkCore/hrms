@@ -1,5 +1,9 @@
 <template>
-  <div class="px-2 pt-1 pb-1.5 flex items-center gap-1 border-b border-slate-200/70 dark:border-slate-700/60 overflow-x-auto text-slate-500 dark:text-slate-400 select-none scrollbar-none">
+  <!-- mousedown.prevent keeps the caret in the composer while a button is clicked (mobapp web toolbar) -->
+  <div
+    class="px-2 pt-1 pb-1.5 flex items-center gap-1 border-b border-slate-200/70 dark:border-slate-700/60 overflow-x-auto text-slate-500 dark:text-slate-400 select-none scrollbar-none"
+    @mousedown.prevent
+  >
     <!-- Bold -->
     <button
       type="button"
