@@ -161,110 +161,6 @@ const renderedRootContent = computed(() => {
   );
 });
 
-const toggleReplyCodeMode = (explicitState?: boolean) => {
-  const next = explicitState !== undefined ? explicitState : !isReplyCodeMode.value;
-  if (next) {
-    // IMPORTANT: DO NOT clear or remove replyText! Text typed daan remains as message text!
-    isReplyCodeMode.value = true;
-    if (!replyCodeText.value) {
-      replyCodeText.value = '';
-    }
-    nextTick(() => {
-      replyCodeTextareaRef.value?.focus();
-    });
-  } else {
-    isReplyCodeMode.value = false;
-    if (replyCodeText.value.trim().length > 0) {
-      if (replyText.value.trim().length > 0) {
-        replyText.value += `\n${replyCodeText.value.trim()}`;
-      } else {
-        replyText.value = replyCodeText.value.trim();
-      }
-      replyCodeText.value = '';
-    }
-    nextTick(() => {
-      replyTextareaRef.value?.focus();
-    });
-  }
-};
-
-const handleReplyInput = () => {
-  if (replyText.value.includes('```')) {
-    const parts = replyText.value.split('```');
-    replyText.value = (parts[0] || '').replace(/[\r\n]+$/, '');
-    replyCodeText.value = (parts.slice(1).join('```') || '').replace(/^[\r\n]+/, '');
-    isReplyCodeMode.value = true;
-    nextTick(() => {
-      replyCodeTextareaRef.value?.focus();
-    });
-  }
-};
-
-const handleReplyCodeKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    submitReply();
-    return;
-  }
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    if (!replyCodeTextareaRef.value) return;
-    const start = replyCodeTextareaRef.value.selectionStart || 0;
-    const end = replyCodeTextareaRef.value.selectionEnd || 0;
-    const val = replyCodeText.value;
-    replyCodeText.value = val.substring(0, start) + '  ' + val.substring(end);
-    nextTick(() => {
-      if (replyCodeTextareaRef.value) {
-        replyCodeTextareaRef.value.selectionStart = replyCodeTextareaRef.value.selectionEnd = start + 2;
-      }
-    });
-    return;
-  }
-  if (e.key === 'Backspace' && replyCodeText.value === '') {
-    e.preventDefault();
-    isReplyCodeMode.value = false;
-    nextTick(() => {
-      if (replyTextareaRef.value) {
-        replyTextareaRef.value.focus();
-        const len = replyText.value.length;
-        replyTextareaRef.value.setSelectionRange(len, len);
-      }
-    });
-    return;
-  }
-  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
-    if (replyCodeText.value.endsWith('\n')) {
-      e.preventDefault();
-      replyCodeText.value = replyCodeText.value.replace(/\n$/, '');
-      isReplyCodeMode.value = false;
-      nextTick(() => {
-        if (replyTextareaRef.value) {
-          replyTextareaRef.value.focus();
-          const len = replyText.value.length;
-          replyTextareaRef.value.setSelectionRange(len, len);
-        }
-      });
-      return;
-    }
-  }
-};
-
-const formatReply = (type: any) => {
-  if (type === 'codeBlock') {
-    toggleReplyCodeMode();
-    return;
-  }
-  if (!replyTextareaRef.value) return;
-  const { nextText, nextCursor } = applyMarkdownFormat(replyTextareaRef.value, type);
-  replyText.value = nextText;
-  nextTick(() => {
-    if (replyTextareaRef.value) {
-      replyTextareaRef.value.focus();
-      replyTextareaRef.value.setSelectionRange(nextCursor, nextCursor);
-    }
-  });
-};
-
 const getInitials = (name?: string) => getMessageInitials(name || '?');
 
 const getAvatarBgClass = (id?: number | string) => {
@@ -281,27 +177,10 @@ const getAvatarBgClass = (id?: number | string) => {
   return map[color] || 'bg-slate-600';
 };
 
-const handleKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    submitReply();
-  }
-};
-
-const submitReply = () => {
-  if (!canSendReply.value) return;
-
-  let textToSend = replyText.value.trim();
-  if (isReplyCodeMode.value && replyCodeText.value.trim().length > 0) {
-    const clean = replyCodeText.value.replace(/^[\r\n]+|[\r\n]+$/g, '');
-    const codeBlockMd = `\`\`\`\n${clean}\n\`\`\``;
-    textToSend = textToSend ? `${textToSend}\n${codeBlockMd}` : codeBlockMd;
-  }
-
-  emit('send-reply', textToSend, alsoSendToChannel.value);
+const submitReply = (text: string, mentions: any[] = []) => {
+  if (!text.trim()) return;
+  emit('send-reply', text, alsoSendToChannel.value, mentions);
   replyText.value = '';
-  replyCodeText.value = '';
-  isReplyCodeMode.value = false;
   scrollToBottom();
 };
 
