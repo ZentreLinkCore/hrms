@@ -141,14 +141,14 @@
           </button>
         </div>
 
-        <div class="flex items-end gap-2">
+        <div class="flex items-center gap-2 min-h-[36px]">
           <textarea
             ref="replyTextareaRef"
             v-model="replyText"
             rows="1"
             placeholder="Reply in thread... (use ``` for code)"
             @keydown="handleKeydown"
-            class="flex-1 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none max-h-24 leading-relaxed"
+            class="flex-1 bg-transparent text-[13px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[22px] max-h-24 leading-normal py-0.5 my-auto block font-sans"
           ></textarea>
 
           <button

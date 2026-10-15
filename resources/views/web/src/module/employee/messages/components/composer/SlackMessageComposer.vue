@@ -90,18 +90,20 @@
         />
       </transition>
 
-      <!-- Textarea Input Area -->
-      <textarea
-        ref="textareaRef"
-        v-model="internalText"
-        rows="1"
-        :placeholder="placeholderText"
-        @keydown="handleKeydown"
-        @input="handleInput"
-        @click="checkMentionTrigger"
-        @keyup="checkMentionTrigger"
-        class="w-full px-3.5 pt-2.5 pb-1.5 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[46px] max-h-[140px] overflow-y-auto leading-relaxed font-sans"
-      ></textarea>
+      <!-- Textarea Input Area (Vertically Centered) -->
+      <div class="flex items-center min-h-[44px] px-3.5 py-1">
+        <textarea
+          ref="textareaRef"
+          v-model="internalText"
+          rows="1"
+          :placeholder="placeholderText"
+          @keydown="handleKeydown"
+          @input="handleInput"
+          @click="checkMentionTrigger"
+          @keyup="checkMentionTrigger"
+          class="w-full bg-transparent text-[13.5px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[24px] max-h-[140px] overflow-y-auto leading-normal font-sans py-0.5 my-auto block"
+        ></textarea>
+      </div>
 
       <!-- Bottom Slack Toolbar inside Card: [ (+)  Aa  ☺  @ ] ... [ Send ] -->
       <div class="px-2.5 pb-2 pt-1 flex items-center justify-between border-t border-slate-100/60 dark:border-slate-800/60">
@@ -364,7 +366,8 @@ const submitMessage = () => {
 const adjustHeight = () => {
   if (textareaRef.value) {
     textareaRef.value.style.height = 'auto';
-    textareaRef.value.style.height = `${Math.min(textareaRef.value.scrollHeight, 140)}px`;
+    const nextH = Math.min(Math.max(textareaRef.value.scrollHeight, 24), 140);
+    textareaRef.value.style.height = `${nextH}px`;
   }
 };
 
@@ -513,6 +516,7 @@ const handleClickOutside = (e: MouseEvent) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside);
+  nextTick(adjustHeight);
 });
 
 onUnmounted(() => {
