@@ -85,24 +85,53 @@
       >
         <RichTextFormatToolbar
           v-if="isFormattingOpen"
-          :active-formats="activeFormats"
+          :active-formats="computedActiveFormats"
           @format="formatText"
         />
       </transition>
 
-      <!-- Textarea Input Area (Vertically Centered) -->
-      <div class="flex items-center min-h-[44px] px-3.5 py-1">
+      <!-- Textarea / CodeBlock Input Area -->
+      <div class="px-3.5 py-1.5 flex flex-col justify-center min-h-[44px]">
+        <!-- Normal Textarea (Visible if NOT in code mode OR if there is preceding text before code) -->
         <textarea
+          v-if="!isCodeMode || internalText.length > 0"
           ref="textareaRef"
           v-model="internalText"
           rows="1"
-          :placeholder="placeholderText"
+          :placeholder="isCodeMode ? 'Add a message before code...' : placeholderText"
           @keydown="handleKeydown"
           @input="handleInput"
           @click="checkMentionTrigger"
           @keyup="checkMentionTrigger"
-          class="w-full bg-transparent text-[13.5px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[24px] max-h-[140px] overflow-y-auto leading-normal font-sans py-0.5 my-auto block"
+          class="w-full bg-transparent text-[13.5px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[24px] max-h-[140px] overflow-y-auto leading-normal font-sans py-0.5 block"
+          :class="{ 'mb-2': isCodeMode }"
         ></textarea>
+
+        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard) -->
+        <div
+          v-if="isCodeMode"
+          class="relative w-full rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] transition-all focus-within:border-slate-400 dark:focus-within:border-slate-500 overflow-hidden"
+        >
+          <textarea
+            ref="codeTextareaRef"
+            v-model="codeText"
+            rows="2"
+            placeholder="Type code here…"
+            @keydown="handleCodeKeydown"
+            @input="adjustCodeHeight"
+            class="w-full bg-transparent font-mono text-[13px] leading-5 text-[#0F172A] dark:text-[#E2E8F0] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden resize-none min-h-[36px] max-h-[200px] overflow-y-auto block px-3 py-2"
+          ></textarea>
+
+          <!-- Discreet close/remove button -->
+          <button
+            type="button"
+            @click="toggleCodeMode(false)"
+            title="Exit code block"
+            class="absolute top-1.5 right-1.5 p-1 rounded-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+          >
+            <X class="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
       <!-- Bottom Slack Toolbar inside Card: [ (+)  Aa  ☺  @ ] ... [ Send ] -->
@@ -245,9 +274,19 @@ const fileInputRef = ref<HTMLInputElement | null>(null);
 const showEmojiMenu = ref(false);
 const emojiContainerRef = ref<HTMLElement | null>(null);
 
+// Code Block Mode state (Mobapp Parity)
+const isCodeMode = ref(false);
+const codeText = ref('');
+const codeTextareaRef = ref<HTMLTextAreaElement | null>(null);
+
 // Formatting Toolbar toggle state
 const isFormattingOpen = ref(false);
 const activeFormats = ref<Partial<Record<FormatActionType, boolean>>>({});
+
+const computedActiveFormats = computed(() => ({
+  ...activeFormats.value,
+  codeBlock: isCodeMode.value,
+}));
 
 // Mention state
 const showMentionPicker = ref(false);
@@ -263,14 +302,41 @@ const placeholderText = computed(() => {
 });
 
 const canSend = computed(() => {
-  return internalText.value.trim().length > 0 || props.attachments.length > 0;
+  const hasText = internalText.value.trim().length > 0;
+  const hasCode = isCodeMode.value && codeText.value.trim().length > 0;
+  return hasText || hasCode || props.attachments.length > 0;
 });
+
+const parseIncomingValue = (val: string) => {
+  if (!val) {
+    internalText.value = '';
+    codeText.value = '';
+    isCodeMode.value = false;
+    return;
+  }
+  const codeBlockMatch = val.match(/^([\s\S]*?)```(?:[a-zA-Z0-9_\-]+)?\r?\n([\s\S]*?)```([\s\S]*)$/);
+  if (codeBlockMatch) {
+    const before = (codeBlockMatch[1] || '').trim();
+    const code = (codeBlockMatch[2] || '').replace(/^[\r\n]+|[\r\n]+$/g, '');
+    const after = (codeBlockMatch[3] || '').trim();
+    internalText.value = [before, after].filter(Boolean).join('\n');
+    codeText.value = code;
+    isCodeMode.value = true;
+  } else {
+    internalText.value = val;
+    codeText.value = '';
+    isCodeMode.value = false;
+  }
+  nextTick(() => {
+    adjustHeight();
+    adjustCodeHeight();
+  });
+};
 
 watch(
   () => props.modelValue,
   (val) => {
-    internalText.value = val;
-    nextTick(adjustHeight);
+    parseIncomingValue(val || '');
   }
 );
 
@@ -278,8 +344,56 @@ watch(internalText, (val) => {
   emit('update:modelValue', val);
 });
 
+// Toggle code mode ON/OFF with mobapp behavior
+const toggleCodeMode = (explicitState?: boolean) => {
+  const nextState = explicitState !== undefined ? explicitState : !isCodeMode.value;
+  if (nextState) {
+    // If text was selected in textarea, move selected text to codeText
+    if (textareaRef.value) {
+      const start = textareaRef.value.selectionStart || 0;
+      const end = textareaRef.value.selectionEnd || 0;
+      if (start !== end) {
+        const selected = internalText.value.slice(start, end);
+        codeText.value = selected;
+        internalText.value = internalText.value.slice(0, start) + internalText.value.slice(end);
+      } else if (!codeText.value && internalText.value.trim().length > 0) {
+        codeText.value = internalText.value.trim();
+        internalText.value = '';
+      }
+    }
+    isCodeMode.value = true;
+    nextTick(() => {
+      if (codeTextareaRef.value) {
+        codeTextareaRef.value.focus();
+        adjustCodeHeight();
+      }
+    });
+  } else {
+    // Turning code mode OFF: fold codeText back into normal text if non-empty
+    if (codeText.value.trim().length > 0) {
+      if (internalText.value.trim().length > 0) {
+        internalText.value += `\n${codeText.value.trim()}`;
+      } else {
+        internalText.value = codeText.value.trim();
+      }
+      codeText.value = '';
+    }
+    isCodeMode.value = false;
+    nextTick(() => {
+      if (textareaRef.value) {
+        textareaRef.value.focus();
+        adjustHeight();
+      }
+    });
+  }
+};
+
 // Markdown formatting helper
 const formatText = (type: FormatActionType) => {
+  if (type === 'codeBlock') {
+    toggleCodeMode();
+    return;
+  }
   if (!textareaRef.value) return;
   const { nextText, nextCursor } = applyMarkdownFormat(textareaRef.value, type);
   internalText.value = nextText;
@@ -295,6 +409,73 @@ const formatText = (type: FormatActionType) => {
 const handleInput = () => {
   adjustHeight();
   checkMentionTrigger();
+
+  // Mobapp parity: automatically detect typing ``` in text
+  if (internalText.value.includes('```')) {
+    const parts = internalText.value.split('```');
+    const before = parts[0] || '';
+    const after = parts.slice(1).join('```') || '';
+    internalText.value = before.trim();
+    codeText.value = after.trim();
+    isCodeMode.value = true;
+    nextTick(() => {
+      if (codeTextareaRef.value) {
+        codeTextareaRef.value.focus();
+        adjustCodeHeight();
+      }
+    });
+  }
+};
+
+const handleCodeKeydown = (e: KeyboardEvent) => {
+  // 1. Submit on Ctrl+Enter or Cmd+Enter
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    submitMessage();
+    return;
+  }
+
+  // 2. Tab indents with 2 spaces
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    if (!codeTextareaRef.value) return;
+    const start = codeTextareaRef.value.selectionStart || 0;
+    const end = codeTextareaRef.value.selectionEnd || 0;
+    const val = codeText.value;
+    codeText.value = val.substring(0, start) + '  ' + val.substring(end);
+    nextTick(() => {
+      if (codeTextareaRef.value) {
+        codeTextareaRef.value.selectionStart = codeTextareaRef.value.selectionEnd = start + 2;
+        adjustCodeHeight();
+      }
+    });
+    return;
+  }
+
+  // 3. Backspace when code is empty exits code mode
+  if (e.key === 'Backspace' && codeText.value === '') {
+    e.preventDefault();
+    toggleCodeMode(false);
+    return;
+  }
+
+  // 4. Double enter on empty line exits code mode (Mobapp parity)
+  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    if (codeText.value.endsWith('\n')) {
+      e.preventDefault();
+      codeText.value = codeText.value.replace(/\n$/, '');
+      toggleCodeMode(false);
+      return;
+    }
+  }
+};
+
+const adjustCodeHeight = () => {
+  if (codeTextareaRef.value) {
+    codeTextareaRef.value.style.height = 'auto';
+    const nextH = Math.min(Math.max(codeTextareaRef.value.scrollHeight, 36), 200);
+    codeTextareaRef.value.style.height = `${nextH}px`;
+  }
 };
 
 const handleKeydown = (e: KeyboardEvent) => {
@@ -355,12 +536,24 @@ const handleKeydown = (e: KeyboardEvent) => {
 
 const submitMessage = () => {
   if (!canSend.value) return;
-  const text = internalText.value.trim();
-  emit('send', text, structuredMentions.value);
+
+  let textToSend = internalText.value.trim();
+  if (isCodeMode.value && codeText.value.trim().length > 0) {
+    const cleanCode = codeText.value.replace(/^[\r\n]+|[\r\n]+$/g, '');
+    const codeBlockMd = `\`\`\`\n${cleanCode}\n\`\`\``;
+    textToSend = textToSend ? `${textToSend}\n${codeBlockMd}` : codeBlockMd;
+  }
+
+  emit('send', textToSend, structuredMentions.value);
   internalText.value = '';
+  codeText.value = '';
+  isCodeMode.value = false;
   structuredMentions.value = [];
   closeMentionPicker();
-  nextTick(adjustHeight);
+  nextTick(() => {
+    adjustHeight();
+    adjustCodeHeight();
+  });
 };
 
 const adjustHeight = () => {
@@ -516,7 +709,11 @@ const handleClickOutside = (e: MouseEvent) => {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside);
-  nextTick(adjustHeight);
+  parseIncomingValue(props.modelValue || '');
+  nextTick(() => {
+    adjustHeight();
+    adjustCodeHeight();
+  });
 });
 
 onUnmounted(() => {

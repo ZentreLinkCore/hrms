@@ -133,30 +133,61 @@
           </button>
           <button
             type="button"
-            @click="formatReply('codeBlock')"
-            title="Code block"
+            @click="toggleReplyCodeMode()"
+            title="Code block (```)"
             class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+            :class="{ 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 ring-1 ring-amber-400/40': isReplyCodeMode }"
           >
             <SquareCode class="w-3.5 h-3.5" :stroke-width="2.2" />
           </button>
         </div>
 
-        <div class="flex items-center gap-2 min-h-[36px]">
+        <!-- Normal reply textarea (if not in code mode or has preceding text) -->
+        <div v-if="!isReplyCodeMode || replyText.length > 0" class="min-h-[32px] mb-1.5">
           <textarea
             ref="replyTextareaRef"
             v-model="replyText"
             rows="1"
-            placeholder="Reply in thread... (use ``` for code)"
+            :placeholder="isReplyCodeMode ? 'Add a message before code...' : 'Reply in thread... (use ``` for code)'"
             @keydown="handleKeydown"
-            class="flex-1 bg-transparent text-[13px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[22px] max-h-24 leading-normal py-0.5 my-auto block font-sans"
+            @input="handleReplyInput"
+            class="w-full bg-transparent text-[13px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[22px] max-h-24 leading-normal py-0.5 block font-sans"
+          ></textarea>
+        </div>
+
+        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard) -->
+        <div
+          v-if="isReplyCodeMode"
+          class="relative w-full rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] transition-all focus-within:border-slate-400 dark:focus-within:border-slate-500 overflow-hidden mb-2"
+        >
+          <textarea
+            ref="replyCodeTextareaRef"
+            v-model="replyCodeText"
+            rows="2"
+            placeholder="Type code here…"
+            @keydown="handleReplyCodeKeydown"
+            class="w-full bg-transparent font-mono text-[13px] leading-5 text-[#0F172A] dark:text-[#E2E8F0] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden resize-none min-h-[36px] max-h-36 overflow-y-auto block px-3 py-2"
           ></textarea>
 
+          <!-- Discreet close/remove button -->
           <button
             type="button"
-            :disabled="!replyText.trim()"
+            @click="toggleReplyCodeMode(false)"
+            title="Exit code block"
+            class="absolute top-1.5 right-1.5 p-1 rounded-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+          >
+            <X class="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <!-- Submit Row -->
+        <div class="flex items-center justify-end">
+          <button
+            type="button"
+            :disabled="!canSendReply"
             @click="submitReply"
             class="p-1.5 rounded-lg transition-all cursor-pointer shrink-0"
-            :class="replyText.trim() ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
+            :class="canSendReply ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
           >
             <Send class="w-3.5 h-3.5" :stroke-width="2.2" />
           </button>
@@ -168,7 +199,7 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue';
-import { Bold, Italic, Code, SquareCode, Send } from 'lucide-vue-next';
+import { Bold, Italic, Code, SquareCode, Send, X } from 'lucide-vue-next';
 import SlackMessageRow from '../feed/SlackMessageRow.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
 import { renderFormattedMessageHtml, applyMarkdownFormat } from '../../utils/markdown.utils';
@@ -198,9 +229,16 @@ const emit = defineEmits<{
 }>();
 
 const replyText = ref('');
+const isReplyCodeMode = ref(false);
+const replyCodeText = ref('');
+const replyCodeTextareaRef = ref<HTMLTextAreaElement | null>(null);
 const alsoSendToChannel = ref(false);
 const threadScrollRef = ref<HTMLElement | null>(null);
 const replyTextareaRef = ref<HTMLTextAreaElement | null>(null);
+
+const canSendReply = computed(() => {
+  return replyText.value.trim().length > 0 || (isReplyCodeMode.value && replyCodeText.value.trim().length > 0);
+});
 
 const renderedRootContent = computed(() => {
   return renderFormattedMessageHtml(
@@ -210,7 +248,92 @@ const renderedRootContent = computed(() => {
   );
 });
 
+const toggleReplyCodeMode = (explicitState?: boolean) => {
+  const next = explicitState !== undefined ? explicitState : !isReplyCodeMode.value;
+  if (next) {
+    if (replyTextareaRef.value) {
+      const start = replyTextareaRef.value.selectionStart || 0;
+      const end = replyTextareaRef.value.selectionEnd || 0;
+      if (start !== end) {
+        replyCodeText.value = replyText.value.slice(start, end);
+        replyText.value = replyText.value.slice(0, start) + replyText.value.slice(end);
+      } else if (!replyCodeText.value && replyText.value.trim().length > 0) {
+        replyCodeText.value = replyText.value.trim();
+        replyText.value = '';
+      }
+    }
+    isReplyCodeMode.value = true;
+    nextTick(() => {
+      replyCodeTextareaRef.value?.focus();
+    });
+  } else {
+    if (replyCodeText.value.trim().length > 0) {
+      if (replyText.value.trim().length > 0) {
+        replyText.value += `\n${replyCodeText.value.trim()}`;
+      } else {
+        replyText.value = replyCodeText.value.trim();
+      }
+      replyCodeText.value = '';
+    }
+    isReplyCodeMode.value = false;
+    nextTick(() => {
+      replyTextareaRef.value?.focus();
+    });
+  }
+};
+
+const handleReplyInput = () => {
+  if (replyText.value.includes('```')) {
+    const parts = replyText.value.split('```');
+    replyText.value = (parts[0] || '').trim();
+    replyCodeText.value = (parts.slice(1).join('```') || '').trim();
+    isReplyCodeMode.value = true;
+    nextTick(() => {
+      replyCodeTextareaRef.value?.focus();
+    });
+  }
+};
+
+const handleReplyCodeKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    submitReply();
+    return;
+  }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    if (!replyCodeTextareaRef.value) return;
+    const start = replyCodeTextareaRef.value.selectionStart || 0;
+    const end = replyCodeTextareaRef.value.selectionEnd || 0;
+    const val = replyCodeText.value;
+    replyCodeText.value = val.substring(0, start) + '  ' + val.substring(end);
+    nextTick(() => {
+      if (replyCodeTextareaRef.value) {
+        replyCodeTextareaRef.value.selectionStart = replyCodeTextareaRef.value.selectionEnd = start + 2;
+      }
+    });
+    return;
+  }
+  if (e.key === 'Backspace' && replyCodeText.value === '') {
+    e.preventDefault();
+    toggleReplyCodeMode(false);
+    return;
+  }
+  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    if (replyCodeText.value.endsWith('\n')) {
+      e.preventDefault();
+      replyCodeText.value = replyCodeText.value.replace(/\n$/, '');
+      toggleReplyCodeMode(false);
+      return;
+    }
+  }
+};
+
 const formatReply = (type: any) => {
+  if (type === 'codeBlock') {
+    toggleReplyCodeMode();
+    return;
+  }
   if (!replyTextareaRef.value) return;
   const { nextText, nextCursor } = applyMarkdownFormat(replyTextareaRef.value, type);
   replyText.value = nextText;
@@ -246,10 +369,19 @@ const handleKeydown = (e: KeyboardEvent) => {
 };
 
 const submitReply = () => {
-  const trimmed = replyText.value.trim();
-  if (!trimmed) return;
-  emit('send-reply', trimmed, alsoSendToChannel.value);
+  if (!canSendReply.value) return;
+
+  let textToSend = replyText.value.trim();
+  if (isReplyCodeMode.value && replyCodeText.value.trim().length > 0) {
+    const clean = replyCodeText.value.replace(/^[\r\n]+|[\r\n]+$/g, '');
+    const codeBlockMd = `\`\`\`\n${clean}\n\`\`\``;
+    textToSend = textToSend ? `${textToSend}\n${codeBlockMd}` : codeBlockMd;
+  }
+
+  emit('send-reply', textToSend, alsoSendToChannel.value);
   replyText.value = '';
+  replyCodeText.value = '';
+  isReplyCodeMode.value = false;
   scrollToBottom();
 };
 

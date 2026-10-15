@@ -149,27 +149,19 @@ export function renderFormattedMessageHtml(
     const langDisplay = cb.lang || 'code';
 
     const codeBlockHtml = `
-<div class="my-2 rounded-xl border border-slate-300 dark:border-slate-700/80 bg-slate-100 dark:bg-[#141E30] text-slate-800 dark:text-slate-100 overflow-hidden text-xs shadow-xs">
-  <div class="flex items-center justify-between px-3 py-1.5 bg-slate-200/70 dark:bg-slate-800/80 border-b border-slate-300/80 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 font-mono select-none">
-    <span class="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
-      <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-      </svg>
-      ${langDisplay}
-    </span>
-    <button
-      type="button"
-      class="copy-code-btn inline-flex items-center gap-1 text-[10.5px] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-300/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-      data-code="${encodedForCopy}"
-      title="Copy code"
-    >
-      <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-      </svg>
-      <span>Copy</span>
-    </button>
-  </div>
-  <pre class="p-3 overflow-x-auto font-mono text-[12px] leading-relaxed text-slate-800 dark:text-slate-200 select-all"><code>${escapedCode}</code></pre>
+<div class="relative group/code my-1.5 rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] text-[#0F172A] dark:text-[#E2E8F0] px-3 py-2 font-mono text-[13px] leading-5 overflow-x-auto">
+  <button
+    type="button"
+    class="copy-code-btn opacity-0 group-hover/code:opacity-100 transition-opacity absolute top-1.5 right-1.5 px-2 py-0.5 text-[10px] font-sans font-medium text-slate-600 dark:text-slate-300 bg-white/90 dark:bg-slate-800/90 rounded border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-xs cursor-pointer flex items-center gap-1 select-none"
+    data-code="${encodedForCopy}"
+    title="Copy code"
+  >
+    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+    </svg>
+    <span>Copy</span>
+  </button>
+  <pre class="m-0 p-0 font-mono text-[13px] leading-5 overflow-x-auto select-all whitespace-pre bg-transparent"><code class="bg-transparent p-0 text-inherit font-inherit border-0">${escapedCode}</code></pre>
 </div>`.trim();
 
     text = text.replace(`__CODE_BLOCK_SLOT_${idx}__`, codeBlockHtml);
@@ -223,7 +215,7 @@ export function applyMarkdownFormat(
     case 'codeBlock':
       prefix = '```\n';
       suffix = '\n```';
-      placeholder = '// your code here';
+      placeholder = '';
       break;
     case 'link':
       prefix = '[';
