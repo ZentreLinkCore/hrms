@@ -88,111 +88,29 @@
       </div>
     </div>
 
-    <!-- Thread Composer Footer -->
-    <div class="p-3 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 shrink-0">
-      <!-- Checkbox: Also send to channel -->
-      <div class="mb-2 flex items-center gap-2">
-        <input
-          id="broadcast-checkbox"
-          v-model="alsoSendToChannel"
-          type="checkbox"
-          class="rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500/40 cursor-pointer"
-        />
-        <label for="broadcast-checkbox" class="text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer select-none">
-          Also send to channel
-        </label>
-      </div>
-
-      <!-- Mini Composer Box with format actions -->
-      <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-2 focus-within:ring-2 focus-within:ring-teal-500/30">
-        <!-- Quick format tools -->
-        <div class="flex items-center gap-1 mb-1.5 pb-1 border-b border-slate-200/50 dark:border-slate-800 text-slate-500 dark:text-slate-400 select-none">
-          <button
-            type="button"
-            @click="formatReply('bold')"
-            title="Bold"
-            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-          >
-            <Bold class="w-3.5 h-3.5" :stroke-width="2.4" />
-          </button>
-          <button
-            type="button"
-            @click="formatReply('italic')"
-            title="Italic"
-            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-          >
-            <Italic class="w-3.5 h-3.5" :stroke-width="2.2" />
-          </button>
-          <button
-            type="button"
-            @click="formatReply('code')"
-            title="Inline code"
-            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-          >
-            <Code class="w-3.5 h-3.5" :stroke-width="2.2" />
-          </button>
-          <button
-            type="button"
-            @click="toggleReplyCodeMode()"
-            title="Code block (```)"
-            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-            :class="{ 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 ring-1 ring-amber-400/40': isReplyCodeMode }"
-          >
-            <SquareCode class="w-3.5 h-3.5" :stroke-width="2.2" />
-          </button>
-        </div>
-
-        <!-- Normal reply textarea (if not in code mode or has preceding text) -->
-        <div v-if="!isReplyCodeMode || replyText.length > 0" class="min-h-[32px] mb-1.5">
-          <textarea
-            ref="replyTextareaRef"
-            v-model="replyText"
-            rows="1"
-            :placeholder="isReplyCodeMode ? 'Add a message before code...' : 'Reply in thread... (use ``` for code)'"
-            @keydown="handleKeydown"
-            @input="handleReplyInput"
-            class="w-full bg-transparent text-[13px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[22px] max-h-24 leading-normal py-0.5 block font-sans"
-          ></textarea>
-        </div>
-
-        <!-- Code Block Card (Exact Mobapp Parity: styles.codeBlockCard, NO X button) -->
-        <div
-          v-if="isReplyCodeMode"
-          class="relative w-full rounded-md border border-[#CBD5E1] dark:border-[#334155] bg-[#F1F5F9] dark:bg-[#141E30] transition-all focus-within:border-slate-400 dark:focus-within:border-slate-500 overflow-hidden mb-2"
-        >
-          <textarea
-            ref="replyCodeTextareaRef"
-            v-model="replyCodeText"
-            rows="2"
-            placeholder="Type code here…"
-            @keydown="handleReplyCodeKeydown"
-            class="w-full bg-transparent font-mono text-[13px] leading-5 text-[#0F172A] dark:text-[#E2E8F0] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden resize-none min-h-[36px] max-h-36 overflow-y-auto block px-3 py-2"
-          ></textarea>
-        </div>
-
-        <!-- Submit Row -->
-        <div class="flex items-center justify-end">
-          <button
-            type="button"
-            :disabled="!canSendReply"
-            @click="submitReply"
-            class="p-1.5 rounded-lg transition-all cursor-pointer shrink-0"
-            :class="canSendReply ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
-          >
-            <Send class="w-3.5 h-3.5" :stroke-width="2.2" />
-          </button>
-        </div>
-      </div>
-    </div>
+    <!-- Thread Composer: the same composer as the conversation (mobapp ThreadModal reuses ChatInputBar) -->
+    <MessageComposer
+      v-model="replyText"
+      v-model:also-send-to-channel="alsoSendToChannel"
+      class="shrink-0"
+      placeholder="Add a reply..."
+      show-also-send
+      :also-send-label="alsoSendLabel"
+      :allow-attachments="false"
+      :conversation-id="conversationId"
+      :current-user-id="currentUserId"
+      :current-user-name="currentUserName"
+      @send="submitReply"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue';
-import { Bold, Italic, Code, SquareCode, Send, X } from 'lucide-vue-next';
 import MessageRow from '../feed/MessageRow.vue';
+import MessageComposer from '../composer/MessageComposer.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
-import { renderFormattedMessageHtml, applyMarkdownFormat } from '../../utils/markdown.utils';
+import { renderFormattedMessageHtml } from '../../utils/markdown.utils';
 import type { MessageItem } from '../../types/types.messages';
 
 const props = withDefaults(
@@ -203,31 +121,36 @@ const props = withDefaults(
     isLoading?: boolean;
     currentUserId?: number | string | null;
     currentUserName?: string | null;
+    conversationId?: number;
+    conversationType?: string;
   }>(),
   {
     channelName: '',
     isLoading: false,
     currentUserId: null,
     currentUserName: '',
+    conversationId: undefined,
+    conversationType: '',
   }
 );
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'send-reply', text: string, isBroadcast: boolean): void;
+  (e: 'send-reply', text: string, isBroadcast: boolean, mentions: any[]): void;
   (e: 'toggle-reaction', msgId: number, emoji: string): void;
 }>();
 
 const replyText = ref('');
-const isReplyCodeMode = ref(false);
-const replyCodeText = ref('');
-const replyCodeTextareaRef = ref<HTMLTextAreaElement | null>(null);
 const alsoSendToChannel = ref(false);
 const threadScrollRef = ref<HTMLElement | null>(null);
-const replyTextareaRef = ref<HTMLTextAreaElement | null>(null);
 
-const canSendReply = computed(() => {
-  return replyText.value.trim().length > 0 || (isReplyCodeMode.value && replyCodeText.value.trim().length > 0);
+// Where "Also send" posts the reply — same wording as mobapp ThreadModal
+const alsoSendLabel = computed(() => {
+  const type = props.conversationType;
+  if (type === 'channel' || type === 'announcement') return `to #${props.channelName || 'channel'}`;
+  if (type === 'group') return `to ${props.channelName || 'group'}`;
+  if (type === 'direct') return 'as a direct message';
+  return 'to channel';
 });
 
 const renderedRootContent = computed(() => {
