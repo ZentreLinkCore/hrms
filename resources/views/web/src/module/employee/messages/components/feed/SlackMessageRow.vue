@@ -60,9 +60,9 @@
         🗑️ This message was deleted.
       </p>
 
-      <!-- Message text body with mentions parsed -->
-      <div v-else class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words whitespace-pre-wrap">
-        <span v-html="renderedMessageContent"></span>
+      <!-- Message text body with markdown, codeblocks, and mentions parsed -->
+      <div v-else class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words" @click="handleContentClick">
+        <div v-html="renderedMessageContent"></div>
       </div>
 
       <!-- Linked HR Ticket Card -->
@@ -239,6 +239,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
+import { renderFormattedMessageHtml } from '../../utils/markdown.utils';
 import type { MessageItem } from '../../types/types.messages';
 
 const props = withDefaults(
@@ -338,32 +339,38 @@ const replyCount = computed(() => {
 });
 
 /**
- * Dual-color mentions rendering:
- * @current_user -> golden chestnut accent token
- * @other_user -> slate blue token
+ * Render message content with markdown formatting, multi-line code blocks,
+ * inline code, blockquotes, links, and dual-color mentions.
  */
 const renderedMessageContent = computed(() => {
-  const text = props.message.text || '';
-  if (!text) return '';
-
-  // Escape basic HTML tags to prevent XSS
-  const escaped = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-  // Match @Word or @"Full Name"
-  const mentionRegex = /@([a-zA-Z0-9_\.\-]+)/g;
-  const currentName = (props.currentUserName || 'You').toLowerCase();
-
-  return escaped.replace(mentionRegex, (match, username) => {
-    const isSelf = username.toLowerCase() === 'you' || username.toLowerCase() === currentName;
-    if (isSelf) {
-      return `<span class="inline-block px-1.5 py-0.5 rounded-md font-medium text-[11px] bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">@${username}</span>`;
-    }
-    return `<span class="inline-block px-1.5 py-0.5 rounded-md font-medium text-[11px] bg-slate-100 text-slate-800 dark:bg-slate-700/80 dark:text-slate-200 border border-slate-200/60 dark:border-slate-600/60">@${username}</span>`;
-  });
+  return renderFormattedMessageHtml(
+    props.message.text || '',
+    props.currentUserName || 'You',
+    props.currentUserId
+  );
 });
+
+/**
+ * Handles copy-to-clipboard clicks from code blocks rendered in v-html.
+ */
+const handleContentClick = (e: MouseEvent) => {
+  const target = (e.target as HTMLElement).closest('.copy-code-btn') as HTMLElement;
+  if (!target) return;
+  const rawCode = decodeURIComponent(target.dataset.code || '');
+  if (rawCode) {
+    navigator.clipboard.writeText(rawCode);
+    const span = target.querySelector('span');
+    if (span) {
+      const prev = span.innerText;
+      span.innerText = 'Copied!';
+      target.classList.add('text-teal-400');
+      setTimeout(() => {
+        span.innerText = prev;
+        target.classList.remove('text-teal-400');
+      }, 2000);
+    }
+  }
+};
 
 const openImage = (att: any) => {
   if (att?.url || att?.path) {

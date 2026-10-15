@@ -149,6 +149,8 @@
         <!-- Center Composer Footer -->
         <SlackMessageComposer
           v-model="messageInput"
+          :conversation-id="activeConversation?.id"
+          :current-user-id="currentUserId"
           :replying-to="replyingTo"
           :editing-message="editingMessage"
           :attachments="attachments"

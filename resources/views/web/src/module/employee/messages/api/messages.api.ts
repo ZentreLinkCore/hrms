@@ -86,6 +86,11 @@ export function useMessagesApi() {
       return response.data;
     },
 
+    searchMentions: async (params: { conversation_id?: number; q?: string; limit?: number }) => {
+      const response = await http.get("api/employee/mentions/search", { params });
+      return response.data?.data || { people: [], positions: [], units: [], special: [], custom: [] };
+    },
+
     askAIAssistant: async (query: string) => {
       // Retained as placeholder/mock fallback
       await new Promise(resolve => setTimeout(resolve, 800));

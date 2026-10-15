@@ -22,7 +22,7 @@ yarn-error.log
 /.idea
 /.vscode
 /.zed
-composer
+/composer
 /.composer
 composer.phar
 error_log

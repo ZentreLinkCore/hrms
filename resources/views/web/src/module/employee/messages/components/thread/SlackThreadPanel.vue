@@ -46,9 +46,9 @@
             </span>
           </div>
         </div>
-        <p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words whitespace-pre-wrap pl-9.5">
-          {{ rootMessage.text }}
-        </p>
+        <div class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words pl-9.5">
+          <div v-html="renderedRootContent"></div>
+        </div>
       </div>
 
       <!-- Divider for Replies -->
@@ -103,37 +103,76 @@
         </label>
       </div>
 
-      <!-- Mini Composer Box -->
-      <div class="flex items-end gap-2 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 p-2 focus-within:ring-2 focus-within:ring-teal-500/30">
-        <textarea
-          ref="replyTextareaRef"
-          v-model="replyText"
-          rows="1"
-          placeholder="Reply in thread..."
-          @keydown="handleKeydown"
-          class="flex-1 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none max-h-24 leading-relaxed"
-        ></textarea>
+      <!-- Mini Composer Box with format actions -->
+      <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-2 focus-within:ring-2 focus-within:ring-teal-500/30">
+        <!-- Quick format tools -->
+        <div class="flex items-center gap-1 mb-1.5 pb-1 border-b border-slate-200/50 dark:border-slate-800 text-slate-500 dark:text-slate-400 select-none">
+          <button
+            type="button"
+            @click="formatReply('bold')"
+            title="Bold"
+            class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-[10px] cursor-pointer"
+          >
+            B
+          </button>
+          <button
+            type="button"
+            @click="formatReply('italic')"
+            title="Italic"
+            class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 italic text-[10px] font-serif cursor-pointer"
+          >
+            I
+          </button>
+          <button
+            type="button"
+            @click="formatReply('code')"
+            title="Inline code"
+            class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-[9px] cursor-pointer"
+          >
+            &lt;&gt;
+          </button>
+          <button
+            type="button"
+            @click="formatReply('codeBlock')"
+            title="Code block"
+            class="px-1.5 py-0.5 flex items-center gap-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-[9px] cursor-pointer font-semibold text-teal-600 dark:text-teal-400"
+          >
+            <span>{ } Code</span>
+          </button>
+        </div>
 
-        <button
-          type="button"
-          :disabled="!replyText.trim()"
-          @click="submitReply"
-          class="p-1.5 rounded-lg transition-all cursor-pointer shrink-0"
-          :class="replyText.trim() ? 'bg-teal-500 hover:bg-teal-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
-        >
-          <svg class="w-3.5 h-3.5 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
-        </button>
+        <div class="flex items-end gap-2">
+          <textarea
+            ref="replyTextareaRef"
+            v-model="replyText"
+            rows="1"
+            placeholder="Reply in thread... (use ``` for code)"
+            @keydown="handleKeydown"
+            class="flex-1 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none max-h-24 leading-relaxed"
+          ></textarea>
+
+          <button
+            type="button"
+            :disabled="!replyText.trim()"
+            @click="submitReply"
+            class="p-1.5 rounded-lg transition-all cursor-pointer shrink-0"
+            :class="replyText.trim() ? 'bg-teal-500 hover:bg-teal-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
+          >
+            <svg class="w-3.5 h-3.5 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch } from 'vue';
+import { ref, computed, nextTick, watch } from 'vue';
 import SlackMessageRow from '../feed/SlackMessageRow.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
+import { renderFormattedMessageHtml, applyMarkdownFormat } from '../../utils/markdown.utils';
 import type { MessageItem } from '../../types/types.messages';
 
 const props = withDefaults(
@@ -163,6 +202,26 @@ const replyText = ref('');
 const alsoSendToChannel = ref(false);
 const threadScrollRef = ref<HTMLElement | null>(null);
 const replyTextareaRef = ref<HTMLTextAreaElement | null>(null);
+
+const renderedRootContent = computed(() => {
+  return renderFormattedMessageHtml(
+    props.rootMessage?.text || '',
+    props.currentUserName || 'You',
+    props.currentUserId
+  );
+});
+
+const formatReply = (type: any) => {
+  if (!replyTextareaRef.value) return;
+  const { nextText, nextCursor } = applyMarkdownFormat(replyTextareaRef.value, type);
+  replyText.value = nextText;
+  nextTick(() => {
+    if (replyTextareaRef.value) {
+      replyTextareaRef.value.focus();
+      replyTextareaRef.value.setSelectionRange(nextCursor, nextCursor);
+    }
+  });
+};
 
 const getInitials = (name?: string) => getMessageInitials(name || '?');
 

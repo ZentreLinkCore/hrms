@@ -68,7 +68,7 @@ export function useMessages() {
   // Track which channel names we are subscribed to for clean teardown
   let activeConversationChannel: string | null = null; // e.g. 'conversation.5'
   let typingTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  let currentUserId: number | null = null; // resolved from API on mount
+  const currentUserId      = ref<number | null>(null); // resolved from API on mount
 
   // ─── Computed ──────────────────────────────────────────────────────────────
   const filteredConversations = computed(() => {
@@ -196,7 +196,7 @@ export function useMessages() {
         }
 
         // Skip if this is a message we sent ourselves (optimistic UI already added it)
-        const isOwnMessage = currentUserId !== null && (int(msg.senderId) === int(currentUserId));
+        const isOwnMessage = currentUserId.value !== null && (int(msg.senderId) === int(currentUserId.value));
         if (isOwnMessage) {
           // Just replace the temp message with the real server ID
           const tempIdx = chatMessages.value.findIndex(
@@ -255,7 +255,7 @@ export function useMessages() {
       })
       .listen('.UserTyping', (payload: { sender_id: number | string; sender_name: string }) => {
         // Ignore typing events from self
-        if (currentUserId !== null && int(payload.sender_id) === int(currentUserId)) return;
+        if (currentUserId.value !== null && int(payload.sender_id) === int(currentUserId.value)) return;
 
         isTyping.value    = true;
         typingUser.value  = payload.sender_name || 'Someone';
@@ -386,7 +386,7 @@ export function useMessages() {
     threadReplies.value = [];
   };
 
-  const sendThreadReply = async (text: string, isBroadcast: boolean = false, atts: Attachment[] = []) => {
+  const sendThreadReply = async (text: string, isBroadcast: boolean = false, atts: Attachment[] = [], customMentions: any[] = []) => {
     if (!activeConversation.value || !activeThreadRoot.value) return;
     const parentId = activeThreadRoot.value.id;
     const trimmed = text.trim();
@@ -406,6 +406,7 @@ export function useMessages() {
       read: false,
       attachments: [...atts],
       reactions: [],
+      mentions: customMentions,
     };
     threadReplies.value.push(tempReply);
 
@@ -426,7 +427,9 @@ export function useMessages() {
         trimmed,
         parentId,
         atts,
-        isBroadcast
+        isBroadcast,
+        null,
+        customMentions
       );
       if (res.success && res.data) {
         const idx = threadReplies.value.findIndex(m => m.id === tempId);
@@ -451,8 +454,8 @@ export function useMessages() {
   };
 
   // ─── Send Message ──────────────────────────────────────────────────────────
-  const handleSendMessage = async () => {
-    const text = messageInput.value.trim();
+  const handleSendMessage = async (customText?: string, customMentions: any[] = []) => {
+    const text = (customText !== undefined ? customText : messageInput.value).trim();
     if ((!text && attachments.value.length === 0) || !activeConversation.value) return;
 
     const currentReplyTo     = replyingTo.value;
@@ -480,6 +483,7 @@ export function useMessages() {
       replyTo: currentReplyTo,
       attachments: currentAttachments,
       reactions: [],
+      mentions: customMentions,
     };
     chatMessages.value.push(tempMsg);
     updateSidebarPreview(activeConversation.value.id, tempMsg);
@@ -487,7 +491,15 @@ export function useMessages() {
 
     // Persist via API (backend fires WebSocket event to others via broadcast())
     try {
-      const res = await apiRequest.sendMessage(activeConversation.value.id, text, currentReplyTo, currentAttachments);
+      const res = await apiRequest.sendMessage(
+        activeConversation.value.id,
+        text,
+        currentReplyTo,
+        currentAttachments,
+        false,
+        null,
+        customMentions
+      );
       if (res.success && res.data) {
         // Replace temp message with server-confirmed data
         const idx = chatMessages.value.findIndex(m => m.id === tempId);
@@ -665,19 +677,19 @@ export function useMessages() {
     // 2. Resolve current user ID for self-message filtering
     try {
       const res = await window.http.get('api/account');
-      currentUserId = res.data?.id ?? null;
+      currentUserId.value = res.data?.id ?? null;
     } catch { /* non-fatal */ }
 
     // 3. Subscribe to per-user channel (once, persistent for badge updates)
-    if (currentUserId) {
-      subscribeToUserChannel(currentUserId);
+    if (currentUserId.value) {
+      subscribeToUserChannel(currentUserId.value);
     }
   });
 
   onBeforeUnmount(() => {
     // Clean up ALL WebSocket subscriptions — prevents duplicate listeners on re-mount
     leaveConversationChannel();
-    if (currentUserId) leaveUserChannel(currentUserId);
+    if (currentUserId.value) leaveUserChannel(currentUserId.value);
   });
 
   const markActiveAsRead = () => {
@@ -763,5 +775,6 @@ export function useMessages() {
     // Role
     activeRole,
     isReadOnlyConversation,
+    currentUserId,
   };
 }

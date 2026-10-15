@@ -133,6 +133,8 @@
       <!-- Bottom Composer -->
       <SlackMessageComposer
         v-model="composerText"
+        :conversation-id="conversationId"
+        :current-user-id="currentUserId"
         :replying-to="replyingTo"
         :editing-message="editingMessage"
         :attachments="composerAttachments"
@@ -244,7 +246,7 @@ const markAsRead = () => {
   apiRequest.markConversationAsRead(props.conversationId).catch(() => {});
 };
 
-const sendMessage = async (text: string) => {
+const sendMessage = async (text: string, mentions: any[] = []) => {
   const trimmed = text.trim();
   if (!trimmed && composerAttachments.value.length === 0) return;
 
@@ -278,12 +280,21 @@ const sendMessage = async (text: string) => {
     replyTo: reply,
     attachments: atts,
     reactions: [],
+    mentions,
   };
   messages.value.push(tempMsg);
   feedRef.value?.scrollToBottom();
 
   try {
-    const res = await apiRequest.sendMessage(props.conversationId, trimmed, reply, atts);
+    const res = await apiRequest.sendMessage(
+      props.conversationId,
+      trimmed,
+      reply,
+      atts,
+      false,
+      null,
+      mentions
+    );
     if (res.success && res.data) {
       const idx = messages.value.findIndex(m => m.id === tempId);
       if (idx !== -1) {
