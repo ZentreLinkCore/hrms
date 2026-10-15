@@ -22,6 +22,7 @@
                 <div class="min-h-0 h-full"
                     :class="!isMobile && showTicketPanel && activeLinkedTicket ? 'col-span-12 lg:col-span-8' : 'col-span-12'">
                     <MessagesChatArea :active-conversation="activeConversation" :chat-messages="chatMessages"
+                        :target-message-id="targetMessageId"
                         :is-messages-loading="isMessagesLoading" :is-typing="isTyping" :typing-user="typingUser"
                         :model-value="messageInput" :attachments="attachments" :replying-to="replyingTo"
                         :editing-message="editingMessage" :show-emoji-picker="showEmojiPicker"
@@ -487,31 +488,81 @@ const mockAction = (name) => {
     toast.info(`${name} is currently a preview feature.`, { timeout: 2000 });
 };
 
-onMounted(async () => {
-    if (route.query.recipient_id) {
-        const recipientId = parseInt(route.query.recipient_id, 10);
-        if (recipientId) {
-            isLoading.value = true;
-            try {
-                const res = await window.http.post('api/employee/messages/conversations', {
-                    recipient_id: recipientId
-                });
-                if (res.data && res.data.success && res.data.data) {
-                    const conv = res.data.data;
-                    // Check if it's already in the conversations list
-                    const exists = conversations.value.find(c => c.id === conv.id);
-                    if (!exists) {
-                        conversations.value.unshift(conv);
+const targetMessageId = computed(() => {
+    const mid = route.query.message_id || route.query.thread_root_id;
+    return mid ? Number(mid) : null;
+});
+
+const handleRouteQuery = async () => {
+    const convId = route.query.conversation_id ? parseInt(route.query.conversation_id, 10) : null;
+    const msgId = (route.query.message_id || route.query.thread_root_id)
+        ? parseInt(String(route.query.message_id || route.query.thread_root_id), 10)
+        : null;
+    const recipientId = route.query.recipient_id ? parseInt(route.query.recipient_id, 10) : null;
+
+    if (convId) {
+        let conv = conversations.value.find(c => Number(c.id) === convId);
+        if (!conv && isLoading.value) {
+            const unwatch = watch(isLoading, async (loading) => {
+                if (!loading) {
+                    unwatch();
+                    const found = conversations.value.find(c => Number(c.id) === convId);
+                    if (found) {
+                        await selectConversation(found, msgId);
                     }
-                    selectConversation(exists || conv);
+                }
+            });
+            return;
+        }
+
+        if (conv) {
+            if (!activeConversation.value || Number(activeConversation.value.id) !== convId) {
+                await selectConversation(conv, msgId);
+            }
+        } else {
+            try {
+                const res = await window.http.get('api/employee/messages/conversations');
+                const all = res.data?.data || [];
+                const found = all.find(c => Number(c.id) === convId);
+                if (found) {
+                    const exists = conversations.value.find(c => c.id === found.id);
+                    if (!exists) {
+                        conversations.value.unshift(found);
+                    }
+                    await selectConversation(found, msgId);
                 }
             } catch (err) {
-                console.error('[Messages] Failed to auto-start conversation:', err);
-            } finally {
-                isLoading.value = false;
+                console.error('[Messages] Failed to load conversation by query id:', err);
             }
         }
+    } else if (recipientId) {
+        isLoading.value = true;
+        try {
+            const res = await window.http.post('api/employee/messages/conversations', {
+                recipient_id: recipientId
+            });
+            if (res.data && res.data.success && res.data.data) {
+                const conv = res.data.data;
+                const exists = conversations.value.find(c => c.id === conv.id);
+                if (!exists) {
+                    conversations.value.unshift(conv);
+                }
+                selectConversation(exists || conv, msgId);
+            }
+        } catch (err) {
+            console.error('[Messages] Failed to auto-start conversation:', err);
+        } finally {
+            isLoading.value = false;
+        }
     }
+};
+
+onMounted(async () => {
+    await handleRouteQuery();
+});
+
+watch(() => [route.query.conversation_id, route.query.message_id, route.query.recipient_id], () => {
+    handleRouteQuery();
 });
 </script>
 

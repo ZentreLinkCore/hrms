@@ -40,7 +40,7 @@ class GetNotificationsQuery extends Query
         $query = Notification::where('idacct', $idacct)
             ->active()
             ->with(['actor' => function ($q) {
-                $q->select('id', 'empid', 'fname', 'lname');
+                $q->select('id', 'empid', 'fname', 'lname', 'pic');
             }]);
 
         // Category filter
@@ -67,10 +67,25 @@ class GetNotificationsQuery extends Query
             $actor = $item->actor;
             $actorData = null;
             if ($actor) {
+                $avatarUrl = null;
+                if (!empty($actor->pic)) {
+                    $avatarUrl = \App\Queries\Messages\GetMessagesQuery::resolveAvatarUrl($actor->pic);
+                } elseif (!empty($item->data['sender_avatar'])) {
+                    $avatarUrl = $item->data['sender_avatar'];
+                }
+
                 $actorData = [
                     'id' => $actor->id,
                     'fullname' => trim("{$actor->fname} {$actor->lname}"),
                     'empid' => $actor->empid,
+                    'avatar_url' => $avatarUrl,
+                ];
+            } elseif (!empty($item->data['sender_name']) || !empty($item->data['sender_avatar'])) {
+                $actorData = [
+                    'id' => (int) ($item->actor_idacct ?? 0),
+                    'fullname' => $item->data['sender_name'] ?? 'Colleague',
+                    'empid' => '',
+                    'avatar_url' => $item->data['sender_avatar'] ?? null,
                 ];
             }
 

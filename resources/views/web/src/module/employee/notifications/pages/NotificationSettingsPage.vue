@@ -23,7 +23,7 @@
       <button
         @click="saveGlobalSettings"
         :disabled="saving"
-        class="inline-flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm shadow-teal-500/20"
+        class="inline-flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer shadow-sm shadow-teal-700/20"
       >
         <span v-if="saving" class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
         <span>Save Changes</span>
@@ -56,6 +56,7 @@
         <input
           type="checkbox"
           v-model="formSettings.dnd_enabled"
+          aria-label="Do not disturb"
           class="w-5 h-5 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500 cursor-pointer"
         />
       </div>
@@ -89,7 +90,7 @@
         <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-700/50 cursor-pointer">
           <div>
             <span class="text-sm font-medium text-slate-900 dark:text-white block">Missing Attendance Alerts</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 block">
+            <span class="text-xs text-slate-600 dark:text-slate-300 block">
               Notify me if I miss a scheduled time-in or time-out on a working day
             </span>
           </div>
@@ -103,7 +104,7 @@
         <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-700/50 cursor-pointer">
           <div>
             <span class="text-sm font-medium text-slate-900 dark:text-white block">Cutoff Filing Deadline Reminders</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 block">
+            <span class="text-xs text-slate-600 dark:text-slate-300 block">
               Remind me to file pending leave and adjustments before pay period lock
             </span>
           </div>
@@ -117,7 +118,7 @@
         <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-700/50">
           <div>
             <span class="text-sm font-medium text-slate-900 dark:text-white block">Reminder Lead Time</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 block">Hours before deadline to receive notifications</span>
+            <span class="text-xs text-slate-600 dark:text-slate-300 block">Hours before deadline to receive notifications</span>
           </div>
           <select
             v-model="formSettings.reminder_lead_hours"
@@ -140,7 +141,7 @@
         <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-700/50 cursor-pointer">
           <div>
             <span class="text-sm font-medium text-slate-900 dark:text-white block">Opt out of Birthday Milestone Greetings</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 block">
+            <span class="text-xs text-slate-600 dark:text-slate-300 block">
               Prevent public milestone announcements and notifications on your birthday
             </span>
           </div>
@@ -154,7 +155,7 @@
         <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-700/30 border border-slate-100 dark:border-slate-700/50 cursor-pointer">
           <div>
             <span class="text-sm font-medium text-slate-900 dark:text-white block">Opt out of Work Anniversary Greetings</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 block">
+            <span class="text-xs text-slate-600 dark:text-slate-300 block">
               Prevent public milestone announcements on your employment anniversary
             </span>
           </div>
@@ -207,6 +208,7 @@
                   type="checkbox"
                   :checked="pref.channel_in_app"
                   :disabled="pref.is_mandatory"
+                  :aria-label="`${pref.name} in-app`"
                   @change="handleChannelToggle(pref, 'channel_in_app', ($event.target as HTMLInputElement).checked)"
                   class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 />
@@ -217,6 +219,7 @@
                 <input
                   type="checkbox"
                   :checked="pref.channel_push"
+                  :aria-label="`${pref.name} push`"
                   @change="handleChannelToggle(pref, 'channel_push', ($event.target as HTMLInputElement).checked)"
                   class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />
@@ -227,6 +230,7 @@
                 <input
                   type="checkbox"
                   :checked="pref.channel_email"
+                  :aria-label="`${pref.name} email`"
                   @change="handleChannelToggle(pref, 'channel_email', ($event.target as HTMLInputElement).checked)"
                   class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-teal-500 cursor-pointer"
                 />

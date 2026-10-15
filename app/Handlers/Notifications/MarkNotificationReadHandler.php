@@ -50,8 +50,21 @@ class MarkNotificationReadHandler extends Handler
                 throw new Exception("Unauthorized access to notification.", 403);
             }
 
+            $data = is_array($notification->data) ? $notification->data : [];
+            $needsSave = false;
+
             if (is_null($notification->read_at)) {
                 $notification->read_at = Carbon::now();
+                $needsSave = true;
+            }
+
+            if (!empty($data['unread_replies_count'])) {
+                $data['unread_replies_count'] = 0;
+                $notification->data = $data;
+                $needsSave = true;
+            }
+
+            if ($needsSave) {
                 $notification->save();
             }
 

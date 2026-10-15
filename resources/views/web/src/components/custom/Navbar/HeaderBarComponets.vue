@@ -27,7 +27,7 @@
                 :aria-expanded="showNotifications" aria-label="Notifications">
                 <span class="w-5 h-5 block" v-html="icons.bell"></span>
                 <span v-if="unreadCount > 0"
-                    class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-slate-800">
+                    class="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white ring-2 ring-slate-800">
                     {{ unreadCount > 99 ? '99+' : unreadCount }}
                 </span>
             </button>
@@ -62,9 +62,17 @@
                                     <div
                                         :class="['w-2 h-2 mt-2 rounded-full shrink-0', notification.is_read ? 'bg-slate-300 dark:bg-slate-600' : 'bg-teal-500']" />
                                     <div class="flex-1 min-w-0">
-                                        <p class="text-sm font-medium text-slate-900 dark:text-white truncate">{{ notification.title }}</p>
+                                        <div class="flex items-center gap-2">
+                                            <p class="text-sm font-medium text-slate-900 dark:text-white truncate flex-1">{{ notification.title }}</p>
+                                            <span
+                                                v-if="!notification.is_read && notification.data?.unread_replies_count && notification.data.unread_replies_count > 1"
+                                                class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 shrink-0"
+                                            >
+                                                {{ notification.data.unread_replies_count }} new replies
+                                            </span>
+                                        </div>
                                         <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">{{ notification.body }}</p>
-                                        <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{{ notification.time_ago }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{{ notification.time_ago }}</p>
                                     </div>
                                 </div>
                             </a>
@@ -73,11 +81,11 @@
                     <div
                         class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
                         <button @click="goToNotifications"
-                            class="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors cursor-pointer">
+                            class="text-xs text-teal-800 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 font-medium transition-colors cursor-pointer">
                             View all notifications
                         </button>
                         <button @click="goToNotificationSettings"
-                            class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors cursor-pointer">
+                            class="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-300 transition-colors cursor-pointer">
                             Settings
                         </button>
                     </div>
@@ -317,6 +325,22 @@ const handleNotificationClick = async (notif) => {
         router.push('/attendance');
     } else if (notif.category === 'announcements') {
         router.push('/announcements');
+    } else if (notif.category === 'messages') {
+        const convId = notif.data?.conversation_id || notif.resource_id;
+        const msgId = notif.data?.message_id;
+        const threadRootId = notif.data?.thread_root_id;
+        if (convId) {
+            router.push({
+                path: '/messages',
+                query: {
+                    conversation_id: String(convId),
+                    ...(msgId ? { message_id: String(msgId) } : {}),
+                    ...(threadRootId ? { thread_root_id: String(threadRootId) } : {}),
+                }
+            });
+        } else {
+            router.push('/messages');
+        }
     } else {
         router.push('/notifications');
     }

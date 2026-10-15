@@ -20,7 +20,7 @@
         <button
           v-if="store.unreadCount > 0"
           @click="store.markAllAsRead(store.activeTab)"
-          class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 rounded-xl transition-colors cursor-pointer border border-teal-200 dark:border-teal-800"
+          class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/20 rounded-xl transition-colors cursor-pointer border border-teal-200 dark:border-teal-800"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -50,7 +50,7 @@
         :class="[
           'px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer flex items-center gap-2',
           store.activeTab === tab.id
-            ? 'bg-teal-500 text-white shadow-sm shadow-teal-500/20'
+            ? 'bg-teal-700 text-white shadow-sm shadow-teal-700/20'
             : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 border border-slate-200 dark:border-slate-700'
         ]"
       >
@@ -61,7 +61,7 @@
             'text-[10px] px-1.5 py-0.5 rounded-full font-bold',
             store.activeTab === tab.id
               ? 'bg-white/20 text-white'
-              : 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
+              : 'bg-teal-500/10 text-teal-700 dark:text-teal-400'
           ]"
         >
           {{ getTabCount(tab.id) }}
@@ -98,42 +98,38 @@
         </div>
       </div>
 
-      <div class="text-xs text-slate-400">
+      <div class="text-xs text-slate-500 dark:text-slate-400">
         Showing {{ store.notifications.length }} of {{ store.totalCount }} notifications
       </div>
     </div>
 
     <!-- Notifications List -->
     <div v-if="store.loading" class="flex justify-center items-center py-16">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-500"></div>
+      <Spinner color="#0F766E" size="36px" />
     </div>
 
-    <div v-else-if="store.notifications.length === 0" class="text-center py-16 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-8">
-      <div class="w-16 h-16 mx-auto mb-4 p-4 bg-slate-100 dark:bg-slate-700/50 rounded-2xl text-slate-400">
-        <svg class="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-        </svg>
-      </div>
-      <h3 class="text-base font-semibold text-slate-900 dark:text-white">No notifications</h3>
-      <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-1">
-        You're all caught up! No notifications found matching your current filter.
-      </p>
+    <div v-else-if="store.notifications.length === 0" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">
+      <EmptyState
+        title="No notifications"
+        description="You're all caught up! No notifications found matching your current filter."
+        icon="mdi mdi-bell-off-outline"
+      />
     </div>
 
-    <div v-else class="space-y-3">
+    <div v-else class="space-y-3 @container">
       <div
         v-for="item in store.notifications"
         :key="item.id"
+        @click="navigateAction(item)"
         :class="[
-          'bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4',
+          'bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border transition-all hover:shadow-md flex flex-col @md:flex-row @md:items-center justify-between gap-4 cursor-pointer',
           item.is_read ? 'border-slate-200 dark:border-slate-700' : 'border-teal-200 dark:border-teal-800/60 bg-teal-50/10 dark:bg-teal-900/5',
-          getPriorityBorderClass(item.priority)
         ]"
       >
         <div class="flex items-start gap-4 flex-1">
           <!-- Priority / Category Icon -->
           <div :class="['w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5', getCategoryColorClass(item.category)]">
-            <span class="text-base" v-html="getCategoryIcon(item.category)"></span>
+            <component :is="getCategoryIcon(item.category)" class="w-5 h-5" />
           </div>
 
           <div class="space-y-1 flex-1 min-w-0">
@@ -142,11 +138,25 @@
                 {{ formatCategory(item.category) }}
               </span>
 
-              <span v-if="item.priority === 'critical'" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">
+              <span v-if="item.priority === 'critical'" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
                 CRITICAL
               </span>
-              <span v-else-if="item.priority === 'high'" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
+              <span v-else-if="item.priority === 'high'" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                 HIGH
+              </span>
+
+              <!-- Slack-Like Thread Replies Badge -->
+              <span
+                v-if="!item.is_read && item.data?.unread_replies_count && item.data.unread_replies_count > 1"
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-700/50"
+              >
+                {{ item.data.unread_replies_count }} new replies
+              </span>
+              <span
+                v-else-if="!item.is_read && item.data?.unread_replies_count === 1"
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-700/50"
+              >
+                1 new reply
               </span>
 
               <span v-if="!item.is_read" class="w-2 h-2 rounded-full bg-teal-500"></span>
@@ -160,7 +170,10 @@
               {{ item.body }}
             </p>
 
-            <div class="flex items-center gap-3 pt-1 text-xs text-slate-400 dark:text-slate-500">
+            <div class="flex items-center gap-3 pt-1 text-xs text-slate-500 dark:text-slate-400">
+              <span v-if="item.data?.conversation_name">
+                in {{ item.data.is_direct ? 'Direct Message' : '#' + item.data.conversation_name.replace(/^#/, '') }}
+              </span>
               <span v-if="item.actor">By {{ item.actor.fullname }}</span>
               <span>{{ item.time_ago }}</span>
             </div>
@@ -168,18 +181,18 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+        <div class="flex items-center gap-2 self-end @md:self-center shrink-0">
           <button
             v-if="item.is_actionable"
-            @click="navigateAction(item)"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-500 text-white hover:bg-teal-600 transition-colors cursor-pointer"
+            @click.stop="navigateAction(item)"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition-colors cursor-pointer"
           >
             View Details
           </button>
 
           <button
             v-if="!item.is_read"
-            @click="store.markAsRead(item.id)"
+            @click.stop="store.markAsRead(item.id)"
             title="Mark as read"
             class="p-2 text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
           >
@@ -189,7 +202,7 @@
           </button>
 
           <button
-            @click="store.dismissNotification(item.id)"
+            @click.stop="store.dismissNotification(item.id)"
             title="Dismiss notification"
             class="p-2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
           >
@@ -229,6 +242,16 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import {
+  Wallet,
+  Clock,
+  CheckSquare,
+  Megaphone,
+  ShieldAlert,
+  AlertTriangle,
+  MessageSquare,
+  Bell,
+} from 'lucide-vue-next';
 import { useNotificationStore } from '../store/useNotificationStore';
 import type { NotificationItem } from '../types';
 
@@ -281,33 +304,23 @@ const formatCategory = (category: string): string => {
   return map[category] || category;
 };
 
-const getPriorityBorderClass = (priority: string): string => {
-  switch (priority) {
-    case 'critical':
-      return 'border-l-4 border-l-red-500';
-    case 'high':
-      return 'border-l-4 border-l-amber-500';
-    default:
-      return 'border-l-4 border-l-teal-500';
-  }
-};
 
 const getCategoryColorClass = (category: string): string => {
   switch (category) {
     case 'applications_approvals':
-      return 'bg-blue-500/10 text-blue-600 dark:text-blue-400';
+      return 'bg-cat-approvals/10 text-cat-approvals dark:text-cat-approvals-dark';
     case 'attendance':
-      return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+      return 'bg-cat-attendance/10 text-cat-attendance dark:text-cat-attendance-dark';
     case 'payroll_compensation':
-      return 'bg-violet-500/10 text-violet-600 dark:text-violet-400';
+      return 'bg-cat-payroll/10 text-cat-payroll dark:text-cat-payroll-dark';
     case 'announcements':
-      return 'bg-amber-500/10 text-amber-600 dark:text-amber-400';
+      return 'bg-cat-announcements/10 text-cat-announcements dark:text-cat-announcements-dark';
     case 'hr_lifecycle':
-      return 'bg-rose-500/10 text-rose-600 dark:text-rose-400';
+      return 'bg-cat-hr/10 text-cat-hr dark:text-cat-hr-dark';
     case 'system_alerts':
-      return 'bg-red-500/10 text-red-600 dark:text-red-400';
+      return 'bg-cat-system/10 text-cat-system dark:text-cat-system-dark';
     case 'messages':
-      return 'bg-sky-500/10 text-sky-600 dark:text-sky-400';
+      return 'bg-cat-messages/10 text-cat-messages dark:text-cat-messages-dark';
     default:
       return 'bg-teal-500/10 text-teal-600 dark:text-teal-400';
   }
@@ -316,38 +329,42 @@ const getCategoryColorClass = (category: string): string => {
 const getCategoryTagClass = (category: string): string => {
   switch (category) {
     case 'applications_approvals':
-      return 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300';
+      return 'bg-cat-approvals-bg dark:bg-cat-approvals-bg-dark text-cat-approvals-text dark:text-cat-approvals-text-dark';
     case 'attendance':
-      return 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300';
+      return 'bg-cat-attendance-bg dark:bg-cat-attendance-bg-dark text-cat-attendance-text dark:text-cat-attendance-text-dark';
     case 'payroll_compensation':
-      return 'bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300';
+      return 'bg-cat-payroll-bg dark:bg-cat-payroll-bg-dark text-cat-payroll-text dark:text-cat-payroll-text-dark';
     case 'announcements':
-      return 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300';
+      return 'bg-cat-announcements-bg dark:bg-cat-announcements-bg-dark text-cat-announcements-text dark:text-cat-announcements-text-dark';
     case 'hr_lifecycle':
-      return 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300';
+      return 'bg-cat-hr-bg dark:bg-cat-hr-bg-dark text-cat-hr-text dark:text-cat-hr-text-dark';
+    case 'system_alerts':
+      return 'bg-cat-system-bg dark:bg-cat-system-bg-dark text-cat-system-text dark:text-cat-system-text-dark';
+    case 'messages':
+      return 'bg-cat-messages-bg dark:bg-cat-messages-bg-dark text-cat-messages-text dark:text-cat-messages-text-dark';
     default:
       return 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300';
   }
 };
 
-const getCategoryIcon = (category: string): string => {
+const getCategoryIcon = (category: string) => {
   switch (category) {
     case 'payroll_compensation':
-      return '💰';
+      return Wallet;
     case 'attendance':
-      return '⏱️';
+      return Clock;
     case 'applications_approvals':
-      return '📋';
+      return CheckSquare;
     case 'announcements':
-      return '📢';
+      return Megaphone;
     case 'hr_lifecycle':
-      return '⚖️';
+      return ShieldAlert;
     case 'system_alerts':
-      return '🛡️';
+      return AlertTriangle;
     case 'messages':
-      return '💬';
+      return MessageSquare;
     default:
-      return '🔔';
+      return Bell;
   }
 };
 
@@ -360,7 +377,21 @@ const navigateAction = (item: NotificationItem) => {
   } else if (item.category === 'announcements') {
     router.push('/announcements');
   } else if (item.category === 'messages') {
-    router.push('/messages');
+    const convId = item.data?.conversation_id || item.resource_id;
+    const msgId = item.data?.message_id;
+    const threadRootId = item.data?.thread_root_id;
+    if (convId) {
+      router.push({
+        path: '/messages',
+        query: {
+          conversation_id: String(convId),
+          ...(msgId ? { message_id: String(msgId) } : {}),
+          ...(threadRootId ? { thread_root_id: String(threadRootId) } : {}),
+        },
+      });
+    } else {
+      router.push('/messages');
+    }
   }
 };
 </script>

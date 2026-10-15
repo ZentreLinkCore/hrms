@@ -210,15 +210,18 @@ export const useNotificationStore = defineStore('notifications', () => {
 
       channel.listen('.NotificationCreated', (payload: any) => {
         const item: NotificationItem = payload.notification || payload;
-        // Check if item already exists
-        const exists = notifications.value.some((n) => n.id === item.id);
-        if (!exists) {
+        // Check if item already exists (e.g. updated thread reply notification)
+        const idx = notifications.value.findIndex((n) => n.id === item.id);
+        if (idx !== -1) {
+          notifications.value.splice(idx, 1);
+          notifications.value.unshift(item);
+        } else {
           notifications.value.unshift(item);
           totalCount.value++;
         }
         if (typeof payload.unread_count === 'number') {
           unreadCount.value = payload.unread_count;
-        } else {
+        } else if (!item.is_read) {
           unreadCount.value++;
         }
       });

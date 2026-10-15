@@ -278,7 +278,7 @@ export function useMessages() {
   };
 
   // ─── Conversation Selection ─────────────────────────────────────────────────
-  const selectConversation = async (conv: MessageConversation) => {
+  const selectConversation = async (conv: MessageConversation, aroundMessageId?: number | null) => {
     // Switch channel subscription
     activeConversation.value = conv;
     chatMessages.value       = [];
@@ -296,7 +296,7 @@ export function useMessages() {
     // Fetch messages once via API
     isMessagesLoading.value = true;
     try {
-      const res = await apiRequest.getMessages(conv.id);
+      const res = await apiRequest.getMessages(conv.id, null, aroundMessageId ?? null);
       chatMessages.value = res.data || [];
       showTicketPanel.value = !!activeLinkedTicket.value;
     } catch (err) {
@@ -309,7 +309,9 @@ export function useMessages() {
     // Subscribe to this conversation's WebSocket channel (leaves previous automatically)
     subscribeToConversationChannel(conv.id);
 
-    scrollToBottom();
+    if (!aroundMessageId) {
+      scrollToBottom();
+    }
   };
 
   // ─── Send Message ──────────────────────────────────────────────────────────

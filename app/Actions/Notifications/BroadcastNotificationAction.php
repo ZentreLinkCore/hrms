@@ -23,7 +23,7 @@ class BroadcastNotificationAction extends Action
     {
         try {
             // Broadcast the notification payload
-            event(new NotificationCreated($notification, $actorData));
+            event(new NotificationCreated($notification, $actorData, $unreadCount));
 
             // If an unread count is provided or calculable, broadcast count update
             if ($unreadCount !== null) {

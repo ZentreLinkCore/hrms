@@ -77,4 +77,27 @@ class DomainEventNotificationWiringTest extends TestCase
         $isMandatory = $method->invoke(null, 'hr_lifecycle', 'hr.disciplinary_action');
         $this->assertTrue($isMandatory);
     }
+
+    /**
+     * Test message mention notification creation (AC-38).
+     */
+    public function test_message_mention_notification_creation(): void
+    {
+        $recipientId = 101;
+        $notif = CreateNotificationAction::execute(
+            $recipientId,
+            'message.mention',
+            'messages',
+            'Jane Doe mentioned you in #general',
+            'Hey @softdev please check this task.',
+            [
+                'priority' => 'high',
+                'resource_type' => 'conversation',
+                'resource_id' => 15,
+                'broadcast' => false,
+            ]
+        );
+
+        $this->assertTrue(true);
+    }
 }

@@ -90,6 +90,56 @@
   --color-warning:  #D97706;
   --color-danger:   #DC2626;
   --color-info:     #2563EB;
+
+  /* ── Notification Category Accent Triplets (Idea #1) ── */
+  --color-cat-approvals: #F59E0B;
+  --color-cat-approvals-dark: #FBBF24;
+  --color-cat-approvals-bg: #FFFBEB;
+  --color-cat-approvals-bg-dark: rgba(245, 158, 11, 0.15);
+  --color-cat-approvals-text: #92400E;
+  --color-cat-approvals-text-dark: #FCD34D;
+
+  --color-cat-attendance: #3B82F6;
+  --color-cat-attendance-dark: #60A5FA;
+  --color-cat-attendance-bg: #EFF6FF;
+  --color-cat-attendance-bg-dark: rgba(59, 130, 246, 0.15);
+  --color-cat-attendance-text: #1D4ED8;
+  --color-cat-attendance-text-dark: #93C5FD;
+
+  --color-cat-payroll: #10B981;
+  --color-cat-payroll-dark: #34D399;
+  --color-cat-payroll-bg: #ECFDF5;
+  --color-cat-payroll-bg-dark: rgba(16, 185, 129, 0.15);
+  --color-cat-payroll-text: #047857;
+  --color-cat-payroll-text-dark: #6EE7B7;
+
+  --color-cat-announcements: #0EA5E9;
+  --color-cat-announcements-dark: #38BDF8;
+  --color-cat-announcements-bg: #F0F9FF;
+  --color-cat-announcements-bg-dark: rgba(14, 165, 233, 0.15);
+  --color-cat-announcements-text: #0369A1;
+  --color-cat-announcements-text-dark: #7DD3FC;
+
+  --color-cat-hr: #F43F5E;
+  --color-cat-hr-dark: #FB7185;
+  --color-cat-hr-bg: #FFF1F2;
+  --color-cat-hr-bg-dark: rgba(244, 63, 94, 0.15);
+  --color-cat-hr-text: #BE123C;
+  --color-cat-hr-text-dark: #FDA4AF;
+
+  --color-cat-system: #8B5CF6;
+  --color-cat-system-dark: #A78BFA;
+  --color-cat-system-bg: #F5F3FF;
+  --color-cat-system-bg-dark: rgba(139, 92, 246, 0.15);
+  --color-cat-system-text: #6D28D9;
+  --color-cat-system-text-dark: #C4B5FD;
+
+  --color-cat-messages: #A855F7;
+  --color-cat-messages-dark: #C084FC;
+  --color-cat-messages-bg: #FAF5FF;
+  --color-cat-messages-bg-dark: rgba(168, 85, 247, 0.15);
+  --color-cat-messages-text: #7E22CE;
+  --color-cat-messages-text-dark: #D8B4FE;
 }
 
 /* ============================================================

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\Notification;
 use App\Models\AccountDetailVW;
 use App\Queries\Messages\GetConversationMembersQuery;
 use App\Queries\Messages\GetConversationsQuery;
@@ -530,6 +531,27 @@ class MessagesController extends Controller
                     $this->broadcastReadPosition((int) $id, $user, $effectiveReadId);
                 }
 
+                // Also mark any unread notification items for this conversation as read
+                if (\Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+                    $affected = \App\Models\Notification::where('idacct', $user->id)
+                        ->where('category', 'messages')
+                        ->where('resource_type', 'conversation')
+                        ->where('resource_id', (int) $id)
+                        ->unread()
+                        ->update(['read_at' => now()]);
+
+                    if ($affected > 0) {
+                        $totalUnreadNotifs = \App\Models\Notification::where('idacct', $user->id)
+                            ->active()
+                            ->unread()
+                            ->count();
+
+                        try {
+                            broadcast(new \App\Events\Notifications\NotificationCountUpdated((int) $user->id, $totalUnreadNotifs));
+                        } catch (\Throwable $e) {}
+                    }
+                }
+
                 return response()->json([
                     'success'          => true,
                     'message'          => 'Conversation read position updated',
@@ -752,6 +774,47 @@ class MessagesController extends Controller
 
             if ($read['advanced']) {
                 $this->broadcastReadPosition((int) $conversationId, $user, $effectiveReadId, $rootId);
+            }
+
+            // Clear unread replies count and mark notification as read for this thread and user
+            if (\Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+                $threadNotifications = Notification::where('idacct', (int) $user->id)
+                    ->where('status', 1)
+                    ->where(function ($q) use ($user, $rootId) {
+                        $q->where('dedup_key', "thread_{$user->id}_{$rootId}_message.reply")
+                          ->orWhere('dedup_key', "msg_thread_{$rootId}_{$user->id}")
+                          ->orWhere('data->thread_root_id', $rootId);
+                    })
+                    ->get();
+
+                $notifUpdated = false;
+                foreach ($threadNotifications as $threadNotif) {
+                    $notifData = is_array($threadNotif->data) ? $threadNotif->data : [];
+                    $needsSave = false;
+                    if (is_null($threadNotif->read_at)) {
+                        $threadNotif->read_at = now();
+                        $needsSave = true;
+                    }
+                    if (!empty($notifData['unread_replies_count'])) {
+                        $notifData['unread_replies_count'] = 0;
+                        $threadNotif->data = $notifData;
+                        $needsSave = true;
+                    }
+                    if ($needsSave) {
+                        $threadNotif->save();
+                        $notifUpdated = true;
+                    }
+                }
+
+                if ($notifUpdated) {
+                    $unreadNotifCount = Notification::where('idacct', (int) $user->id)
+                        ->active()
+                        ->unread()
+                        ->count();
+                    try {
+                        broadcast(new \App\Events\Notifications\NotificationCountUpdated((int) $user->id, $unreadNotifCount));
+                    } catch (\Throwable $e) {}
+                }
             }
 
             return response()->json([

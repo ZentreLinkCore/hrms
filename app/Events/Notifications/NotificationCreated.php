@@ -15,14 +15,16 @@ class NotificationCreated implements ShouldBroadcastNow
 
     public Notification $notification;
     public ?array $actorData;
+    public ?int $unreadCount;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(Notification $notification, ?array $actorData = null)
+    public function __construct(Notification $notification, ?array $actorData = null, ?int $unreadCount = null)
     {
         $this->notification = $notification;
         $this->actorData = $actorData;
+        $this->unreadCount = $unreadCount;
     }
 
     /**
@@ -72,6 +74,7 @@ class NotificationCreated implements ShouldBroadcastNow
             'is_read' => false,
             'created_at' => $this->notification->created_at?->toISOString() ?? now()->toISOString(),
             'time_ago' => 'Just now',
+            'unread_count' => $this->unreadCount,
         ];
     }
 }
