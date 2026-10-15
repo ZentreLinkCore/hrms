@@ -111,33 +111,33 @@
             type="button"
             @click="formatReply('bold')"
             title="Bold"
-            class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-[10px] cursor-pointer"
+            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
           >
-            B
+            <Bold class="w-3.5 h-3.5" :stroke-width="2.4" />
           </button>
           <button
             type="button"
             @click="formatReply('italic')"
             title="Italic"
-            class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 italic text-[10px] font-serif cursor-pointer"
+            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
           >
-            I
+            <Italic class="w-3.5 h-3.5" :stroke-width="2.2" />
           </button>
           <button
             type="button"
             @click="formatReply('code')"
             title="Inline code"
-            class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-[9px] cursor-pointer"
+            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
           >
-            &lt;&gt;
+            <Code class="w-3.5 h-3.5" :stroke-width="2.2" />
           </button>
           <button
             type="button"
             @click="formatReply('codeBlock')"
             title="Code block"
-            class="px-1.5 py-0.5 flex items-center gap-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 font-mono text-[9px] cursor-pointer font-semibold text-teal-600 dark:text-teal-400"
+            class="p-1 rounded hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
           >
-            <span>{ } Code</span>
+            <SquareCode class="w-3.5 h-3.5" :stroke-width="2.2" />
           </button>
         </div>
 
@@ -156,11 +156,9 @@
             :disabled="!replyText.trim()"
             @click="submitReply"
             class="p-1.5 rounded-lg transition-all cursor-pointer shrink-0"
-            :class="replyText.trim() ? 'bg-teal-500 hover:bg-teal-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
+            :class="replyText.trim() ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 opacity-60 cursor-not-allowed'"
           >
-            <svg class="w-3.5 h-3.5 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-            </svg>
+            <Send class="w-3.5 h-3.5" :stroke-width="2.2" />
           </button>
         </div>
       </div>
@@ -170,6 +168,7 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick, watch } from 'vue';
+import { Bold, Italic, Code, SquareCode, Send } from 'lucide-vue-next';
 import SlackMessageRow from '../feed/SlackMessageRow.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
 import { renderFormattedMessageHtml, applyMarkdownFormat } from '../../utils/markdown.utils';

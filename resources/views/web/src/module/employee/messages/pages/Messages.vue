@@ -151,6 +151,7 @@
           v-model="messageInput"
           :conversation-id="activeConversation?.id"
           :current-user-id="currentUserId"
+          :current-user-name="currentUserName"
           :replying-to="replyingTo"
           :editing-message="editingMessage"
           :attachments="attachments"

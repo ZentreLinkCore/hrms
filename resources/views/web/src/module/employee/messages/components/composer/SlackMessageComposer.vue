@@ -1,12 +1,13 @@
 <template>
   <div class="p-3 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700/80 transition-colors relative">
-    <!-- Mention Autocomplete Popover -->
-    <MentionPickerPopover
+    <!-- Mention Autocomplete Popover (Mobapp Categorized MentionPickerPanel) -->
+    <MentionPickerPanel
       v-if="showMentionPicker"
       ref="mentionPopoverRef"
       :search-query="mentionQuery"
       :conversation-id="conversationId"
       :current-user-id="currentUserId"
+      :current-user-name="currentUserName"
       @select="handleSelectMention"
       @close="closeMentionPicker"
     />
@@ -17,7 +18,7 @@
       class="mb-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-700/60 rounded-xl flex items-center justify-between text-xs"
     >
       <div class="flex items-center gap-2 truncate">
-        <svg class="w-3.5 h-3.5 text-teal-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
         </svg>
         <span class="text-slate-500 dark:text-slate-400">Replying to</span>
@@ -29,9 +30,7 @@
         @click="$emit('cancel-reply')"
         class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"
       >
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <X class="w-3.5 h-3.5" />
       </button>
     </div>
 
@@ -51,9 +50,7 @@
         @click="$emit('cancel-edit')"
         class="text-amber-600 hover:text-amber-800 dark:hover:text-amber-200 p-1 cursor-pointer"
       >
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+        <X class="w-3.5 h-3.5" />
       </button>
     </div>
 
@@ -70,134 +67,30 @@
           @click="$emit('remove-attachment', att.id)"
           class="text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+          <X class="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
 
-    <!-- Composer Box Container -->
-    <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 focus-within:ring-2 focus-within:ring-teal-500/30 focus-within:border-teal-500/60 transition-all overflow-hidden">
-      <!-- Formatting Toolbar Header (Slack / Mobapp style) -->
-      <div class="px-2.5 pt-2 pb-1.5 flex items-center gap-0.5 border-b border-slate-200/50 dark:border-slate-800/80 overflow-x-auto text-slate-500 dark:text-slate-400 select-none scrollbar-none">
-        <!-- Bold -->
-        <button
-          type="button"
-          @click="formatText('bold')"
-          title="Bold (Ctrl+B / **)"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer font-bold text-xs w-6 h-6 flex items-center justify-center"
-        >
-          B
-        </button>
+    <!-- Unified Slack Card Container -->
+    <div class="relative rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xs focus-within:ring-2 focus-within:ring-amber-500/20 focus-within:border-amber-500/50 transition-all overflow-hidden">
+      <!-- Formatting Toolbar Docked on Top ONLY when isFormattingOpen is active (Mobapp Parity) -->
+      <transition
+        enter-active-class="transition duration-150 ease-out"
+        enter-from-class="transform -translate-y-2 opacity-0"
+        enter-to-class="transform translate-y-0 opacity-100"
+        leave-active-class="transition duration-100 ease-in"
+        leave-from-class="transform translate-y-0 opacity-100"
+        leave-to-class="transform -translate-y-2 opacity-0"
+      >
+        <RichTextFormatToolbar
+          v-if="isFormattingOpen"
+          :active-formats="activeFormats"
+          @format="formatText"
+        />
+      </transition>
 
-        <!-- Italic -->
-        <button
-          type="button"
-          @click="formatText('italic')"
-          title="Italic (Ctrl+I / _)"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer italic text-xs w-6 h-6 flex items-center justify-center font-serif"
-        >
-          I
-        </button>
-
-        <!-- Strikethrough -->
-        <button
-          type="button"
-          @click="formatText('strike')"
-          title="Strikethrough (~~)"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer line-through text-xs w-6 h-6 flex items-center justify-center"
-        >
-          S
-        </button>
-
-        <!-- Underline -->
-        <button
-          type="button"
-          @click="formatText('underline')"
-          title="Underline (<u>)"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer underline text-xs w-6 h-6 flex items-center justify-center"
-        >
-          U
-        </button>
-
-        <div class="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-1"></div>
-
-        <!-- Link -->
-        <button
-          type="button"
-          @click="formatText('link')"
-          title="Insert Link ([text](url))"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer w-6 h-6 flex items-center justify-center"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-          </svg>
-        </button>
-
-        <!-- Ordered List -->
-        <button
-          type="button"
-          @click="formatText('orderedList')"
-          title="Numbered List"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer w-6 h-6 flex items-center justify-center"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h10M7 16h10M3 8h.01M3 12h.01M3 16h.01" />
-          </svg>
-        </button>
-
-        <!-- Bullet List -->
-        <button
-          type="button"
-          @click="formatText('bulletList')"
-          title="Bullet List"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer w-6 h-6 flex items-center justify-center"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-
-        <!-- Blockquote -->
-        <button
-          type="button"
-          @click="formatText('quote')"
-          title="Quote (>)"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer w-6 h-6 flex items-center justify-center"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-          </svg>
-        </button>
-
-        <div class="w-px h-3.5 bg-slate-200 dark:bg-slate-700 mx-1"></div>
-
-        <!-- Inline Code -->
-        <button
-          type="button"
-          @click="formatText('code')"
-          title="Inline Code (`code`)"
-          class="p-1 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer w-6 h-6 flex items-center justify-center font-mono text-[11px]"
-        >
-          &lt;/&gt;
-        </button>
-
-        <!-- Code Block -->
-        <button
-          type="button"
-          @click="formatText('codeBlock')"
-          title="Code Block (```)"
-          class="px-1.5 py-0.5 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 rounded-md transition-colors cursor-pointer flex items-center gap-1 font-mono text-[10.5px] font-semibold text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60"
-        >
-          <svg class="w-3 h-3 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-          </svg>
-          <span>Code Block</span>
-        </button>
-      </div>
-
-      <!-- Textarea -->
+      <!-- Textarea Input Area -->
       <textarea
         ref="textareaRef"
         v-model="internalText"
@@ -207,14 +100,14 @@
         @input="handleInput"
         @click="checkMentionTrigger"
         @keyup="checkMentionTrigger"
-        class="w-full px-3.5 pt-2 pb-1 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[46px] max-h-[140px] overflow-y-auto leading-relaxed font-sans"
+        class="w-full px-3.5 pt-2.5 pb-1.5 bg-transparent text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden resize-none min-h-[46px] max-h-[140px] overflow-y-auto leading-relaxed font-sans"
       ></textarea>
 
-      <!-- Bottom Toolbar Row -->
-      <div class="px-2.5 pb-2 pt-1 flex items-center justify-between">
-        <!-- Action Buttons -->
+      <!-- Bottom Slack Toolbar inside Card: [ (+)  Aa  ☺  @ ] ... [ Send ] -->
+      <div class="px-2.5 pb-2 pt-1 flex items-center justify-between border-t border-slate-100/60 dark:border-slate-800/60">
+        <!-- Left Tools Row -->
         <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
-          <!-- File upload button -->
+          <!-- File Upload Button (+) -->
           <input
             ref="fileInputRef"
             type="file"
@@ -226,24 +119,34 @@
             type="button"
             @click="triggerFileInput"
             title="Attach file"
-            class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+            class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
           >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-            </svg>
+            <Plus class="w-4 h-4" :stroke-width="2.2" />
           </button>
 
-          <!-- Emoji button -->
+          <!-- Aa Formatting Toggle Button (Matches Mobapp Aa Toggle) -->
+          <button
+            type="button"
+            @click="isFormattingOpen = !isFormattingOpen"
+            title="Format text"
+            class="px-2 py-0.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center justify-center select-none"
+            :class="isFormattingOpen
+              ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 ring-1 ring-amber-400/40'
+              : 'hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400'"
+          >
+            Aa
+          </button>
+
+          <!-- Emoji Button -->
           <div class="relative" ref="emojiContainerRef">
             <button
               type="button"
               @click="showEmojiMenu = !showEmojiMenu"
               title="Add emoji"
-              class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+              class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+              :class="{ 'text-amber-600 bg-amber-50 dark:bg-amber-950/30': showEmojiMenu }"
             >
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+              <Smile class="w-4 h-4" :stroke-width="2.2" />
             </button>
 
             <!-- Quick Emoji Palette -->
@@ -263,31 +166,29 @@
             </div>
           </div>
 
-          <!-- Mention button -->
+          <!-- Mention Button (@) -->
           <button
             type="button"
             @click="triggerMentionManual"
             title="Mention colleague (@)"
-            class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer font-bold text-xs"
-            :class="{ 'text-teal-600 bg-teal-50 dark:bg-teal-950/40': showMentionPicker }"
+            class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            :class="{ 'text-amber-600 bg-amber-50 dark:bg-amber-950/40': showMentionPicker }"
           >
-            @
+            <AtSign class="w-4 h-4" :stroke-width="2.2" />
           </button>
         </div>
 
-        <!-- Send Button -->
+        <!-- Right Side: Send Button -->
         <button
           type="button"
           :disabled="!canSend"
           @click="submitMessage"
           class="inline-flex items-center justify-center p-2 rounded-xl transition-all shadow-xs cursor-pointer"
           :class="canSend
-            ? 'bg-teal-500 hover:bg-teal-600 text-white active:scale-95'
-            : 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed opacity-60'"
+            ? 'bg-amber-500 hover:bg-amber-600 text-white active:scale-95'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed opacity-60'"
         >
-          <svg class="w-4 h-4 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-          </svg>
+          <Send class="w-4 h-4" :stroke-width="2.2" />
         </button>
       </div>
     </div>
@@ -296,7 +197,9 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
-import MentionPickerPopover from './MentionPickerPopover.vue';
+import { Plus, Send, Smile, AtSign, X } from 'lucide-vue-next';
+import RichTextFormatToolbar, { type FormatActionType } from './RichTextFormatToolbar.vue';
+import MentionPickerPanel from './MentionPickerPanel.vue';
 import { applyMarkdownFormat, type MentionItem } from '../../utils/markdown.utils';
 import type { MessageItem, Attachment } from '../../types/types.messages';
 
@@ -311,15 +214,17 @@ const props = withDefaults(
     attachments?: Attachment[];
     conversationId?: number;
     currentUserId?: number | string | null;
+    currentUserName?: string | null;
   }>(),
   {
     modelValue: '',
-    placeholder: 'Message... (use @ to mention, ``` for code blocks)',
+    placeholder: 'Type a message... (use @ to mention, ``` for code)',
     replyingTo: null,
     editingMessage: null,
     attachments: () => [],
     conversationId: undefined,
     currentUserId: null,
+    currentUserName: '',
   }
 );
 
@@ -337,6 +242,10 @@ const textareaRef = ref<HTMLTextAreaElement | null>(null);
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const showEmojiMenu = ref(false);
 const emojiContainerRef = ref<HTMLElement | null>(null);
+
+// Formatting Toolbar toggle state
+const isFormattingOpen = ref(false);
+const activeFormats = ref<Partial<Record<FormatActionType, boolean>>>({});
 
 // Mention state
 const showMentionPicker = ref(false);
@@ -368,7 +277,7 @@ watch(internalText, (val) => {
 });
 
 // Markdown formatting helper
-const formatText = (type: any) => {
+const formatText = (type: FormatActionType) => {
   if (!textareaRef.value) return;
   const { nextText, nextCursor } = applyMarkdownFormat(textareaRef.value, type);
   internalText.value = nextText;
@@ -407,6 +316,30 @@ const handleKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       closeMentionPicker();
+      return;
+    }
+  }
+
+  // Keyboard formatting shortcuts
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+    if (e.key === 'b' || e.key === 'B') {
+      e.preventDefault();
+      formatText('bold');
+      return;
+    }
+    if (e.key === 'i' || e.key === 'I') {
+      e.preventDefault();
+      formatText('italic');
+      return;
+    }
+    if (e.key === 'u' || e.key === 'U') {
+      e.preventDefault();
+      formatText('underline');
+      return;
+    }
+    if (e.key === 'k' || e.key === 'K') {
+      e.preventDefault();
+      formatText('link');
       return;
     }
   }

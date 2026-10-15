@@ -149,17 +149,17 @@ export function renderFormattedMessageHtml(
     const langDisplay = cb.lang || 'code';
 
     const codeBlockHtml = `
-<div class="my-2 rounded-xl border border-slate-700/80 bg-slate-900 text-slate-100 dark:bg-slate-950 overflow-hidden text-xs shadow-md">
-  <div class="flex items-center justify-between px-3 py-1.5 bg-slate-800/90 border-b border-slate-700/80 text-[11px] text-slate-400 font-mono select-none">
-    <span class="flex items-center gap-1.5 font-medium">
-      <svg class="w-3.5 h-3.5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<div class="my-2 rounded-xl border border-slate-300 dark:border-slate-700/80 bg-slate-100 dark:bg-[#141E30] text-slate-800 dark:text-slate-100 overflow-hidden text-xs shadow-xs">
+  <div class="flex items-center justify-between px-3 py-1.5 bg-slate-200/70 dark:bg-slate-800/80 border-b border-slate-300/80 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 font-mono select-none">
+    <span class="flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+      <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
       </svg>
       ${langDisplay}
     </span>
     <button
       type="button"
-      class="copy-code-btn inline-flex items-center gap-1 text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded hover:bg-slate-700 transition-colors cursor-pointer"
+      class="copy-code-btn inline-flex items-center gap-1 text-[10.5px] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white px-2 py-0.5 rounded hover:bg-slate-300/60 dark:hover:bg-slate-700 transition-colors cursor-pointer"
       data-code="${encodedForCopy}"
       title="Copy code"
     >
@@ -169,7 +169,7 @@ export function renderFormattedMessageHtml(
       <span>Copy</span>
     </button>
   </div>
-  <pre class="p-3 overflow-x-auto font-mono text-[11.5px] leading-relaxed text-slate-200 select-all"><code>${escapedCode}</code></pre>
+  <pre class="p-3 overflow-x-auto font-mono text-[12px] leading-relaxed text-slate-800 dark:text-slate-200 select-all"><code>${escapedCode}</code></pre>
 </div>`.trim();
 
     text = text.replace(`__CODE_BLOCK_SLOT_${idx}__`, codeBlockHtml);

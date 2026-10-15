@@ -135,6 +135,7 @@
         v-model="composerText"
         :conversation-id="conversationId"
         :current-user-id="currentUserId"
+        :current-user-name="currentUserName"
         :replying-to="replyingTo"
         :editing-message="editingMessage"
         :attachments="composerAttachments"
