@@ -1,7 +1,7 @@
 <template>
   <div class="h-full flex flex-col bg-white dark:bg-slate-800 overflow-y-auto scrollbar select-none">
     <!-- Panel Header with Close Button -->
-    <div class="px-4 py-3 min-h-[57px] flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/80 shrink-0">
+    <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/80 shrink-0">
       <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Conversation Details
       </h3>

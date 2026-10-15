@@ -29,7 +29,7 @@
         class="flex-1 min-h-0 h-full flex flex-col bg-white dark:bg-slate-900 min-w-0 overflow-hidden"
       >
         <!-- Center Chat Header -->
-        <div class="px-4 py-3 min-h-[57px] border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 flex items-center justify-between shrink-0">
+        <div class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 flex items-center justify-between shrink-0">
           <!-- Back button (mobile) & Participant Details -->
           <div class="flex items-center gap-3 min-w-0">
             <!-- Mobile back button -->
