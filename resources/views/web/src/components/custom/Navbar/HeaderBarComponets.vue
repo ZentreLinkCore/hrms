@@ -10,15 +10,33 @@
         </button>
 
         <!-- Messages Quick Access -->
-        <button @click="goToMessages"
-            class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
-            aria-label="Messages">
-            <span class="w-5 h-5 block" v-html="icons.message"></span>
-            <span v-if="messageUnreadCount > 0"
-                class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-slate-800">
-                {{ messageUnreadCount }}
-            </span>
-        </button>
+        <div class="relative" ref="messagesPopoverRef">
+            <button id="messages-quick-access-btn" @click="toggleMessagesPopover"
+                class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+                :aria-expanded="showMessagesPopover"
+                aria-label="Messages">
+                <span class="w-5 h-5 block" v-html="icons.message"></span>
+                <span v-if="messageUnreadCount > 0"
+                    class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-slate-800">
+                    {{ messageUnreadCount }}
+                </span>
+            </button>
+
+            <!-- Messages Popover Dropdown -->
+            <Transition enter-active-class="transition duration-200 ease-out"
+                enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
+                leave-active-class="transition duration-150 ease-in"
+                leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+                <div v-if="showMessagesPopover" class="absolute right-0 mt-2 z-50">
+                    <MessagesPopover
+                        :conversations="popoverConversations"
+                        :unread-count="messageUnreadCount"
+                        @close="showMessagesPopover = false"
+                        @select="showMessagesPopover = false"
+                    />
+                </div>
+            </Transition>
+        </div>
 
         <!-- Notifications -->
         <div class="relative" ref="notificationsRef">
@@ -173,11 +191,41 @@ import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
 import { getEcho } from '@/app/echo'
 import { debounce } from '@/src/utils/debounce'
+import MessagesPopover from '@/src/module/employee/messages/components/popover/MessagesPopover.vue'
 
 const router = useRouter()
 
+const showMessagesPopover = ref(false);
+const messagesPopoverRef = ref(null);
+const popoverConversations = ref([]);
+const isPopoverLoading = ref(false);
+
+const toggleMessagesPopover = async () => {
+    showMessagesPopover.value = !showMessagesPopover.value;
+    if (showMessagesPopover.value) {
+        showNotifications.value = false;
+        showUserMenu.value = false;
+        fetchPopoverConversations();
+    }
+};
+
+const fetchPopoverConversations = async () => {
+    isPopoverLoading.value = true;
+    try {
+        if (window.http) {
+            const res = await window.http.get('api/employee/messages/conversations');
+            popoverConversations.value = res.data?.data || res.data || [];
+        }
+    } catch (err) {
+        console.error('Error fetching popover conversations:', err);
+    } finally {
+        isPopoverLoading.value = false;
+    }
+};
+
 const goToMessages = () => {
-    router.push('/messages')
+    showMessagesPopover.value = false;
+    router.push('/messages');
 }
 
 defineProps({
@@ -247,6 +295,9 @@ const unsubscribeUnreadBadge = () => {
 };
 
 const handleClickOutside = (event) => {
+    if (messagesPopoverRef.value && !messagesPopoverRef.value.contains(event.target)) {
+        showMessagesPopover.value = false;
+    }
     if (notificationsRef.value && !notificationsRef.value.contains(event.target)) {
         showNotifications.value = false;
     }

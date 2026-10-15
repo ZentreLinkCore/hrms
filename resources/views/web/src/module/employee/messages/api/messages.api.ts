@@ -18,14 +18,32 @@ export function useMessagesApi() {
     sendMessage: async (
       conversationId: number,
       text: string,
-      replyTo: MessageItem | null = null,
-      attachments: Attachment[] = []
+      replyTo: MessageItem | number | null = null,
+      attachments: Attachment[] = [],
+      isThreadBroadcast: boolean = false,
+      linkedTicket: any = null,
+      mentions: any[] = []
     ) => {
+      const replyId = typeof replyTo === 'object' && replyTo !== null ? replyTo.id : replyTo;
       const response = await http.post(`api/employee/messages/conversations/${conversationId}/messages`, {
         text,
-        reply_to: replyTo,
-        attachments
+        reply_to: replyId,
+        reply_to_id: replyId,
+        is_thread_broadcast: isThreadBroadcast,
+        attachments,
+        linked_ticket: linkedTicket,
+        mentions
       });
+      return response.data;
+    },
+
+    getThreadReplies: async (conversationId: number, messageId: number) => {
+      const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/thread`);
+      return response.data;
+    },
+
+    markThreadAsRead: async (conversationId: number, messageId: number) => {
+      const response = await http.post(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/thread/read`);
       return response.data;
     },
 

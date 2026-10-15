@@ -55,9 +55,14 @@ export function useMessages() {
   const mentionQuery        = ref('');
 
   // ─── Panel State ───────────────────────────────────────────────────────────
-  const showTicketPanel  = ref(false);
-  const showProfileModal = ref(false);
-  const selectedProfile  = ref<EmployeeProfile | null>(null);
+  const showTicketPanel    = ref(false);
+  const showProfileModal   = ref(false);
+  const selectedProfile    = ref<EmployeeProfile | null>(null);
+  const activeThreadRoot   = ref<MessageItem | null>(null);
+  const threadReplies      = ref<MessageItem[]>([]);
+  const isThreadLoading    = ref(false);
+  const showChatInfoPanel  = ref(true);
+  const seenReceipts       = ref<Record<string | number, any[]>>({});
 
   // ─── WebSocket Channel Tracking ─────────────────────────────────────────────
   // Track which channel names we are subscribed to for clean teardown
@@ -170,6 +175,26 @@ export function useMessages() {
         const msg = payload.message;
         if (!msg) return;
 
+        // Check thread parent relationship
+        const parentId = msg.parent_id ?? msg.reply_to_id;
+        if (parentId) {
+          const rootMsg = chatMessages.value.find(m => int(m.id) === int(parentId));
+          if (rootMsg) {
+            rootMsg.reply_count = (rootMsg.reply_count || 0) + 1;
+            rootMsg.thread_reply_count = (rootMsg.thread_reply_count || 0) + 1;
+          }
+          if (activeThreadRoot.value && int(activeThreadRoot.value.id) === int(parentId)) {
+            const threadIds = new Set(threadReplies.value.map(m => m.id));
+            if (!threadIds.has(msg.id)) {
+              threadReplies.value.push({ ...msg, isSent: isOwnMessage });
+            }
+          }
+          // If not broadcast, do not add to main chatMessages
+          if (!msg.is_thread_broadcast) {
+            return;
+          }
+        }
+
         // Skip if this is a message we sent ourselves (optimistic UI already added it)
         const isOwnMessage = currentUserId !== null && (int(msg.senderId) === int(currentUserId));
         if (isOwnMessage) {
@@ -192,7 +217,6 @@ export function useMessages() {
           updateSidebarPreview(convId, { ...msg, isSent: false });
 
           // Mark active conversation as unread locally.
-          // The scroll-bottom event will trigger marking it as read on the server.
           if (activeConversation.value && activeConversation.value.id === convId) {
             activeConversation.value.unread = true;
             activeConversation.value.unreadCount = (activeConversation.value.unreadCount || 0) + 1;
@@ -210,6 +234,24 @@ export function useMessages() {
         if (msg) {
           msg.reactions = payload.reactions || [];
         }
+      })
+      .listen('.MessagesRead', (payload: any) => {
+        if (!payload || !payload.lastReadId) return;
+        const readMsgId = payload.lastReadId;
+        const reader = {
+          id: payload.readerId,
+          name: payload.readerName,
+          avatar: payload.readerAvatar,
+        };
+        const updated = { ...seenReceipts.value };
+        Object.keys(updated).forEach(k => {
+          updated[k] = (updated[k] || []).filter((r: any) => int(r.id) !== int(reader.id));
+        });
+        if (!updated[readMsgId]) {
+          updated[readMsgId] = [];
+        }
+        updated[readMsgId].push(reader);
+        seenReceipts.value = updated;
       })
       .listen('.UserTyping', (payload: { sender_id: number | string; sender_name: string }) => {
         // Ignore typing events from self
@@ -289,6 +331,8 @@ export function useMessages() {
     // Clear unread badge immediately
     conv.unread      = false;
     conv.unreadCount = 0;
+    activeThreadRoot.value = null;
+    threadReplies.value = [];
 
     // Mark as read immediately on the server
     apiRequest.markConversationAsRead(conv.id).catch(console.error);
@@ -298,6 +342,7 @@ export function useMessages() {
     try {
       const res = await apiRequest.getMessages(conv.id);
       chatMessages.value = res.data || [];
+      seenReceipts.value = res.read_receipts || {};
       showTicketPanel.value = !!activeLinkedTicket.value;
     } catch (err) {
       console.error('[useMessages] selectConversation:', err);
@@ -310,6 +355,99 @@ export function useMessages() {
     subscribeToConversationChannel(conv.id);
 
     scrollToBottom();
+  };
+
+  // ─── Thread and Info Panel Methods ───────────────────────────────────────────
+  const toggleChatInfoPanel = () => {
+    showChatInfoPanel.value = !showChatInfoPanel.value;
+  };
+
+  const openThread = async (rootMessage: MessageItem) => {
+    activeThreadRoot.value = rootMessage;
+    threadReplies.value = [];
+    if (!activeConversation.value) return;
+
+    isThreadLoading.value = true;
+    try {
+      const res = await apiRequest.getThreadReplies(activeConversation.value.id, rootMessage.id);
+      if (res.success && res.data) {
+        threadReplies.value = res.data.replies || [];
+      }
+      apiRequest.markThreadAsRead(activeConversation.value.id, rootMessage.id).catch(() => {});
+    } catch (err) {
+      console.error('[useMessages] openThread error:', err);
+    } finally {
+      isThreadLoading.value = false;
+    }
+  };
+
+  const closeThread = () => {
+    activeThreadRoot.value = null;
+    threadReplies.value = [];
+  };
+
+  const sendThreadReply = async (text: string, isBroadcast: boolean = false, atts: Attachment[] = []) => {
+    if (!activeConversation.value || !activeThreadRoot.value) return;
+    const parentId = activeThreadRoot.value.id;
+    const trimmed = text.trim();
+    if (!trimmed && atts.length === 0) return;
+
+    const tempId = Date.now();
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const tempReply: MessageItem = {
+      id: tempId,
+      text: trimmed,
+      parent_id: parentId,
+      reply_to_id: parentId,
+      is_thread_broadcast: isBroadcast,
+      isSent: true,
+      sender: 'You',
+      time: timeStr,
+      read: false,
+      attachments: [...atts],
+      reactions: [],
+    };
+    threadReplies.value.push(tempReply);
+
+    if (isBroadcast) {
+      chatMessages.value.push({ ...tempReply });
+      scrollToBottom();
+    }
+
+    const rootInFeed = chatMessages.value.find(m => m.id === parentId);
+    if (rootInFeed) {
+      rootInFeed.reply_count = (rootInFeed.reply_count || 0) + 1;
+      rootInFeed.thread_reply_count = (rootInFeed.thread_reply_count || 0) + 1;
+    }
+
+    try {
+      const res = await apiRequest.sendMessage(
+        activeConversation.value.id,
+        trimmed,
+        parentId,
+        atts,
+        isBroadcast
+      );
+      if (res.success && res.data) {
+        const idx = threadReplies.value.findIndex(m => m.id === tempId);
+        if (idx !== -1) {
+          threadReplies.value[idx] = { ...res.data, isSent: true };
+        }
+        if (isBroadcast) {
+          const mainIdx = chatMessages.value.findIndex(m => m.id === tempId);
+          if (mainIdx !== -1) {
+            chatMessages.value[mainIdx] = { ...res.data, isSent: true };
+          }
+        }
+      }
+    } catch (err) {
+      console.error('[useMessages] sendThreadReply error:', err);
+      toast.error('Failed to send thread reply');
+      threadReplies.value = threadReplies.value.filter(m => m.id !== tempId);
+      if (isBroadcast) {
+        chatMessages.value = chatMessages.value.filter(m => m.id !== tempId);
+      }
+    }
   };
 
   // ─── Send Message ──────────────────────────────────────────────────────────
@@ -595,9 +733,22 @@ export function useMessages() {
     injectTemplate,
     injectEmoji,
 
-    // Panels
+    // Panels & Details
     showTicketPanel,
     activeLinkedTicket,
+    showChatInfoPanel,
+    toggleChatInfoPanel,
+
+    // Threads
+    activeThreadRoot,
+    threadReplies,
+    isThreadLoading,
+    openThread,
+    closeThread,
+    sendThreadReply,
+
+    // Seen receipts
+    seenReceipts,
 
     // Profile
     showProfileModal,

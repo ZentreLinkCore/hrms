@@ -110,6 +110,9 @@
 
     <!-- Role-Aware AI Assistant Chatbot -->
     <HRMSChatbot v-if="showChatbot" />
+
+    <!-- Facebook-Style Floating Chat Dock -->
+    <FloatingChatDock />
   </div>
 </template>
 
@@ -126,6 +129,7 @@ import FooterLayout from './FooterLayout.vue'
 import TopProgressBar from '@/src/components/Preloader/TopProgressBar.vue'
 import PortalContentSkeleton from '@/src/components/PortalContentSkeleton.vue'
 import HRMSChatbot from '@/src/components/Chatbot/HRMSChatbot.vue'
+import FloatingChatDock from '@/src/module/employee/messages/components/dock/FloatingChatDock.vue'
 
 const store = useAuthStore()
 const route = useRoute()

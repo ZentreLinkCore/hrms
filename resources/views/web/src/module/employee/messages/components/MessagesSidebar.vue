@@ -1,291 +1,266 @@
 <template>
-    <div
-        class="bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 flex flex-col h-full overflow-hidden">
+  <div
+    class="bg-white dark:bg-slate-800/95 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 flex flex-col h-full overflow-hidden select-none"
+  >
+    <!-- Top Header: "Chats" + Action Icons -->
+    <div class="px-4 pt-4 pb-2 flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 shrink-0">
+      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+        Chats
+      </h2>
 
-        <!-- Search bar -->
-        <div class="p-3 border-b border-slate-100 dark:border-slate-700/60 flex items-center gap-2">
-            <div class="relative flex-1">
-                <i
-                    class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
-                <input :value="searchQuery" type="search" placeholder="Search chats..."
-                    class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all outline-none"
-                    @input="$emit('update:searchQuery', $event.target.value)" />
-            </div>
-            <button @click="$emit('new-conversation')"
-                class="inline-flex items-center justify-center w-9 h-9 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-all shadow-sm shadow-teal-500/20 active:scale-95 cursor-pointer shrink-0"
-                title="New Conversation">
-                <i class="mdi mdi-plus text-lg leading-none"></i>
-            </button>
-        </div>
+      <div class="flex items-center gap-1.5">
+        <!-- More options button -->
+        <button
+          type="button"
+          title="More options"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+            <circle cx="5" cy="12" r="2" />
+          </svg>
+        </button>
 
-        <!-- Filter tabs -->
-        <div class="px-3 py-2.5 border-b border-slate-100 dark:border-slate-700/60">
-            <div
-                class="flex items-center p-0.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700/60 shadow-inner">
-                <button v-for="tab in computedTabs" :key="tab.value" @click="activeTab = tab.value" :class="[
-                    'flex-1 py-1.5 flex items-center justify-center gap-1 text-[11px] font-semibold rounded-md transition-all',
-                    activeTab === tab.value
-                        ? 'bg-white dark:bg-slate-700 text-teal-600 dark:text-white shadow-sm ring-1 ring-slate-200/50 dark:ring-transparent'
-                        : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200',
-                ]">
-                    <span>{{ tab.label }}</span>
-                    <span v-if="tab.badge > 0"
-                        class="inline-flex items-center justify-center min-w-4 h-4 bg-rose-500 text-white text-[8px] font-black rounded-full px-1 leading-none shrink-0">
-                        {{ tab.badge > 9 ? '9+' : tab.badge }}
-                    </span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Conversations scrollable list -->
-        <div class="flex-1 overflow-y-auto p-2 space-y-0.5 scrollbar">
-            <template v-if="visibleConversations.length > 0">
-
-                <!-- Announcements group -->
-                <template v-if="visibleAnnouncements.length > 0">
-                    <div class="px-2 pt-2 pb-1.5">
-                        <span
-                            class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
-                            <i class="mdi mdi-bullhorn-outline text-teal-500 text-xs"></i>
-                            Announcements
-                        </span>
-                    </div>
-                    <button v-for="conv in visibleAnnouncements" :key="conv.id" @click="$emit('select', conv)"
-                        class="w-full p-2.5 rounded-xl border cursor-pointer transition-all duration-200 flex items-center gap-3 text-left"
-                        :class="activeConversation?.id === conv.id
-                            ? 'border-teal-400/60 bg-teal-50 dark:bg-teal-900/20 dark:border-teal-700/50'
-                            : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:border-slate-200/80 dark:hover:border-slate-700/50'">
-                        <div
-                            class="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center shrink-0 shadow-sm">
-                            <i class="mdi mdi-bullhorn text-teal-600 dark:text-teal-400 text-sm"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs truncate" :class="conv.unread
-                                    ? 'font-bold text-teal-700 dark:text-teal-400'
-                                    : 'font-semibold text-slate-800 dark:text-slate-200'">
-                                    {{ conv.name }}
-                                </span>
-                                <span class="text-[9px] text-slate-400 dark:text-slate-500 shrink-0">{{ conv.time
-                                    }}</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                {{ conv.lastMessage }}
-                            </p>
-                        </div>
-                        <span v-if="conv.unread" class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
-                    </button>
-                </template>
-
-                <!-- Channels group -->
-                <template v-if="visibleChannels.length > 0">
-                    <div class="px-2 pb-1.5" :class="visibleAnnouncements.length > 0 ? 'pt-3' : 'pt-2'">
-                        <span
-                            class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
-                            <i class="mdi mdi-pound text-slate-400 text-xs"></i>
-                            Channels
-                        </span>
-                    </div>
-                    <button v-for="conv in visibleChannels" :key="conv.id" @click="$emit('select', conv)"
-                        class="w-full p-2.5 rounded-xl border cursor-pointer transition-all duration-200 flex items-center gap-3 text-left"
-                        :class="activeConversation?.id === conv.id
-                            ? 'border-teal-400/60 bg-teal-50 dark:bg-teal-900/20 dark:border-teal-700/50'
-                            : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:border-slate-200/80 dark:hover:border-slate-700/50'">
-                        <div
-                            class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/60 dark:border-slate-700 flex items-center justify-center shrink-0 text-slate-500 dark:text-slate-400 font-black text-sm shadow-sm">
-                            #
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs truncate" :class="conv.unread
-                                    ? 'font-bold text-teal-700 dark:text-teal-400'
-                                    : 'font-semibold text-slate-800 dark:text-slate-200'">
-                                    {{ conv.name }}
-                                </span>
-                                <span class="text-[9px] text-slate-400 dark:text-slate-500 shrink-0">{{ conv.time
-                                    }}</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                {{ conv.lastMessage }}
-                            </p>
-                        </div>
-                        <span v-if="conv.unreadCount > 0"
-                            class="flex items-center justify-center min-w-5 h-5 rounded-full bg-teal-500 text-white text-[9px] font-black px-1 shrink-0 leading-none">
-                            {{ conv.unreadCount > 9 ? '9+' : conv.unreadCount }}
-                        </span>
-                    </button>
-                </template>
-
-                <!-- Direct Messages group -->
-                <template v-if="visibleDMs.length > 0">
-                    <div class="px-2 pb-1.5"
-                        :class="(visibleAnnouncements.length > 0 || visibleChannels.length > 0) ? 'pt-3' : 'pt-2'">
-                        <span
-                            class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
-                            <i class="mdi mdi-account-multiple text-slate-400 text-xs"></i>
-                            Direct Messages
-                        </span>
-                    </div>
-                    <button v-for="conv in visibleDMs" :key="conv.id" @click="$emit('select', conv)"
-                        class="w-full p-2.5 rounded-xl border cursor-pointer transition-all duration-200 flex items-center gap-3 text-left"
-                        :class="activeConversation?.id === conv.id
-                            ? 'border-teal-400/60 bg-teal-50 dark:bg-teal-900/20 dark:border-teal-700/50'
-                            : 'border-transparent hover:bg-slate-50 dark:hover:bg-slate-900/50 hover:border-slate-200/80 dark:hover:border-slate-700/50'">
-                        <!-- Avatar with online ring -->
-                        <div class="relative shrink-0">
-                            <img v-if="conv.avatar" :src="conv.avatar"
-                                class="w-9 h-9 rounded-xl object-cover shadow-sm border border-slate-200/50 dark:border-slate-700/80" />
-                            <div v-else
-                                class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-[10px] shadow-sm"
-                                :class="getAvatarGradient(getAvatarColor(conv.id))">
-                                {{ getInitials(conv.name) }}
-                            </div>
-                            <span v-if="conv.online"
-                                class="absolute -bottom-0.5 -right-0.5 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-[1.5px] ring-white dark:ring-slate-800 shadow-sm"></span>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs truncate" :class="conv.unread
-                                    ? 'font-bold text-teal-700 dark:text-teal-400'
-                                    : 'font-semibold text-slate-800 dark:text-slate-200'">
-                                    {{ conv.name }}
-                                </span>
-                                <span class="text-[9px] text-slate-400 dark:text-slate-500 shrink-0">{{ conv.time
-                                    }}</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                <span v-if="conv.lastMessageSent" class="mr-0.5">
-                                    <i class="mdi mdi-check-all text-[9px] text-teal-500"></i>
-                                </span>
-                                {{ conv.lastMessage || 'Start messaging' }}
-                            </p>
-                        </div>
-                        <span v-if="conv.unreadCount > 0"
-                            class="flex items-center justify-center min-w-5 h-5 rounded-full bg-teal-500 text-white text-[9px] font-black px-1 shrink-0 leading-none">
-                            {{ conv.unreadCount > 9 ? '9+' : conv.unreadCount }}
-                        </span>
-                    </button>
-                </template>
-
-            </template>
-
-            <!-- Empty / no-search-results state -->
-            <div v-else class="py-16 text-center">
-                <div
-                    class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center mx-auto mb-3 shadow-inner">
-                    <i class="mdi mdi-magnify text-slate-400 dark:text-slate-500 text-2xl"></i>
-                </div>
-                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">No matching chats</p>
-                <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">Try a different search term</p>
-            </div>
-        </div>
+        <!-- New chat compose button -->
+        <button
+          type="button"
+          @click="$emit('new-conversation')"
+          title="New Message"
+          class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+      </div>
     </div>
+
+    <!-- Search input -->
+    <div class="px-3.5 pt-3 pb-2 shrink-0">
+      <div class="relative">
+        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </span>
+        <input
+          :value="searchQuery"
+          type="text"
+          placeholder="Search Messenger..."
+          class="w-full pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40 border border-transparent transition-all"
+          @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
+        />
+      </div>
+    </div>
+
+    <!-- Rounded Filter Pills (All, Unread, Channels, Direct Messages) -->
+    <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-b border-slate-100 dark:border-slate-700/60">
+      <button
+        v-for="pill in filterPills"
+        :key="pill.id"
+        type="button"
+        @click="activeFilter = pill.id"
+        class="px-3 py-1 text-xs font-semibold rounded-full transition-all shrink-0 cursor-pointer"
+        :class="activeFilter === pill.id
+          ? 'bg-teal-500 text-white font-bold shadow-xs'
+          : 'bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
+      >
+        {{ pill.label }}
+        <span
+          v-if="pill.badge && pill.badge > 0"
+          class="ml-1 px-1.5 py-0.2 rounded-full text-[9px]"
+          :class="activeFilter === pill.id ? 'bg-white/20 text-white' : 'bg-red-500 text-white'"
+        >
+          {{ pill.badge }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Scrollable Conversations List -->
+    <div class="flex-1 overflow-y-auto px-2 py-2 space-y-1 scrollbar">
+      <div v-if="visibleConversations.length === 0" class="py-12 text-center text-slate-400 dark:text-slate-500">
+        <svg class="w-8 h-8 mx-auto mb-2 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <p class="text-xs">No conversations found</p>
+      </div>
+
+      <button
+        v-for="conv in visibleConversations"
+        :key="conv.id"
+        type="button"
+        @click="$emit('select', conv)"
+        class="w-full text-left p-2.5 rounded-xl transition-all flex items-center gap-3 cursor-pointer group"
+        :class="activeConversation?.id === conv.id
+          ? 'bg-teal-50/80 dark:bg-teal-900/25 border border-teal-200/80 dark:border-teal-800/60 shadow-xs'
+          : 'hover:bg-slate-100/70 dark:hover:bg-slate-700/50 border border-transparent'"
+      >
+        <!-- Avatar -->
+        <div class="relative shrink-0">
+          <div
+            v-if="conv.avatar"
+            class="w-12 h-12 rounded-full overflow-hidden shadow-xs"
+          >
+            <img :src="conv.avatar" :alt="conv.name" class="w-full h-full object-cover" />
+          </div>
+          <div
+            v-else
+            class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-xs"
+            :class="conv.type === 'channel' ? 'bg-indigo-600' : getAvatarBgClass(conv.id)"
+          >
+            <span v-if="conv.type === 'channel'">#</span>
+            <span v-else>{{ getInitials(conv.name) }}</span>
+          </div>
+
+          <!-- Green online status dot -->
+          <span
+            v-if="conv.online && conv.type !== 'channel'"
+            class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-slate-800 rounded-full shadow-2xs"
+          ></span>
+        </div>
+
+        <!-- Meta -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <h4
+              class="text-xs font-semibold truncate"
+              :class="conv.unread ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-800 dark:text-slate-200'"
+            >
+              {{ conv.name }}
+            </h4>
+            <span
+              class="text-[10px] shrink-0 font-medium"
+              :class="conv.unread ? 'text-teal-600 dark:text-teal-400 font-bold' : 'text-slate-400 dark:text-slate-500'"
+            >
+              {{ conv.time || '' }}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <p
+              class="text-[11px] truncate flex-1"
+              :class="conv.unread ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-500 dark:text-slate-400'"
+            >
+              <span v-if="conv.lastMessageSent" class="text-slate-400 dark:text-slate-500">You: </span>
+              {{ getPreview(conv) }}
+            </p>
+
+            <!-- Solid blue unread dot -->
+            <span
+              v-if="conv.unread || (conv.unreadCount && conv.unreadCount > 0)"
+              class="w-2.5 h-2.5 bg-teal-500 rounded-full shrink-0 shadow-xs"
+            ></span>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
 </template>
 
-<script setup>
-import { ref, computed, watch } from 'vue';
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { formatLatestMessagePreview, getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';
+import type { MessageConversation } from '../types/types.messages';
 
-const props = defineProps({
-    searchQuery: { type: String, default: '' },
-    activeConversation: { type: Object, default: null },
-    filteredConversations: { type: Array, default: () => [] },
-    announcementsList: { type: Array, default: () => [] },
-    channelsList: { type: Array, default: () => [] },
-    dmsList: { type: Array, default: () => [] },
-});
-defineEmits(['update:searchQuery', 'select', 'new-conversation']);
+const props = withDefaults(
+  defineProps<{
+    searchQuery?: string;
+    activeConversation?: MessageConversation | null;
+    filteredConversations?: MessageConversation[];
+    announcementsList?: MessageConversation[];
+    channelsList?: MessageConversation[];
+    dmsList?: MessageConversation[];
+  }>(),
+  {
+    searchQuery: '',
+    activeConversation: null,
+    filteredConversations: () => [],
+    announcementsList: () => [],
+    channelsList: () => [],
+    dmsList: () => [],
+  }
+);
 
-const activeTab = ref('all');
+defineEmits<{
+  (e: 'update:searchQuery', query: string): void;
+  (e: 'select', conv: MessageConversation): void;
+  (e: 'new-conversation'): void;
+}>();
 
-watch(() => props.activeConversation, (newConv) => {
-    if (newConv) {
-        if (newConv.type === 'dm') {
-            activeTab.value = 'dms';
-        } else if (newConv.type === 'channel') {
-            activeTab.value = 'channels';
-        } else if (newConv.type === 'announcement') {
-            activeTab.value = 'announcements';
-        }
-    }
-}, { immediate: true });
+const activeFilter = ref<'all' | 'unread' | 'channels' | 'dms'>('all');
 
-const computedTabs = computed(() => [
-    {
-        value: 'all',
-        label: 'All',
-        badge: props.filteredConversations.filter(c => c.unread).length,
-    },
-    {
-        value: 'channels',
-        label: 'Channels',
-        badge: props.channelsList.filter(c => c.unread).length,
-    },
-    {
-        value: 'dms',
-        label: 'DMs',
-        badge: props.dmsList.filter(c => c.unread).length,
-    },
-    {
-        value: 'announcements',
-        label: 'Notifs',
-        badge: props.announcementsList.filter(c => c.unread).length,
-    },
+const filterPills = computed(() => [
+  { id: 'all' as const, label: 'All' },
+  {
+    id: 'unread' as const,
+    label: 'Unread',
+    badge: props.filteredConversations.filter(c => c.unread || (c.unreadCount && c.unreadCount > 0)).length,
+  },
+  {
+    id: 'channels' as const,
+    label: 'Channels',
+    badge: props.channelsList.filter(c => c.unread).length,
+  },
+  {
+    id: 'dms' as const,
+    label: 'Direct Messages',
+    badge: props.dmsList.filter(c => c.unread).length,
+  },
 ]);
 
-const visibleAnnouncements = computed(() =>
-    (activeTab.value === 'all' || activeTab.value === 'announcements') ? props.announcementsList : []
-);
-const visibleChannels = computed(() =>
-    (activeTab.value === 'all' || activeTab.value === 'channels') ? props.channelsList : []
-);
-const visibleDMs = computed(() =>
-    (activeTab.value === 'all' || activeTab.value === 'dms') ? props.dmsList : []
-);
-const visibleConversations = computed(() => [
-    ...visibleAnnouncements.value,
-    ...visibleChannels.value,
-    ...visibleDMs.value,
-]);
+const getInitials = (name?: string) => getMessageInitials(name || '?');
 
-// Utility helpers (pure, defined locally)
-const getInitials = (name) =>
-    (name || '?').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-const getAvatarColor = (id) =>
-    ['purple', 'blue', 'green', 'orange', 'teal', 'pink', 'indigo'][(id || 0) % 7];
-const getAvatarGradient = (color) => {
-    const map = {
-        purple: 'bg-linear-to-tr from-purple-500 to-indigo-600',
-        blue: 'bg-linear-to-tr from-blue-500 to-indigo-600',
-        green: 'bg-linear-to-tr from-emerald-400 to-teal-600',
-        orange: 'bg-linear-to-tr from-amber-400 to-orange-600',
-        teal: 'bg-linear-to-tr from-teal-400 to-cyan-600',
-        pink: 'bg-linear-to-tr from-pink-400 to-rose-600',
-        indigo: 'bg-linear-to-tr from-indigo-500 to-violet-700',
-    };
-    return map[color] || map.indigo;
+const getAvatarBgClass = (id?: number | string) => {
+  const color = getMessageAvatarColor(id || 0);
+  const map: Record<string, string> = {
+    purple: 'bg-purple-600',
+    blue: 'bg-blue-600',
+    green: 'bg-emerald-600',
+    orange: 'bg-amber-600',
+    teal: 'bg-teal-600',
+    pink: 'bg-pink-600',
+    indigo: 'bg-indigo-600',
+  };
+  return map[color] || 'bg-slate-600';
 };
+
+const getPreview = (conv: MessageConversation) => {
+  return formatLatestMessagePreview(conv);
+};
+
+const visibleConversations = computed(() => {
+  let list = props.filteredConversations;
+
+  if (activeFilter.value === 'unread') {
+    list = list.filter(c => c.unread || (c.unreadCount && c.unreadCount > 0));
+  } else if (activeFilter.value === 'channels') {
+    list = list.filter(c => c.type === 'channel' || c.type === 'announcement');
+  } else if (activeFilter.value === 'dms') {
+    list = list.filter(c => c.type === 'dm' || c.type === 'direct');
+  }
+
+  return list;
+});
 </script>
 
 <style scoped>
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 .scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(20, 184, 166, 0.2) transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 184, 166, 0.2) transparent;
 }
-
 .scrollbar::-webkit-scrollbar {
-    width: 4px;
+  width: 4px;
 }
-
-.scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-}
-
 .scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(20, 184, 166, 0.2);
-    border-radius: 10px;
-}
-
-.scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(20, 184, 166, 0.4);
+  background: rgba(20, 184, 166, 0.2);
+  border-radius: 10px;
 }
 </style>
