@@ -106,7 +106,7 @@
           :value="searchQuery"
           type="text"
           placeholder="Search conversations..."
-          class="w-full pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40 border border-transparent transition-all"
+          class="w-full pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-[13px] text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40 border border-transparent transition-all"
           @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
         />
       </div>
@@ -152,11 +152,11 @@
             <svg class="w-3.5 h-3.5 fill-teal-500 text-teal-500" viewBox="0 0 24 24">
               <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/>
             </svg>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Pinned
             </span>
           </div>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
             {{ pinnedList.length }}
           </span>
         </div>
@@ -186,11 +186,11 @@
             <svg class="w-3.5 h-3.5 fill-amber-400 text-amber-400" viewBox="0 0 24 24">
               <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
             </svg>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Favorites
             </span>
           </div>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
             {{ favoritesList.length }}
           </span>
         </div>
@@ -236,7 +236,7 @@
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
               </svg>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 truncate">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 truncate">
                 {{ sec.name }}
               </span>
             </div>
@@ -252,7 +252,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
               </button>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
                 {{ sec.items.length }}
               </span>
             </div>
@@ -308,7 +308,7 @@
         <div class="flex items-center justify-between px-2 py-1 select-none group/ch">
           <div class="flex items-center gap-1.5 text-blue-500">
             <span class="font-bold text-xs">#</span>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Channels
             </span>
           </div>
@@ -324,7 +324,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
               </svg>
             </button>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
               {{ publicChannelsList.length }}
             </span>
           </div>
@@ -365,11 +365,11 @@
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Private Channels
             </span>
           </div>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
             {{ privateChannelsList.length }}
           </span>
         </div>
@@ -399,11 +399,11 @@
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Direct Message
             </span>
           </div>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
             {{ directMessagesList.length }}
           </span>
         </div>
@@ -433,11 +433,11 @@
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
             </svg>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Announcement
             </span>
           </div>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 min-w-5 text-center">
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400 min-w-5 text-center">
             {{ announcementItemsList.length }}
           </span>
         </div>

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import type { RouteRecordRaw, RouteMeta } from "vue-router";
 import { useAuthStore } from "@/app/store";
 import { getFromCache, saveToCache } from "@/app/cache";
+import { MESSAGE_LINK_ROUTE_NAME, rememberPendingMessageLink } from "@/src/module/employee/messages/utils/messageLink.utils";
 import adminRoutes from '@/src/module/admin/useApiWebRoute';
 import timekeepingRoutes from "@/src/module/timekeeping/useApiWebRoute";
 import employeesRoutes from "@/src/module/employee/useApiWebRoute.js";
@@ -130,6 +131,13 @@ const router = createRouter({
                     meta: { title: "Messages & Communication", lockViewport: true, hideSidebar: true, hideFooter: true, chatbot: false },
                 },
                 {
+                    // A shared message link ("Copy Message Link"): resolved by the server, then opened in Messages
+                    path: "messages/link/:uuid",
+                    name: MESSAGE_LINK_ROUTE_NAME,
+                    component: () => import("@/src/module/employee/messages/pages/MessageLink.vue"),
+                    meta: { title: "Messages & Communication", lockViewport: true, hideSidebar: true, hideFooter: true, chatbot: false },
+                },
+                {
                     // admin access
                     path: "/",
                     meta: { roles: [1, 7], portal: "adm_portal_access", chatbot: true },
@@ -204,6 +212,9 @@ router.beforeEach(async (to, _from, next) => {
 
     if (to.matched.some((record) => record.meta.requiresAuth)) {
         if (!isAuthenticated) {
+            // A message link opened while signed out opens once the viewer has signed in (only that, never a
+            // free-form redirect: the path is rebuilt from a validated uuid)
+            if (to.name === MESSAGE_LINK_ROUTE_NAME) rememberPendingMessageLink(to.params.uuid);
             return next({ name: "login" });
         }
 

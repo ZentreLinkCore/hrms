@@ -11,7 +11,7 @@
         ? 'bg-teal-50/90 dark:bg-teal-900/30 border border-teal-200/80 dark:border-teal-700/60 shadow-xs'
         : 'hover:bg-slate-100/80 dark:hover:bg-slate-700/50 border border-transparent',
       isBeingDragged
-        ? 'opacity-40 border-dashed !border-teal-400 dark:!border-teal-500 shadow-sm bg-teal-50/40 dark:bg-teal-900/20'
+        ? 'opacity-40 border-dashed border-teal-400! dark:border-teal-500! shadow-sm bg-teal-50/40 dark:bg-teal-900/20'
         : '',
     ]"
     style="-webkit-user-drag: element; user-select: none; -webkit-user-select: none;"
@@ -28,7 +28,7 @@
 
       <div
         v-else-if="conv.type === 'announcement'"
-        class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shadow-xs"
+        class="w-11 h-11 rounded-xl bg-linear-to-br from-amber-500 to-amber-600 flex items-center justify-center text-white shadow-xs"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
@@ -37,7 +37,7 @@
 
       <div
         v-else-if="isPrivate"
-        class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-xs"
+        class="w-11 h-11 rounded-xl bg-linear-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-xs"
       >
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -46,7 +46,7 @@
 
       <div
         v-else-if="conv.type === 'channel' || conv.type === 'group'"
-        class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white shadow-xs font-bold text-lg"
+        class="w-11 h-11 rounded-xl bg-linear-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white shadow-xs font-bold text-lg"
       >
         #
       </div>
@@ -72,22 +72,28 @@
       <div class="flex items-center justify-between gap-2 mb-1">
         <div class="flex items-center gap-1.5 min-w-0 flex-1">
           <h4
-            class="text-xs truncate"
-            :class="isUnread ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-800 dark:text-slate-200 font-semibold'"
+            class="text-[13.5px] truncate leading-snug"
+            :class="[
+              isUnread
+                ? 'text-slate-900 dark:text-white font-bold'
+                : isSelected
+                ? 'text-teal-950 dark:text-teal-100 font-bold'
+                : 'text-slate-800 dark:text-slate-100 font-semibold'
+            ]"
           >
             {{ conv.name }}
           </h4>
 
           <!-- Pin indicator -->
           <span v-if="isPinned" title="Pinned" class="text-teal-600 dark:text-teal-400 shrink-0">
-            <svg class="w-3 h-3 fill-teal-500 text-teal-500" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 fill-teal-500 text-teal-500" viewBox="0 0 24 24">
               <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" />
             </svg>
           </span>
 
           <!-- Favorite indicator -->
           <span v-if="isFavorite" title="Favorite" class="text-amber-500 shrink-0">
-            <svg class="w-3 h-3 fill-amber-400 text-amber-400" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 fill-amber-400 text-amber-400" viewBox="0 0 24 24">
               <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
             </svg>
           </span>
@@ -95,19 +101,19 @@
           <!-- Channel tags -->
           <span
             v-if="isPrivate"
-            class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 shrink-0"
+            class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 shrink-0"
           >
             🔒 Private
           </span>
           <span
             v-else-if="conv.type === 'channel'"
-            class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-700/60 text-slate-500 dark:text-slate-400 shrink-0"
+            class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700/80 text-slate-500 dark:text-slate-300 shrink-0"
           >
             Channel
           </span>
           <span
             v-else-if="conv.type === 'announcement'"
-            class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 shrink-0"
+            class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 shrink-0"
           >
             Official
           </span>
@@ -116,8 +122,8 @@
         <!-- Timestamp (at the far right / pinaka last) -->
         <span
           v-if="conv.time"
-          class="text-[10px] shrink-0 font-medium text-right ml-auto"
-          :class="isUnread ? 'text-teal-600 dark:text-teal-400 font-bold' : 'text-slate-400 dark:text-slate-500'"
+          class="text-[11px] shrink-0 font-medium text-right ml-auto"
+          :class="isUnread ? 'text-teal-600 dark:text-teal-400 font-bold' : isSelected ? 'text-teal-700 dark:text-teal-300' : 'text-slate-400 dark:text-slate-400'"
         >
           {{ conv.time }}
         </span>
@@ -125,7 +131,7 @@
 
       <!-- Bottom Row: Status Checks + Thread Indicator + Preview Text + Unread Badge -->
       <div class="flex items-center justify-between gap-1.5">
-        <div class="flex items-center min-w-0 flex-1 text-[11px]">
+        <div class="flex items-center min-w-0 flex-1 text-[12.5px]">
           <!-- Sent checks -->
           <span v-if="conv.lastMessageSent" class="mr-1 shrink-0 flex items-center">
             <svg
@@ -140,7 +146,7 @@
             </svg>
             <svg
               v-else
-              class="w-3 h-3 text-slate-400 dark:text-slate-500"
+              class="w-3.5 h-3.5 text-slate-400 dark:text-slate-500"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -153,7 +159,7 @@
           <!-- Thread badge -->
           <span
             v-if="isThread"
-            class="mr-1 px-1 py-0.2 rounded bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[9px] font-bold shrink-0 flex items-center gap-0.5"
+            class="mr-1.5 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[9.5px] font-semibold shrink-0 flex items-center gap-0.5"
           >
             <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2m0 0l-3-3m3 3l3-3" />
@@ -163,8 +169,14 @@
 
           <!-- Preview Snippet -->
           <p
-            class="truncate"
-            :class="isUnread ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-500 dark:text-slate-400'"
+            class="truncate leading-snug"
+            :class="[
+              isUnread
+                ? 'text-slate-900 dark:text-slate-100 font-semibold'
+                : isSelected
+                ? 'text-slate-700 dark:text-slate-200'
+                : 'text-slate-500 dark:text-slate-400'
+            ]"
           >
             <span v-if="conv.lastMessageSent" class="text-slate-400 dark:text-slate-500 font-normal">You: </span>
             {{ getPreview(conv) }}
@@ -174,7 +186,7 @@
         <!-- Unread Badge on the right -->
         <span
           v-if="isUnread"
-          class="min-w-4 h-4 px-1 bg-teal-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs shrink-0 pointer-events-none ml-2"
+          class="min-w-4.5 h-4.5 px-1 bg-teal-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-xs shrink-0 pointer-events-none ml-2"
         >
           {{ conv.unreadCount && conv.unreadCount > 1 ? String(conv.unreadCount) : '' }}
         </span>

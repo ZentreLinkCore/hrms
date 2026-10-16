@@ -201,11 +201,13 @@
           :thread-replies="threadReplies"
           :is-thread-loading="isThreadLoading"
           :thread-load-error="threadLoadError"
+          :thread-focus-id="threadFocusId"
           :current-user-id="currentUserId"
           :current-user-name="currentUserName"
           :thread-actions="threadActions"
           :read-only-reason="readOnlyReason"
           :fetch-seen-by="fetchSeenBy"
+          :custom-sections="customSections"
           @close="closeAllRightPanels"
           @view-profile="(id?: number) => { if (id) viewEmployeeProfile(id); }"
           @close-thread="closeThread"
@@ -215,6 +217,14 @@
           @delete-message="deleteMessage"
           @pin="togglePin"
           @retry-thread="retryThread"
+          @jump-to-message="jumpToMessage"
+          @create-channel-with-user="handleCreateChannelWithUser"
+          @leave-channel="handleLeaveChannel"
+          @message-member="handleMessageMember"
+          @add-members="handleAddMembers"
+          @move-channel="moveChannelToSection"
+          @archive-channel="handleArchiveChannel"
+          @delete-channel="handleDeleteChannel"
         />
       </div>
     </div>
@@ -313,8 +323,9 @@ import MessageComposer from '../components/composer/MessageComposer.vue';
 import ChatInfoAccordion from '../components/info/ChatInfoAccordion.vue';
 import { useMessages } from '../composables/useMessages';
 import { useMessagesNavigation } from '../composables/useMessagesNavigation';
-import { formatAccountName, getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';
+import { flashMessageRow, formatAccountName, getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';
 import { useMessagesApi } from '../api/messages.api';
+import http from '@/app/axios/axiosInstance';
 import type { MessageAction, MessageItem, SeenByEntry } from '../types/types.messages';
 
 const toast = useToast();
@@ -511,6 +522,7 @@ const {
   threadReplies,
   isThreadLoading,
   threadLoadError,
+  threadFocusId,
   openThread,
   retryThread,
   closeThread,
@@ -582,13 +594,88 @@ const viewOriginalThread = async (message: MessageItem) => {
   const findRoot = () => chatMessages.value.find((m) => Number(m.id) === rootId);
   if (!findRoot()) await openConversationAt(conv.id, rootId);
   const root = findRoot();
-  if (root) openThread(root);
+  // The thread opens on the reply the viewer came from, not on the root
+  if (root) openThread(root, Number(message.id));
   else toast.info('The original message could not be found.', { timeout: 2500 });
 };
 
 const closeAllRightPanels = () => {
   showChatInfoPanel.value = false;
   closeThread();
+};
+
+const handleCreateChannelWithUser = (userConv: any) => {
+  showNewMessageModal.value = true;
+  if (userConv?.name) {
+    recipientSearch.value = userConv.name;
+  }
+};
+
+const handleMessageMember = (member: any) => {
+  if (!member) return;
+  startNewConversation(member);
+};
+
+const handleLeaveChannel = async (channelId: number | string) => {
+  try {
+    if (currentUserId.value) {
+      await http.delete(`api/employee/messages/conversations/${channelId}/members/${currentUserId.value}`);
+    }
+    toast.success('You left the channel');
+    conversations.value = (conversations.value || []).filter((c: any) => String(c.id) !== String(channelId));
+    if (String(activeConversation.value?.id) === String(channelId)) {
+      activeConversation.value = null;
+      closeAllRightPanels();
+    }
+  } catch (err: any) {
+    console.error('Leave channel error:', err);
+    toast.error('Failed to leave channel');
+  }
+};
+
+const handleAddMembers = async ({ conversationId, memberIds }: { conversationId: number | string; memberIds: number[] }) => {
+  try {
+    await http.post(`api/employee/messages/conversations/${conversationId}/members`, {
+      member_ids: memberIds,
+    });
+    toast.success('Members added successfully');
+    await fetchConversations();
+  } catch (err: any) {
+    console.error('Add members error:', err);
+    toast.error('Failed to add members');
+  }
+};
+
+const handleArchiveChannel = async (channelId: number | string) => {
+  try {
+    const res = await http.post(`api/employee/messages/conversations/${channelId}/archive`);
+    const isArchived = Boolean(res.data?.is_archived);
+    toast.success(isArchived ? 'Channel archived' : 'Channel unarchived');
+    if (activeConversation.value && String(activeConversation.value.id) === String(channelId)) {
+      activeConversation.value.is_archived = isArchived;
+      (activeConversation.value as any).isArchived = isArchived;
+    }
+    await fetchConversations();
+  } catch (err: any) {
+    const msg = err?.response?.data?.message || err?.message || 'Failed to archive channel';
+    toast.error(msg);
+  }
+};
+
+const handleDeleteChannel = async (channelId: number | string) => {
+  try {
+    await http.delete(`api/employee/messages/conversations/${channelId}`);
+    toast.success('Channel deleted');
+    conversations.value = (conversations.value || []).filter((c: any) => String(c.id) !== String(channelId));
+    if (String(activeConversation.value?.id) === String(channelId)) {
+      activeConversation.value = null;
+      closeAllRightPanels();
+    }
+    await fetchConversations();
+  } catch (err: any) {
+    const msg = err?.response?.data?.message || err?.message || 'Failed to delete channel';
+    toast.error(msg);
+  }
 };
 
 const getInitials = (name?: string) => getMessageInitials(name || '?');
@@ -618,10 +705,7 @@ const scrollToTargetMessage = (messageId: string | number) => {
     const el = document.getElementById(`message-${messageId}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('bg-[#F59E0B]/20', 'transition-colors', 'duration-500');
-      setTimeout(() => {
-        el.classList.remove('bg-[#F59E0B]/20');
-      }, 2500);
+      flashMessageRow(el);
     } else if (attempts < 5) {
       setTimeout(() => tryScroll(attempts + 1), 200);
     } else {
@@ -660,6 +744,15 @@ const openConversationAt = async (conversationId: number, messageId: number | nu
   scrollToTargetMessage(messageId);
 };
 
+// A reply that is not in the main feed (it lives only in its thread): the conversation opens on the thread's root
+// and the thread opens on that reply.
+const openThreadAt = async (conversationId: number, rootId: number, replyId: number) => {
+  await openConversationAt(conversationId, rootId);
+  if (Number(activeConversation.value?.id) !== Number(conversationId)) return;
+  const root = chatMessages.value.find((m) => Number(m.id) === Number(rootId));
+  if (root) openThread(root, Number(replyId));
+};
+
 const hasInitialRestored = ref(false);
 
 // Auto-select conversation:
@@ -678,7 +771,11 @@ watch(
       );
       if (target) {
         const targetMessageId = route.query.target_message_id ? Number(route.query.target_message_id) : null;
-        if (targetMessageId) {
+        // Set by a shared message link to a reply that lives only in its thread
+        const threadRootId = route.query.thread_root_id ? Number(route.query.thread_root_id) : null;
+        if (targetMessageId && threadRootId) {
+          void openThreadAt(target.id, threadRootId, targetMessageId);
+        } else if (targetMessageId) {
           void openConversationAt(target.id, targetMessageId);
         } else if (activeConversation.value?.id !== target.id) {
           selectConversation(target);

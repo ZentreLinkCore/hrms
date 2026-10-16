@@ -81,8 +81,26 @@ export function alsoSentLabel(conversationType?: string | null, conversationName
   return `Also sent to the #${conversationName || 'channel'}`;
 }
 
-export const isSystemEventMessage = (message: Partial<MessageItem> | null | undefined): boolean =>
-  Boolean(message && (message.isSystemEvent || message.system_event));
+export const SYSTEM_EVENT_TEXT_REGEX =
+  /(created|renamed the channel from|changed the channel description|archived|unarchived|joined|left|added to|was added to|were added to|removed from|was removed from|were removed from|promoted to|changed to member|demoted to|is now the lead admin|pinned a message|unpinned a message)(\s+|$|[.,!])/i;
+
+export const isSystemEventMessage = (message: Partial<MessageItem> | null | undefined): boolean => {
+  if (!message) return false;
+  if (
+    message.isSystem ||
+    message.system ||
+    message.is_system ||
+    message.type === 'system' ||
+    message.isSystemEvent ||
+    message.is_system_event ||
+    message.system_event
+  ) {
+    return true;
+  }
+  const text = message.text || (message as any).content || (message as any).body || '';
+  if (!text) return false;
+  return SYSTEM_EVENT_TEXT_REGEX.test(text);
+};
 
 export const isMessagePinned = (message: Partial<MessageItem> | null | undefined): boolean =>
   Boolean(message && (message.isPinned || message.is_pinned));

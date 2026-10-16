@@ -28,8 +28,18 @@ export interface MessageConversation {
     [key: string]: any;
 }
 
+/** Where a shared message link points (`GET api/employee/messages/links/{uuid}`). */
+export interface MessageLinkTarget {
+    conversation_id: number;
+    message_id: number;
+    /** Set for a reply that lives only inside its thread (the main feed does not show it). */
+    thread_root_id: number | null;
+}
+
 export interface MessageItem {
     id: number;
+    /** Random public id used by shared message links; absent while the message is still being sent. */
+    uuid?: string | null;
     text: string;
     sender?: string;
     senderId?: number | string;

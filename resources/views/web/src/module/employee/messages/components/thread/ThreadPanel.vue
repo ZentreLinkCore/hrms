@@ -1,9 +1,9 @@
 <template>
-  <div class="h-full flex flex-col bg-white dark:bg-slate-800 overflow-hidden z-20">
+  <div class="h-full flex flex-col bg-white dark:bg-slate-900 overflow-hidden z-20">
     <!-- Thread Header (hidden when the host panel provides the unified header) -->
     <div
       v-if="!hideHeader"
-      class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between shrink-0"
+      class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 flex items-center justify-between shrink-0"
     >
       <div class="min-w-0">
         <h4 class="text-[15px] font-bold text-slate-800 dark:text-white">Thread</h4>
@@ -147,7 +147,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import MessageRow from '../feed/MessageRow.vue';
 import MessageComposer from '../composer/MessageComposer.vue';
 import ConversationReadOnlyBar from '../ConversationReadOnlyBar.vue';
-import { shouldGroupWithPrevious, stripForwardedPrefix } from '../../utils/messages.utils';
+import { flashMessageRow, shouldGroupWithPrevious, stripForwardedPrefix } from '../../utils/messages.utils';
 import type { MessageAction, MessageItem, SeenByEntry } from '../../types/types.messages';
 
 // One thread, as the mobile app's ThreadModal draws it: the root message on the surface colour, an "N replies"
@@ -159,6 +159,8 @@ const props = withDefaults(
     channelName?: string;
     isLoading?: boolean;
     loadError?: boolean;
+    /** A message of this thread to scroll to and flash once the replies are loaded ("View thread" on a broadcast reply). */
+    focusMessageId?: number | null;
     currentUserId?: number | string | null;
     currentUserName?: string | null;
     conversationId?: number;
@@ -174,6 +176,7 @@ const props = withDefaults(
     channelName: '',
     isLoading: false,
     loadError: false,
+    focusMessageId: null,
     currentUserId: null,
     currentUserName: '',
     conversationId: undefined,
@@ -287,6 +290,28 @@ watch(
     nextTick(() => {
       if (threadScrollRef.value) threadScrollRef.value.scrollTop = 0;
     });
+  }
+);
+
+// Opened from "View thread": centre the reply the viewer came from and flash it. It is looked up inside this panel
+// because the same reply is also a row of the feed, so its element id (`message-<id>`) exists twice on the page.
+const focusReply = () => {
+  const container = threadScrollRef.value;
+  if (!container || props.focusMessageId === null || props.focusMessageId === undefined) return;
+  const row = container.querySelector<HTMLElement>(`[data-message-id="${props.focusMessageId}"]`);
+  if (!row) return;
+  const rowTop = row.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+  container.scrollTo({ top: Math.max(0, rowTop - (container.clientHeight - row.offsetHeight) / 2), behavior: 'smooth' });
+  flashMessageRow(row);
+};
+
+// Runs once the replies of the thread have arrived. They are cleared and re-fetched on every open, so clicking "View
+// thread" on the same reply again scrolls again; a live reply arriving later does not toggle loading, so it does not
+// pull the viewer back.
+watch(
+  () => props.isLoading,
+  (loading) => {
+    if (!loading) nextTick(focusReply);
   }
 );
 

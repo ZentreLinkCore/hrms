@@ -1,5 +1,5 @@
 import http from "@/app/axios/axiosInstance";
-import type { MessageItem, Attachment, SearchMessagesParams, SearchMessagesResponse } from '../types/types.messages'; // adjust path as needed
+import type { MessageItem, Attachment, MessageLinkTarget, SearchMessagesParams, SearchMessagesResponse } from '../types/types.messages'; // adjust path as needed
 
 export function useMessagesApi() {
   return {
@@ -152,6 +152,14 @@ export function useMessagesApi() {
     },
 
     // Joins a public channel, or files a join request when the channel needs approval (`requires_approval`).
+    // Where a shared message link points, for the viewer: `{ conversation_id, message_id, thread_root_id }`.
+    // 404 when the link is unknown, the message was deleted, or the viewer may not read that conversation.
+    resolveMessageLink: async (uuid: string): Promise<{ success: boolean; data: MessageLinkTarget }> => {
+      // The link page shows its own "not available" state, so a 404 must not send the app to the 404 page
+      const response = await http.get(`api/employee/messages/links/${encodeURIComponent(uuid)}`, { skipNotFoundRedirect: true } as any);
+      return response.data;
+    },
+
     joinChannel: async (conversationId: number) => {
       const response = await http.post(`api/employee/messages/conversations/${conversationId}/join`);
       return response.data;

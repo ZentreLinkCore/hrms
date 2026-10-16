@@ -1,5 +1,12 @@
 <template>
+  <SystemEventRow
+    v-if="isSystemMsg"
+    :message="message"
+    @jump-to-message="(id: number) => $emit('jump-to-message', id)"
+  />
+
   <div
+    v-else
     :id="'message-' + message.id"
     :data-message-id="message.id"
     class="relative group flex flex-col transition-colors select-text"
@@ -47,7 +54,7 @@
         </span>
       </div>
 
-      <div class="flex-1 min-w-0 max-w-[520px]">
+      <div class="flex-1 min-w-0">
         <!-- Header: first row of a group only -->
         <div v-if="!isGrouped" class="mb-0.5">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -368,13 +375,16 @@ import { useToast } from 'vue-toastification';
 import MessageAvatar from './MessageAvatar.vue';
 import MessageActionMenu from './MessageActionMenu.vue';
 import MessageThreadPreview from './MessageThreadPreview.vue';
+import SystemEventRow from './SystemEventRow.vue';
 import { parseForwardedMessage, stripCodeBlocks, stripForwardedPrefix } from '../../utils/messages.utils';
 import { renderFormattedMessageHtml } from '../../utils/markdown.utils';
+import { buildMessageLink, isMessageLinkUuid } from '../../utils/messageLink.utils';
 import {
   alsoSentLabel,
   formatMessageStamp,
   isMessagePinned,
   isOptimisticId,
+  isSystemEventMessage,
   threadStatsOf,
 } from '../../utils/conversation.utils';
 import type { MessageAction, MessageItem, SeenByEntry } from '../../types/types.messages';
@@ -431,6 +441,8 @@ defineEmits<{
 }>();
 
 const toast = useToast();
+
+const isSystemMsg = computed(() => isSystemEventMessage(props.message));
 
 // The server sends the sender as a name; older payloads sent an object with the details
 const senderObject = computed<Record<string, any> | null>(() => {
@@ -525,9 +537,9 @@ const reactorsTitle = (rx: { reactors?: string[] }) => (rx.reactors && rx.reacto
 const menu = ref<{ x: number; y: number; mode: 'full' | 'reactions' } | null>(null);
 const MENU_WIDTH = 300;
 
-// "Copy link" needs to know the conversation
+// "Copy link" needs the message's public id, which a message still being sent does not have yet
 const menuActions = computed<MessageAction[]>(() =>
-  props.conversationId ? props.actions : props.actions.filter((a) => a !== 'copy_link')
+  props.conversationId && isMessageLinkUuid(props.message.uuid) ? props.actions : props.actions.filter((a) => a !== 'copy_link')
 );
 
 const openFromButton = (event: MouseEvent, mode: 'full' | 'reactions') => {
@@ -556,8 +568,11 @@ const copyText = async () => {
   }
 };
 
+// The link carries the message's random public id, never the conversation or message ids; the server decides who
+// may follow it.
 const copyLink = async () => {
-  const link = `${window.location.origin}/messages?conversation_id=${props.conversationId}&target_message_id=${props.message.id}`;
+  const link = buildMessageLink(props.message.uuid);
+  if (!link) return;
   try {
     await navigator.clipboard.writeText(link);
     toast.success('Message link copied', { timeout: 1500 });

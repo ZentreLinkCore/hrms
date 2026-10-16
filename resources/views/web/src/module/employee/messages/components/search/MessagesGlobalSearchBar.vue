@@ -5,8 +5,8 @@
       class="flex items-center w-full h-8 px-2.5 rounded-lg transition-all duration-200 border"
       :class="[
         isDropdownOpen
-          ? 'bg-slate-900 border-teal-500/80 ring-2 ring-teal-500/20 shadow-md'
-          : 'bg-slate-900/60 hover:bg-slate-900/90 border-slate-700/70 hover:border-slate-600'
+          ? 'bg-slate-800 border-teal-500/80 ring-2 ring-teal-500/20 shadow-md'
+          : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700/70 hover:border-slate-600'
       ]"
     >
       <!-- Search Icon -->
@@ -143,7 +143,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-        <kbd class="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono font-medium text-slate-400 bg-slate-800/90 border border-slate-700/80 rounded select-none">
+        <kbd class="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono font-medium text-slate-300 bg-slate-700/80 border border-slate-600/80 rounded select-none">
           ⌘K
         </kbd>
       </div>
@@ -160,10 +160,10 @@
     >
       <div
         v-if="isDropdownOpen"
-        class="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-[calc(100vw-24px)] max-w-lg md:max-w-xl lg:max-w-2xl bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden z-50 text-slate-200"
+        class="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-[calc(100vw-24px)] max-w-lg md:max-w-xl lg:max-w-2xl bg-slate-800/95 backdrop-blur-xl border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden z-50 text-slate-200"
       >
         <!-- Filter Tabs & Quick Action Bar -->
-        <div class="px-3 pt-3 pb-2 border-b border-slate-800/80 bg-slate-950/40">
+        <div class="px-3 pt-3 pb-2 border-b border-slate-700/80 bg-slate-900/40">
           <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
             <!-- Tabs -->
             <div class="flex items-center gap-1">
@@ -176,14 +176,14 @@
                 :class="[
                   activeTab === tab.id
                     ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'
                 ]"
               >
                 <span>{{ tab.label }}</span>
                 <span
                   v-if="tab.count !== undefined"
                   class="text-[10px] px-1.5 py-0.2 rounded-full"
-                  :class="activeTab === tab.id ? 'bg-teal-500/40 text-teal-200' : 'bg-slate-800 text-slate-400'"
+                  :class="activeTab === tab.id ? 'bg-teal-500/40 text-teal-200' : 'bg-slate-700/80 text-slate-300'"
                 >
                   {{ tab.count }}
                 </span>
@@ -210,7 +210,7 @@
               type="button"
               @click="promptChannelPicker"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0"
-              :class="channelFilter ? 'bg-blue-500/20 border-blue-500/40 text-blue-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+              :class="channelFilter ? 'bg-blue-500/20 border-blue-500/40 text-blue-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'"
             >
               <span>#</span>
               <span>In channel</span>
@@ -221,7 +221,7 @@
               type="button"
               @click="promptColleaguePicker"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0"
-              :class="fromFilter ? 'bg-purple-500/20 border-purple-500/40 text-purple-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+              :class="fromFilter ? 'bg-purple-500/20 border-purple-500/40 text-purple-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'"
             >
               <span>@</span>
               <span>From someone</span>
@@ -232,7 +232,7 @@
               type="button"
               @click="hasFileFilter = !hasFileFilter"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0"
-              :class="hasFileFilter ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+              :class="hasFileFilter ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'"
             >
               <span>📎</span>
               <span>With files</span>
@@ -243,7 +243,7 @@
               type="button"
               @click="isPinnedFilter = !isPinnedFilter"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0"
-              :class="isPinnedFilter ? 'bg-pink-500/20 border-pink-500/40 text-pink-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+              :class="isPinnedFilter ? 'bg-pink-500/20 border-pink-500/40 text-pink-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'"
             >
               <span>📌</span>
               <span>Pinned</span>
@@ -254,7 +254,7 @@
               type="button"
               @click="activeDays = activeDays === 7 ? null : 7"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer shrink-0"
-              :class="activeDays === 7 ? 'bg-teal-500/20 border-teal-500/40 text-teal-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+              :class="activeDays === 7 ? 'bg-teal-500/20 border-teal-500/40 text-teal-300' : 'border-slate-700/60 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60'"
             >
               <span>⏱</span>
               <span>Last 7 days</span>
@@ -263,7 +263,7 @@
         </div>
 
         <!-- Autocomplete picker: opens from a bare #, @ or from: token, or from the In channel / From someone chips -->
-        <div v-if="activePicker" class="max-h-72 overflow-y-auto p-2 border-b border-slate-800">
+        <div v-if="activePicker" class="max-h-72 overflow-y-auto p-2 border-b border-slate-700/80 bg-slate-900/30">
           <div class="px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
             <span>{{ pickerHeading }}</span>
             <button type="button" @click="manualPicker = null" class="text-slate-500 hover:text-slate-300 cursor-pointer">✕</button>
@@ -275,7 +275,7 @@
               :key="item.id"
               type="button"
               @click="selectPickerItem(item)"
-              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-slate-800/70 transition-colors group cursor-pointer"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-left hover:bg-slate-700/60 transition-colors group cursor-pointer"
             >
               <div class="flex items-center gap-2.5 min-w-0">
                 <span
@@ -315,7 +315,7 @@
             <button
               type="button"
               @click="triggerSearch"
-              class="px-3 py-1 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 cursor-pointer"
+              class="px-3 py-1 text-xs font-medium text-slate-200 bg-slate-700 hover:bg-slate-600 rounded-lg border border-slate-600 cursor-pointer"
             >
               Try Again
             </button>
@@ -546,32 +546,32 @@
 
             <!-- Search Syntax Tips -->
             <div>
-              <div class="pb-1.5 mb-2 border-b border-slate-800">
+              <div class="pb-1.5 mb-2 border-b border-slate-700/80">
                 <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Search Tips & Syntax</h4>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div class="p-2 rounded-xl bg-slate-950/40 border border-slate-800/80 flex items-start gap-2.5">
+                <div class="p-2 rounded-xl bg-slate-900/40 border border-slate-700/70 flex items-start gap-2.5">
                   <span class="text-blue-400 font-bold font-mono text-sm shrink-0">#</span>
                   <div>
                     <p class="font-semibold text-slate-200">#channel</p>
                     <p class="text-[11px] text-slate-400">Filter messages inside a channel</p>
                   </div>
                 </div>
-                <div class="p-2 rounded-xl bg-slate-950/40 border border-slate-800/80 flex items-start gap-2.5">
+                <div class="p-2 rounded-xl bg-slate-900/40 border border-slate-700/70 flex items-start gap-2.5">
                   <span class="text-purple-400 font-bold font-mono text-sm shrink-0">@</span>
                   <div>
                     <p class="font-semibold text-slate-200">from:@name</p>
                     <p class="text-[11px] text-slate-400">Search messages sent by a specific colleague</p>
                   </div>
                 </div>
-                <div class="p-2 rounded-xl bg-slate-950/40 border border-slate-800/80 flex items-start gap-2.5">
+                <div class="p-2 rounded-xl bg-slate-900/40 border border-slate-700/70 flex items-start gap-2.5">
                   <span class="text-amber-400 font-bold font-mono text-sm shrink-0">📎</span>
                   <div>
                     <p class="font-semibold text-slate-200">has:file</p>
                     <p class="text-[11px] text-slate-400">Only messages with file attachments</p>
                   </div>
                 </div>
-                <div class="p-2 rounded-xl bg-slate-950/40 border border-slate-800/80 flex items-start gap-2.5">
+                <div class="p-2 rounded-xl bg-slate-900/40 border border-slate-700/70 flex items-start gap-2.5">
                   <span class="text-teal-400 font-bold font-mono text-sm shrink-0">⏱</span>
                   <div>
                     <p class="font-semibold text-slate-200">during:7d</p>
@@ -584,9 +584,9 @@
         </div>
 
         <!-- Dropdown Footer -->
-        <div class="px-3 py-2 bg-slate-950/70 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+        <div class="px-3 py-2 bg-slate-900/40 border-t border-slate-700/80 flex items-center justify-between text-[11px] text-slate-400">
           <div class="flex items-center gap-3">
-            <span>Press <kbd class="px-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px]">ESC</kbd> to close</span>
+            <span>Press <kbd class="px-1 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-600 text-[10px]">ESC</kbd> to close</span>
           </div>
           <span class="text-slate-500">Universal Message Search</span>
         </div>

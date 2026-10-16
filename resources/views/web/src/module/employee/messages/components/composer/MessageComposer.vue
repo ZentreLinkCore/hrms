@@ -316,7 +316,7 @@ const props = withDefaults(
   }>(),
   {
     modelValue: '',
-    placeholder: 'Type a message... (use @ to mention, ``` for code)',
+    placeholder: 'Type a message...',
     replyingTo: null,
     editingMessage: null,
     attachments: () => [],
@@ -384,7 +384,7 @@ const highlightRuns = computed(() => {
 });
 
 const placeholderText = computed(() => {
-  if (props.editingMessage) return 'Edit your message...';
+  if (props.editingMessage) return 'Edit message...';
   if (props.replyingTo) return 'Reply to message...';
   return props.placeholder;
 });

@@ -14,6 +14,7 @@ use App\Queries\Messages\GetMessagesQuery;
 use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\CalculateMemberUnreadCountsAction;
 use App\Actions\Messages\ResolveMentionsAction;
+use App\Actions\Messages\ResolveThreadRootAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -235,21 +236,11 @@ class SendMessageHandler extends Handler
 
             $timeStr = $message->created_at->format('h:i A');
 
-            $threadRootId = null;
-            if ($message->reply_to_id) {
-                $curr = $message->parent;
-                $visited = [$message->id];
-                $rootCandidate = (int) $message->reply_to_id;
-                while ($curr && $curr->reply_to_id !== null && !in_array($curr->id, $visited, true)) {
-                    $visited[] = $curr->id;
-                    $rootCandidate = (int) $curr->reply_to_id;
-                    $curr = Message::where('conversation_id', $conversationId)->find($curr->reply_to_id);
-                }
-                $threadRootId = $rootCandidate;
-            }
+            $threadRootId = ResolveThreadRootAction::execute($message);
 
             $formattedMessage = [
                 'id' => $message->id,
+                'uuid' => $message->uuid,
                 'text' => $message->text,
                 'isSent' => true, // for the sender's own UI
                 'sender' => $user->fname . ' ' . $user->lname,

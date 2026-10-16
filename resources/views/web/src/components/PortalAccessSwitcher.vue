@@ -28,6 +28,7 @@
 -->
 
 <template>
+    <!-- Multiple Portals: Switch Portal Dropdown -->
     <div v-if="filteredPortals.length > 1" class="relative" ref="dropdownRef">
         <!-- Portal Access Button -->
         <button
@@ -35,6 +36,7 @@
             class="flex items-center cursor-pointer gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-all duration-200 group border border-transparent hover:border-slate-700/80"
             :aria-expanded="isOpen"
             aria-label="Switch Portal"
+            title="Switch Portal"
         >
             <!-- Grid Icon -->
             <svg
@@ -215,6 +217,29 @@
             </div>
         </Transition>
     </div>
+
+    <!-- Single Portal / Employee-Only Home Button -->
+    <button
+        v-else
+        @click="goToHomePortal"
+        class="flex items-center cursor-pointer gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-all duration-200 group border border-transparent hover:border-slate-700/80"
+        aria-label="Back to Employee Portal"
+        title="Back to Employee Portal"
+    >
+        <!-- Home Icon -->
+        <svg
+            class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+    </button>
 </template>
 
 <script setup>
@@ -313,6 +338,19 @@ const filteredPortals = computed(() => {
     const allowedNames = props.portalList.map(p => p.text ? p.text.toLowerCase() : '');
     return portals.value.filter(p => allowedNames.includes(p.id));
 });
+
+const homeRoute = computed(() => {
+    if (filteredPortals.value.length === 1) {
+        return filteredPortals.value[0].route;
+    }
+    return "/employee/dashboard";
+});
+
+const goToHomePortal = () => {
+    if (route.path !== homeRoute.value) {
+        router.push(homeRoute.value);
+    }
+};
 
 const toggleDropdown = () => {
     isOpen.value = !isOpen.value;

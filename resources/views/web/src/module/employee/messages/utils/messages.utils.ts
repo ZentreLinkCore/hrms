@@ -19,6 +19,12 @@ export function getAvatarColorByName(name?: string): string {
   return MOBAPP_AVATAR_PALETTE[hash];
 }
 
+/** Amber wash on a message row that was jumped to (search hit, quote, "View thread"); removed again after `ms`. */
+export function flashMessageRow(el: HTMLElement, ms = 2500): void {
+  el.classList.add('bg-[#F59E0B]/20', 'transition-colors', 'duration-500');
+  setTimeout(() => el.classList.remove('bg-[#F59E0B]/20'), ms);
+}
+
 export function getMessageInitials(name: string): string {
     return (name || "?")
         .split(" ")

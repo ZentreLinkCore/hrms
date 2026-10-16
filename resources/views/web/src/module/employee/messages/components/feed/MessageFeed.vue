@@ -73,7 +73,7 @@
 
             <!-- Where the viewer stopped reading -->
             <div
-              v-if="item.message.id === unreadDividerId"
+              v-if="unreadDividerId !== null && Number(item.message.id) === Number(unreadDividerId)"
               :ref="setUnreadDividerRef"
               class="flex items-center my-2 px-4"
               role="separator"

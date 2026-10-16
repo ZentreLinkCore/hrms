@@ -14,6 +14,7 @@ use App\Queries\Messages\GetMessagesQuery;
 use App\Queries\Messages\GetThreadRepliesQuery;
 use App\Queries\Messages\GetUnreadCountQuery;
 use App\Queries\Messages\GetPinnedMessagesQuery;
+use App\Queries\Messages\ResolveMessageLinkQuery;
 use App\Queries\Messages\SearchMentionsQuery;
 use App\Queries\Messages\SearchMessagesQuery;
 use App\Handlers\Messages\AddConversationMembersHandler;
@@ -297,6 +298,33 @@ class MessagesController extends Controller
                     'created_at_formatted' => $message->created_at ? $message->created_at->format('M jS, g:i A') : null,
                 ]
             ]);
+        } catch (\Throwable $e) {
+            return $this->errorResponse($e);
+        }
+    }
+
+    /**
+     * Where a shared message link (`/messages/link/{uuid}`) points: `{conversation_id, message_id, thread_root_id}`.
+     * Unknown, deleted and not-visible all answer the same 404 (see ResolveMessageLinkQuery). The route only
+     * accepts a UUID and is rate limited.
+     */
+    public function resolveMessageLink(Request $request, string $uuid)
+    {
+        try {
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+            }
+
+            $target = ResolveMessageLinkQuery::execute(['uuid' => $uuid, 'user' => $user]);
+            if (!$target) {
+                return response()->json(['success' => false, 'message' => 'Message not found'], 404);
+            }
+
+            // An inactive account cannot open a System channel's messages, through a link either.
+            if ($denied = $this->checkSystemChannelAccess($target['conversation_id'])) return $denied;
+
+            return response()->json(['success' => true, 'data' => $target]);
         } catch (\Throwable $e) {
             return $this->errorResponse($e);
         }

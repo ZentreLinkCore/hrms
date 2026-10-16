@@ -79,11 +79,19 @@ export function useMessages() {
   const isLoadingOlder     = ref(false);
   const messagesLoadError  = ref(false);
   // The first unread message of someone else when the conversation was opened; the feed draws "NEW MESSAGES" above it.
-  const unreadDividerId    = ref<number | null>(null);
+  // Where the viewer had read up to when the conversation was opened (0 = unknown: no divider). It does not move while
+  // the conversation stays open, so the "NEW MESSAGES" divider sits above the first message of someone else after it:
+  // the ones that were unread on opening AND the ones that arrive while it is open, like the mobile app.
+  const initialLastReadId  = ref(0);
+  const unreadDividerId    = computed<number | null>(() =>
+    isViewingOlderWindow.value ? null : findFirstUnreadId(chatMessages.value, initialLastReadId.value, currentUserId.value)
+  );
   // The message the forward dialog is about.
   const forwardingMessage  = ref<MessageItem | null>(null);
   // The open thread's replies could not be loaded ("Could not load this thread." / retry).
   const threadLoadError    = ref(false);
+  // The message the open thread should scroll to and flash ("View thread" on a broadcast reply); null = start at the root.
+  const threadFocusId      = ref<number | null>(null);
   // True while `chatMessages` is a window around a search hit rather than the newest page.
   const isViewingOlderWindow = ref(false);
   const customSections     = ref<CustomChannelSection[]>([]);
@@ -544,7 +552,7 @@ export function useMessages() {
     chatMessages.value       = [];
     isViewingOlderWindow.value = false;
     hasOlderMessages.value   = false;
-    unreadDividerId.value    = null;
+    initialLastReadId.value  = 0;
     messagesLoadError.value  = false;
     readReceipts.value       = {};
     replyingTo.value         = null;
@@ -570,10 +578,12 @@ export function useMessages() {
       showTicketPanel.value = !!activeLinkedTicket.value;
 
       if (aroundId === null) {
-        if (hadUnread) unreadDividerId.value = findFirstUnreadId(chatMessages.value, lastReadBefore, currentUserId.value);
+        const newest = [...chatMessages.value].reverse().find((m) => !isOptimisticId(m.id));
+        // With unread messages the divider goes above the first of them; with none, everything loaded counts as read
+        // and the divider appears above the first message that arrives from someone else.
+        initialLastReadId.value = hadUnread ? lastReadBefore : Number(newest?.id ?? 0);
         // Reading moved the position: reopening must not draw the divider again.
-        const newest = chatMessages.value[chatMessages.value.length - 1];
-        if (newest && !isOptimisticId(newest.id)) conv.last_read_message_id = newest.id;
+        if (newest) conv.last_read_message_id = newest.id;
       }
 
       // The server does not say whether the window ends at the newest message, so ask for anything newer.
@@ -612,8 +622,10 @@ export function useMessages() {
       chatMessages.value = res.data || [];
       readReceipts.value = mergeReadReceipts({}, res.read_receipts);
       hasOlderMessages.value = Boolean(res.has_more);
-      unreadDividerId.value = null;
       isViewingOlderWindow.value = false;
+      // Back on the newest messages: they all count as read, so only what arrives from now on gets the divider
+      const newestLoaded = [...chatMessages.value].reverse().find((m) => !isOptimisticId(m.id));
+      initialLastReadId.value = Number(newestLoaded?.id ?? 0);
     } catch (err) {
       console.error('[useMessages] reloadLatestMessages:', err);
       toast.error('Failed to load messages');
@@ -655,6 +667,7 @@ export function useMessages() {
       showChatInfoPanel.value = false;
       activeThreadRoot.value = null;
       threadReplies.value = [];
+      threadFocusId.value = null;
     } else {
       showChatInfoPanel.value = true;
     }
@@ -662,8 +675,9 @@ export function useMessages() {
 
   let threadRequestToken = 0;
 
-  const openThread = async (rootMessage: MessageItem) => {
+  const openThread = async (rootMessage: MessageItem, focusMessageId: number | null = null) => {
     const token = ++threadRequestToken;
+    threadFocusId.value = focusMessageId === null ? null : Number(focusMessageId);
     // A reply (a quote reply also sent to the channel, or a reply inside a thread) belongs to the thread of its
     // original root, which the server finds when asked for it.
     const isReply = Boolean(rootMessage.reply_to_id) || (Boolean(rootMessage.threadRootId) && Number(rootMessage.threadRootId) !== Number(rootMessage.id));
@@ -704,13 +718,14 @@ export function useMessages() {
   };
 
   const retryThread = async () => {
-    if (activeThreadRoot.value) await openThread(activeThreadRoot.value);
+    if (activeThreadRoot.value) await openThread(activeThreadRoot.value, threadFocusId.value);
   };
 
   const closeThread = () => {
     activeThreadRoot.value = null;
     threadReplies.value = [];
     threadLoadError.value = false;
+    threadFocusId.value = null;
   };
 
   const sendThreadReply = async (text: string, isBroadcast: boolean = false, atts: Attachment[] = [], customMentions: any[] = []) => {
@@ -1161,6 +1176,9 @@ export function useMessages() {
       apiRequest.markConversationAsRead(convId).catch(console.error);
       activeConversation.value.unread = false;
       activeConversation.value.unreadCount = 0;
+      // The read position moved to what is on screen; reopening this conversation measures its divider from here.
+      const newest = [...chatMessages.value].reverse().find((m) => !isOptimisticId(m.id));
+      if (newest) activeConversation.value.last_read_message_id = newest.id;
     }
   };
 
@@ -1227,6 +1245,7 @@ export function useMessages() {
     threadReplies,
     isThreadLoading,
     threadLoadError,
+    threadFocusId,
     openThread,
     retryThread,
     closeThread,
