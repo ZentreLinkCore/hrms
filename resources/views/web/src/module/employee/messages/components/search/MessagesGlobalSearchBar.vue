@@ -122,6 +122,7 @@
         type="text"
         :placeholder="resolvedPlaceholder"
         @focus="handleInputFocus"
+        @click="handleInputFocus"
         @keydown.esc="closeDropdown"
         @keydown.enter="handleEnter"
         @keydown.backspace="handleBackspace"
@@ -900,6 +901,7 @@ const applyLeadingFilter = (kind: SearchFilterKind, value: string) => {
 // Modifiers (has:file, is:pinned, during:7d) become chips; a leading #channel, @name or from:name followed by a space
 // becomes a pill. The input keeps whatever is left.
 const handleInput = () => {
+  isDropdownOpen.value = true;
   const modifiers = extractModifiers(query.value);
   if (modifiers.hasFile) hasFileFilter.value = true;
   if (modifiers.isPinned) isPinnedFilter.value = true;
@@ -1101,9 +1103,13 @@ const getInitials = (name?: string | null) => getMessageInitials(name || '?');
 
 // ─── Global hotkeys & click outside ──────────────────────────────────────────────────────────────────────────────
 const handleClickOutside = (event: MouseEvent) => {
-  if (searchContainerRef.value && !searchContainerRef.value.contains(event.target as Node)) {
-    closeDropdown();
-  }
+  const container = searchContainerRef.value;
+  if (!container) return;
+  // Vue re-renders between the clicked button's listener and this document listener, so a clicked item that the
+  // re-render removes (a picked suggestion, "Reset filters", a recent-search chip) is already detached and
+  // `container.contains(event.target)` would call it "outside". composedPath() is fixed when the click is dispatched.
+  if (event.composedPath().includes(container)) return;
+  closeDropdown();
 };
 
 const handleGlobalKeydown = (event: KeyboardEvent) => {
