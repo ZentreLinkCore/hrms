@@ -42,6 +42,52 @@ export interface MessageItem {
     attachments?: Attachment[];
     reactions?: Reactor[];
     linkedTicket?: unknown | null;
+    // Thread summary the server puts on a thread root (GetMessagesQuery::formatMessage).
+    threadCount?: number;
+    threadLastReplyAt?: string | null;
+    threadLastReplyUser?: string | null;
+    threadLastReplyAvatar?: string | null;
+    threadParticipants?: ThreadParticipant[];
+    threadRootId?: number | null;
+    isThreadBroadcast?: boolean;
+    replyToIsRoot?: boolean | null;
+    isPinned?: boolean;
+    is_pinned?: boolean;
+    pinnedAt?: string | null;
+    system_event?: unknown | null;
+    isSystemEvent?: boolean;
+    [key: string]: any;
+}
+
+export interface ThreadParticipant {
+    id: number;
+    name: string;
+    avatar?: string | null;
+}
+
+/** One entry of the message action menu / hover toolbar. A host passes the ones it can really perform. */
+export type MessageAction =
+    | 'react'
+    | 'reply'
+    | 'thread'
+    | 'copy'
+    | 'pin'
+    | 'forward'
+    | 'edit'
+    | 'copy_link'
+    | 'delete'
+    | 'seen_by';
+
+/** A reader of a message (GET .../messages/{id}/seen). */
+export interface SeenByEntry {
+    id: number;
+    name: string;
+    avatar?: string | null;
+    department?: string | null;
+    position?: string | null;
+    jobTitle?: string | null;
+    seen_time?: string | null;
+    seen_at?: string | null;
     [key: string]: any;
 }
 

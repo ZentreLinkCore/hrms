@@ -74,6 +74,29 @@ export function parseForwardedMessage(rawText?: string | null): {
 }
 
 /**
+ * A person's name the way the mobile app writes it, "Fname Lname". An account's `fullname` is the payroll form,
+ * "Lname, Fname M.", so it is only the fallback for an account that has no first and last name.
+ */
+export function formatAccountName(
+  account: { fname?: string | null; lname?: string | null; fullname?: string | null } | null | undefined
+): string {
+  const joined = [account?.fname, account?.lname]
+    .map((part) => (part || '').trim())
+    .filter(Boolean)
+    .join(' ');
+  return joined || (account?.fullname || '').trim();
+}
+
+/**
+ * The text of a forwarded message without its "[Forwarded from X]:" prefix, line breaks kept (what the row shows
+ * and what "Copy" puts on the clipboard). Text that is not a forward comes back unchanged.
+ */
+export function stripForwardedPrefix(rawText?: string | null): string {
+  if (!rawText || typeof rawText !== 'string') return '';
+  return rawText.replace(/^\[Forwarded(?: File)?(?: from [^\]]+)?\]:\s*/i, '');
+}
+
+/**
  * Strip Markdown code blocks from preview text.
  */
 export function stripCodeBlocks(text: string): string {
@@ -161,9 +184,12 @@ export function formatLatestMessagePreview(message: any): string {
 }
 
 /**
- * Determines if two consecutive messages from the same sender within 5 minutes should group.
+ * Determines if two consecutive messages share one avatar and header (mobapp messageGrouping.ts): same sender, no
+ * system event or deleted message, the same calendar day, at most 5 minutes apart, and the current message does not
+ * quote another one (a quote always starts a new block). Inside a thread view (`inThread`) a quote of the thread root
+ * does not break the block, because every reply there answers the root.
  */
-export function shouldGroupWithPrevious(currentMsg: any, prevMsg: any): boolean {
+export function shouldGroupWithPrevious(currentMsg: any, prevMsg: any, options: { inThread?: boolean } = {}): boolean {
     if (!currentMsg || !prevMsg) return false;
 
     // Do not group deleted messages or system events
@@ -190,16 +216,27 @@ export function shouldGroupWithPrevious(currentMsg: any, prevMsg: any): boolean 
         return false;
     }
 
-    // Parse timestamps and check 5-minute threshold (300,000 ms)
+    // A quoted reply always starts a new block, except a reply to the root inside its own thread view
+    if (currentMsg.replyTo && !(options.inThread && currentMsg.replyToIsRoot !== false)) {
+        return false;
+    }
+
+    // Parse timestamps and check 5-minute threshold (300,000 ms) on the same calendar day
     const currentTimeVal = currentMsg.created_at ?? currentMsg.timestamp ?? currentMsg.time;
     const prevTimeVal = prevMsg.created_at ?? prevMsg.timestamp ?? prevMsg.time;
 
     if (!currentTimeVal || !prevTimeVal) return false;
 
-    const currentEpoch = new Date(currentTimeVal).getTime();
-    const prevEpoch = new Date(prevTimeVal).getTime();
+    const currentDate = new Date(currentTimeVal);
+    const prevDate = new Date(prevTimeVal);
+    const currentEpoch = currentDate.getTime();
+    const prevEpoch = prevDate.getTime();
 
     if (isNaN(currentEpoch) || isNaN(prevEpoch)) {
+        return false;
+    }
+
+    if (currentDate.toDateString() !== prevDate.toDateString()) {
         return false;
     }
 

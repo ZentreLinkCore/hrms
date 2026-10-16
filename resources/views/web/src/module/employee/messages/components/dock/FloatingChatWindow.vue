@@ -187,7 +187,7 @@ import MessageComposer from '../composer/MessageComposer.vue';
 import ThreadPanel from '../thread/ThreadPanel.vue';
 import { useFloatingChat } from '../../composables/useFloatingChat';
 import { useMessagesApi } from '../../api/messages.api';
-import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
+import { formatAccountName, getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
 import { getEcho } from '@/app/echo';
 import type { MessageConversation, MessageItem, Attachment, Reactor } from '../../types/types.messages';
 
@@ -551,7 +551,7 @@ onMounted(async () => {
     if (window.http) {
       const acc = await window.http.get('api/account');
       currentUserId = acc.data?.id ?? null;
-      currentUserName = acc.data?.fullname || '';
+      currentUserName = formatAccountName(acc.data);
     }
   } catch {}
 

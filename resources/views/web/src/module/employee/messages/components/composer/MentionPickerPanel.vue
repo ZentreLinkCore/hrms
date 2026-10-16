@@ -189,7 +189,7 @@ import {
 } from 'lucide-vue-next';
 import { useMessagesApi } from '../../api/messages.api';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
-import type { MentionItem } from '../../utils/markdown.utils';
+import { escapeHtml, type MentionItem } from '../../utils/markdown.utils';
 
 const props = defineProps<{
   searchQuery?: string | null;
@@ -266,42 +266,74 @@ const fetchMentions = async (query: string) => {
         limit: 30,
       });
 
-      const mapPerson = (p: any): MentionItem => ({
-        id: p.id,
-        type: 'user',
-        name: p.fullname || `${p.fname || ''} ${p.lname || ''}`.trim() || 'Colleague',
-        display_name: (p.nickname || p.fname || p.fullname || 'colleague').replace(/\s+/g, '_'),
-        position: p.position,
-        department: p.unit || p.department,
-        subtitle: [p.position, p.unit || p.department].filter(Boolean).join(' · '),
-        avatar: p.profile || p.avatar,
-        isSelf: props.currentUserId !== null && Number(p.id) === Number(props.currentUserId),
-      });
+      // The server answers camelCase rows with the name as it is written in a message ("Fname Lname", spaces kept) and
+      // the text to insert ("@Fname Lname"), the same rows the mobile app uses. Older snake_case rows are still read.
+      const mapPerson = (p: any): MentionItem => {
+        const full =
+          String(p.displayName || p.name || `${p.fname || ''} ${p.lname || ''}`.trim() || p.fullname || '').trim() || 'Colleague';
+        const department = p.department || p.unit;
+        const position = p.jobTitle || p.position;
+        return {
+          id: p.targetId ?? p.id,
+          type: 'user',
+          name: full,
+          display_name: full,
+          nickname: p.nickname || undefined,
+          position,
+          department,
+          subtitle: p.subtitle || [position, department].filter(Boolean).join(' · '),
+          avatar: p.avatar || p.profile,
+          isSelf: p.isSelf ?? (props.currentUserId !== null && Number(p.id) === Number(props.currentUserId)),
+        };
+      };
 
-      const mapRole = (r: any): MentionItem => ({
-        id: r.id || r.name,
-        type: 'position',
-        name: r.name || r.title,
-        display_name: (r.name || r.title || 'role').replace(/\s+/g, '_'),
-        subtitle: 'Position / Role',
-      });
+      const mapRole = (r: any): MentionItem => {
+        const label = String(r.displayName || r.name || r.title || 'role').trim();
+        return {
+          id: r.targetId ?? r.id ?? label,
+          type: 'position',
+          name: label,
+          display_name: label,
+          subtitle: r.subtitle || 'Position / Role',
+          isSelf: Boolean(r.isSelf),
+        };
+      };
 
-      const mapUnit = (u: any): MentionItem => ({
-        id: u.id || u.name,
-        type: 'department',
-        name: u.name || u.unit,
-        display_name: (u.name || u.unit || 'unit').replace(/\s+/g, '_'),
-        subtitle: 'Department / Unit',
-      });
+      const mapUnit = (u: any): MentionItem => {
+        const label = String(u.displayName || u.name || u.unit || 'unit').trim();
+        return {
+          id: u.targetId ?? u.id ?? label,
+          type: 'department',
+          name: label,
+          display_name: label,
+          subtitle: u.subtitle || 'Department / Unit',
+          isSelf: Boolean(u.isSelf),
+        };
+      };
 
-      const mapSpecial = (s: any): MentionItem => ({
-        id: s.id || s.key,
-        type: s.type || 'all',
-        name: s.name || s.label,
-        display_name: s.display_name || s.name || s.key,
-        subtitle: s.description || (s.key === 'here' ? 'Notify online members' : 'Notify everyone in channel'),
-        isSelf: true,
-      });
+      const mapSpecial = (s: any): MentionItem => {
+        const label = String(s.displayName || s.display_name || s.name || s.key || 'all').trim();
+        return {
+          id: s.targetId ?? s.id ?? s.key,
+          type: s.type || 'all',
+          name: s.name || s.label || label,
+          display_name: label,
+          subtitle: s.subtitle || s.description || (s.key === 'here' ? 'Notify online members' : 'Notify everyone in channel'),
+          isSelf: true,
+        };
+      };
+
+      const mapCustom = (c: any): MentionItem => {
+        const label = String(c.displayName || c.name || 'group').trim();
+        return {
+          id: c.targetId ?? c.id ?? label,
+          type: 'custom',
+          name: label,
+          display_name: label,
+          subtitle: c.subtitle || 'Custom group',
+          isSelf: Boolean(c.isSelf),
+        };
+      };
 
       const people = Array.isArray(data.people) ? data.people.map(mapPerson) : [];
       const positions = Array.isArray(data.positions) ? data.positions.map(mapRole) : [];
@@ -317,7 +349,7 @@ const fetchMentions = async (query: string) => {
         ];
         if (query) {
           const qLower = query.toLowerCase();
-          special = special.filter((s) => s.display_name.includes(qLower));
+          special = special.filter((s: MentionItem) => s.display_name.includes(qLower));
         }
       }
 
@@ -326,7 +358,7 @@ const fetchMentions = async (query: string) => {
         positions,
         units,
         special,
-        custom: [],
+        custom: Array.isArray(data.custom) ? data.custom.map(mapCustom) : [],
       };
 
       if (allFlatItems.value.length > 0) {
@@ -375,13 +407,14 @@ const selectItem = (item: MentionItem) => {
   emit('select', item);
 };
 
+// A name comes from the server and is rendered with v-html, so every part is escaped on its own
 const renderHighlighted = (text: string, q: string) => {
-  if (!q) return text;
+  if (!q) return escapeHtml(text);
   const idx = text.toLowerCase().indexOf(q.toLowerCase());
-  if (idx < 0) return text;
-  const before = text.slice(0, idx);
-  const match = text.slice(idx, idx + q.length);
-  const after = text.slice(idx + q.length);
+  if (idx < 0) return escapeHtml(text);
+  const before = escapeHtml(text.slice(0, idx));
+  const match = escapeHtml(text.slice(idx, idx + q.length));
+  const after = escapeHtml(text.slice(idx + q.length));
   return `${before}<span class="text-amber-600 dark:text-amber-400 font-extrabold underline">${match}</span>${after}`;
 };
 

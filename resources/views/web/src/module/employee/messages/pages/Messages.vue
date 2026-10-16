@@ -54,122 +54,46 @@
         v-if="activeConversation"
         class="flex-1 min-h-0 h-full flex flex-col bg-white dark:bg-slate-900 min-w-0 overflow-hidden"
       >
-        <!-- Center Chat Header -->
-        <div class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800 flex items-center justify-between shrink-0">
-          <!-- Back button (mobile) & Participant Details -->
-          <div class="flex items-center gap-3 min-w-0">
-            <!-- Mobile back button -->
-            <button
-              type="button"
-              @click="activeConversation = null"
-              class="lg:hidden p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg cursor-pointer"
-            >
-              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-
-            <!-- Avatar -->
-            <div class="relative shrink-0">
-              <div
-                v-if="activeConversation.avatar"
-                class="w-9 h-9 rounded-full overflow-hidden shadow-xs ring-1 ring-slate-200/60 dark:ring-slate-700"
-              >
-                <img :src="activeConversation.avatar" :alt="activeConversation.name" class="w-full h-full object-cover" />
-              </div>
-              <div
-                v-else
-                class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shadow-xs"
-                :class="activeConversation.type === 'channel' ? 'bg-indigo-600' : getAvatarBgClass(activeConversation.id)"
-              >
-                <span v-if="activeConversation.type === 'channel'">#</span>
-                <span v-else>{{ getInitials(activeConversation.name) }}</span>
-              </div>
-              <span
-                v-if="activeConversation.online && activeConversation.type !== 'channel'"
-                class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border border-white dark:border-slate-800 rounded-full"
-              ></span>
-            </div>
-
-            <!-- Title & Status Subtitle -->
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">
-                  {{ activeConversation.name }}
-                </h3>
-                <span
-                  v-if="activeConversation.role === 'manager'"
-                  class="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                >
-                  Manager Only
-                </span>
-              </div>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                {{ activeConversation.type === 'channel' ? `${activeConversation.members_count || 'Team'} members` : (activeConversation.online ? 'Active now' : 'Offline') }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Header Right Actions: Call, Video, Info Toggle (i) -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <!-- Mock Phone Call -->
-            <button
-              type="button"
-              @click="mockAction('Audio call')"
-              title="Start voice call"
-              class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-xl transition-colors cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-            </button>
-
-            <!-- Mock Video Call -->
-            <button
-              type="button"
-              @click="mockAction('Video call')"
-              title="Start video call"
-              class="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-xl transition-colors cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
-
-            <div class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-1"></div>
-
-            <!-- Info Toggle Button (i) -->
-            <button
-              type="button"
-              @click="toggleChatInfoPanel"
-              title="Conversation details"
-              class="p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center"
-              :class="(showChatInfoPanel || activeThreadRoot)
-                ? 'bg-teal-50 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 ring-1 ring-teal-500/20'
-                : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'"
-            >
-              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <!-- Center Chat Header (mobapp ChatHeader) -->
+        <ConversationHeader
+          :conversation="activeConversation"
+          :info-active="showChatInfoPanel || !!activeThreadRoot"
+          @back="activeConversation = null"
+          @toggle-info="toggleChatInfoPanel"
+          @call="(kind) => mockAction(kind === 'video' ? 'Video call' : 'Audio call')"
+        />
 
         <!-- Center Feed Body -->
         <MessageFeed
           ref="feedRef"
           :messages="chatMessages"
           :is-loading="isMessagesLoading"
+          :load-error="messagesLoadError"
           :is-typing="isTyping"
           :typing-user="typingUser"
           :current-user-id="currentUserId"
           :current-user-name="currentUserName"
-          :seen-receipts="seenReceipts"
+          :read-receipts="readReceipts"
+          :unread-divider-id="unreadDividerId"
+          :has-older="hasOlderMessages"
+          :is-loading-older="isLoadingOlder"
+          :actions="feedActions"
+          :conversation-id="activeConversation.id"
+          :conversation-type="activeConversation.type"
+          :conversation-name="activeConversation.name"
+          :fetch-seen-by="fetchSeenBy"
           @toggle-reaction="toggleReaction"
           @open-thread="openThread"
-          @edit-message="(msg) => { editingMessage = msg; messageInput = msg.text; }"
+          @edit-message="startEditing"
           @delete-message="deleteMessage"
+          @reply="startReply"
+          @pin="togglePin"
+          @forward="openForward"
+          @jump-to-message="jumpToMessage"
+          @view-thread="viewOriginalThread"
           @scroll-bottom="markActiveAsRead"
+          @load-older="loadOlderMessages"
+          @retry="retryLoadMessages"
         />
 
         <!-- Shown while the feed is a window around a search hit rather than the newest messages -->
@@ -183,8 +107,14 @@
           </button>
         </div>
 
-        <!-- Center Composer Footer -->
+        <!-- Center Composer Footer, or the reason the viewer cannot post -->
+        <ConversationReadOnlyBar
+          v-if="readOnlyReason"
+          :reason="readOnlyReason"
+          :conversation-name="activeConversation.name"
+        />
         <MessageComposer
+          v-else
           v-model="messageInput"
           :conversation-id="activeConversation?.id"
           :current-user-id="currentUserId"
@@ -270,16 +200,32 @@
           :active-thread-root="activeThreadRoot"
           :thread-replies="threadReplies"
           :is-thread-loading="isThreadLoading"
+          :thread-load-error="threadLoadError"
           :current-user-id="currentUserId"
           :current-user-name="currentUserName"
+          :thread-actions="threadActions"
+          :read-only-reason="readOnlyReason"
+          :fetch-seen-by="fetchSeenBy"
           @close="closeAllRightPanels"
           @view-profile="(id?: number) => { if (id) viewEmployeeProfile(id); }"
           @close-thread="closeThread"
           @send-thread-reply="(text, broadcast, mentions) => sendThreadReply(text, broadcast, [], mentions)"
+          @edit-reply="saveEditedMessage"
           @toggle-reaction="toggleReaction"
+          @delete-message="deleteMessage"
+          @pin="togglePin"
+          @retry-thread="retryThread"
         />
       </div>
     </div>
+
+    <!-- Forward a message to other conversations -->
+    <ForwardMessageModal
+      :message="forwardingMessage"
+      :conversations="conversations"
+      :send="forwardMessageTo"
+      @close="closeForward"
+    />
 
     <!-- New Message Recipient Selection Modal -->
     <Modal :show="showNewMessageModal" @close="showNewMessageModal = false" dialog-class="max-w-md">
@@ -353,18 +299,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
 import MessagesSidebar from '../components/MessagesSidebar.vue';
 import MessageFeed from '../components/feed/MessageFeed.vue';
+import ConversationHeader from '../components/ConversationHeader.vue';
+import ConversationReadOnlyBar from '../components/ConversationReadOnlyBar.vue';
+import ForwardMessageModal from '../components/ForwardMessageModal.vue';
 import MessageComposer from '../components/composer/MessageComposer.vue';
 import ChatInfoAccordion from '../components/info/ChatInfoAccordion.vue';
 import { useMessages } from '../composables/useMessages';
 import { useMessagesNavigation } from '../composables/useMessagesNavigation';
-import { getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';
+import { formatAccountName, getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';
+import { useMessagesApi } from '../api/messages.api';
+import type { MessageAction, MessageItem, SeenByEntry } from '../types/types.messages';
 
 const toast = useToast();
 const route = useRoute();
@@ -531,6 +482,19 @@ const {
   fetchConversations,
   isViewingOlderWindow,
   reloadLatestMessages,
+  hasOlderMessages,
+  isLoadingOlder,
+  loadOlderMessages,
+  messagesLoadError,
+  retryLoadMessages,
+  unreadDividerId,
+  readOnlyReason,
+  togglePin,
+  saveEditedMessage,
+  forwardingMessage,
+  openForward,
+  closeForward,
+  forwardMessageTo,
 
   attachments,
   addMockAttachment,
@@ -546,11 +510,13 @@ const {
   activeThreadRoot,
   threadReplies,
   isThreadLoading,
+  threadLoadError,
   openThread,
+  retryThread,
   closeThread,
   sendThreadReply,
 
-  seenReceipts,
+  readReceipts,
 
   showProfileModal,
   selectedProfile,
@@ -567,6 +533,58 @@ const {
 } = useMessages();
 
 const { registerPage } = useMessagesNavigation();
+
+const messagesApi = useMessagesApi();
+
+// What the viewer can do with a message here. Without a composer (archived, or an announcement channel they cannot
+// post to) there is nothing to quote into or edit with.
+const feedActions = computed<MessageAction[]>(() => {
+  const all: MessageAction[] = ['react', 'reply', 'thread', 'copy', 'pin', 'forward', 'edit', 'copy_link', 'delete', 'seen_by'];
+  return readOnlyReason.value ? all.filter((a) => a !== 'reply' && a !== 'edit') : all;
+});
+
+const threadActions = computed<MessageAction[]>(() => {
+  const all: MessageAction[] = ['react', 'copy', 'pin', 'edit', 'delete', 'seen_by'];
+  return readOnlyReason.value ? all.filter((a) => a !== 'edit') : all;
+});
+
+// Who has seen one message ("Seen by" in the actions menu). A reply is looked up inside its thread.
+const fetchSeenBy = async (message: MessageItem): Promise<SeenByEntry[]> => {
+  const conv = activeConversation.value;
+  if (!conv) return [];
+  const inThread = threadReplies.value.some((reply) => Number(reply.id) === Number(message.id));
+  const rootId = inThread && activeThreadRoot.value ? Number(activeThreadRoot.value.id) : null;
+  const res = await messagesApi.getMessageSeenReceipts(conv.id, Number(message.id), rootId);
+  return Array.isArray(res?.seen_by) ? res.seen_by : [];
+};
+
+const startEditing = (message: MessageItem) => {
+  replyingTo.value = null;
+  editingMessage.value = message;
+  messageInput.value = message.text;
+};
+
+// "Reply" quotes the message in the composer; sending it posts a broadcast reply that shows the quote in the feed
+const startReply = (message: MessageItem) => {
+  editingMessage.value = null;
+  replyingTo.value = message;
+};
+
+const jumpToMessage = (messageId: number) => {
+  if (activeConversation.value) openConversationAt(activeConversation.value.id, Number(messageId));
+};
+
+// "View thread" on a broadcast reply opens the thread it belongs to
+const viewOriginalThread = async (message: MessageItem) => {
+  const conv = activeConversation.value;
+  const rootId = Number(message.threadRootId ?? message.reply_to_id ?? 0);
+  if (!conv || !rootId) return;
+  const findRoot = () => chatMessages.value.find((m) => Number(m.id) === rootId);
+  if (!findRoot()) await openConversationAt(conv.id, rootId);
+  const root = findRoot();
+  if (root) openThread(root);
+  else toast.info('The original message could not be found.', { timeout: 2500 });
+};
 
 const closeAllRightPanels = () => {
   showChatInfoPanel.value = false;
@@ -600,9 +618,9 @@ const scrollToTargetMessage = (messageId: string | number) => {
     const el = document.getElementById(`message-${messageId}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('bg-teal-500/25', 'rounded-xl', 'transition-all', 'duration-500');
+      el.classList.add('bg-[#F59E0B]/20', 'transition-colors', 'duration-500');
       setTimeout(() => {
-        el.classList.remove('bg-teal-500/25');
+        el.classList.remove('bg-[#F59E0B]/20');
       }, 2500);
     } else if (attempts < 5) {
       setTimeout(() => tryScroll(attempts + 1), 200);
@@ -720,7 +738,7 @@ onMounted(async () => {
     if (window.http) {
       const res = await window.http.get('api/account');
       currentUserId.value = res.data?.id ?? null;
-      currentUserName.value = res.data?.fullname || '';
+      currentUserName.value = formatAccountName(res.data);
     }
   } catch {}
 });

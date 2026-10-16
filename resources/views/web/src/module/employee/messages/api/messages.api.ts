@@ -8,12 +8,46 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    // `aroundId` loads a window of messages on both sides of that message (used to jump to a search hit).
-    getMessages: async (conversationId: number, sinceId: number | null = null, aroundId: number | null = null) => {
+    // `aroundId` loads a window of messages on both sides of that message (used to jump to a search hit);
+    // `beforeId` loads the page of messages older than that id (scrolling up).
+    getMessages: async (
+      conversationId: number,
+      sinceId: number | null = null,
+      aroundId: number | null = null,
+      beforeId: number | null = null
+    ) => {
       const params: Record<string, number> = {};
       if (sinceId !== null) params.since_id = sinceId;
       if (aroundId !== null) params.around_id = aroundId;
+      if (beforeId !== null) params.before_id = beforeId;
       const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages`, { params });
+      return response.data;
+    },
+
+    editMessage: async (conversationId: number, messageId: number, text: string, mentions: any[] = []) => {
+      const response = await http.put(`api/employee/messages/conversations/${conversationId}/messages/${messageId}`, {
+        text,
+        mentions,
+      });
+      return response.data;
+    },
+
+    // Hard delete (own messages only). Answers { data: { deletedMessageIds, isThreadRoot, newLatestMessage } }.
+    deleteMessage: async (conversationId: number, messageId: number) => {
+      const response = await http.delete(`api/employee/messages/conversations/${conversationId}/messages/${messageId}`);
+      return response.data;
+    },
+
+    togglePin: async (conversationId: number, messageId: number) => {
+      const response = await http.post(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/pin`);
+      return response.data;
+    },
+
+    // Readers of one message: { seen_by: SeenByEntry[], seen_count }.
+    getMessageSeenReceipts: async (conversationId: number, messageId: number, threadRootId: number | null = null) => {
+      const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/seen`, {
+        params: threadRootId !== null ? { thread_root_id: threadRootId } : {},
+      });
       return response.data;
     },
 
@@ -39,13 +73,17 @@ export function useMessagesApi() {
       return response.data;
     },
 
-    getThreadReplies: async (conversationId: number, messageId: number) => {
-      const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/thread`);
+    // GET .../messages/{id}/replies (the route is /replies; there is no /thread). With `originalRoot` the server walks
+    // up from a reply to the root of its thread, so a quote reply that was also sent to the channel opens that thread.
+    getThreadReplies: async (conversationId: number, messageId: number, originalRoot: boolean = false) => {
+      const response = await http.get(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/replies`, {
+        params: originalRoot ? { original_root: 1 } : {},
+      });
       return response.data;
     },
 
     markThreadAsRead: async (conversationId: number, messageId: number) => {
-      const response = await http.post(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/thread/read`);
+      const response = await http.post(`api/employee/messages/conversations/${conversationId}/messages/${messageId}/read`);
       return response.data;
     },
 
@@ -89,7 +127,7 @@ export function useMessagesApi() {
     },
 
     searchMentions: async (params: { conversation_id?: number; q?: string; limit?: number }) => {
-      const response = await http.get("api/employee/mentions/search", { params });
+      const response = await http.get("api/employee/messages/mentions/search", { params });
       return response.data?.data || { people: [], positions: [], units: [], special: [], custom: [] };
     },
 

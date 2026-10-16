@@ -3,30 +3,28 @@
     <!-- Thread Header (replaces Conversation Details header when thread is active) -->
     <div
       v-if="activeThreadRoot"
-      class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between shrink-0"
+      class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between gap-2 shrink-0"
     >
-      <div class="flex items-center gap-2 min-w-0">
-        <!-- Back button: alternate/pulipuli back to conversation details -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Back to the conversation details -->
         <button
           type="button"
           @click="$emit('close-thread')"
-          title="Back to conversation details"
-          class="p-1.5 -ml-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+          title="Close thread"
+          aria-label="Close thread"
+          class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 cursor-pointer"
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          <svg class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
-        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-        </svg>
-        <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider truncate">
-          Thread
-        </h4>
-        <span v-if="conversation?.name" class="text-[11px] text-slate-400 truncate max-w-35">
-          in {{ conversation.name }}
-        </span>
+        <div class="min-w-0">
+          <h4 class="text-[15px] font-bold leading-tight text-slate-800 dark:text-white">Thread</h4>
+          <p v-if="threadSubtitle" class="mt-0.5 text-xs font-semibold text-teal-600 dark:text-teal-400 truncate">
+            {{ threadSubtitle }}
+          </p>
+        </div>
       </div>
 
       <!-- X button: closes the entire right panel completely -->
@@ -69,14 +67,22 @@
         :replies="threadReplies"
         :channel-name="conversation?.name"
         :is-loading="isThreadLoading"
+        :load-error="threadLoadError"
         :current-user-id="currentUserId"
         :current-user-name="currentUserName"
         :conversation-id="conversation?.id"
         :conversation-type="conversation?.type"
+        :actions="threadActions"
+        :read-only-reason="readOnlyReason"
+        :fetch-seen-by="fetchSeenBy"
         :hide-header="true"
         @close="$emit('close-thread')"
         @send-reply="(text, broadcast, mentions) => $emit('send-thread-reply', text, broadcast, mentions)"
+        @edit-reply="(id, text, mentions) => $emit('edit-reply', id, text, mentions)"
         @toggle-reaction="(msgId, emoji) => $emit('toggle-reaction', msgId, emoji)"
+        @delete-message="(msgId) => $emit('delete-message', msgId)"
+        @pin="(msgId) => $emit('pin', msgId)"
+        @retry="$emit('retry-thread')"
       />
     </div>
 
@@ -301,7 +307,7 @@
 import { ref, computed } from 'vue';
 import ThreadPanel from '../thread/ThreadPanel.vue';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
-import type { MessageConversation, MessageItem } from '../../types/types.messages';
+import type { MessageAction, MessageConversation, MessageItem, SeenByEntry } from '../../types/types.messages';
 
 const props = withDefaults(
   defineProps<{
@@ -311,8 +317,12 @@ const props = withDefaults(
     activeThreadRoot?: MessageItem | null;
     threadReplies?: MessageItem[];
     isThreadLoading?: boolean;
+    threadLoadError?: boolean;
     currentUserId?: number | string | null;
     currentUserName?: string | null;
+    threadActions?: MessageAction[];
+    readOnlyReason?: 'archived' | 'announcement' | null;
+    fetchSeenBy?: ((message: MessageItem) => Promise<SeenByEntry[]>) | null;
   }>(),
   {
     activeLinkedTicket: null,
@@ -320,10 +330,22 @@ const props = withDefaults(
     activeThreadRoot: null,
     threadReplies: () => [],
     isThreadLoading: false,
+    threadLoadError: false,
     currentUserId: null,
     currentUserName: '',
+    threadActions: () => ['react', 'copy'] as MessageAction[],
+    readOnlyReason: null,
+    fetchSeenBy: null,
   }
 );
+
+// "#channel" for a channel, its name otherwise (the line under "Thread")
+const threadSubtitle = computed(() => {
+  const conv = props.conversation;
+  if (!conv) return '';
+  if (conv.type === 'channel' || conv.type === 'announcement') return `#${conv.name || 'general'}`;
+  return conv.name || 'Direct message';
+});
 
 defineEmits<{
   (e: 'close'): void;
@@ -331,7 +353,11 @@ defineEmits<{
   (e: 'focus-search'): void;
   (e: 'close-thread'): void;
   (e: 'send-thread-reply', text: string, isBroadcast: boolean, mentions: any[]): void;
+  (e: 'edit-reply', msgId: number, text: string, mentions: any[]): void;
   (e: 'toggle-reaction', msgId: number, emoji: string): void;
+  (e: 'delete-message', msgId: number): void;
+  (e: 'pin', msgId: number): void;
+  (e: 'retry-thread'): void;
 }>();
 
 const isMuted = ref(false);
