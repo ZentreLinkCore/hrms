@@ -25,6 +25,18 @@ class SaveChannelSectionHandler extends Handler
             ? array_map('intval', $rawConvIds)
             : [];
 
+        // Private channels cannot be added to custom sections
+        if (!empty($conversationIds)) {
+            $privateIds = \App\Models\Conversation::whereIn('id', $conversationIds)
+                ->where('is_private', 1)
+                ->pluck('id')
+                ->map(fn($v) => (int) $v)
+                ->toArray();
+            if (!empty($privateIds)) {
+                $conversationIds = array_values(array_diff($conversationIds, $privateIds));
+            }
+        }
+
         if (empty($name)) {
             throw new \Exception('Section name cannot be empty');
         }

@@ -39,6 +39,13 @@ class MoveChannelToSectionHandler extends Handler
 
             // 2. If target section is provided and not 'default', add channel to target section
             if ($sectionId && $sectionId !== 'default') {
+                $isPrivate = \App\Models\Conversation::where('id', $conversationId)
+                    ->where('is_private', 1)
+                    ->exists();
+                if ($isPrivate) {
+                    throw new \Exception('Private channels cannot be moved to custom sections', 422);
+                }
+
                 $targetSection = null;
                 if (is_numeric($sectionId)) {
                     $targetSection = ChannelSection::where('id', $sectionId)

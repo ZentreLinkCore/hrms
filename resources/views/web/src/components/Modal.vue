@@ -25,7 +25,7 @@
         <div class="flex min-h-full items-center justify-center p-4 sm:p-6 text-center">
           <div 
             class="relative w-full text-left bg-white dark:bg-slate-900 rounded-2xl shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden pointer-events-auto transition-all"
-            :class="dialogClass || 'max-w-md'"
+            :class="computedDialogClass"
             @click.stop
           >
             <slot>
@@ -58,7 +58,7 @@
 </template>
 
 <script setup>
-import { watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, watch, onMounted, onBeforeUnmount } from 'vue';
 
 const props = defineProps({
   show: {
@@ -67,8 +67,32 @@ const props = defineProps({
   },
   dialogClass: {
     type: String,
-    default: 'max-w-md'
+    default: ''
+  },
+  maxWidth: {
+    type: String,
+    default: ''
   }
+});
+
+const computedDialogClass = computed(() => {
+  if (props.maxWidth) {
+    const map = {
+      sm: 'max-w-sm',
+      md: 'max-w-md',
+      lg: 'max-w-lg',
+      xl: 'max-w-xl',
+      '2xl': 'max-w-2xl',
+      '3xl': 'max-w-3xl',
+      '4xl': 'max-w-4xl',
+      '5xl': 'max-w-5xl',
+      '6xl': 'max-w-6xl',
+      '7xl': 'max-w-7xl',
+    };
+    const maxCls = map[props.maxWidth] || props.maxWidth;
+    return [maxCls, props.dialogClass].filter(Boolean).join(' ');
+  }
+  return props.dialogClass || 'max-w-md';
 });
 
 const emit = defineEmits(['update:show', 'close']);

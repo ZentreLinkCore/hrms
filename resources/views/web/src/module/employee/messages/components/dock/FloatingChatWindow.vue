@@ -1,15 +1,42 @@
 <template>
   <div
-    class="w-[360px] bg-white dark:bg-slate-800 rounded-t-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-hidden ring-1 ring-black/5 flex flex-col transition-all duration-200 select-none"
-    :class="isMinimized ? 'h-[44px]' : 'h-[480px] max-h-[calc(100vh-80px)]'"
+    class="w-90 bg-white dark:bg-slate-800 rounded-t-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700/80 overflow-hidden ring-1 ring-black/5 flex flex-col transition-all duration-200 select-none"
+    :class="isMinimized ? 'h-11' : 'h-120 max-h-[calc(100vh-80px)]'"
   >
     <!-- Window Header -->
     <div
       @click="toggleMinimize"
       class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800/90 border-b border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between cursor-pointer shrink-0 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors"
     >
-      <!-- Title & Avatar -->
-      <div class="flex items-center gap-2.5 min-w-0">
+      <!-- Mode A: Thread Header (when thread is open) -->
+      <div v-if="activeThreadRoot" class="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          @click.stop="activeThreadRoot = null"
+          title="Back to conversation"
+          class="p-1 -ml-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 rounded-md transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="w-6 h-6 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h4 class="text-xs font-bold text-slate-900 dark:text-white truncate">
+            Thread
+          </h4>
+          <p v-if="!isMinimized" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+            in {{ conversationTitle }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode B: Conversation Header (normal mode) -->
+      <div v-else class="flex items-center gap-2.5 min-w-0">
         <div class="relative shrink-0">
           <div
             v-if="conversation?.avatar"
@@ -46,7 +73,7 @@
       <div class="flex items-center gap-1" @click.stop>
         <!-- Unread badge if minimized -->
         <span
-          v-if="isMinimized && unreadCount > 0"
+          v-if="isMinimized && (unreadCount ?? 0) > 0"
           class="mr-1 px-1.5 py-0.5 text-[9px] font-extrabold rounded-full bg-red-500 text-white shadow-xs"
         >
           {{ unreadCount }}
@@ -79,7 +106,7 @@
           </svg>
         </button>
 
-        <!-- Close button -->
+        <!-- Close button: closes chat window -->
         <button
           type="button"
           @click="close"
@@ -126,6 +153,7 @@
           :current-user-name="currentUserName"
           :conversation-id="conversationId"
           :conversation-type="conversation?.type"
+          :hide-header="true"
           @close="activeThreadRoot = null"
           @send-reply="sendThreadReply"
           @toggle-reaction="toggleReaction"

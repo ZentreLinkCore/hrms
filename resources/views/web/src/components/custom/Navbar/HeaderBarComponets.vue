@@ -1,101 +1,119 @@
 <template>
     <!-- Right Section: Actions -->
     <div class="flex items-center gap-2 lg:gap-3">
-        <!-- Dark Mode Toggle -->
-        <button @click="emit('toggle-dark')"
-            class="p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
-            :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
-            <span v-if="isDark" class="w-5 h-5 block" v-html="icons.sun"></span>
-            <span v-else class="w-5 h-5 block" v-html="icons.moon"></span>
-        </button>
+        <!-- Messages System Mode: Realigned Portal Switcher + Theme Switcher -->
+        <template v-if="isMessages">
+            <!-- Portal Access Switcher -->
+            <PortalAccessSwitcher :portalList="user.portal_access" />
 
-        <!-- Messages Quick Access -->
-        <div class="relative" ref="messagesPopoverRef">
-            <button id="messages-quick-access-btn" @click="toggleMessagesPopover"
-                class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
-                :aria-expanded="showMessagesPopover"
-                aria-label="Messages">
-                <span class="w-5 h-5 block" v-html="icons.message"></span>
-                <span v-if="messageUnreadCount > 0"
-                    class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-slate-800">
-                    {{ messageUnreadCount }}
-                </span>
+            <!-- Dark Mode Toggle -->
+            <button @click="emit('toggle-dark')"
+                class="p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+                :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+                title="Toggle Dark/Light Mode">
+                <span v-if="isDark" class="w-5 h-5 block" v-html="icons.sun"></span>
+                <span v-else class="w-5 h-5 block" v-html="icons.moon"></span>
+            </button>
+        </template>
+
+        <!-- Standard Dashboard Mode -->
+        <template v-else>
+            <!-- Dark Mode Toggle -->
+            <button @click="emit('toggle-dark')"
+                class="p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+                :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+                <span v-if="isDark" class="w-5 h-5 block" v-html="icons.sun"></span>
+                <span v-else class="w-5 h-5 block" v-html="icons.moon"></span>
             </button>
 
-            <!-- Messages Popover Dropdown -->
-            <Transition enter-active-class="transition duration-200 ease-out"
-                enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
-                leave-active-class="transition duration-150 ease-in"
-                leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-                <div v-if="showMessagesPopover" class="absolute right-0 mt-2 z-50">
-                    <MessagesPopover
-                        :conversations="popoverConversations"
-                        :unread-count="messageUnreadCount"
-                        @close="showMessagesPopover = false"
-                        @select="showMessagesPopover = false"
-                    />
-                </div>
-            </Transition>
-        </div>
+            <!-- Messages Quick Access -->
+            <div class="relative" ref="messagesPopoverRef">
+                <button id="messages-quick-access-btn" @click="toggleMessagesPopover"
+                    class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+                    :aria-expanded="showMessagesPopover"
+                    aria-label="Messages">
+                    <span class="w-5 h-5 block" v-html="icons.message"></span>
+                    <span v-if="messageUnreadCount > 0"
+                        class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-slate-800">
+                        {{ messageUnreadCount }}
+                    </span>
+                </button>
 
-        <!-- Notifications -->
-        <div class="relative" ref="notificationsRef">
-            <button @click="showNotifications = !showNotifications"
-                class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
-                :aria-expanded="showNotifications" aria-label="Notifications">
-                <span class="w-5 h-5 block" v-html="icons.bell"></span>
-                <span v-if="unreadCount > 0"
-                    class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-slate-800" />
-            </button>
+                <!-- Messages Popover Dropdown -->
+                <Transition enter-active-class="transition duration-200 ease-out"
+                    enter-from-class="opacity-0 scale-95" enter-to-class="opacity-100 scale-100"
+                    leave-active-class="transition duration-150 ease-in"
+                    leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+                    <div v-if="showMessagesPopover" class="absolute right-0 mt-2 z-50">
+                        <MessagesPopover
+                            :conversations="popoverConversations"
+                            :unread-count="messageUnreadCount"
+                            @close="showMessagesPopover = false"
+                            @select="showMessagesPopover = false"
+                        />
+                    </div>
+                </Transition>
+            </div>
 
-            <!-- Notifications Dropdown -->
-            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 scale-95"
-                enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-150 ease-in"
-                leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-                <div v-if="showNotifications"
-                    class="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
-                    <div
-                        class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
-                            <button
-                                @click="markAllNotificationsAsRead"
-                                class="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
-                                Mark all read
-                            </button>
+            <!-- Notifications -->
+            <div class="relative" ref="notificationsRef">
+                <button @click="showNotifications = !showNotifications"
+                    class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors cursor-pointer"
+                    :aria-expanded="showNotifications" aria-label="Notifications">
+                    <span class="w-5 h-5 block" v-html="icons.bell"></span>
+                    <span v-if="unreadCount > 0"
+                        class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-slate-800" />
+                </button>
+
+                <!-- Notifications Dropdown -->
+                <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 scale-95"
+                    enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-150 ease-in"
+                    leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+                    <div v-if="showNotifications"
+                        class="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50">
+                        <div
+                            class="px-4 py-3 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
+                                <button
+                                    @click="markAllNotificationsAsRead"
+                                    class="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
+                                    Mark all read
+                                </button>
+                            </div>
+                        </div>
+                        <div class="max-h-80 overflow-y-auto">
+                            <a v-for="notification in notifications" :key="notification.id" href="#"
+                                @click.prevent="markNotificationAsRead(notification)"
+                                class="block px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700 last:border-0">
+                                <div class="flex gap-3">
+                                    <div
+                                        :class="['w-2 h-2 mt-2 rounded-full shrink-0', notification.read ? 'bg-slate-200 dark:bg-slate-700' : 'bg-teal-500']" />
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm font-medium text-slate-900 dark:text-white">{{ notification.title
+                                            }}</p>
+                                        <p class="text-sm text-slate-600 dark:text-slate-400 truncate">{{
+                                            notification.message }}</p>
+                                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">{{ notification.time }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                        <div
+                            class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700">
+                            <a href="#"
+                                class="block text-center text-sm text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
+                                View all notifications
+                            </a>
                         </div>
                     </div>
-                    <div class="max-h-80 overflow-y-auto">
-                        <a v-for="notification in notifications" :key="notification.id" href="#"
-                            @click.prevent="markNotificationAsRead(notification)"
-                            class="block px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700 last:border-0">
-                            <div class="flex gap-3">
-                                <div
-                                    :class="['w-2 h-2 mt-2 rounded-full shrink-0', notification.read ? 'bg-slate-200 dark:bg-slate-700' : 'bg-teal-500']" />
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ notification.title
-                                        }}</p>
-                                    <p class="text-sm text-slate-600 dark:text-slate-400 truncate">{{
-                                        notification.message }}</p>
-                                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">{{ notification.time }}
-                                    </p>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                    <div
-                        class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700">
-                        <a href="#"
-                            class="block text-center text-sm text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
-                            View all notifications
-                        </a>
-                    </div>
-                </div>
-            </Transition>
-        </div>
+                </Transition>
+            </div>
 
-        <!-- Portal Access Switcher -->
-        <PortalAccessSwitcher :portalList="user.portal_access" />
+            <!-- Portal Access Switcher -->
+            <PortalAccessSwitcher :portalList="user.portal_access" />
+        </template>
 
         <!-- Divider (hidden on mobile) -->
         <div class="hidden sm:block w-px h-6 bg-slate-700" />
@@ -185,7 +203,7 @@
 
 <script setup>
 import { ref, inject, onMounted, onUnmounted, watch, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/app/store'
 import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
@@ -194,6 +212,22 @@ import { debounce } from '@/src/utils/debounce'
 import MessagesPopover from '@/src/module/employee/messages/components/popover/MessagesPopover.vue'
 
 const router = useRouter()
+const route = useRoute()
+
+const props = defineProps({
+    isDark: {
+        type: Boolean,
+        default: false
+    },
+    isMessagesMode: {
+        type: Boolean,
+        default: false
+    }
+})
+
+const isMessages = computed(() => {
+    return props.isMessagesMode || route.name === 'messages' || (route.path && route.path.startsWith('/messages'));
+});
 
 const showMessagesPopover = ref(false);
 const messagesPopoverRef = ref(null);
@@ -226,14 +260,7 @@ const fetchPopoverConversations = async () => {
 const goToMessages = () => {
     showMessagesPopover.value = false;
     router.push('/messages');
-}
-
-defineProps({
-    isDark: {
-        type: Boolean,
-        default: false
-    }
-})
+};
 
 const emit = defineEmits(['toggle-dark'])
 

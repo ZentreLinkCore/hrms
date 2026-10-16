@@ -1,7 +1,52 @@
 <template>
-  <div class="h-full flex flex-col bg-white dark:bg-slate-800 overflow-y-auto scrollbar select-none">
-    <!-- Panel Header with Close Button -->
-    <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/80 shrink-0">
+  <div class="h-full flex flex-col bg-white dark:bg-slate-800 overflow-hidden select-none">
+    <!-- Thread Header (replaces Conversation Details header when thread is active) -->
+    <div
+      v-if="activeThreadRoot"
+      class="h-16 px-4 border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/50 flex items-center justify-between shrink-0"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Back button: alternate/pulipuli back to conversation details -->
+        <button
+          type="button"
+          @click="$emit('close-thread')"
+          title="Back to conversation details"
+          class="p-1.5 -ml-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <h4 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider truncate">
+          Thread
+        </h4>
+        <span v-if="conversation?.name" class="text-[11px] text-slate-400 truncate max-w-35">
+          in {{ conversation.name }}
+        </span>
+      </div>
+
+      <!-- X button: closes the entire right panel completely -->
+      <button
+        type="button"
+        @click="$emit('close')"
+        title="Close panel"
+        class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Conversation Details Header (shown when viewing conversation details) -->
+    <div
+      v-else
+      class="h-16 px-4 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700/80 shrink-0"
+    >
       <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Conversation Details
       </h3>
@@ -28,6 +73,7 @@
         :current-user-name="currentUserName"
         :conversation-id="conversation?.id"
         :conversation-type="conversation?.type"
+        :hide-header="true"
         @close="$emit('close-thread')"
         @send-reply="(text, broadcast, mentions) => $emit('send-thread-reply', text, broadcast, mentions)"
         @toggle-reaction="(msgId, emoji) => $emit('toggle-reaction', msgId, emoji)"
@@ -35,7 +81,7 @@
     </div>
 
     <!-- Standard Details Accordion Mode -->
-    <div v-else class="flex-1 flex flex-col p-4 space-y-5">
+    <div v-else class="flex-1 overflow-y-auto scrollbar p-4 space-y-5">
       <!-- Profile Header -->
       <div class="flex flex-col items-center text-center">
         <div class="relative mb-2.5">

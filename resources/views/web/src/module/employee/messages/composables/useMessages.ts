@@ -22,6 +22,7 @@ import type {
   EmployeeProfile,
   Attachment,
   Reactor,
+  CustomChannelSection,
 } from '../types/types.messages'; // adjust path to your actual location
 
 export function useMessages() {
@@ -63,6 +64,10 @@ export function useMessages() {
   const isThreadLoading    = ref(false);
   const showChatInfoPanel  = ref(true);
   const seenReceipts       = ref<Record<string | number, any[]>>({});
+  // True while `chatMessages` is a window around a search hit rather than the newest page.
+  const isViewingOlderWindow = ref(false);
+  const customSections     = ref<CustomChannelSection[]>([]);
+  const isCustomSectionsLoading = ref(false);
 
   // ─── WebSocket Channel Tracking ─────────────────────────────────────────────
   // Track which channel names we are subscribed to for clean teardown
@@ -155,6 +160,128 @@ export function useMessages() {
     }
   };
 
+  const fetchChannelSections = async () => {
+    isCustomSectionsLoading.value = true;
+    try {
+      const res = await apiRequest.getChannelSections();
+      if (res?.data) {
+        customSections.value = res.data.map((sec: any) => ({
+          id: String(sec.id),
+          name: sec.name,
+          originalName: sec.name,
+          original_name: sec.name,
+          icon: sec.icon || 'folder',
+          sort_order: sec.sort_order ?? 0,
+          isPrivate: Boolean(sec.is_private),
+          conversationIds: (sec.conversation_ids || sec.conversationIds || []).map(Number),
+          conversation_ids: (sec.conversation_ids || sec.conversationIds || []).map(Number),
+          created_at: sec.created_at || Date.now(),
+        }));
+      }
+    } catch (err) {
+      console.warn('[useMessages] getChannelSections error:', err);
+    } finally {
+      isCustomSectionsLoading.value = false;
+    }
+  };
+
+  const saveChannelSection = async (group: CustomChannelSection) => {
+    const previous = [...customSections.value];
+    const groupConvIds = new Set((group.conversationIds || []).map(Number));
+
+    // Single-section rule (matching mobapp): remove channels from other custom sections
+    let next = customSections.value.map(cg => {
+      if (cg.id === group.id) return cg;
+      return {
+        ...cg,
+        conversationIds: (cg.conversationIds || []).filter(id => !groupConvIds.has(Number(id))),
+        conversation_ids: (cg.conversationIds || []).filter(id => !groupConvIds.has(Number(id))),
+      };
+    });
+
+    const idx = next.findIndex(g => g.id === group.id);
+    if (idx !== -1) {
+      next[idx] = { ...group };
+    } else {
+      next.push({ ...group });
+    }
+    customSections.value = next;
+
+    try {
+      const isClientGenId = !group.id || String(group.id).startsWith('cg-');
+      const res = await apiRequest.saveChannelSection({
+        id: isClientGenId ? undefined : group.id,
+        name: group.name,
+        original_name: group.originalName || group.name,
+        icon: group.icon || 'folder',
+        conversation_ids: Array.from(groupConvIds),
+      });
+      if (res?.data?.id && isClientGenId) {
+        const realId = String(res.data.id);
+        customSections.value = customSections.value.map(cg =>
+          cg.id === group.id ? { ...cg, id: realId } : cg
+        );
+      }
+      toast.success(`Section "${group.name}" saved.`);
+    } catch (err: any) {
+      console.error('saveChannelSection error:', err);
+      customSections.value = previous;
+      toast.error(err?.response?.data?.message || err?.message || 'Could not save section');
+      throw err;
+    }
+  };
+
+  const deleteChannelSection = async (groupId: string, groupName?: string) => {
+    const previous = [...customSections.value];
+    const target = customSections.value.find(g => g.id === groupId);
+    const name = groupName || target?.name;
+
+    customSections.value = customSections.value.filter(
+      g => g.id !== groupId && (name ? g.name.trim().toLowerCase() !== name.trim().toLowerCase() : true)
+    );
+
+    try {
+      await apiRequest.deleteChannelSection(groupId, name);
+      toast.success(`Section "${name || 'Section'}" deleted.`);
+    } catch (err: any) {
+      console.error('deleteChannelSection error:', err);
+      customSections.value = previous;
+      toast.error(err?.response?.data?.message || err?.message || 'Could not delete section');
+      throw err;
+    }
+  };
+
+  const moveChannelToSection = async (conversationId: number, targetSectionId: string | null) => {
+    const convId = Number(conversationId);
+    const previous = [...customSections.value];
+
+    let next = customSections.value.map(sec => ({
+      ...sec,
+      conversationIds: (sec.conversationIds || []).filter(id => Number(id) !== convId),
+      conversation_ids: (sec.conversationIds || []).filter(id => Number(id) !== convId),
+    }));
+
+    if (targetSectionId && targetSectionId !== 'default') {
+      const target = next.find(s => s.id === targetSectionId);
+      if (target) {
+        target.conversationIds = [...(target.conversationIds || []), convId];
+        target.conversation_ids = [...(target.conversation_ids || []), convId];
+      }
+    }
+
+    customSections.value = next;
+
+    try {
+      await apiRequest.moveChannelToSection(convId, targetSectionId);
+      toast.success('Channel moved to section.');
+    } catch (err: any) {
+      console.error('moveChannelToSection error:', err);
+      customSections.value = previous;
+      toast.error(err?.response?.data?.message || err?.message || 'Could not move channel');
+      throw err;
+    }
+  };
+
   // ─── WebSocket: Conversation Channel ──────────────────────────────────────
   /**
    * Subscribe to private-conversation.{convId}
@@ -174,6 +301,9 @@ export function useMessages() {
       .listen('.MessageSent', (payload: { message: MessageItem }) => {
         const msg = payload.message;
         if (!msg) return;
+
+        // Skip if this is a message we sent ourselves (optimistic UI already added it)
+        const isOwnMessage = currentUserId.value !== null && (int(msg.senderId) === int(currentUserId.value));
 
         // Check thread parent relationship
         const parentId = msg.parent_id ?? msg.reply_to_id;
@@ -195,8 +325,6 @@ export function useMessages() {
           }
         }
 
-        // Skip if this is a message we sent ourselves (optimistic UI already added it)
-        const isOwnMessage = currentUserId.value !== null && (int(msg.senderId) === int(currentUserId.value));
         if (isOwnMessage) {
           // Just replace the temp message with the real server ID
           const tempIdx = chatMessages.value.findIndex(
@@ -211,9 +339,13 @@ export function useMessages() {
         // Message from another user — push to list
         const existingIds = new Set(chatMessages.value.map(m => m.id));
         if (!existingIds.has(msg.id)) {
-          // Mark as not sent (received)
-          chatMessages.value.push({ ...msg, isSent: false });
-          scrollToBottom();
+          // While an older window is open (jumped to a search hit) a new message would land after a gap, so it is
+          // left out of the list; "Jump to latest" reloads the newest page, which includes it.
+          if (!isViewingOlderWindow.value) {
+            // Mark as not sent (received)
+            chatMessages.value.push({ ...msg, isSent: false });
+            scrollToBottom();
+          }
           updateSidebarPreview(convId, { ...msg, isSent: false });
 
           // Mark active conversation as unread locally.
@@ -292,8 +424,8 @@ export function useMessages() {
   const subscribeToUserChannel = (userId: number) => {
     getEcho()
       .private(`user.${userId}`)
-      .listen('.UnreadCountUpdated', (payload: { conversation_id: number; unread_count: number; last_message: string; last_message_time: string }) => {
-        const { conversation_id, unread_count, last_message, last_message_time } = payload;
+      .listen('.UnreadCountUpdated', (payload: any) => {
+        const { conversation_id, unread_count, last_message, last_message_time, read_echo, last_message_sent } = payload;
 
         // Only update unread badge for conversations we're NOT currently viewing
         const isActive = activeConversation.value?.id === conversation_id;
@@ -304,10 +436,22 @@ export function useMessages() {
             conv.unread      = unread_count > 0;
             conv.unreadCount = unread_count;
           }
-          conv.lastMessage     = last_message;
-          conv.lastMessageSent = false;
-          conv.time             = last_message_time;
-          // Bubble to top
+
+          // When user clicks a conversation, markConversationAsRead sends a read_echo.
+          // Do NOT bubble to top on a read echo; only bubble when a real message is sent or received.
+          if (read_echo) {
+            return;
+          }
+
+          if (last_message !== undefined) {
+            conv.lastMessage     = last_message;
+            conv.lastMessageSent = Boolean(last_message_sent);
+          }
+          if (last_message_time) {
+            conv.time = last_message_time;
+          }
+
+          // Bubble to top ONLY when a message is sent or received
           conversations.value = [conv, ...conversations.value.filter(c => c.id !== conversation_id)];
         }
       });
@@ -320,10 +464,18 @@ export function useMessages() {
   };
 
   // ─── Conversation Selection ─────────────────────────────────────────────────
-  const selectConversation = async (conv: MessageConversation) => {
+  // `aroundMessageId` opens the conversation on a window of messages around that message (a search hit) instead
+  // of the newest page; the caller scrolls to it once the list has rendered.
+  const selectConversation = async (conv: MessageConversation, options: { aroundMessageId?: number | null } = {}) => {
+    const aroundId = options?.aroundMessageId ?? null;
+    try {
+      localStorage.setItem('messages_last_active_conversation_id', String(conv.id));
+    } catch {}
+
     // Switch channel subscription
     activeConversation.value = conv;
     chatMessages.value       = [];
+    isViewingOlderWindow.value = false;
     replyingTo.value         = null;
     editingMessage.value     = null;
     attachments.value        = [];
@@ -340,10 +492,17 @@ export function useMessages() {
     // Fetch messages once via API
     isMessagesLoading.value = true;
     try {
-      const res = await apiRequest.getMessages(conv.id);
+      const res = await apiRequest.getMessages(conv.id, null, aroundId);
       chatMessages.value = res.data || [];
       seenReceipts.value = res.read_receipts || {};
       showTicketPanel.value = !!activeLinkedTicket.value;
+
+      // The server does not say whether the window ends at the newest message, so ask for anything newer.
+      if (aroundId !== null && chatMessages.value.length > 0) {
+        const lastLoadedId = chatMessages.value[chatMessages.value.length - 1].id;
+        const newer = await apiRequest.getMessages(conv.id, lastLoadedId);
+        isViewingOlderWindow.value = Array.isArray(newer?.data) && newer.data.length > 0;
+      }
     } catch (err) {
       console.error('[useMessages] selectConversation:', err);
       toast.error('Failed to load messages');
@@ -354,16 +513,44 @@ export function useMessages() {
     // Subscribe to this conversation's WebSocket channel (leaves previous automatically)
     subscribeToConversationChannel(conv.id);
 
+    // A jump to a message scrolls to that message instead (see Messages.vue).
+    if (aroundId === null) scrollToBottom();
+  };
+
+  // Leaves the older window and shows the newest messages again, without touching the composer.
+  const reloadLatestMessages = async () => {
+    const conv = activeConversation.value;
+    if (!conv) return;
+
+    isMessagesLoading.value = true;
+    try {
+      const res = await apiRequest.getMessages(conv.id);
+      chatMessages.value = res.data || [];
+      seenReceipts.value = res.read_receipts || {};
+      isViewingOlderWindow.value = false;
+    } catch (err) {
+      console.error('[useMessages] reloadLatestMessages:', err);
+      toast.error('Failed to load messages');
+    } finally {
+      isMessagesLoading.value = false;
+    }
     scrollToBottom();
   };
 
   // ─── Thread and Info Panel Methods ───────────────────────────────────────────
   const toggleChatInfoPanel = () => {
-    showChatInfoPanel.value = !showChatInfoPanel.value;
+    if (showChatInfoPanel.value || activeThreadRoot.value) {
+      showChatInfoPanel.value = false;
+      activeThreadRoot.value = null;
+      threadReplies.value = [];
+    } else {
+      showChatInfoPanel.value = true;
+    }
   };
 
   const openThread = async (rootMessage: MessageItem) => {
     activeThreadRoot.value = rootMessage;
+    showChatInfoPanel.value = true;
     threadReplies.value = [];
     if (!activeConversation.value) return;
 
@@ -457,6 +644,10 @@ export function useMessages() {
   const handleSendMessage = async (customText?: string, customMentions: any[] = []) => {
     const text = (customText !== undefined ? customText : messageInput.value).trim();
     if ((!text && attachments.value.length === 0) || !activeConversation.value) return;
+
+    // The new message must follow the newest page, not a window around an old search hit. An edit keeps the
+    // window: the message being edited may not be on the newest page.
+    if (isViewingOlderWindow.value && !editingMessage.value) await reloadLatestMessages();
 
     const currentReplyTo     = replyingTo.value;
     const currentAttachments = [...attachments.value];
@@ -671,7 +862,10 @@ export function useMessages() {
   // ─── Lifecycle ─────────────────────────────────────────────────────────────
   onMounted(async () => {
     // 1. Fetch initial data (API, once)
-    await fetchConversations();
+    await Promise.all([
+      fetchConversations(),
+      fetchChannelSections(),
+    ]);
     fetchRecipients();
 
     // 2. Resolve current user ID for self-message filtering
@@ -730,6 +924,8 @@ export function useMessages() {
     startNewConversation,
     handleSendMessage,
     fetchConversations,
+    isViewingOlderWindow,
+    reloadLatestMessages,
 
     // Composer
     attachments,
@@ -776,5 +972,13 @@ export function useMessages() {
     activeRole,
     isReadOnlyConversation,
     currentUserId,
+
+    // Channel Sections
+    customSections,
+    isCustomSectionsLoading,
+    fetchChannelSections,
+    saveChannelSection,
+    deleteChannelSection,
+    moveChannelToSection,
   };
 }

@@ -1,5 +1,7 @@
 <template>
   <div
+    :id="'message-' + message.id"
+    :data-message-id="message.id"
     class="relative group px-4 py-1 hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors rounded-lg flex items-start gap-3 select-text"
     :class="{ 'mt-2.5': !isGrouped, 'mt-0.5': isGrouped }"
   >

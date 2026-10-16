@@ -1,5 +1,24 @@
 export const MESSAGE_AVATAR_COLORS = ["purple", "blue", "green", "orange", "teal", "pink", "indigo"] as const;
 
+/** Exact 6-color palette from mobapp UserAvatar.tsx */
+export const MOBAPP_AVATAR_PALETTE = [
+  '#CB793A', // Warm Orange/Brown
+  '#2563EB', // Blue
+  '#0891B2', // Cyan
+  '#10B981', // Emerald Green
+  '#8B5CF6', // Purple/Violet
+  '#DC2626', // Red
+] as const;
+
+export function getAvatarColorByName(name?: string): string {
+  if (!name) return MOBAPP_AVATAR_PALETTE[0];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash + name.charCodeAt(i)) % MOBAPP_AVATAR_PALETTE.length;
+  }
+  return MOBAPP_AVATAR_PALETTE[hash];
+}
+
 export function getMessageInitials(name: string): string {
     return (name || "?")
         .split(" ")
@@ -12,6 +31,46 @@ export function getMessageInitials(name: string): string {
 export function getMessageAvatarColor(id: number | string): string {
     const numericId = Number(id || 0);
     return MESSAGE_AVATAR_COLORS[numericId % MESSAGE_AVATAR_COLORS.length];
+}
+
+/**
+ * Parses raw message text for forwarded prefix brackets matching mobapp.
+ */
+export function parseForwardedMessage(rawText?: string | null): {
+  isForwarded: boolean;
+  sender?: string;
+  label: string;
+  cleanText: string;
+} {
+  if (!rawText || typeof rawText !== 'string') {
+    return { isForwarded: false, label: '', cleanText: '' };
+  }
+
+  const match = rawText.match(/^\[Forwarded(?: File)?(?: from ([^\]]+))?\]:\s*([\s\S]*)/i);
+  if (match) {
+    const rawSender = match[1]?.trim();
+    const sender = rawSender && rawSender.toLowerCase() !== 'colleague' ? rawSender : undefined;
+    const body = (match[2] || '').trim();
+    const cleanText = body.replace(/[\r\n]+/g, ' ').trim();
+    const label = sender
+      ? sender === 'You'
+        ? 'Forwarded from You'
+        : `Forwarded from ${sender}`
+      : 'Forwarded';
+
+    return {
+      isForwarded: true,
+      sender,
+      label,
+      cleanText,
+    };
+  }
+
+  return {
+    isForwarded: false,
+    label: '',
+    cleanText: rawText.replace(/[\r\n]+/g, ' ').trim(),
+  };
 }
 
 /**
@@ -48,16 +107,43 @@ export function formatLatestMessagePreview(message: any): string {
     if (Array.isArray(attachments) && attachments.length > 0) {
         const first = attachments[0];
         const type = String(first?.type || first?.mime_type || first?.file_type || "").toLowerCase();
-        if (type.includes("image") || type.includes("photo") || type.includes("gif") || ["jpg", "jpeg", "png", "webp", "gif"].some(ext => type.includes(ext))) {
+        const name = String(first?.name || first?.file_name || "").toLowerCase();
+        if (type.includes("image") || type.includes("photo") || type.includes("gif") || name.endsWith('.gif') || name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.png') || name.endsWith('.webp')) {
             return "Sent a photo";
         }
-        if (type.includes("video") || ["mp4", "mov", "webm", "mkv"].some(ext => type.includes(ext))) {
+        if (type.includes("video") || name.endsWith('.mp4') || name.endsWith('.mov') || name.endsWith('.webm') || name.endsWith('.mkv')) {
             return "Sent a video";
         }
-        if (type.includes("audio") || type.includes("voice") || ["mp3", "wav", "m4a", "ogg"].some(ext => type.includes(ext))) {
+        if (type.includes("audio") || type.includes("voice") || name.endsWith('.mp3') || name.endsWith('.wav') || name.endsWith('.m4a') || name.endsWith('.ogg')) {
             return "Sent a voice message";
         }
         return "Sent a file";
+    }
+
+    // Check explicit lastAttachmentType field (returned by backend or local state)
+    const lastAttType = String(message.lastAttachmentType || "").toLowerCase();
+    const rawText = message.text || message.lastMessage || message.last_message;
+    const trimmed = typeof rawText === "string" ? rawText.trim() : "";
+
+    if (!trimmed || trimmed === "No messages yet") {
+        if (lastAttType) {
+            if (lastAttType.includes("image") || lastAttType.includes("gif") || lastAttType === "photo") return "Sent a photo";
+            if (lastAttType.includes("video")) return "Sent a video";
+            if (lastAttType.includes("audio") || lastAttType.includes("voice")) return "Sent a voice message";
+            return "Sent a file";
+        }
+        return "No messages yet";
+    }
+
+    // Forwarded message parsing
+    const forwarded = parseForwardedMessage(trimmed);
+    let effectiveText = trimmed;
+    if (forwarded.isForwarded) {
+        if (forwarded.cleanText) {
+            effectiveText = forwarded.cleanText;
+        } else {
+            return "Forwarded message";
+        }
     }
 
     // Check linked HR ticket
@@ -65,10 +151,9 @@ export function formatLatestMessagePreview(message: any): string {
         return `Ticket: ${message.linkedTicket?.title || message.linked_ticket_title}`;
     }
 
-    // Check text
-    const rawText = message.text || message.lastMessage || message.last_message;
-    if (rawText && typeof rawText === "string" && rawText.trim().length > 0) {
-        const cleaned = stripCodeBlocks(rawText);
+    // Check cleaned text
+    if (effectiveText && effectiveText.length > 0) {
+        const cleaned = stripCodeBlocks(effectiveText);
         return cleaned || "No messages yet";
     }
 

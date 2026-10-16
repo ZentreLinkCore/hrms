@@ -57,3 +57,96 @@ export interface EmployeeProfile {
     name: string;
     [key: string]: any;
 }
+
+export interface CustomChannelSection {
+    id: string;
+    name: string;
+    originalName?: string;
+    original_name?: string;
+    conversationIds: number[];
+    conversation_ids?: number[];
+    icon?: string;
+    sort_order?: number;
+    isPrivate?: boolean;
+    is_private?: boolean;
+    created_at?: number | null;
+}
+
+// ─── Global message search (GET api/employee/messages/search) ────────────────
+
+/** One matching message. Field names follow SearchMessagesQuery's response. */
+export interface SearchMessageItem {
+    id: number;
+    conversation_id: number;
+    conversation_name: string;
+    conversation_type: string;
+    text: string;
+    sender: string;
+    sender_id: number | null;
+    sender_avatar?: string | null;
+    is_self: boolean;
+    /** Server-formatted time label ("3:05 PM", "Yesterday ...", "Oct 3, 3:05 PM"). */
+    time: string;
+    created_at: string | null;
+    reply_to_id?: number | null;
+    is_thread_broadcast?: boolean;
+    attachments_count: number;
+    is_pinned: boolean;
+}
+
+/** One matching colleague; `id` is the account id, `conversation_id` the existing DM (if any). */
+export interface SearchUserItem {
+    id: number;
+    name: string;
+    fname?: string;
+    lname?: string;
+    nickname?: string;
+    jobTitle?: string;
+    position?: string;
+    department?: string;
+    unit?: string;
+    avatar?: string | null;
+    is_self?: boolean;
+    conversation_id: number | null;
+}
+
+/** One matching public channel. Private channels are never returned. */
+export interface SearchConversationItem {
+    id: number;
+    name: string;
+    type: string;
+    is_private?: boolean;
+    is_member: boolean;
+    description?: string | null;
+}
+
+export interface SearchPagination {
+    current_page: number;
+    per_page: number;
+    total: number;
+    has_more: boolean;
+}
+
+export interface SearchMessagesResponse {
+    messages: SearchMessageItem[];
+    users: SearchUserItem[];
+    conversations: SearchConversationItem[];
+    channel: { id: number; name: string; type: string; is_private?: boolean } | null;
+    pagination: SearchPagination;
+}
+
+export interface SearchMessagesParams {
+    q?: string;
+    channel?: string;
+    colleague?: string;
+    conversation_id?: number;
+    type?: string;
+    mode?: string;
+    from?: string;
+    sender_id?: number;
+    has_file?: boolean;
+    is_pinned?: boolean;
+    days?: number;
+    limit?: number;
+    page?: number;
+}
