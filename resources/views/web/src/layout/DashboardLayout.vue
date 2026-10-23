@@ -252,6 +252,10 @@ const toggleDarkMode = () => {
   }
 }
 
+// Messages hides this layout's navbar on a phone, so its sidebar carries the theme toggle itself.
+// Provided here, below the declaration: `const` is not hoisted, so providing it above throws.
+provide('toggleDarkMode', toggleDarkMode)
+
 const toggleSidebar = () => {
   sidebarOpen.value = !sidebarOpen.value
 }

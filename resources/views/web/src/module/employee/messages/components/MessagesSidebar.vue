@@ -15,6 +15,42 @@
       </div>
 
       <div class="flex items-center gap-1.5">
+        <!-- Below lg the app navbar is hidden (Messages runs full-screen), so its two
+             workspace controls live here instead. -->
+        <div class="lg:hidden flex items-center gap-1.5">
+          <PortalAccessSwitcher tone="surface" :portalList="portalList" />
+
+          <!-- Opens the same search as the navbar carries on desktop -->
+          <button
+            type="button"
+            title="Search messages"
+            aria-label="Search messages"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            @click="showMobileSearch = true"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-teal-600 dark:hover:text-teal-400 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            @click="toggleDarkMode"
+          >
+            <svg v-if="isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg v-else class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <span class="w-px h-5 bg-slate-200 dark:bg-slate-700"></span>
+        </div>
+
         <!-- Notifications button -->
         <div class="relative" ref="notificationDropdownRef">
           <button
@@ -94,8 +130,8 @@
       </div>
     </div>
 
-    <!-- Search input -->
-    <div class="px-3.5 pt-3 pb-2 shrink-0">
+    <!-- Search input (desktop; on mobile the header's search button opens the full search sheet) -->
+    <div class="hidden lg:block px-3.5 pt-3 pb-2 shrink-0">
       <div class="relative">
         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -113,7 +149,7 @@
     </div>
 
     <!-- Filter Pills (All, Unread, Channels, Direct Messages) -->
-    <div class="px-3.5 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-b border-slate-100 dark:border-slate-700/60">
+    <div class="px-3.5 pt-3 lg:pt-0 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-b border-slate-100 dark:border-slate-700/60">
       <button
         v-for="pill in filterPills"
         :key="pill.id"
@@ -127,7 +163,7 @@
         {{ pill.label }}
         <span
           v-if="pill.badge && pill.badge > 0"
-          class="ml-1 px-1.5 py-0.2 rounded-full text-[9px]"
+          class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold"
           :class="activeFilter === pill.id ? 'bg-white/20 text-white' : 'bg-red-500 text-white'"
         >
           {{ pill.badge }}
@@ -461,6 +497,31 @@
       </div>
     </div>
 
+    <!-- Mobile search sheet: the same search the navbar carries on desktop, full screen like the mobapp -->
+    <Drawer :show="showMobileSearch" max-width="max-w-full" panel-class="bg-slate-900" @close="showMobileSearch = false">
+      <div class="flex flex-col h-full min-h-0 px-3 py-3">
+        <MessagesGlobalSearchBar
+          v-if="showMobileSearch"
+          variant="sheet"
+          autofocus
+          @selected="showMobileSearch = false"
+        >
+          <template #leading>
+            <button
+              type="button"
+              aria-label="Close search"
+              class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors cursor-pointer"
+              @click="showMobileSearch = false"
+            >
+              <svg class="w-[22px] h-[22px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          </template>
+        </MessagesGlobalSearchBar>
+      </div>
+    </Drawer>
+
     <!-- Customize Section Modal -->
     <CustomizeSectionModal
       :show="isCustomizeSectionOpen"
@@ -486,8 +547,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, inject, type Ref } from 'vue';
 import { onClickOutside } from '@vueuse/core';
+import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue';
+import Drawer from '@/src/components/Drawer.vue';
+import MessagesGlobalSearchBar from './search/MessagesGlobalSearchBar.vue';
 import ConversationCard from './ConversationCard.vue';
 import CustomizeSectionModal from './CustomizeSectionModal.vue';
 import MoveChannelSectionModal from './MoveChannelSectionModal.vue';
@@ -524,6 +588,15 @@ const emit = defineEmits<{
 }>();
 
 // ─── Notifications Popover ──────────────────────────────────────────────────
+// DashboardLayout owns the theme and the signed-in user and provides both; this only borrows them
+// for the controls that the hidden navbar would otherwise carry on a phone.
+const showMobileSearch = ref(false);
+
+const isDark = inject<Ref<boolean>>('isDark', ref(false));
+const toggleDarkMode = inject<() => void>('toggleDarkMode', () => {});
+const injectedUser = inject<Ref<any>>('user', ref({}));
+const portalList = computed(() => injectedUser.value?.portal_access ?? []);
+
 const showNotificationsPopover = ref(false);
 const notificationDropdownRef = ref<HTMLElement | null>(null);
 
@@ -558,7 +631,7 @@ const filterPills = computed(() => [
   },
   {
     id: 'dms' as const,
-    label: 'Direct Messages',
+    label: 'Direct',
     badge: props.filteredConversations.filter(
       c => (c.type === 'dm' || c.type === 'direct') && (c.unread || (c.unreadCount && c.unreadCount > 0))
     ).length,

@@ -54,6 +54,31 @@
       </button>
     </div>
 
+    <!-- Linked HR request chip (sent with the message, like the mobapp's) -->
+    <div
+      v-if="linkedTicket"
+      class="mb-1.5 flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-900/50"
+    >
+      <Ticket class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+      <div class="min-w-0 flex-1">
+        <p class="text-[11px] font-bold text-teal-700 dark:text-teal-300 truncate">
+          {{ linkedTicket.str_type || linkedTicket.title || 'Linked request' }}
+        </p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+          {{ linkedTicket.docnumber || linkedTicket.id }}
+        </p>
+      </div>
+      <button
+        type="button"
+        title="Remove linked request"
+        aria-label="Remove linked request"
+        class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-white/60 dark:hover:bg-slate-800/60 transition-colors cursor-pointer shrink-0"
+        @click="$emit('cancel-linked-ticket')"
+      >
+        <X class="w-3.5 h-3.5" />
+      </button>
+    </div>
+
     <!-- Attachment Chips Preview -->
     <div v-if="attachments.length > 0" class="mb-2 flex flex-wrap gap-1.5">
       <div
@@ -168,7 +193,8 @@
       <div class="px-2.5 pb-2 pt-1 flex items-center justify-between border-t border-slate-100/60 dark:border-slate-800/60">
         <!-- Left Tools Row -->
         <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400">
-          <!-- File Upload Button (+) -->
+          <!-- (+) Tools: attach a file, drop in an HR template, or link one of your requests,
+               the same three things the mobapp's tools drawer offers. -->
           <template v-if="allowAttachments">
             <input
               ref="fileInputRef"
@@ -177,14 +203,142 @@
               class="hidden"
               @change="handleFileUpload"
             />
-            <button
-              type="button"
-              @click="triggerFileInput"
-              title="Attach file"
-              class="p-1.5 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-            >
-              <Plus class="w-4 h-4" :stroke-width="2.2" />
-            </button>
+            <div class="relative" ref="toolsContainerRef">
+              <button
+                type="button"
+                @mousedown.prevent
+                @click="toggleToolsMenu"
+                title="Attach, template or request"
+                :aria-expanded="toolsTab !== null"
+                class="p-1.5 rounded-lg transition-colors cursor-pointer"
+                :class="toolsTab !== null
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  : 'hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'"
+              >
+                <Plus class="w-4 h-4" :stroke-width="2.2" />
+              </button>
+
+              <Transition
+                enter-active-class="transition duration-150 ease-out"
+                enter-from-class="opacity-0 scale-95 translate-y-1"
+                enter-to-class="opacity-100 scale-100 translate-y-0"
+                leave-active-class="transition duration-100 ease-in"
+                leave-from-class="opacity-100 scale-100 translate-y-0"
+                leave-to-class="opacity-0 scale-95 translate-y-1"
+              >
+                <div
+                  v-if="toolsTab !== null"
+                  class="absolute bottom-full left-0 mb-2 w-72 origin-bottom-left rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-30"
+                >
+                  <!-- Menu -->
+                  <div v-if="toolsTab === 'menu'" class="p-1">
+                    <button
+                      type="button"
+                      class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+                      @click="pickFiles"
+                    >
+                      <Paperclip class="w-4 h-4 text-slate-400 shrink-0" />
+                      <span class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-700 dark:text-slate-200">Attach file</span>
+                        <span class="block text-[11px] text-slate-400">Image, PDF, spreadsheet or document</span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+                      @click="toolsTab = 'templates'"
+                    >
+                      <FileText class="w-4 h-4 text-slate-400 shrink-0" />
+                      <span class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-700 dark:text-slate-200">HR templates</span>
+                        <span class="block text-[11px] text-slate-400">Start from a common request</span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+                      @click="openTicketsTab"
+                    >
+                      <Ticket class="w-4 h-4 text-slate-400 shrink-0" />
+                      <span class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-700 dark:text-slate-200">Link a request</span>
+                        <span class="block text-[11px] text-slate-400">Attach one of your pending applications</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  <!-- Templates -->
+                  <div v-else-if="toolsTab === 'templates'">
+                    <div class="flex items-center gap-2 px-2.5 py-2 border-b border-slate-100 dark:border-slate-700">
+                      <button
+                        type="button"
+                        class="text-teal-600 dark:text-teal-400 hover:underline text-[11px] font-bold cursor-pointer"
+                        @click="toolsTab = 'menu'"
+                      >
+                        Back
+                      </button>
+                      <span class="text-xs font-bold text-slate-700 dark:text-slate-200">HR Templates</span>
+                    </div>
+                    <div class="p-1 max-h-64 overflow-y-auto scrollbar">
+                      <button
+                        v-for="tpl in HR_TEMPLATES"
+                        :key="tpl.id"
+                        type="button"
+                        class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+                        @click="applyTemplate(tpl)"
+                      >
+                        <span class="block text-xs font-bold text-slate-700 dark:text-slate-200">{{ tpl.label }}</span>
+                        <span class="block text-[11px] text-slate-400 line-clamp-2 mt-0.5">{{ tpl.text }}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Pending requests -->
+                  <div v-else-if="toolsTab === 'tickets'">
+                    <div class="flex items-center gap-2 px-2.5 py-2 border-b border-slate-100 dark:border-slate-700">
+                      <button
+                        type="button"
+                        class="text-teal-600 dark:text-teal-400 hover:underline text-[11px] font-bold cursor-pointer"
+                        @click="toolsTab = 'menu'"
+                      >
+                        Back
+                      </button>
+                      <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Link a request</span>
+                    </div>
+
+                    <p v-if="isLoadingTickets" class="px-3 py-6 text-center text-[11px] text-slate-400">
+                      Loading your requests...
+                    </p>
+                    <p v-else-if="pendingTickets.length === 0" class="px-3 py-6 text-center text-[11px] text-slate-400">
+                      No pending requests to link.
+                    </p>
+                    <div v-else class="p-1 max-h-64 overflow-y-auto scrollbar">
+                      <button
+                        v-for="ticket in pendingTickets"
+                        :key="`${ticket.type}-${ticket.id}`"
+                        type="button"
+                        class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-slate-50 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+                        @click="applyTicket(ticket)"
+                      >
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-500/15 text-teal-600 dark:text-teal-400 shrink-0 uppercase">
+                          {{ ticket.type }}
+                        </span>
+                        <span class="min-w-0">
+                          <span class="block text-xs font-bold text-slate-700 dark:text-slate-200 truncate">
+                            {{ ticket.str_type || ticket.title || 'Request' }}
+                          </span>
+                          <span class="block text-[11px] text-slate-400 truncate">
+                            {{ ticket.docnumber || ticket.id }}<template v-if="ticket.date"> &middot; {{ ticket.date }}</template>
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </Transition>
+            </div>
           </template>
 
           <!-- Aa Formatting Toggle Button (Matches Mobapp Aa Toggle) -->
@@ -266,7 +420,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
-import { Plus, Send, Smile, AtSign, X } from 'lucide-vue-next';
+import { Plus, Send, Smile, AtSign, X, Paperclip, FileText, Ticket } from 'lucide-vue-next';
 import RichTextFormatToolbar, { type FormatActionType } from './RichTextFormatToolbar.vue';
 import MentionPickerPanel from './MentionPickerPanel.vue';
 import { applyMarkdownFormat, type MentionItem } from '../../utils/markdown.utils';
@@ -309,6 +463,11 @@ const props = withDefaults(
     currentUserName?: string | null;
     /** Shows the (+) attach button; off where the parent cannot send attachments (thread replies). */
     allowAttachments?: boolean;
+    /** An HR request picked from the (+) menu, sent along with the message. */
+    linkedTicket?: any | null;
+    /** The viewer's pending applications, supplied by the page (as the mobapp's screen does). */
+    pendingTickets?: any[];
+    isLoadingTickets?: boolean;
     /** Thread mode: the "Also send ..." checkbox above the card. */
     showAlsoSend?: boolean;
     alsoSendToChannel?: boolean;
@@ -324,6 +483,9 @@ const props = withDefaults(
     currentUserId: null,
     currentUserName: '',
     allowAttachments: true,
+    linkedTicket: null,
+    pendingTickets: () => [],
+    isLoadingTickets: false,
     showAlsoSend: false,
     alsoSendToChannel: false,
     alsoSendLabel: 'to channel',
@@ -338,6 +500,10 @@ const emit = defineEmits<{
   (e: 'cancel-edit'): void;
   (e: 'add-attachment', att: any): void;
   (e: 'remove-attachment', id: number): void;
+  (e: 'link-ticket', ticket: any): void;
+  (e: 'cancel-linked-ticket'): void;
+  /** Asked the first time the request list is opened, so the page only fetches it on demand. */
+  (e: 'request-tickets'): void;
 }>();
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -694,6 +860,76 @@ const triggerFileInput = () => {
   fileInputRef.value?.click();
 };
 
+// ── (+) tools menu: attach / templates / link a request (mobapp ChatToolsDrawer) ──────────────
+/** The mobapp's canned HR messages, kept identical so both apps offer the same starting points. */
+const HR_TEMPLATES = [
+  {
+    id: 'leave',
+    label: 'Leave Status Check',
+    text: 'Dear HR, I would like to check the status of my filed Sick Leave request. Thank you.',
+  },
+  {
+    id: 'overtime',
+    label: 'Overtime Log Clarification',
+    text: 'Hi Team, requesting clarification regarding the overtime hours approved on my logs for June 15 shift.',
+  },
+  {
+    id: 'payroll',
+    label: 'Payroll Dispute Draft',
+    text: 'Hi Payroll department, my latest payslip does not reflect the holiday pay for June 12. Kindly review.',
+  },
+  {
+    id: 'attendance',
+    label: 'Log Correction Inquiry',
+    text: 'Dear Timekeeping, I missed logging out yesterday due to system downtime. Can we file an adjustment?',
+  },
+];
+
+type ToolsTab = 'menu' | 'templates' | 'tickets';
+const toolsTab = ref<ToolsTab | null>(null);
+const toolsContainerRef = ref<HTMLElement | null>(null);
+const hasRequestedTickets = ref(false);
+
+const closeToolsMenu = () => {
+  toolsTab.value = null;
+};
+
+const toggleToolsMenu = () => {
+  toolsTab.value = toolsTab.value === null ? 'menu' : null;
+};
+
+const pickFiles = () => {
+  closeToolsMenu();
+  triggerFileInput();
+};
+
+const openTicketsTab = () => {
+  toolsTab.value = 'tickets';
+  if (!hasRequestedTickets.value) {
+    hasRequestedTickets.value = true;
+    emit('request-tickets');
+  }
+};
+
+const applyTemplate = (tpl: { text: string }) => {
+  closeToolsMenu();
+  lastEmittedValue = tpl.text;
+  loadValue(tpl.text);
+  emit('update:modelValue', tpl.text);
+};
+
+const applyTicket = (ticket: any) => {
+  closeToolsMenu();
+  emit('link-ticket', ticket);
+};
+
+const handleToolsClickOutside = (event: MouseEvent) => {
+  const container = toolsContainerRef.value;
+  if (!container || toolsTab.value === null) return;
+  if (event.composedPath().includes(container)) return;
+  closeToolsMenu();
+};
+
 const handleFileUpload = (e: Event) => {
   const target = e.target as HTMLInputElement;
   if (!target.files || target.files.length === 0) return;
@@ -789,6 +1025,7 @@ let resizeObserver: ResizeObserver | null = null;
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside);
+  document.addEventListener('click', handleToolsClickOutside);
   if (typeof ResizeObserver !== 'undefined' && blocksScrollRef.value) {
     resizeObserver = new ResizeObserver(() => resizeAllBlocks());
     resizeObserver.observe(blocksScrollRef.value);
@@ -798,6 +1035,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   document.removeEventListener('click', handleClickOutside);
+  document.removeEventListener('click', handleToolsClickOutside);
   resizeObserver?.disconnect();
   resizeObserver = null;
 });

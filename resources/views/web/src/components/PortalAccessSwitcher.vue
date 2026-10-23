@@ -33,14 +33,18 @@
         <!-- Portal Access Button -->
         <button
             @click="toggleDropdown"
-            class="flex items-center cursor-pointer gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-all duration-200 group border border-transparent hover:border-slate-700/80"
+            class="flex items-center cursor-pointer transition-all duration-200 group"
+            :class="tone === 'surface'
+                ? 'w-8 h-8 justify-center rounded-full text-slate-500 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-teal-600 dark:hover:text-teal-400'
+                : 'gap-2 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg border border-transparent hover:border-slate-700/80'"
             :aria-expanded="isOpen"
             aria-label="Switch Portal"
             title="Switch Portal"
         >
             <!-- Grid Icon -->
             <svg
-                class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors"
+                class="transition-colors"
+                :class="tone === 'surface' ? 'w-4 h-4' : 'w-5 h-5 text-slate-400 group-hover:text-white'"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -55,6 +59,18 @@
             </svg>
         </button>
 
+        <!-- Dim the page behind it on a phone, where the panel covers most of the width -->
+        <Transition
+            enter-active-class="transition-opacity duration-200 ease-out"
+            enter-from-class="opacity-0"
+            enter-to-class="opacity-100"
+            leave-active-class="transition-opacity duration-150 ease-in"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+        >
+            <div v-if="isOpen" class="sm:hidden fixed inset-0 bg-slate-900/40 z-40" aria-hidden="true" @click="closeDropdown"></div>
+        </Transition>
+
         <!-- Dropdown Menu -->
         <Transition
             enter-active-class="transition duration-200 ease-out"
@@ -66,7 +82,7 @@
         >
             <div
                 v-if="isOpen"
-                class="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50"
+                class="fixed left-3 right-3 top-[4.25rem] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50"
             >
                 <!-- Header -->
                 <div
@@ -99,7 +115,7 @@
                 </div>
 
                 <!-- Portal List -->
-                <div class="py-2 max-h-96 overflow-y-auto">
+                <div class="py-2 max-h-[60vh] sm:max-h-96 overflow-y-auto">
                     <button
                         v-for="portal in filteredPortals"
                         :key="portal.id"
@@ -247,6 +263,14 @@ import { ref, onMounted, onUnmounted, computed } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
 const props = defineProps({
+    /**
+     * 'navbar' (default) styles the trigger for the dark app navbar.
+     * 'surface' makes it an icon button for a light panel, matching the buttons beside it.
+     */
+    tone: {
+        type: String,
+        default: 'navbar',
+    },
     portalList: {
         type: Array,
         default: () => [],

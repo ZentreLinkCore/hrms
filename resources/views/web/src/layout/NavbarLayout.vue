@@ -1,5 +1,5 @@
 <template>
-  <header class="shrink-0 h-14 md:h-16 backdrop-blur-md border-b shadow-xs z-40 sticky top-0 transition-all duration-300" style="background-color: var(--color-slate-800); border-color: var(--color-slate-700);">
+  <header v-if="!hideForMobileMessages" class="shrink-0 h-14 md:h-16 backdrop-blur-md border-b shadow-xs z-40 sticky top-0 transition-all duration-300" style="background-color: var(--color-slate-800); border-color: var(--color-slate-700);">
     <!-- Messages View Navbar Mode -->
     <div v-if="isMessagesRoute" class="relative flex items-center justify-between h-full px-3 lg:px-4">
       <!-- Left: ZentreLink Core HRMS Brand (Same as Mobapp Header) -->
@@ -105,7 +105,7 @@
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import HeaderBarComponets from '../components/custom/Navbar/HeaderBarComponets.vue';
 import MessagesGlobalSearchBar from '../module/employee/messages/components/search/MessagesGlobalSearchBar.vue';
@@ -128,6 +128,17 @@ const route = useRoute();
 const isMessagesRoute = computed(() => {
   return route.name === 'messages' || (route.path && route.path.startsWith('/messages'));
 });
+
+// Below lg, Messages is its own full-screen app: the chat carries its own header and the list
+// carries the portal and theme switchers, so this navbar would only stack a second one on top.
+const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1280);
+const onViewportResize = () => {
+  viewportWidth.value = window.innerWidth;
+};
+onMounted(() => window.addEventListener('resize', onViewportResize));
+onUnmounted(() => window.removeEventListener('resize', onViewportResize));
+
+const hideForMobileMessages = computed(() => isMessagesRoute.value && viewportWidth.value < 1024);
 
 const activeNav = computed(() => route.meta?.title || 'Dashboard');
 </script>

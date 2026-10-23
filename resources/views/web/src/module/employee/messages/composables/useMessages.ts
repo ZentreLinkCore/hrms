@@ -65,12 +65,17 @@ export function useMessages() {
 
   // ─── Panel State ───────────────────────────────────────────────────────────
   const showTicketPanel    = ref(false);
+  // An HR request picked in the composer's (+) menu, sent with the next message and then cleared.
+  const composerLinkedTicket = ref<any | null>(null);
   const showProfileModal   = ref(false);
   const selectedProfile    = ref<EmployeeProfile | null>(null);
   const activeThreadRoot   = ref<MessageItem | null>(null);
   const threadReplies      = ref<MessageItem[]>([]);
   const isThreadLoading    = ref(false);
-  const showChatInfoPanel  = ref(true);
+  // From xl up the info panel is a docked third column, so it starts open. Below that it is a
+  // full-screen overlay over the chat (`fixed` until `xl:static`), so it must start closed —
+  // otherwise every reload on a phone lands on Channel Info instead of the conversation.
+  const showChatInfoPanel  = ref(typeof window !== 'undefined' ? window.innerWidth >= 1280 : true);
   // Where each other member has read up to, keyed by their account id (see conversation.utils placeSeenReaders).
   const readReceipts       = ref<ReadReceiptMap>({});
   // The viewer's account access type (role_access); announcement channels only take posts from 1, 2, 4 and 7.
@@ -806,12 +811,14 @@ export function useMessages() {
     // window: the message being edited may not be on the newest page.
     if (isViewingOlderWindow.value && !editingMessage.value) await reloadLatestMessages();
 
-    const currentReplyTo     = replyingTo.value;
-    const currentAttachments = [...attachments.value];
+    const currentReplyTo       = replyingTo.value;
+    const currentAttachments   = [...attachments.value];
+    const currentLinkedTicket  = composerLinkedTicket.value;
 
     messageInput.value = '';
     replyingTo.value   = null;
     attachments.value  = [];
+    composerLinkedTicket.value = null;
 
     // Edit mode
     if (editingMessage.value) {
@@ -838,6 +845,7 @@ export function useMessages() {
       attachments: currentAttachments,
       reactions: [],
       mentions: customMentions,
+      linkedTicket: currentLinkedTicket,
     };
     chatMessages.value.push(tempMsg);
     if (quotedParent) bumpThreadStats(quotedParent, tempMsg);
@@ -852,7 +860,7 @@ export function useMessages() {
         currentReplyTo,
         currentAttachments,
         Boolean(currentReplyTo),
-        null,
+        currentLinkedTicket,
         customMentions
       );
       if (res.success && res.data) {
@@ -1238,6 +1246,7 @@ export function useMessages() {
     showTicketPanel,
     activeLinkedTicket,
     showChatInfoPanel,
+    composerLinkedTicket,
     toggleChatInfoPanel,
 
     // Threads

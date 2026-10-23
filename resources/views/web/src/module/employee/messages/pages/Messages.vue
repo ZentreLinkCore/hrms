@@ -122,11 +122,17 @@
           :replying-to="replyingTo"
           :editing-message="editingMessage"
           :attachments="attachments"
+          :linked-ticket="composerLinkedTicket"
+          :pending-tickets="pendingTickets"
+          :is-loading-tickets="isLoadingTickets"
           @send="handleSendMessage"
           @cancel-reply="replyingTo = null"
           @cancel-edit="editingMessage = null; messageInput = ''"
           @add-attachment="addMockAttachment"
           @remove-attachment="removeAttachment"
+          @link-ticket="linkComposerTicket"
+          @cancel-linked-ticket="composerLinkedTicket = null"
+          @request-tickets="loadPendingTickets"
         />
       </div>
 
@@ -180,7 +186,7 @@
       >
         <div
           v-if="activeConversation && (showChatInfoPanel || activeThreadRoot)"
-          class="fixed top-14 md:top-16 bottom-0 inset-x-0 bg-slate-900/40 backdrop-blur-xs z-25 xl:hidden"
+          class="fixed top-0 lg:top-16 bottom-0 inset-x-0 bg-slate-900/40 backdrop-blur-xs z-25 xl:hidden"
           @click="closeAllRightPanels"
         />
       </Transition>
@@ -189,7 +195,7 @@
       <div
         ref="rightPanelRef"
         v-if="activeConversation && (showChatInfoPanel || activeThreadRoot)"
-        class="fixed top-14 md:top-16 bottom-0 right-0 z-30 w-full sm:w-96 xl:static xl:top-auto xl:bottom-auto shrink-0 min-h-0 h-[calc(100dvh-3.5rem)] md:h-[calc(100dvh-4rem)] xl:h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200/80 dark:border-slate-700/80 shadow-2xl xl:shadow-none overflow-hidden"
+        class="fixed top-0 lg:top-16 bottom-0 right-0 z-30 w-full sm:w-96 xl:static xl:top-auto xl:bottom-auto shrink-0 min-h-0 h-dvh lg:h-[calc(100dvh-4rem)] xl:h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200/80 dark:border-slate-700/80 shadow-2xl xl:shadow-none overflow-hidden"
         :class="{ 'transition-all duration-200': !isDraggingRight }"
         :style="isDesktop ? { width: `${rightPanelWidth}px`, minWidth: '280px', maxWidth: '560px' } : {}"
       >
@@ -219,6 +225,7 @@
           @retry-thread="retryThread"
           @jump-to-message="jumpToMessage"
           @create-channel-with-user="handleCreateChannelWithUser"
+          @manage-channel="handleManageChannel"
           @leave-channel="handleLeaveChannel"
           @message-member="handleMessageMember"
           @add-members="handleAddMembers"
@@ -516,6 +523,7 @@ const {
   showTicketPanel,
   activeLinkedTicket,
   showChatInfoPanel,
+  composerLinkedTicket,
   toggleChatInfoPanel,
 
   activeThreadRoot,
@@ -604,6 +612,43 @@ const closeAllRightPanels = () => {
   closeThread();
 };
 
+// The viewer's own pending applications, for the composer's "Link a request" list. The dashboard
+// query already shapes them (recent_applications); only pending ones can still be discussed.
+const pendingTickets = ref<any[]>([]);
+const isLoadingTickets = ref(false);
+let hasLoadedTickets = false;
+
+const loadPendingTickets = async () => {
+  if (hasLoadedTickets || isLoadingTickets.value) return;
+  isLoadingTickets.value = true;
+  try {
+    const res = await http.get('api/employee/dashboard');
+    const rows = res.data?.data?.recent_applications ?? res.data?.recent_applications ?? [];
+    pendingTickets.value = (Array.isArray(rows) ? rows : []).filter((t: any) => {
+      const status = String(t?.status ?? '').toLowerCase().trim();
+      return status === '0' || status === 'pending';
+    });
+    hasLoadedTickets = true;
+  } catch (err) {
+    console.error('Failed to load pending requests:', err);
+  } finally {
+    isLoadingTickets.value = false;
+  }
+};
+
+// SendMessageHandler stores id / type / title / status off the linked_ticket payload, so a row
+// from recent_applications is mapped onto those keys before it is attached.
+const linkComposerTicket = (ticket: any) => {
+  if (!ticket) return;
+  composerLinkedTicket.value = {
+    ...ticket,
+    id: ticket.id,
+    type: ticket.type,
+    title: ticket.str_type || ticket.title || ticket.docnumber || `Request #${ticket.id}`,
+    status: 'Pending',
+  };
+};
+
 const handleCreateChannelWithUser = (userConv: any) => {
   showNewMessageModal.value = true;
   if (userConv?.name) {
@@ -614,6 +659,18 @@ const handleCreateChannelWithUser = (userConv: any) => {
 const handleMessageMember = (member: any) => {
   if (!member) return;
   startNewConversation(member);
+};
+
+// ManageChannelModal has already saved the channel; this only folds the server's answer
+// back into the open conversation and the sidebar list.
+const handleManageChannel = async (updated: any) => {
+  if (!updated?.id) return;
+  if (activeConversation.value && String(activeConversation.value.id) === String(updated.id)) {
+    Object.assign(activeConversation.value, updated);
+  }
+  const row = (conversations.value || []).find((c: any) => String(c.id) === String(updated.id));
+  if (row) Object.assign(row, updated);
+  await fetchConversations();
 };
 
 const handleLeaveChannel = async (channelId: number | string) => {
@@ -755,6 +812,9 @@ const openThreadAt = async (conversationId: number, rootId: number, replyId: num
 
 const hasInitialRestored = ref(false);
 
+/** Which chat the viewer had open, so a reload returns to it (and to the list when there was none). */
+const LAST_CONVERSATION_KEY = 'messages_last_active_conversation_id';
+
 // Auto-select conversation:
 // 1. From route.query.conversation_id
 // 2. Or restore from localStorage ('messages_last_active_conversation_id')
@@ -790,7 +850,7 @@ watch(
     if (!hasInitialRestored.value && !activeConversation.value) {
       let savedId: string | null = null;
       try {
-        savedId = localStorage.getItem('messages_last_active_conversation_id');
+        savedId = localStorage.getItem(LAST_CONVERSATION_KEY);
       } catch {}
 
       let target: any = null;
@@ -814,15 +874,16 @@ watch(
   { immediate: true }
 );
 
-// Persist active conversation to localStorage without exposing internal IDs in the URL bar
+// Persist where the user is, so a reload comes back to it. On a phone the list and the open chat are
+// two separate screens, so closing the chat has to clear the key as well — otherwise a reload from
+// the list jumps straight back into the chat the user just backed out of.
 watch(
   () => activeConversation.value?.id,
   (newId) => {
-    if (newId) {
-      try {
-        localStorage.setItem('messages_last_active_conversation_id', String(newId));
-      } catch {}
-    }
+    try {
+      if (newId) localStorage.setItem(LAST_CONVERSATION_KEY, String(newId));
+      else localStorage.removeItem(LAST_CONVERSATION_KEY);
+    } catch {}
   }
 );
 

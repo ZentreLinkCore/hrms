@@ -165,6 +165,96 @@ export function useMessagesApi() {
       return response.data;
     },
 
+    // --- Channel management (Manage Channel modal / Channel Info panel) ---
+
+    // The members endpoint is paginated (30 a page by default) and searches on the server,
+    // so never assume the first page is the whole channel.
+    getConversationMembers: async (
+      conversationId: number | string,
+      params: { page?: number; limit?: number; search?: string } = {}
+    ) => {
+      const response = await http.get(`api/employee/messages/conversations/${conversationId}/members`, { params });
+      return response.data?.data || response.data || {};
+    },
+
+    addConversationMembers: async (conversationId: number | string, memberIds: number[]) => {
+      const response = await http.post(`api/employee/messages/conversations/${conversationId}/members`, {
+        member_ids: memberIds,
+      });
+      return response.data;
+    },
+
+    removeConversationMember: async (conversationId: number | string, memberId: number | string) => {
+      const response = await http.delete(`api/employee/messages/conversations/${conversationId}/members/${memberId}`);
+      return response.data;
+    },
+
+    updateConversationMemberRole: async (
+      conversationId: number | string,
+      memberId: number | string,
+      makeAdmin: boolean
+    ) => {
+      const response = await http.put(
+        `api/employee/messages/conversations/${conversationId}/members/${memberId}/role`,
+        { is_admin: makeAdmin, role: makeAdmin ? 'co-admin' : 'member' }
+      );
+      return response.data;
+    },
+
+    updateConversation: async (
+      conversationId: number | string,
+      payload: {
+        name?: string;
+        description?: string;
+        avatar?: string | null;
+        requires_approval?: boolean;
+        is_private?: boolean;
+      }
+    ) => {
+      const response = await http.put(`api/employee/messages/conversations/${conversationId}`, payload);
+      return response.data;
+    },
+
+    archiveConversation: async (conversationId: number | string) => {
+      const response = await http.post(`api/employee/messages/conversations/${conversationId}/archive`);
+      return response.data;
+    },
+
+    dropConversation: async (conversationId: number | string) => {
+      const response = await http.delete(`api/employee/messages/conversations/${conversationId}`);
+      return response.data;
+    },
+
+    getChannelJoinRequests: async (conversationId: number | string) => {
+      const response = await http.get(`api/employee/messages/conversations/${conversationId}/join-requests`);
+      const data = response.data?.data || response.data || [];
+      return Array.isArray(data) ? data : [];
+    },
+
+    approveChannelJoinRequest: async (conversationId: number | string, requestId: number) => {
+      const response = await http.post(
+        `api/employee/messages/conversations/${conversationId}/join-requests/${requestId}/approve`
+      );
+      return response.data;
+    },
+
+    declineChannelJoinRequest: async (conversationId: number | string, requestId: number) => {
+      const response = await http.post(
+        `api/employee/messages/conversations/${conversationId}/join-requests/${requestId}/decline`
+      );
+      return response.data;
+    },
+
+    // The server stores channel avatars as URLs, so a picked photo is uploaded first
+    // and the returned url is what gets saved on the channel.
+    uploadAttachment: async (file: File, type?: string) => {
+      const form = new FormData();
+      form.append('file', file);
+      if (type) form.append('type', type);
+      const response = await http.post('api/employee/messages/upload', form);
+      return response.data?.data || response.data || {};
+    },
+
     askAIAssistant: async (query: string) => {
       // Retained as placeholder/mock fallback
       await new Promise(resolve => setTimeout(resolve, 800));

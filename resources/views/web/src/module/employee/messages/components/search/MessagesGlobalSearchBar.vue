@@ -1,17 +1,22 @@
 <template>
-  <div class="relative w-full" ref="searchContainerRef">
-    <!-- Navbar Capsule Search Bar -->
+  <div :class="isSheet ? 'flex flex-col w-full h-full min-h-0' : 'relative w-full'" ref="searchContainerRef">
+    <!-- In the sheet the row carries a leading slot (the back arrow); in the navbar it adds no box -->
+    <div :class="isSheet ? 'flex items-center gap-2.5 shrink-0' : 'contents'">
+      <slot name="leading" />
+
+    <!-- Capsule Search Bar (42px capsule in the sheet, like the mobapp's) -->
     <div
-      class="flex items-center w-full h-8 px-2.5 rounded-lg transition-all duration-200 border"
+      class="flex items-center w-full transition-all duration-200 border"
       :class="[
+        isSheet ? 'h-[42px] px-3.5 rounded-xl' : 'h-8 px-2.5 rounded-lg',
         isDropdownOpen
           ? 'bg-slate-800 border-teal-500/80 ring-2 ring-teal-500/20 shadow-md'
           : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700/70 hover:border-slate-600'
       ]"
     >
       <!-- Search Icon -->
-      <span class="text-slate-400 shrink-0 mr-1.5">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <span class="text-slate-400 shrink-0" :class="isSheet ? 'mr-2' : 'mr-1.5'">
+        <svg :class="isSheet ? 'w-4 h-4' : 'w-3.5 h-3.5'" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </span>
@@ -127,7 +132,8 @@
         @keydown.enter="handleEnter"
         @keydown.backspace="handleBackspace"
         @input="handleInput"
-        class="flex-1 min-w-[100px] bg-transparent text-xs text-slate-100 placeholder-slate-400 focus:outline-hidden px-1"
+        class="flex-1 min-w-[100px] bg-transparent text-slate-100 placeholder-slate-400 focus:outline-hidden px-1"
+        :class="isSheet ? 'text-sm' : 'text-xs'"
       />
 
       <!-- Right Controls: Clear Button & Kbd Shortcut -->
@@ -143,13 +149,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-        <kbd class="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono font-medium text-slate-300 bg-slate-700/80 border border-slate-600/80 rounded select-none">
+        <kbd v-if="!isSheet" class="hidden md:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[9px] font-mono font-medium text-slate-300 bg-slate-700/80 border border-slate-600/80 rounded select-none">
           ⌘K
         </kbd>
       </div>
     </div>
+    </div>
 
-    <!-- Dropdown / Results Floating Panel -->
+    <!-- Results: a floating panel in the navbar, the rest of the screen in the sheet -->
     <Transition
       enter-active-class="transition duration-150 ease-out"
       enter-from-class="opacity-0 scale-98 translate-y-1"
@@ -160,7 +167,10 @@
     >
       <div
         v-if="isDropdownOpen"
-        class="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-[calc(100vw-24px)] max-w-lg md:max-w-xl lg:max-w-2xl bg-slate-800/95 backdrop-blur-xl border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden z-50 text-slate-200"
+        class="overflow-hidden text-slate-200"
+        :class="isSheet
+          ? 'flex-1 min-h-0 mt-3 w-full flex flex-col'
+          : 'absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-[calc(100vw-24px)] max-w-lg md:max-w-xl lg:max-w-2xl bg-slate-800/95 backdrop-blur-xl border border-slate-700/80 rounded-xl shadow-2xl z-50'"
       >
         <!-- Filter Tabs & Quick Action Bar -->
         <div class="px-3 pt-3 pb-2 border-b border-slate-700/80 bg-slate-900/40">
@@ -299,7 +309,7 @@
         </div>
 
         <!-- Main Results Container -->
-        <div class="max-h-[420px] overflow-y-auto p-3 space-y-4" @scroll.passive="handleResultsScroll">
+        <div class="overflow-y-auto p-3 space-y-4" :class="isSheet ? 'flex-1 min-h-0' : 'max-h-[420px]'" @scroll.passive="handleResultsScroll">
           <!-- Loading State -->
           <div v-if="isLoading && filteredTotalCount === 0" class="py-10 flex flex-col items-center justify-center text-slate-400">
             <svg class="animate-spin w-6 h-6 text-teal-400 mb-2" fill="none" viewBox="0 0 24 24">
@@ -596,7 +606,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useMessagesApi } from '../../api/messages.api';
 import { useMessagesNavigation } from '../../composables/useMessagesNavigation';
@@ -630,6 +640,25 @@ import type {
 // The conversations and the "open this conversation" action come from the Messages page through
 // useMessagesNavigation. useMessages() is NOT called here: it keeps its state per call, so it would create a second
 // copy of the chat state and websocket subscriptions inside the navbar.
+const props = withDefaults(
+  defineProps<{
+    /** Focus the input as soon as it mounts (the mobile search sheet opens straight into typing). */
+    autofocus?: boolean;
+    /**
+     * 'navbar' (default) is the small capsule with a floating results panel.
+     * 'sheet' is the mobile full-screen form: a 42px capsule with the results filling the rest,
+     * matching the mobapp's search modal.
+     */
+    variant?: 'navbar' | 'sheet';
+  }>(),
+  { autofocus: false, variant: 'navbar' }
+);
+
+const isSheet = computed(() => props.variant === 'sheet');
+
+// Lets a host that wraps this bar — the mobile search sheet — close itself once a result is opened.
+const emit = defineEmits<{ (e: 'selected'): void }>();
+
 const toast = useToast();
 const messagesApi = useMessagesApi();
 const { conversations, currentUserId, openConversation } = useMessagesNavigation();
@@ -1030,6 +1059,7 @@ watch(activeTab, (next, previous) => {
 const finishSelection = () => {
   closeDropdown();
   inputRef.value?.blur();
+  emit('selected');
 };
 
 const handleSelectChannelItem = async (channel: SearchConversationItem) => {
@@ -1103,6 +1133,8 @@ const getInitials = (name?: string | null) => getMessageInitials(name || '?');
 
 // ─── Global hotkeys & click outside ──────────────────────────────────────────────────────────────────────────────
 const handleClickOutside = (event: MouseEvent) => {
+  // The sheet is the panel: closing it is the host's job (its back button), not a stray tap's.
+  if (isSheet.value) return;
   const container = searchContainerRef.value;
   if (!container) return;
   // Vue re-renders between the clicked button's listener and this document listener, so a clicked item that the
@@ -1123,6 +1155,13 @@ const handleGlobalKeydown = (event: KeyboardEvent) => {
 onMounted(() => {
   document.addEventListener('click', handleClickOutside);
   window.addEventListener('keydown', handleGlobalKeydown);
+  // The sheet opens straight into typing, with the panel already showing recent searches.
+  if (props.autofocus) {
+    nextTick(() => {
+      inputRef.value?.focus();
+      isDropdownOpen.value = true;
+    });
+  }
 });
 
 onUnmounted(() => {

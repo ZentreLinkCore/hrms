@@ -63,9 +63,9 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <!-- Add Members button when in members view and not default channel -->
         <button
-          v-if="currentView === 'members' && !isDefaultChannel"
+          v-if="currentView === 'members' && canManageMembers"
           type="button"
-          @click="openAddMembers"
+          @click="openManageChannel('add_members')"
           class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/50 dark:hover:bg-teal-900/60 text-teal-600 dark:text-teal-400 text-xs font-bold transition-colors cursor-pointer"
         >
           <UserPlus class="w-3.5 h-3.5" />
@@ -225,6 +225,7 @@
           v-if="memberSearch"
           type="button"
           @click="memberSearch = ''"
+          title="Clear search"
           class="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
         >
           <X class="w-3.5 h-3.5" />
@@ -291,7 +292,7 @@
               v-if="canManageMembers && !member.isCreator && !member.isCurrentUser"
               type="button"
               :disabled="updatingRoleId === member.id"
-              @click="handleToggleAdminRole(member)"
+              @click="openToggleAdminConfirm(member)"
               :title="member.isAdmin || member.isCoAdmin ? 'Dismiss Co-Admin' : 'Make Co-Admin'"
               class="p-1.5 rounded-lg transition-colors cursor-pointer"
               :class="(member.isAdmin || member.isCoAdmin)
@@ -335,8 +336,22 @@
         </div>
 
         <div v-if="filteredMembers.length === 0" class="py-8 text-center text-xs text-slate-400">
-          No members found
+          {{ membersError || 'No members found' }}
         </div>
+
+        <!-- The members endpoint pages 30 at a time, so a large channel needs this -->
+        <button
+          v-if="hasMoreMembers"
+          type="button"
+          :disabled="isLoadingMoreMembers"
+          @click="loadMoreMembers"
+          class="mt-1 w-full py-2 rounded-xl text-[11px] font-bold text-teal-600 dark:text-teal-400 bg-teal-500/10 hover:bg-teal-500/20 transition-colors cursor-pointer disabled:opacity-50"
+        >
+          {{ isLoadingMoreMembers ? 'Loading…' : 'Load more members' }}
+        </button>
+        <p v-if="loadMoreMembersError" class="mt-1 text-[11px] text-rose-500 text-center">
+          {{ loadMoreMembersError }}
+        </p>
       </div>
     </div>
 
@@ -622,21 +637,6 @@
           </span>
         </button>
 
-        <!-- Profile button (for Contact / Direct Message) -->
-        <button
-          v-if="!isChannel && !isGroup"
-          type="button"
-          @click="currentView = 'profile_information'"
-          class="flex flex-col items-center gap-1.5 group cursor-pointer"
-        >
-          <div
-            class="w-11 h-11 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all duration-150 shadow-2xs group-active:scale-95"
-          >
-            <User class="w-5 h-5" />
-          </div>
-          <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Profile</span>
-        </button>
-
         <!-- Search button (both) -->
         <button
           type="button"
@@ -649,26 +649,6 @@
             <Search class="w-5 h-5" />
           </div>
           <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Search</span>
-        </button>
-
-        <!-- Mute button (both) -->
-        <button
-          type="button"
-          @click="isMuted = !isMuted"
-          class="flex flex-col items-center gap-1.5 group cursor-pointer"
-        >
-          <div
-            class="w-11 h-11 rounded-full flex items-center justify-center transition-all duration-150 shadow-2xs group-active:scale-95"
-            :class="isMuted
-              ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400'
-              : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-white/[0.08] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200'"
-          >
-            <BellOff v-if="isMuted" class="w-5 h-5" />
-            <Bell v-else class="w-5 h-5" />
-          </div>
-          <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-            {{ isMuted ? 'Muted' : 'Mute' }}
-          </span>
         </button>
       </div>
 
@@ -786,7 +766,7 @@
           <button
             v-if="isChannel && !isDefaultChannel"
             type="button"
-            @click="openManageChannel"
+            @click="openManageChannel()"
             class="w-full p-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors cursor-pointer group"
           >
             <div class="flex items-center gap-3 min-w-0">
@@ -951,52 +931,6 @@
             <ChevronRight class="w-4 h-4 text-rose-300 dark:text-rose-700 group-hover:translate-x-0.5 transition-transform" />
           </button>
 
-          <!-- Archive Channel (For Channel Creator / Admin) -->
-          <button
-            v-if="canManageChannel"
-            type="button"
-            @click="showArchiveConfirmModal = true"
-            class="w-full p-3 flex items-center justify-between text-left hover:bg-amber-50/70 dark:hover:bg-amber-950/20 transition-colors cursor-pointer group"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                <ArchiveRestore v-if="isArchived" class="w-4 h-4" />
-                <Archive v-else class="w-4 h-4" />
-              </div>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-amber-700 dark:text-amber-400">
-                  {{ isArchived ? 'Unarchive Channel' : 'Archive Channel' }}
-                </p>
-                <p class="text-[11px] text-slate-400 mt-0.5 truncate">
-                  {{ isArchived ? 'Restore channel so members can chat again' : 'Make channel read-only for all members' }}
-                </p>
-              </div>
-            </div>
-            <ChevronRight class="w-4 h-4 text-amber-300 dark:text-amber-700 group-hover:translate-x-0.5 transition-transform" />
-          </button>
-
-          <!-- Delete Channel (For Channel Creator / Admin) -->
-          <button
-            v-if="canManageChannel"
-            type="button"
-            @click="showDeleteConfirmModal = true"
-            class="w-full p-3 flex items-center justify-between text-left hover:bg-rose-50/70 dark:hover:bg-rose-950/20 transition-colors cursor-pointer group"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-                <Trash2 class="w-4 h-4" />
-              </div>
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-rose-600 dark:text-rose-400">
-                  Delete Channel
-                </p>
-                <p class="text-[11px] text-slate-400 mt-0.5 truncate">
-                  Permanently remove channel and message history
-                </p>
-              </div>
-            </div>
-            <ChevronRight class="w-4 h-4 text-rose-300 dark:text-rose-700 group-hover:translate-x-0.5 transition-transform" />
-          </button>
         </div>
       </div>
     </div>
@@ -1010,377 +944,150 @@
       @move="(cId, sId) => $emit('move-channel', cId, sId)"
     />
 
-    <!-- Leave Channel Confirmation Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showLeaveConfirmModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-        @click.self="showLeaveConfirmModal = false"
-      >
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl max-w-sm w-full p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-              <LogOut class="w-5 h-5" />
-            </div>
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Leave Channel</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                #{{ (conversation?.name || '').replace(/^#+/, '') }}
-              </p>
-            </div>
+    <!-- Leave Channel Confirmation -->
+    <Modal :show="showLeaveConfirmModal" dialog-class="max-w-sm" @close="showLeaveConfirmModal = false">
+      <div class="p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+            <LogOut class="w-5 h-5" />
           </div>
-
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
-            Are you sure you want to leave this channel? You will no longer receive messages or notifications from this team channel.
-          </p>
-
-          <div class="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              @click="showLeaveConfirmModal = false"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              @click="confirmLeaveChannel"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm cursor-pointer"
-            >
-              Leave Channel
-            </button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
-
-    <!-- Archive Channel Confirmation Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showArchiveConfirmModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-        @click.self="showArchiveConfirmModal = false"
-      >
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl max-w-sm w-full p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/50 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-              <ArchiveRestore v-if="isArchived" class="w-5 h-5" />
-              <Archive v-else class="w-5 h-5" />
-            </div>
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-                {{ isArchived ? 'Unarchive Channel' : 'Archive Channel' }}
-              </h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                #{{ (conversation?.name || '').replace(/^#+/, '') }}
-              </p>
-            </div>
-          </div>
-
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
-            {{ isArchived
-              ? 'Are you sure you want to unarchive this channel? Members will be able to post messages again.'
-              : 'Are you sure you want to archive this channel? It will become read-only for all members until unarchived.' }}
-          </p>
-
-          <div class="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              @click="showArchiveConfirmModal = false"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              @click="confirmArchiveChannel"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 transition-colors shadow-sm cursor-pointer"
-            >
-              {{ isArchived ? 'Unarchive' : 'Archive' }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
-
-    <!-- Delete Channel Confirmation Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showDeleteConfirmModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-        @click.self="showDeleteConfirmModal = false"
-      >
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl max-w-sm w-full p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-              <Trash2 class="w-5 h-5" />
-            </div>
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delete Channel</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                #{{ (conversation?.name || '').replace(/^#+/, '') }}
-              </p>
-            </div>
-          </div>
-
-          <div class="p-3 mb-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50">
-            <p class="text-xs font-bold text-rose-700 dark:text-rose-300">
-              Permanent and irreversible action
-            </p>
-            <p class="text-[11px] text-rose-600 dark:text-rose-400 mt-1 leading-relaxed">
-              This channel and all its messages will be permanently deleted from the database.
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">
+              {{ isChannel ? 'Leave Channel' : 'Leave Group' }}
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              #{{ (conversation?.name || '').replace(/^#+/, '') }}
             </p>
           </div>
+        </div>
 
-          <div class="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              @click="showDeleteConfirmModal = false"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              @click="confirmDeleteChannel"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm cursor-pointer"
-            >
-              Delete Channel
-            </button>
-          </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+          Are you sure you want to leave this {{ isChannel ? 'channel' : 'group' }}? You will no longer receive messages or notifications from it.
+        </p>
+
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            @click="showLeaveConfirmModal = false"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            @click="confirmLeaveChannel"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm cursor-pointer"
+          >
+            {{ isChannel ? 'Leave Channel' : 'Leave Group' }}
+          </button>
         </div>
       </div>
-    </Teleport>
+    </Modal>
 
-    <!-- Remove Member Confirmation Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showRemoveMemberModal && memberToRemove"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-        @click.self="showRemoveMemberModal = false"
-      >
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl max-w-sm w-full p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div class="flex items-center gap-3 mb-3">
-            <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
-              <UserMinus class="w-5 h-5" />
-            </div>
-            <div class="min-w-0">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Remove Member</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
-                {{ memberToRemove.name }}
-              </p>
-            </div>
+    <!-- Remove Member Confirmation -->
+    <Modal :show="showRemoveMemberModal && Boolean(memberToRemove)" dialog-class="max-w-sm" @close="showRemoveMemberModal = false">
+      <div v-if="memberToRemove" class="p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/50 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+            <UserMinus class="w-5 h-5" />
           </div>
-
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
-            Are you sure you want to remove <span class="font-bold text-slate-800 dark:text-white">{{ memberToRemove.name }}</span> from #{{ (conversation?.name || '').replace(/^#+/, '') }}? They will lose access to all channel history.
-          </p>
-
-          <div class="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              @click="showRemoveMemberModal = false"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              :disabled="isRemovingMember"
-              @click="confirmRemoveMember"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
-            >
-              {{ isRemovingMember ? 'Removing...' : 'Remove Member' }}
-            </button>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Remove Member</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              {{ memberToRemove.name }}
+            </p>
           </div>
         </div>
-      </div>
-    </Teleport>
 
-    <!-- Manage Channel Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showManageModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-        @click.self="showManageModal = false"
-      >
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl max-w-md w-full p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-4">
-            <div class="flex items-center gap-2">
-              <Sliders class="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Manage Channel</h3>
-            </div>
-            <button
-              type="button"
-              @click="showManageModal = false"
-              class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg"
-            >
-              <X class="w-4 h-4" />
-            </button>
-          </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+          Are you sure you want to remove <span class="font-bold text-slate-800 dark:text-white">{{ memberToRemove.name }}</span> from #{{ (conversation?.name || '').replace(/^#+/, '') }}? They will lose access to all channel history.
+        </p>
 
-          <div class="space-y-4 text-xs">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                Channel Name
-              </label>
-              <div class="relative flex items-center">
-                <span class="absolute left-3 text-slate-400 font-bold">#</span>
-                <input
-                  v-model="manageName"
-                  type="text"
-                  placeholder="channel-name"
-                  class="w-full pl-7 pr-3 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                Description
-              </label>
-              <textarea
-                v-model="manageDescription"
-                rows="3"
-                placeholder="What is this channel about?"
-                class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40 resize-none"
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-end gap-2 mt-5 pt-3 border-t border-slate-100 dark:border-slate-700">
-            <button
-              type="button"
-              @click="showManageModal = false"
-              class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              :disabled="isSavingManage || !manageName.trim()"
-              @click="saveManageChannel"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-50 transition-colors shadow-sm cursor-pointer flex items-center gap-1.5"
-            >
-              <Check v-if="!isSavingManage" class="w-3.5 h-3.5" />
-              <span>{{ isSavingManage ? 'Saving...' : 'Save Changes' }}</span>
-            </button>
-          </div>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            @click="showRemoveMemberModal = false"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            :disabled="removingMemberId !== null"
+            @click="confirmRemoveMember"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
+          >
+            {{ removingMemberId !== null ? 'Removing...' : 'Remove Member' }}
+          </button>
         </div>
       </div>
-    </Teleport>
+    </Modal>
 
-    <!-- Add Members Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showAddMembersModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
-        @click.self="showAddMembersModal = false"
-      >
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xl max-w-md w-full p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white">Add Members</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Invite colleagues to #{{ (conversation?.name || '').replace(/^#+/, '') }}
-              </p>
-            </div>
-            <button
-              type="button"
-              @click="showAddMembersModal = false"
-              class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg"
-            >
-              <X class="w-4 h-4" />
-            </button>
+    <!-- Promote / demote confirmation (the mobapp confirms a role change too) -->
+    <Modal :show="Boolean(memberToToggleRole)" dialog-class="max-w-sm" @close="memberToToggleRole = null">
+      <div v-if="memberToToggleRole" class="p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div
+            class="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+            :class="isMemberAdmin(memberToToggleRole)
+              ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+              : 'bg-teal-100 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400'"
+          >
+            <Shield class="w-5 h-5" />
           </div>
-
-          <!-- Search input -->
-          <div class="mb-3">
-            <input
-              v-model="addMemberSearch"
-              type="text"
-              placeholder="Search colleagues to add..."
-              class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40"
-            />
-          </div>
-
-          <!-- Colleagues list -->
-          <div class="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/40 pr-0.5 scrollbar mb-4">
-            <div
-              v-for="colleague in filteredAddColleagues"
-              :key="colleague.id"
-              @click="toggleSelectMember(colleague.id)"
-              class="flex items-center justify-between p-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 rounded-xl cursor-pointer transition-colors"
-            >
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div
-                  class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] text-white shrink-0"
-                  :class="getAvatarBgClass(colleague.id)"
-                >
-                  {{ getInitials(colleague.name) }}
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                    {{ colleague.name }}
-                  </p>
-                  <p class="text-[10px] text-slate-400 truncate">
-                    {{ colleague.department || colleague.job_title || 'Colleague' }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Checkbox -->
-              <div
-                class="w-5 h-5 rounded-md border flex items-center justify-center transition-colors shrink-0"
-                :class="selectedMemberIds.includes(colleague.id)
-                  ? 'bg-teal-600 border-teal-600 text-white'
-                  : 'border-slate-300 dark:border-slate-600'"
-              >
-                <Check v-if="selectedMemberIds.includes(colleague.id)" class="w-3.5 h-3.5 stroke-[3]" />
-              </div>
-            </div>
-
-            <div v-if="filteredAddColleagues.length === 0" class="py-8 text-center text-xs text-slate-400">
-              {{ isFetchingColleagues ? 'Loading colleagues...' : 'No matching colleagues' }}
-            </div>
-          </div>
-
-          <!-- Footer -->
-          <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
-            <span class="text-xs text-slate-500 dark:text-slate-400">
-              {{ selectedMemberIds.length }} selected
-            </span>
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                @click="showAddMembersModal = false"
-                class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                :disabled="isAddingMembers || selectedMemberIds.length === 0"
-                @click="confirmAddMembers"
-                class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
-              >
-                {{ isAddingMembers ? 'Adding...' : `Add (${selectedMemberIds.length})` }}
-              </button>
-            </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">
+              {{ isMemberAdmin(memberToToggleRole) ? 'Demote to Member' : 'Promote to Co-Admin' }}
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ memberToToggleRole.name }}</p>
           </div>
         </div>
+
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+          {{ isMemberAdmin(memberToToggleRole)
+            ? `Are you sure you want to demote ${memberToToggleRole.name} back to regular Member?`
+            : `Are you sure you want to promote ${memberToToggleRole.name} to Co-Admin? Co-Admins can manage channel members and settings.` }}
+        </p>
+
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            @click="memberToToggleRole = null"
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            :disabled="updatingRoleId !== null"
+            @click="confirmToggleAdminRole"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
+            :class="isMemberAdmin(memberToToggleRole) ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-600 hover:bg-teal-700'"
+          >
+            {{ isMemberAdmin(memberToToggleRole) ? 'Demote' : 'Promote' }}
+          </button>
+        </div>
       </div>
-    </Teleport>
+    </Modal>
+
+    <!-- Manage Channel: name, photo, join approval, pending requests, members, lead-admin actions -->
+    <ManageChannelModal
+      :show="showManageModal"
+      :channel="conversation"
+      :current-user-id="currentUserId"
+      :initial-view="manageInitialView"
+      @close="showManageModal = false"
+      @updated="handleChannelUpdated"
+      @archived="(id: number | string) => $emit('archive-channel', id)"
+      @dropped="(id: number | string) => $emit('delete-channel', id)"
+      @members-changed="refreshMembers"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import {
-  Archive,
-  ArchiveRestore,
-  Bell,
-  BellOff,
   Briefcase,
   Building2,
   Check,
@@ -1402,7 +1109,6 @@ import {
   ShieldCheck,
   Sliders,
   Ticket,
-  Trash2,
   User,
   UserCheck,
   UserMinus,
@@ -1412,7 +1118,11 @@ import {
 } from 'lucide-vue-next';
 import ThreadPanel from '../thread/ThreadPanel.vue';
 import MoveChannelSectionModal from '../MoveChannelSectionModal.vue';
+import ManageChannelModal from '../ManageChannelModal.vue';
+import Modal from '@/src/components/Modal.vue';
 import http from '@/app/axios/axiosInstance';
+import { useChannelMembers } from '../../composables/useChannelMembers';
+import { getChannelPermissions } from '../../utils/channelPermissions';
 import { getMessageInitials, getMessageAvatarColor } from '../../utils/messages.utils';
 import type { MessageAction, MessageConversation, MessageItem, SeenByEntry, CustomChannelSection } from '../../types/types.messages';
 
@@ -1480,18 +1190,10 @@ const isChannel = computed(() => props.conversation?.type === 'channel' || props
 const isGroup = computed(() => props.conversation?.type === 'group');
 const isArchived = computed(() => Boolean(props.conversation?.is_archived || (props.conversation as any)?.isArchived));
 
-const isDefaultChannel = computed(() => {
-  const conv = props.conversation;
-  if (!conv) return false;
-  const name = (conv.name || '').toLowerCase().replace(/^#+/, '').trim();
-  return (
-    name === 'general' ||
-    name === 'announcements' ||
-    conv.type === 'announcement' ||
-    Boolean((conv as any).is_default) ||
-    Boolean((conv as any).is_system)
-  );
-});
+// A default channel is read from the payload's own flags, never from its name: a channel
+// someone created and called "General" is an ordinary channel (same rule as the mobapp).
+const permissions = computed(() => getChannelPermissions(props.conversation as any, props.currentUserId));
+const isDefaultChannel = computed(() => permissions.value.isDefaultChannel);
 
 // Section name for Move to Section action
 const currentSectionName = computed(() => {
@@ -1503,48 +1205,41 @@ const currentSectionName = computed(() => {
   return found ? found.name : 'Channels';
 });
 
-// Real members state
-const conversationMembers = ref<any[]>([]);
-const isFetchingMembers = ref(false);
-const isCurrentUserAdminServer = ref(false);
-const updatingRoleId = ref<number | null>(null);
+// Members come from the shared composable, so the Channel Info panel and Manage Channel
+// page and search the list exactly the same way (30 a page, searched on the server).
+// Enabled for a default channel too: the endpoint answers an empty list but the real head count,
+// which is what the Members row shows (the mobapp drawer loads it the same way).
+const membersEnabled = computed(() => Boolean(props.conversation) && (isChannel.value || isGroup.value));
+const conversationIdRef = computed(() => props.conversation?.id ?? null);
+
+const {
+  members: conversationMembers,
+  totalMembers: serverTotalMembers,
+  hasMore: hasMoreMembers,
+  isLoading: isFetchingMembers,
+  isLoadingMore: isLoadingMoreMembers,
+  error: membersError,
+  loadMoreError: loadMoreMembersError,
+  isCurrentUserAdmin: isCurrentUserAdminServer,
+  searchQuery: memberSearch,
+  removingMemberId,
+  updatingRoleId,
+  refresh: refreshMembers,
+  loadMore: loadMoreMembers,
+  removeMember,
+  setMemberAdmin,
+} = useChannelMembers(conversationIdRef, membersEnabled);
 
 const canManageMembers = computed(() => {
   if (isDefaultChannel.value) return false;
-  if (isCurrentUserAdminServer.value) return true;
-  if (props.conversation?.created_by && String(props.conversation.created_by) === String(props.currentUserId)) return true;
-  return false;
-});
-
-const canManageChannel = computed(() => {
-  if (isDefaultChannel.value) return false;
-  if (props.conversation?.created_by && String(props.conversation.created_by) === String(props.currentUserId)) return true;
-  if (isCurrentUserAdminServer.value) return true;
-  return false;
+  return permissions.value.isAdmin || isCurrentUserAdminServer.value;
 });
 
 const totalMembers = computed(() => {
+  if (serverTotalMembers.value > 0) return serverTotalMembers.value;
   if (conversationMembers.value.length > 0) return conversationMembers.value.length;
   return props.conversation?.members_count ?? props.conversation?.member_count ?? props.conversation?.members?.length ?? 1;
 });
-
-const fetchConversationMembers = async () => {
-  if (!props.conversation?.id || isDefaultChannel.value) {
-    conversationMembers.value = [];
-    return;
-  }
-  isFetchingMembers.value = true;
-  try {
-    const res = await http.get(`api/employee/messages/conversations/${props.conversation.id}/members`);
-    const data = res.data?.data || res.data || {};
-    isCurrentUserAdminServer.value = Boolean(data.isCurrentUserAdmin);
-    conversationMembers.value = Array.isArray(data.members) ? data.members : [];
-  } catch (e) {
-    console.error('Failed to load members:', e);
-  } finally {
-    isFetchingMembers.value = false;
-  }
-};
 
 // Colleague Profile State
 const profileData = ref<any>(null);
@@ -1575,9 +1270,8 @@ watch(
   () => {
     currentView.value = 'overview';
     copiedKey.value = null;
-    if (isChannel.value || isGroup.value) {
-      fetchConversationMembers();
-    } else {
+    // useChannelMembers reloads on its own when the conversation changes.
+    if (!isChannel.value && !isGroup.value) {
       fetchColleagueProfile();
     }
   },
@@ -1587,9 +1281,6 @@ watch(
 watch(
   () => currentView.value,
   (newView) => {
-    if (newView === 'members' && conversationMembers.value.length === 0) {
-      fetchConversationMembers();
-    }
     if (newView === 'profile_information' && !profileData.value) {
       fetchColleagueProfile();
     }
@@ -1679,10 +1370,8 @@ const threadSubtitle = computed(() => {
   return conv.name || 'Direct message';
 });
 
-const isMuted = ref(false);
 const copiedShare = ref(false);
 const copiedLink = ref(false);
-const memberSearch = ref('');
 
 const copyText = (text: string, key: string) => {
   try {
@@ -1720,11 +1409,24 @@ const handleCopyChannelLink = () => {
 // Modals State
 const showMoveSectionModal = ref(false);
 const showLeaveConfirmModal = ref(false);
-const showArchiveConfirmModal = ref(false);
-const showDeleteConfirmModal = ref(false);
 const showRemoveMemberModal = ref(false);
 const memberToRemove = ref<any | null>(null);
-const isRemovingMember = ref(false);
+const memberToToggleRole = ref<any | null>(null);
+
+// Manage Channel owns the channel's own settings (name, photo, join approval, pending
+// requests, members) and the lead-admin archive / drop actions, as it does in the mobapp.
+const showManageModal = ref(false);
+const manageInitialView = ref<'settings' | 'add_members'>('settings');
+
+const openManageChannel = (view: 'settings' | 'add_members' = 'settings') => {
+  manageInitialView.value = view;
+  showManageModal.value = true;
+};
+
+const handleChannelUpdated = (updated: any) => {
+  emit('manage-channel', updated);
+  refreshMembers();
+};
 
 const confirmLeaveChannel = () => {
   if (props.conversation?.id) {
@@ -1733,157 +1435,40 @@ const confirmLeaveChannel = () => {
   showLeaveConfirmModal.value = false;
 };
 
-const confirmArchiveChannel = () => {
-  if (props.conversation?.id) {
-    emit('archive-channel', props.conversation.id);
-  }
-  showArchiveConfirmModal.value = false;
-};
+const isMemberAdmin = (member: any) => Boolean(member?.isAdmin || member?.isCoAdmin);
 
-const confirmDeleteChannel = () => {
-  if (props.conversation?.id) {
-    emit('delete-channel', props.conversation.id);
-  }
-  showDeleteConfirmModal.value = false;
-};
-
-// Remove Member Logic
+// Remove Member
 const openRemoveMemberConfirm = (member: any) => {
   memberToRemove.value = member;
   showRemoveMemberModal.value = true;
 };
 
 const confirmRemoveMember = async () => {
-  if (!props.conversation?.id || !memberToRemove.value) return;
-  isRemovingMember.value = true;
+  const member = memberToRemove.value;
+  if (!member) return;
   try {
-    await http.delete(`api/employee/messages/conversations/${props.conversation.id}/members/${memberToRemove.value.id}`);
-    conversationMembers.value = conversationMembers.value.filter(
-      (m: any) => Number(m.id) !== Number(memberToRemove.value.id)
-    );
+    await removeMember(Number(member.id));
     showRemoveMemberModal.value = false;
     memberToRemove.value = null;
   } catch (err: any) {
     console.error('Failed to remove member:', err);
-  } finally {
-    isRemovingMember.value = false;
   }
 };
 
-// Toggle Admin Role
-const handleToggleAdminRole = async (member: any) => {
-  if (!props.conversation?.id || updatingRoleId.value !== null) return;
-  const newIsAdmin = !Boolean(member.isAdmin || member.isCoAdmin);
-  updatingRoleId.value = member.id;
+// Toggle Co-Admin role (confirmed first, as the mobapp does)
+const openToggleAdminConfirm = (member: any) => {
+  if (updatingRoleId.value !== null) return;
+  memberToToggleRole.value = member;
+};
+
+const confirmToggleAdminRole = async () => {
+  const member = memberToToggleRole.value;
+  if (!member) return;
   try {
-    await http.post(`api/employee/messages/conversations/${props.conversation.id}/members/${member.id}/role`, {
-      is_admin: newIsAdmin,
-      role: newIsAdmin ? 'co-admin' : 'member',
-    });
-    member.isAdmin = newIsAdmin;
-    member.isCoAdmin = newIsAdmin;
-    member.role = newIsAdmin ? 'Co-Admin' : 'Member';
+    await setMemberAdmin(Number(member.id), !isMemberAdmin(member));
+    memberToToggleRole.value = null;
   } catch (err: any) {
     console.error('Failed to update member role:', err);
-  } finally {
-    updatingRoleId.value = null;
-  }
-};
-
-// Manage Channel Modal State & Logic
-const showManageModal = ref(false);
-const manageName = ref('');
-const manageDescription = ref('');
-const isSavingManage = ref(false);
-
-const openManageChannel = () => {
-  manageName.value = (props.conversation?.name || '').replace(/^#+/, '');
-  manageDescription.value = props.conversation?.description || '';
-  showManageModal.value = true;
-};
-
-const saveManageChannel = async () => {
-  if (!props.conversation) return;
-  isSavingManage.value = true;
-  try {
-    emit('manage-channel', {
-      ...props.conversation,
-      name: manageName.value.trim(),
-      description: manageDescription.value.trim(),
-    });
-    props.conversation.name = manageName.value.trim();
-    props.conversation.description = manageDescription.value.trim();
-    showManageModal.value = false;
-  } catch (err) {
-    console.error('saveManageChannel error:', err);
-  } finally {
-    isSavingManage.value = false;
-  }
-};
-
-// Add Members Modal State & Logic
-const showAddMembersModal = ref(false);
-const addMemberSearch = ref('');
-const selectedMemberIds = ref<number[]>([]);
-const isAddingMembers = ref(false);
-const availableAddColleagues = ref<any[]>([]);
-const isFetchingColleagues = ref(false);
-
-const openAddMembers = async () => {
-  selectedMemberIds.value = [];
-  addMemberSearch.value = '';
-  showAddMembersModal.value = true;
-  if (availableAddColleagues.value.length === 0) {
-    isFetchingColleagues.value = true;
-    try {
-      const res = await http.get('api/employee/messages/recipients', {
-        params: { type: 'colleagues' },
-      });
-      const data = res.data?.data || res.data || [];
-      availableAddColleagues.value = Array.isArray(data) ? data : [];
-    } catch (e) {
-      console.error('Failed to fetch colleagues:', e);
-    } finally {
-      isFetchingColleagues.value = false;
-    }
-  }
-};
-
-const toggleSelectMember = (id: number) => {
-  const idx = selectedMemberIds.value.indexOf(id);
-  if (idx > -1) {
-    selectedMemberIds.value.splice(idx, 1);
-  } else {
-    selectedMemberIds.value.push(id);
-  }
-};
-
-const filteredAddColleagues = computed(() => {
-  const currentIds = new Set(membersList.value.map((m: any) => String(m.id)));
-  const notYetMembers = availableAddColleagues.value.filter(
-    (c: any) => !currentIds.has(String(c.id))
-  );
-  const q = addMemberSearch.value.trim().toLowerCase();
-  if (!q) return notYetMembers;
-  return notYetMembers.filter((c: any) => (c.name || '').toLowerCase().includes(q));
-});
-
-const confirmAddMembers = async () => {
-  if (!props.conversation?.id || selectedMemberIds.value.length === 0) return;
-  isAddingMembers.value = true;
-  try {
-    emit('add-members', {
-      conversationId: props.conversation.id,
-      memberIds: [...selectedMemberIds.value],
-    });
-    showAddMembersModal.value = false;
-    setTimeout(() => {
-      fetchConversationMembers();
-    }, 400);
-  } catch (err) {
-    console.error('confirmAddMembers error:', err);
-  } finally {
-    isAddingMembers.value = false;
   }
 };
 
@@ -1911,9 +1496,14 @@ const handleUnpinMessage = (pin: MessageItem) => {
   emit('pin', Number(pin.id));
 };
 
+// The members endpoint is the source of truth; the conversation payload and the senders in
+// the loaded messages are only a fallback for a conversation it does not cover (a group).
 const membersList = computed(() => {
   if (conversationMembers.value.length > 0) {
     return conversationMembers.value;
+  }
+  if (memberSearch.value.trim() || isFetchingMembers.value) {
+    return [];
   }
   if (Array.isArray(props.conversation?.members) && props.conversation.members.length > 0) {
     return props.conversation.members;
@@ -1943,11 +1533,8 @@ const membersList = computed(() => {
   return Array.from(map.values());
 });
 
-const filteredMembers = computed(() => {
-  const q = memberSearch.value.trim().toLowerCase();
-  if (!q) return membersList.value;
-  return membersList.value.filter((m: any) => (m.name || '').toLowerCase().includes(q));
-});
+// useChannelMembers already searches on the server (debounced), so this is just the list it holds.
+const filteredMembers = computed(() => membersList.value);
 </script>
 
 <style scoped>
