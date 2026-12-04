@@ -132,6 +132,7 @@ class ResolveMentionsAction extends Action
                             ->where(function ($q) use ($cleanName) {
                                 $q->where('fullname', 'LIKE', "%{$cleanName}%")
                                   ->orWhere('nickname', $cleanName)
+                                  ->orWhere('empid', $cleanName)
                                   ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), 'LIKE', "%{$cleanName}%");
                             })
                             ->select(self::EMPLOYEE_NAME_COLUMNS)
@@ -827,6 +828,7 @@ class ResolveMentionsAction extends Action
         $matches = AccountDetailVW::where('status', '!=', 0)
             ->where(function ($q) use ($name) {
                 $q->where('nickname', $name)
+                  ->orWhere('empid', $name)
                   ->orWhere('fullname', $name)
                   ->orWhere(DB::raw("TRIM(CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')))"), $name);
             })

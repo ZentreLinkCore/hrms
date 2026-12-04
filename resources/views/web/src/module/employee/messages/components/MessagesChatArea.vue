@@ -94,8 +94,13 @@
 
             <!-- Message list -->
             <template v-else-if="chatMessages.length > 0">
-                <div v-for="msg in chatMessages" :key="msg.id" class="flex gap-2.5 group"
-                    :class="msg.isSent ? 'justify-end' : 'justify-start'">
+                <div v-for="msg in chatMessages" :key="msg.id" :id="'msg-' + msg.id" class="flex gap-2.5 group transition-all duration-300"
+                    :class="[
+                        msg.isSent ? 'justify-end' : 'justify-start',
+                        highlightedId === Number(msg.id)
+                            ? 'ring-2 ring-teal-500/80 bg-teal-50/70 dark:bg-teal-900/40 p-2 rounded-2xl shadow-sm'
+                            : ''
+                    ]">
 
                     <!-- Received avatar -->
                     <div v-if="!msg.isSent" class="shrink-0 flex items-end mb-5">
@@ -470,6 +475,7 @@ const props = defineProps({
     activeLinkedTicket: { type: Object, default: null },
     recipients: { type: Array, default: () => [] },
     isReadOnlyConversation: { type: Boolean, default: false },
+    targetMessageId: { type: [Number, String], default: null },
 });
 
 const emit = defineEmits([
@@ -484,6 +490,8 @@ const emit = defineEmits([
 
 const chatContainerRef = ref(null);
 const textareaRef = ref(null);
+const highlightedId = ref(null);
+let highlightTimer = null;
 
 const hrTemplates = [
     { id: 'leave', label: 'Leave Status Check' },
@@ -508,6 +516,24 @@ const handleScroll = () => {
     }
 };
 
+const scrollToTarget = (messageId) => {
+    if (!messageId) return;
+    const numId = Number(messageId);
+    nextTick(() => {
+        setTimeout(() => {
+            const el = document.getElementById(`msg-${numId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                highlightedId.value = numId;
+                if (highlightTimer) clearTimeout(highlightTimer);
+                highlightTimer = setTimeout(() => {
+                    highlightedId.value = null;
+                }, 3000);
+            }
+        }, 150);
+    });
+};
+
 const scrollToBottom = () => {
     nextTick(() => {
         if (chatContainerRef.value) {
@@ -516,9 +542,33 @@ const scrollToBottom = () => {
     });
 };
 
-watch(() => props.chatMessages.length, scrollToBottom);
-watch(() => props.activeConversation, (val) => { if (val) scrollToBottom(); });
-watch(() => props.isTyping, (val) => { if (val) scrollToBottom(); });
+watch(() => props.targetMessageId, (newId) => {
+    if (newId) {
+        scrollToTarget(newId);
+    }
+}, { immediate: true });
+
+watch(() => props.chatMessages.length, () => {
+    if (props.targetMessageId) {
+        scrollToTarget(props.targetMessageId);
+    } else {
+        scrollToBottom();
+    }
+});
+
+watch(() => props.activeConversation, (val) => {
+    if (val) {
+        if (props.targetMessageId) {
+            scrollToTarget(props.targetMessageId);
+        } else {
+            scrollToBottom();
+        }
+    }
+});
+
+watch(() => props.isTyping, (val) => {
+    if (val && !props.targetMessageId) scrollToBottom();
+});
 watch(() => props.modelValue, () => {
     nextTick(() => {
         if (textareaRef.value) {

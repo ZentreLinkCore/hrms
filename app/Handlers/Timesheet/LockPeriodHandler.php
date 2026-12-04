@@ -68,6 +68,20 @@ class LockPeriodHandler extends Handler
 
             // Auto-sync duty roster unit locks (AC-17, AC-25)
             SyncRosterLockForPeriodHandler::execute($payPeriod->id, $userId, true, $comments);
+
+            // Notify officer that cutoff period has been locked
+            \App\Actions\Notifications\CreateNotificationAction::execute(
+                (int) $userId,
+                'timekeeping.period_locked',
+                'attendance',
+                'Cutoff Period Locked',
+                "Timekeeping period {$payPeriod->period} has been locked and forwarded for payroll computation.",
+                [
+                    'resource_type' => 'pay_period',
+                    'resource_id' => $payPeriod->id,
+                    'priority' => 'normal',
+                ]
+            );
         });
 
         return true;

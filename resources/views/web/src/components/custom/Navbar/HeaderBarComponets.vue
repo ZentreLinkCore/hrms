@@ -27,7 +27,9 @@
                 :aria-expanded="showNotifications" aria-label="Notifications">
                 <span class="w-5 h-5 block" v-html="icons.bell"></span>
                 <span v-if="unreadCount > 0"
-                    class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-slate-800" />
+                    class="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white ring-2 ring-slate-800">
+                    {{ unreadCount > 99 ? '99+' : unreadCount }}
+                </span>
             </button>
 
             <!-- Notifications Dropdown -->
@@ -41,6 +43,7 @@
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
                             <button
+                                v-if="unreadCount > 0"
                                 @click="markAllNotificationsAsRead"
                                 class="text-xs text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
                                 Mark all read
@@ -48,29 +51,43 @@
                         </div>
                     </div>
                     <div class="max-h-80 overflow-y-auto">
-                        <a v-for="notification in notifications" :key="notification.id" href="#"
-                            @click.prevent="markNotificationAsRead(notification)"
-                            class="block px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700 last:border-0">
-                            <div class="flex gap-3">
-                                <div
-                                    :class="['w-2 h-2 mt-2 rounded-full shrink-0', notification.read ? 'bg-slate-200 dark:bg-slate-700' : 'bg-teal-500']" />
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-sm font-medium text-slate-900 dark:text-white">{{ notification.title
-                                        }}</p>
-                                    <p class="text-sm text-slate-600 dark:text-slate-400 truncate">{{
-                                        notification.message }}</p>
-                                    <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">{{ notification.time }}
-                                    </p>
+                        <div v-if="notifications.length === 0" class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                            No notifications yet
+                        </div>
+                        <div v-else>
+                            <a v-for="notification in notifications.slice(0, 5)" :key="notification.id" href="#"
+                                @click.prevent="handleNotificationClick(notification)"
+                                class="block px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors border-b border-slate-100 dark:border-slate-700 last:border-0">
+                                <div class="flex gap-3">
+                                    <div
+                                        :class="['w-2 h-2 mt-2 rounded-full shrink-0', notification.is_read ? 'bg-slate-300 dark:bg-slate-600' : 'bg-teal-500']" />
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            <p class="text-sm font-medium text-slate-900 dark:text-white truncate flex-1">{{ notification.title }}</p>
+                                            <span
+                                                v-if="!notification.is_read && notification.data?.unread_replies_count && notification.data.unread_replies_count > 1"
+                                                class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 shrink-0"
+                                            >
+                                                {{ notification.data.unread_replies_count }} new replies
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5">{{ notification.body }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{{ notification.time_ago }}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        </a>
+                            </a>
+                        </div>
                     </div>
                     <div
-                        class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700">
-                        <a href="#"
-                            class="block text-center text-sm text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors">
+                        class="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                        <button @click="goToNotifications"
+                            class="text-xs text-teal-800 dark:text-teal-400 hover:text-teal-900 dark:hover:text-teal-300 font-medium transition-colors cursor-pointer">
                             View all notifications
-                        </a>
+                        </button>
+                        <button @click="goToNotificationSettings"
+                            class="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-300 transition-colors cursor-pointer">
+                            Settings
+                        </button>
                     </div>
                 </div>
             </Transition>
@@ -173,6 +190,9 @@ import { useInitialProfile } from "@/src/composables/useInitialProfile";
 import PortalAccessSwitcher from '@/src/components/PortalAccessSwitcher.vue'
 import { getEcho } from '@/app/echo'
 import { debounce } from '@/src/utils/debounce'
+import { useNotificationStore } from '@/src/module/employee/notifications/store/useNotificationStore'
+
+const notifStore = useNotificationStore()
 
 const router = useRouter()
 
@@ -265,9 +285,13 @@ watch(
         if (userId) {
             await fetchUnreadMessageCount();
             subscribeUnreadBadge(userId);
+            await notifStore.fetchUnreadCount();
+            await notifStore.fetchNotifications(1);
+            notifStore.subscribeEcho(userId);
         } else {
             messageUnreadCount.value = 0;
             unsubscribeUnreadBadge();
+            notifStore.unsubscribeEcho();
         }
     },
     { immediate: true }
@@ -276,6 +300,7 @@ watch(
 onUnmounted(() => {
     document.removeEventListener('click', handleClickOutside);
     unsubscribeUnreadBadge();
+    notifStore.unsubscribeEcho();
 })
 
 const logout = () => {
@@ -283,23 +308,52 @@ const logout = () => {
     showUserMenu.value = false;
 }
 
-// Sample notifications data
-const notifications = ref([
-    { id: 1, title: 'Leave Request', message: 'John Smith requested 3 days off', time: '5 min ago', read: false },
-    { id: 2, title: 'New Employee', message: 'Emily Chen has been added to Engineering', time: '1 hour ago', read: false },
-    { id: 3, title: 'Payroll Processed', message: 'February payroll has been completed', time: '3 hours ago', read: true },
-])
-
-const unreadCount = computed(() => notifications.value.filter(n => !n.read).length)
+// Live notification store bindings
+const notifications = computed(() => notifStore.notifications)
+const unreadCount = computed(() => notifStore.unreadCount)
 
 const markAllNotificationsAsRead = () => {
-    notifications.value.forEach(n => {
-        n.read = true
-    })
+    notifStore.markAllAsRead()
 }
 
-const markNotificationAsRead = (notification) => {
-    notification.read = true
+const handleNotificationClick = async (notif) => {
+    await notifStore.markAsRead(notif.id);
+    showNotifications.value = false;
+    if (notif.resource_type === 'payslip') {
+        router.push('/payslip');
+    } else if (notif.category === 'attendance') {
+        router.push('/attendance');
+    } else if (notif.category === 'announcements') {
+        router.push('/announcements');
+    } else if (notif.category === 'messages') {
+        const convId = notif.data?.conversation_id || notif.resource_id;
+        const msgId = notif.data?.message_id;
+        const threadRootId = notif.data?.thread_root_id;
+        if (convId) {
+            router.push({
+                path: '/messages',
+                query: {
+                    conversation_id: String(convId),
+                    ...(msgId ? { message_id: String(msgId) } : {}),
+                    ...(threadRootId ? { thread_root_id: String(threadRootId) } : {}),
+                }
+            });
+        } else {
+            router.push('/messages');
+        }
+    } else {
+        router.push('/notifications');
+    }
+}
+
+const goToNotifications = () => {
+    showNotifications.value = false;
+    router.push('/notifications');
+}
+
+const goToNotificationSettings = () => {
+    showNotifications.value = false;
+    router.push('/notifications/settings');
 }
 
 /* ── Icon SVGs ──────────────────────────────────────────────────── */

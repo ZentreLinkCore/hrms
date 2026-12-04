@@ -15,6 +15,7 @@ use App\Actions\Messages\AdvanceThreadReadAction;
 use App\Actions\Messages\CalculateMemberUnreadCountsAction;
 use App\Actions\Messages\ResolveMentionsAction;
 use App\Actions\Messages\UpsertConversationMemberAction;
+use App\Actions\Notifications\CreateNotificationAction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -323,6 +324,9 @@ class SendMessageHandler extends Handler
                 }
             }
 
+            // ── Create notifications for mentions, DMs, and thread replies (FR-14, AC-38) ────────
+            self::dispatchMessageNotifications($user, $conversation, $message, $resolvedMentions, $text, $attachments, $threadRootId);
+
             // ── Broadcasts: only once the transaction has committed ────────────────────
             // A broadcast inside the transaction reaches clients for a message that a later failure
             // (a lock timeout, a rollback) removes, and holds the connection open for one network call
@@ -520,5 +524,240 @@ class SendMessageHandler extends Handler
                 'status_color' => $color,
             ]
         );
+    }
+
+    /**
+     * Dispatch notifications for mentions, direct messages, and thread replies.
+     * Adheres strictly to FR-14 / AC-38.
+     */
+    private static function dispatchMessageNotifications(
+        Account $sender,
+        ?Conversation $conversation,
+        Message $message,
+        array $resolvedMentions,
+        ?string $text,
+        array $attachments,
+        ?int $threadRootId = null
+    ): void {
+        if (!$conversation) {
+            return;
+        }
+
+        $senderName = trim(($sender->fname ?? '') . ' ' . ($sender->lname ?? '')) ?: ($sender->nickname ?: 'Colleague');
+        $channelName = ltrim($conversation->name ?? '', '#');
+        $isDirect = in_array($conversation->type, ['direct', 'dm'], true);
+
+        // Preview snippet for notification body
+        $previewText = 'Sent a message';
+        if (!empty(trim((string) $text))) {
+            $cleaned = GetMessagesQuery::stripCodeBlocks($text);
+            $previewText = mb_substr($cleaned ?: $text, 0, 100);
+        } elseif (!empty($message->linked_ticket_title)) {
+            $previewText = 'Ticket: ' . $message->linked_ticket_title;
+        } elseif (!empty($attachments)) {
+            $firstAtt = $attachments[0] ?? [];
+            $attType = strtolower($firstAtt['type'] ?? '');
+            if (str_contains($attType, 'image') || in_array($attType, ['image', 'photo', 'gif'])) {
+                $previewText = 'Sent a photo';
+            } elseif (str_contains($attType, 'video') || in_array($attType, ['video'])) {
+                $previewText = 'Sent a video';
+            } elseif (str_contains($attType, 'audio') || in_array($attType, ['audio', 'voice'])) {
+                $previewText = 'Sent a voice message';
+            } else {
+                $previewText = 'Sent a file';
+            }
+        }
+
+        $senderAvatarUrl = GetMessagesQuery::resolveAvatarUrl($sender->pic);
+        $isPrivate = (bool) (!empty($conversation->is_private) || $conversation->role === 'manager');
+
+        $actorData = [
+            'id' => (int) $sender->id,
+            'name' => $senderName,
+            'fullname' => $senderName,
+            'empid' => $sender->empid ?? '',
+            'avatar_url' => $senderAvatarUrl,
+        ];
+
+        $notifiedUserIds = [];
+
+        // 1. Mentions (@user, @position, @unit, @all, @here, @channel)
+        $mentionedAccountIds = [];
+        foreach ($resolvedMentions as $m) {
+            $type = strtolower($m['type'] ?? '');
+            if (in_array($type, ['all', 'channel', 'here'], true)) {
+                $allMemberIds = DB::table('conversation_members')
+                    ->where('conversation_id', $conversation->id)
+                    ->where('account_id', '!=', $sender->id)
+                    ->pluck('account_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+                $mentionedAccountIds = array_merge($mentionedAccountIds, $allMemberIds);
+            } elseif (!empty($m['user_ids']) && is_array($m['user_ids'])) {
+                foreach ($m['user_ids'] as $uid) {
+                    if ((int) $uid !== (int) $sender->id) {
+                        $mentionedAccountIds[] = (int) $uid;
+                    }
+                }
+            }
+        }
+        $mentionedAccountIds = array_values(array_unique($mentionedAccountIds));
+
+        // Filter out accounts that cannot access manager-only channels
+        if ($conversation->role === 'manager' && !empty($mentionedAccountIds)) {
+            $mayRead = Account::whereIn('id', $mentionedAccountIds)
+                ->whereIn('role_access', [1, 2, 7])
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+            $mentionedAccountIds = array_intersect($mentionedAccountIds, $mayRead);
+        }
+
+        foreach ($mentionedAccountIds as $recipientId) {
+            $title = (!empty($channelName) && !$isDirect)
+                ? "{$senderName} mentioned you in #{$channelName}"
+                : "{$senderName} mentioned you in a message";
+
+            try {
+                CreateNotificationAction::execute(
+                    idacct: (int) $recipientId,
+                    type: 'message.mention',
+                    category: 'messages',
+                    title: $title,
+                    body: $previewText,
+                    options: [
+                        'priority' => 'high',
+                        'actor_idacct' => (int) $sender->id,
+                        'actor_data' => $actorData,
+                        'resource_type' => 'conversation',
+                        'resource_id' => (int) $conversation->id,
+                        'data' => [
+                            'conversation_id' => (int) $conversation->id,
+                            'conversation_name' => $channelName,
+                            'is_direct' => $isDirect,
+                            'is_private' => $isPrivate,
+                            'message_id' => (int) $message->id,
+                            'reply_to_id' => $message->reply_to_id ? (int) $message->reply_to_id : null,
+                            'thread_root_id' => $threadRootId ? (int) $threadRootId : ($message->reply_to_id ? (int) $message->reply_to_id : null),
+                            'sender_name' => $senderName,
+                            'sender_avatar' => $senderAvatarUrl,
+                        ],
+                        'dedup_key' => "msg_mention_{$message->id}_{$recipientId}",
+                        'broadcast' => true,
+                    ]
+                );
+                $notifiedUserIds[] = (int) $recipientId;
+            } catch (\Throwable $e) {
+                Log::warning("[SendMessageHandler] Mention notification failed for account [{$recipientId}]: " . $e->getMessage());
+            }
+        }
+
+        // 2. Direct Messages (1-on-1)
+        if ($isDirect) {
+            $dmRecipientId = DB::table('conversation_members')
+                ->where('conversation_id', $conversation->id)
+                ->where('account_id', '!=', $sender->id)
+                ->value('account_id');
+
+            if ($dmRecipientId && !in_array((int) $dmRecipientId, $notifiedUserIds, true)) {
+                try {
+                    CreateNotificationAction::execute(
+                        idacct: (int) $dmRecipientId,
+                        type: 'message.received',
+                        category: 'messages',
+                        title: "New message from {$senderName}",
+                        body: $previewText,
+                        options: [
+                            'priority' => 'normal',
+                            'actor_idacct' => (int) $sender->id,
+                            'actor_data' => $actorData,
+                            'resource_type' => 'conversation',
+                            'resource_id' => (int) $conversation->id,
+                            'data' => [
+                                'conversation_id' => (int) $conversation->id,
+                                'conversation_name' => $channelName,
+                                'is_direct' => true,
+                                'is_private' => false,
+                                'message_id' => (int) $message->id,
+                                'reply_to_id' => $message->reply_to_id ? (int) $message->reply_to_id : null,
+                                'thread_root_id' => $threadRootId ? (int) $threadRootId : ($message->reply_to_id ? (int) $message->reply_to_id : null),
+                                'sender_name' => $senderName,
+                                'sender_avatar' => $senderAvatarUrl,
+                            ],
+                            'dedup_key' => "msg_dm_{$message->id}_{$dmRecipientId}",
+                            'broadcast' => true,
+                        ]
+                    );
+                    $notifiedUserIds[] = (int) $dmRecipientId;
+                } catch (\Throwable $e) {
+                    Log::warning("[SendMessageHandler] DM notification failed for account [{$dmRecipientId}]: " . $e->getMessage());
+                }
+            }
+        }
+
+        // 3. Thread Replies (Slack behavior: update existing thread notification, do not create duplicate rows)
+        if (!empty($message->reply_to_id)) {
+            $rootId = $threadRootId ?: (int) $message->reply_to_id;
+
+            // Collect thread participants (root author + previous repliers in this thread), excluding sender
+            $threadParticipantIds = Message::where('conversation_id', $conversation->id)
+                ->where(function ($q) use ($rootId) {
+                    $q->where('id', $rootId)
+                      ->orWhere('reply_to_id', $rootId);
+                })
+                ->where('sender_id', '!=', $sender->id)
+                ->pluck('sender_id')
+                ->unique()
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            foreach ($threadParticipantIds as $threadParticipantId) {
+                // If already notified via mention in this message, avoid duplicate alert
+                if (in_array((int) $threadParticipantId, $notifiedUserIds, true)) {
+                    continue;
+                }
+
+                $title = (!empty($channelName) && !$isDirect)
+                    ? "{$senderName} replied to a thread in #{$channelName}"
+                    : "{$senderName} replied to a thread";
+
+                try {
+                    CreateNotificationAction::execute(
+                        idacct: (int) $threadParticipantId,
+                        type: 'message.reply',
+                        category: 'messages',
+                        title: $title,
+                        body: $previewText,
+                        options: [
+                            'priority' => 'normal',
+                            'actor_idacct' => (int) $sender->id,
+                            'actor_data' => $actorData,
+                            'resource_type' => 'conversation',
+                            'resource_id' => (int) $conversation->id,
+                            'is_actionable' => true,
+                            'data' => [
+                                'conversation_id' => (int) $conversation->id,
+                                'conversation_name' => $channelName,
+                                'is_direct' => $isDirect,
+                                'is_private' => $isPrivate,
+                                'message_id' => (int) $message->id,
+                                'reply_to_id' => (int) $message->reply_to_id,
+                                'thread_root_id' => (int) $rootId,
+                                'sender_name' => $senderName,
+                                'sender_avatar' => $senderAvatarUrl,
+                            ],
+                            // One notification row per thread per recipient: updated as new replies arrive
+                            // Group notifications using recipient_id + thread_id + activity_type
+                            'dedup_key' => "thread_{$threadParticipantId}_{$rootId}_message.reply",
+                            'update_existing' => true,
+                            'broadcast' => true,
+                        ]
+                    );
+                    $notifiedUserIds[] = (int) $threadParticipantId;
+                } catch (\Throwable $e) {
+                    Log::warning("[SendMessageHandler] Thread reply notification failed for account [{$threadParticipantId}]: " . $e->getMessage());
+                }
+            }
+        }
     }
 }
