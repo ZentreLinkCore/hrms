@@ -566,6 +566,8 @@ class GetMessagesQuery extends Query
 
         return [
             'id' => $msg->id,
+            // Public id for "Copy Message Link" (see ResolveMessageLinkQuery)
+            'uuid' => $msg->uuid,
             'text' => $displayText,
             'isSent' => $isSentByMe,
             'isDeleted' => $isDeleted,

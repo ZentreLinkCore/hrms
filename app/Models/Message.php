@@ -6,8 +6,21 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 class Message extends Model
 {
+    /**
+     * Every message gets a random (v4) public id when it is created. Shared message links carry it instead of
+     * the sequential id. It is not fillable: a request can never choose it.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Message $message) {
+            if (empty($message->uuid)) {
+                $message->uuid = (string) Str::uuid();
+            }
+        });
+    }
 
     protected $fillable = [
         'conversation_id',

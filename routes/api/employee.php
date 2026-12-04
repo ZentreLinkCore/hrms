@@ -51,6 +51,8 @@ Route::prefix('messages')->group(function() {
     Route::get('/conversations', [MessagesController::class, 'getConversations']);
     Route::get('/conversations/{id}', [MessagesController::class, 'getConversation']);
     Route::get('/message-detail/{id}', [MessagesController::class, 'getMessage']);
+    // A shared message link: UUIDs only, 60 a minute per user so links cannot be probed in bulk.
+    Route::get('/links/{uuid}', [MessagesController::class, 'resolveMessageLink'])->whereUuid('uuid')->middleware('throttle:60,1');
     Route::get('/conversations/{id}/messages', [MessagesController::class, 'getMessages']);
     Route::post('/conversations/{id}/messages', [MessagesController::class, 'sendMessage']);
     Route::post('/conversations/{id}/typing', [MessagesController::class, 'sendTypingEvent']);

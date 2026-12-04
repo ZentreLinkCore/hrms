@@ -1,540 +1,908 @@
 <template>
-    <div class="relative flex flex-col p-4 md:p-6 lg:p-8 gap-5 h-full overflow-hidden">
+  <div class="relative flex flex-col h-full overflow-hidden bg-white dark:bg-slate-900">
+    <!-- Global loading overlay -->
+    <LoadingState :is-visible="isLoading" message="Loading conversations..." />
 
-        <!-- Global loading overlay -->
-        <LoadingState :is-visible="isLoading" message="Loading conversations..." />
+    <!-- ── 3-Column Desktop Layout (Unified Docked Panels) ──── -->
+    <div class="flex-1 min-h-0 flex overflow-hidden">
+      <!-- 1. Left Column: Chats Sidebar (Resizable on Desktop) -->
+      <div
+        ref="sidebarRef"
+        class="w-full shrink-0 min-h-0 h-full flex flex-col border-r border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-800"
+        :class="{ 'hidden lg:flex': activeConversation, 'transition-all duration-200': !isDraggingLeft }"
+        :style="isDesktop ? { width: `${sidebarWidth}px`, minWidth: '240px', maxWidth: '520px' } : {}"
+      >
+        <MessagesSidebar
+          :search-query="searchQuery"
+          :active-conversation="activeConversation"
+          :filtered-conversations="filteredConversations"
+          :announcements-list="announcementsList"
+          :channels-list="channelsList"
+          :dms-list="dmsList"
+          :custom-sections="customSections"
+          @update:search-query="searchQuery = $event"
+          @select="selectConversation"
+          @new-conversation="showNewMessageModal = true"
+          @save-section="saveChannelSection"
+          @delete-section="deleteChannelSection"
+          @move-channel="moveChannelToSection"
+        />
+      </div>
 
-        <!-- ── Main layout grid ──────────────────────────── -->
-        <div class="flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-12 gap-4">
+      <!-- Left Draggable Splitter Handle (Resize Message List) -->
+      <div
+        @mousedown="startResizeLeft"
+        @touchstart.passive="startResizeLeftTouch"
+        @dblclick="sidebarWidth = 320"
+        class="hidden lg:flex w-0 relative shrink-0 z-30 cursor-col-resize select-none"
+        title="Drag to resize message list (Double-click to reset)"
+      >
+        <!-- Overlay hit area centered over the border line with 0px layout gap -->
+        <div
+          class="absolute inset-y-0 -left-1.5 w-3 flex items-center justify-center group hover:bg-teal-500/20 active:bg-teal-500/30 transition-colors"
+          :class="{ 'bg-teal-500/30': isDraggingLeft }"
+        >
+          <div
+            class="w-0.5 h-8 rounded-full transition-colors"
+            :class="isDraggingLeft ? 'bg-teal-500' : 'bg-transparent group-hover:bg-teal-400 dark:group-hover:bg-teal-400'"
+          ></div>
+        </div>
+      </div>
 
-            <!-- Left sidebar: conversations directory -->
-            <div class="col-span-12 xl:col-span-3 min-h-0 h-full" :class="{ 'hidden xl:block': activeConversation }">
-                <MessagesSidebar :search-query="searchQuery" :active-conversation="activeConversation"
-                    :filtered-conversations="filteredConversations" :announcements-list="announcementsList"
-                    :channels-list="channelsList" :dms-list="dmsList" @update:search-query="searchQuery = $event"
-                    @select="selectConversation" @new-conversation="showNewMessageModal = true" />
-            </div>
+      <!-- 2. Center Column: Workplace Conversation Area (Flex-1) -->
+      <div
+        v-if="activeConversation"
+        class="flex-1 min-h-0 h-full flex flex-col bg-white dark:bg-slate-900 min-w-0 overflow-hidden"
+      >
+        <!-- Center Chat Header (mobapp ChatHeader) -->
+        <ConversationHeader
+          :conversation="activeConversation"
+          :info-active="showChatInfoPanel || !!activeThreadRoot"
+          @back="activeConversation = null"
+          @toggle-info="toggleChatInfoPanel"
+          @call="(kind) => mockAction(kind === 'video' ? 'Video call' : 'Audio call')"
+        />
 
-            <!-- Right area: active chat + ticket panel -->
-            <div v-if="activeConversation" class="col-span-12 xl:col-span-9 grid grid-cols-12 gap-4 min-h-0 h-full">
+        <!-- Center Feed Body -->
+        <MessageFeed
+          ref="feedRef"
+          :messages="chatMessages"
+          :is-loading="isMessagesLoading"
+          :load-error="messagesLoadError"
+          :is-typing="isTyping"
+          :typing-user="typingUser"
+          :current-user-id="currentUserId"
+          :current-user-name="currentUserName"
+          :read-receipts="readReceipts"
+          :unread-divider-id="unreadDividerId"
+          :has-older="hasOlderMessages"
+          :is-loading-older="isLoadingOlder"
+          :actions="feedActions"
+          :conversation-id="activeConversation.id"
+          :conversation-type="activeConversation.type"
+          :conversation-name="activeConversation.name"
+          :fetch-seen-by="fetchSeenBy"
+          @toggle-reaction="toggleReaction"
+          @open-thread="openThread"
+          @edit-message="startEditing"
+          @delete-message="deleteMessage"
+          @reply="startReply"
+          @pin="togglePin"
+          @forward="openForward"
+          @jump-to-message="jumpToMessage"
+          @view-thread="viewOriginalThread"
+          @scroll-bottom="markActiveAsRead"
+          @load-older="loadOlderMessages"
+          @retry="retryLoadMessages"
+        />
 
-                <!-- Chat area column -->
-                <div class="min-h-0 h-full"
-                    :class="!isMobile && showTicketPanel && activeLinkedTicket ? 'col-span-12 lg:col-span-8' : 'col-span-12'">
-                    <MessagesChatArea :active-conversation="activeConversation" :chat-messages="chatMessages"
-                        :is-messages-loading="isMessagesLoading" :is-typing="isTyping" :typing-user="typingUser"
-                        :model-value="messageInput" :attachments="attachments" :replying-to="replyingTo"
-                        :editing-message="editingMessage" :show-emoji-picker="showEmojiPicker"
-                        :show-template-picker="showTemplatePicker" :show-mention-dropdown="showMentionDropdown"
-                        :show-ticket-panel="showTicketPanel" :active-linked-ticket="activeLinkedTicket"
-                        :recipients="recipients" :is-read-only-conversation="isReadOnlyConversation"
-                        @back="activeConversation = null" @view-profile="viewEmployeeProfile"
-                        @toggle-ticket-panel="showTicketPanel = !showTicketPanel" @mock-action="mockAction"
-                        @toggle-reaction="toggleReaction" @reply-to="replyingTo = $event"
-                        @edit-message="(msg) => { editingMessage = msg; messageInput = msg.text; }"
-                        @forward-message="forwardMessage" @delete-message="deleteMessage"
-                        @update:model-value="onMessageInput" @cancel-reply="replyingTo = null"
-                        @cancel-edit="editingMessage = null; messageInput = ''" @remove-attachment="removeAttachment"
-                        @add-attachment="addMockAttachment" @inject-emoji="injectEmoji"
-                        @inject-template="injectTemplate"
-                        @inject-mention="(name) => { messageInput += `${name} `; showMentionDropdown = false; }"
-                        @toggle-emoji="showEmojiPicker = !showEmojiPicker; showTemplatePicker = false;"
-                        @toggle-template="showTemplatePicker = !showTemplatePicker; showEmojiPicker = false;"
-                        @toggle-mention="showMentionDropdown = !showMentionDropdown" @send="handleSendMessage"
-                        @scroll-bottom="markActiveAsRead" />
-                </div>
-
-                <!-- Collapsible right ticket panel (Desktop only) -->
-                <div v-if="!isMobile && showTicketPanel && activeLinkedTicket"
-                    class="col-span-12 lg:col-span-4 bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 flex flex-col h-full overflow-y-auto scrollbar">
-
-                    <!-- Panel header -->
-                    <div
-                        class="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-700/60 shrink-0">
-                        <h4
-                            class="text-xs font-bold uppercase text-slate-800 dark:text-white tracking-wider flex items-center gap-2">
-                            <i class="mdi mdi-ticket-outline text-teal-500"></i>
-                            Linked HR Ticket
-                        </h4>
-                        <button @click="showTicketPanel = false"
-                            class="inline-flex items-center justify-center w-7 h-7 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all">
-                            <i class="mdi mdi-close text-base leading-none"></i>
-                        </button>
-                    </div>
-
-                    <!-- Ticket content -->
-                    <div class="p-4 space-y-4">
-                        <!-- Ticket card -->
-                        <div
-                            class="p-3.5 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span
-                                    class="text-[9px] font-bold uppercase bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400 px-2 py-0.5 rounded-md">
-                                    {{ activeLinkedTicket.type.toUpperCase() }}
-                                </span>
-                                <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">
-                                    {{ activeLinkedTicket.id }}
-                                </span>
-                            </div>
-                            <h5 class="text-xs font-bold text-slate-800 dark:text-white leading-snug">
-                                {{ activeLinkedTicket.title }}
-                            </h5>
-                            <div class="flex items-center gap-2 mt-2.5 text-[10px]">
-                                <span class="text-slate-500 dark:text-slate-400">Status:</span>
-                                <span class="font-bold uppercase" :class="{
-                                    'text-amber-500': activeLinkedTicket.statusColor === 'amber',
-                                    'text-emerald-500': activeLinkedTicket.statusColor === 'green',
-                                    'text-blue-500': activeLinkedTicket.statusColor === 'blue',
-                                }">{{ activeLinkedTicket.status }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Activity timeline -->
-                        <div>
-                            <h6
-                                class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
-                                Activity History
-                            </h6>
-                            <div
-                                class="relative border-l border-slate-200 dark:border-slate-700 pl-4 ml-2 space-y-4 text-xs">
-                                <div class="relative">
-                                    <span
-                                        class="absolute left-[-21px] top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-800 block"></span>
-                                    <p class="font-semibold text-slate-800 dark:text-slate-200">Ticket Created</p>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Leave request
-                                        registered in system.</p>
-                                </div>
-                                <div class="relative">
-                                    <span
-                                        class="absolute left-[-21px] top-0.5 h-2.5 w-2.5 rounded-full ring-4 ring-white dark:ring-slate-800 block"
-                                        :class="activeLinkedTicket.status === 'Pending Approval'
-                                            ? 'bg-amber-500 animate-pulse'
-                                            : 'bg-emerald-500'"></span>
-                                    <p class="font-semibold text-slate-800 dark:text-slate-200">Pending Manager
-                                        Review</p>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Notification sent
-                                        to supervisor.</p>
-                                </div>
-                                <div v-if="activeLinkedTicket.status === 'Resolved'" class="relative">
-                                    <span
-                                        class="absolute left-[-21px] top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-800 block"></span>
-                                    <p class="font-semibold text-slate-800 dark:text-slate-200">Approved & Resolved
-                                    </p>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Deducted from
-                                        accruals balance.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button @click="mockAction('View Portal Ticket')"
-                            class="w-full py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl transition-all">
-                            Open Full Ticket Details
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Empty state when no conversation is selected -->
-            <div v-else
-                class="hidden xl:flex xl:col-span-9 bg-white dark:bg-slate-800/95 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm backdrop-blur-xl ring-1 ring-slate-100 dark:ring-slate-800 flex-col items-center justify-center text-center">
-                <div
-                    class="w-20 h-20 rounded-2xl bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center mb-5 shadow-inner">
-                    <i class="mdi mdi-chat-outline text-teal-500 dark:text-teal-400 text-4xl"></i>
-                </div>
-                <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
-                    Welcome to ZentreLink Chat
-                </h3>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 max-w-xs mt-2 leading-relaxed">
-                    Select a channel or direct message from the sidebar to start communicating with your team.
-                </p>
-                <button @click="showNewMessageModal = true"
-                    class="mt-5 inline-flex items-center gap-2 px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl text-xs font-semibold transition-all">
-                    <i class="mdi mdi-plus text-sm leading-none"></i>
-                    Start Conversation
-                </button>
-            </div>
+        <!-- Shown while the feed is a window around a search hit rather than the newest messages -->
+        <div
+          v-if="isViewingOlderWindow"
+          class="mx-4 mb-2 flex items-center justify-between gap-3 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-200"
+        >
+          <span>You're viewing older messages.</span>
+          <button type="button" class="font-semibold underline cursor-pointer" @click="reloadLatestMessages">
+            Jump to latest
+          </button>
         </div>
 
-        <!-- ── Employee Profile Modal ─────────────────── -->
-        <Modal v-model:show="showProfileModal" dialogClass="max-w-md">
-            <div v-if="selectedProfile" class="overflow-hidden rounded-2xl">
-                <!-- Banner -->
-                <div
-                    class="h-24 bg-linear-to-tr from-teal-500 to-indigo-600 dark:from-teal-600 dark:to-indigo-700 relative">
-                    <button @click="showProfileModal = false"
-                        class="absolute top-3 right-3 text-white/80 hover:text-white bg-black/20 hover:bg-black/40 rounded-full p-1.5 transition-all">
-                        <i class="mdi mdi-close text-base leading-none"></i>
-                    </button>
-                </div>
-                <!-- Body -->
-                <div class="px-6 pb-6 bg-white dark:bg-slate-800 relative">
-                    <div class="absolute -top-10 left-6">
-                        <div class="w-20 h-20 rounded-2xl border-4 border-white dark:border-slate-800 shadow-lg flex items-center justify-center text-white text-xl font-black"
-                            :class="getAvatarGradient(selectedProfile.avatarColor)">
-                            {{ getInitials(selectedProfile.name) }}
-                        </div>
-                    </div>
-                    <div class="pt-12 space-y-4">
-                        <div>
-                            <h3 class="text-base font-black text-slate-900 dark:text-white">{{ selectedProfile.name }}
-                            </h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                                {{ selectedProfile.jobTitle }} ·
-                                <span class="text-teal-600 dark:text-teal-400">{{ selectedProfile.department }}</span>
-                            </p>
-                        </div>
-                        <div
-                            class="grid grid-cols-2 gap-4 py-4 border-y border-slate-100 dark:border-slate-700 text-xs">
-                            <div>
-                                <span
-                                    class="block text-[9px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-0.5">Status</span>
-                                <span class="font-semibold text-slate-800 dark:text-slate-200">{{
-                                    selectedProfile.employmentStatus }}</span>
-                            </div>
-                            <div>
-                                <span
-                                    class="block text-[9px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-0.5">Manager</span>
-                                <span class="font-semibold text-slate-800 dark:text-slate-200 truncate block">{{
-                                    selectedProfile.reportingManager }}</span>
-                            </div>
-                            <div>
-                                <span
-                                    class="block text-[9px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-0.5">Email</span>
-                                <span class="font-medium text-slate-700 dark:text-slate-300 break-all">{{
-                                    selectedProfile.email }}</span>
-                            </div>
-                            <div>
-                                <span
-                                    class="block text-[9px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-0.5">Contact</span>
-                                <span class="font-medium text-slate-700 dark:text-slate-300">{{ selectedProfile.phone
-                                }}</span>
-                            </div>
-                        </div>
-                        <div class="flex gap-2.5">
-                            <button @click="showProfileModal = false; mockAction('Start direct message')"
-                                class="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs rounded-xl transition-all shadow-sm shadow-teal-500/20 text-center cursor-pointer active:scale-95">
-                                Send Message
-                            </button>
-                            <button @click="mockAction('View full profile')"
-                                class="flex-1 py-2.5 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-xs rounded-xl transition-all text-center cursor-pointer">
-                                Full Profile
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Modal>
+        <!-- Center Composer Footer, or the reason the viewer cannot post -->
+        <ConversationReadOnlyBar
+          v-if="readOnlyReason"
+          :reason="readOnlyReason"
+          :conversation-name="activeConversation.name"
+        />
+        <MessageComposer
+          v-else
+          v-model="messageInput"
+          :conversation-id="activeConversation?.id"
+          :current-user-id="currentUserId"
+          :current-user-name="currentUserName"
+          :replying-to="replyingTo"
+          :editing-message="editingMessage"
+          :attachments="attachments"
+          :linked-ticket="composerLinkedTicket"
+          :pending-tickets="pendingTickets"
+          :is-loading-tickets="isLoadingTickets"
+          @send="handleSendMessage"
+          @cancel-reply="replyingTo = null"
+          @cancel-edit="editingMessage = null; messageInput = ''"
+          @add-attachment="addMockAttachment"
+          @remove-attachment="removeAttachment"
+          @link-ticket="linkComposerTicket"
+          @cancel-linked-ticket="composerLinkedTicket = null"
+          @request-tickets="loadPendingTickets"
+        />
+      </div>
 
-        <!-- ── New Conversation Modal ──────────────────── -->
-        <Modal v-model:show="showNewMessageModal" dialogClass="max-w-md">
-            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">New Conversation</h3>
-                <button @click="showNewMessageModal = false"
-                    class="inline-flex items-center justify-center w-7 h-7 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all">
-                    <i class="mdi mdi-close text-base leading-none"></i>
-                </button>
-            </div>
-            <div class="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40">
-                <div class="relative">
-                    <i
-                        class="mdi mdi-magnify absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg"></i>
-                    <input type="text" v-model="recipientSearch" placeholder="Search people or departments..."
-                        class="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-lg text-sm text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all outline-none" />
-                </div>
-            </div>
-            <div class="max-h-64 overflow-y-auto p-2 scrollbar">
-                <template v-if="filteredRecipients.length > 0">
-                    <button v-for="recipient in filteredRecipients" :key="recipient.id"
-                        @click="startNewConversation(recipient)"
-                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all text-left">
-                        <div class="relative shrink-0">
-                            <img v-if="recipient.avatar" :src="recipient.avatar"
-                                class="w-10 h-10 rounded-xl object-cover shadow-sm border border-slate-200/50 dark:border-slate-700/80" />
-                            <div v-else
-                                class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-sm"
-                                :class="getAvatarGradient(getAvatarColor(recipient.id))">
-                                {{ getInitials(recipient.name) }}
-                            </div>
-                        </div>
-                        <div class="min-w-0">
-                            <h5 class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate">
-                                {{ recipient.name }}
-                            </h5>
-                            <span class="text-[10px] text-slate-500 dark:text-slate-400">
-                                {{ recipient.department }}<span v-if="recipient.jobTitle"> · {{ recipient.jobTitle
-                                }}</span>
-                            </span>
-                        </div>
-                    </button>
-                </template>
-                <div v-else class="py-10 text-center">
-                    <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No contacts found</p>
-                </div>
-            </div>
-            <div
-                class="px-5 py-3 border-t border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 flex justify-end">
-                <button @click="showNewMessageModal = false"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-xl text-xs font-semibold transition-all shadow-sm">
-                    Cancel
-                </button>
-            </div>
-        </Modal>
+      <!-- Empty State when No Conversation is Selected (Desktop) -->
+      <div
+        v-else
+        class="hidden lg:flex flex-1 min-h-0 h-full flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-900/50 p-8 text-center text-slate-400"
+      >
+        <div class="w-16 h-16 rounded-3xl bg-teal-50 dark:bg-teal-950/40 text-teal-500 flex items-center justify-center mb-4 shadow-sm">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-1">
+          Select a chat to begin
+        </h3>
+        <p class="text-xs text-slate-400 max-w-sm">
+          Pick a conversation from the left sidebar or start a new thread to communicate with your team.
+        </p>
+      </div>
 
-        <!-- ── Linked HR Ticket Modal (Mobile only) ─────────────────── -->
-        <Modal :show="isMobile && showTicketPanel && activeLinkedTicket" @update:show="showTicketPanel = $event"
-            dialogClass="max-w-md">
-            <div class="overflow-hidden rounded-2xl bg-white dark:bg-slate-800">
-                <!-- Panel header -->
-                <div
-                    class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-700/60 shrink-0">
-                    <h4
-                        class="text-sm font-bold uppercase text-slate-800 dark:text-white tracking-wider flex items-center gap-2">
-                        <i class="mdi mdi-ticket-outline text-teal-500 text-lg"></i>
-                        Linked HR Ticket
-                    </h4>
-                    <button @click="showTicketPanel = false"
-                        class="inline-flex items-center justify-center w-8 h-8 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-all">
-                        <i class="mdi mdi-close text-lg leading-none"></i>
-                    </button>
-                </div>
+      <!-- Right Draggable Splitter Handle (Resize Details / Thread Panel) -->
+      <div
+        v-if="activeConversation && (showChatInfoPanel || activeThreadRoot)"
+        @mousedown="startResizeRight"
+        @touchstart.passive="startResizeRightTouch"
+        @dblclick="rightPanelWidth = 340"
+        class="hidden xl:flex w-0 relative shrink-0 z-30 cursor-col-resize select-none"
+        title="Drag to resize details panel (Double-click to reset)"
+      >
+        <!-- Overlay hit area centered over the border line with 0px layout gap -->
+        <div
+          class="absolute inset-y-0 -left-1.5 w-3 flex items-center justify-center group hover:bg-teal-500/20 active:bg-teal-500/30 transition-colors"
+          :class="{ 'bg-teal-500/30': isDraggingRight }"
+        >
+          <div
+            class="w-0.5 h-8 rounded-full transition-colors"
+            :class="isDraggingRight ? 'bg-teal-500' : 'bg-transparent group-hover:bg-teal-400 dark:group-hover:bg-teal-400'"
+          ></div>
+        </div>
+      </div>
 
-                <!-- Ticket content -->
-                <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto scrollbar">
-                    <!-- Ticket card -->
-                    <div
-                        class="p-4 bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700">
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span
-                                class="text-[9px] font-bold uppercase bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400 px-2.5 py-0.5 rounded-md">
-                                {{ activeLinkedTicket.type.toUpperCase() }}
-                            </span>
-                            <span class="text-xs font-semibold text-slate-400 dark:text-slate-500">
-                                {{ activeLinkedTicket.id }}
-                            </span>
-                        </div>
-                        <h5 class="text-xs font-bold text-slate-800 dark:text-white leading-snug">
-                            {{ activeLinkedTicket.title }}
-                        </h5>
-                        <div class="flex items-center gap-2 mt-2.5 text-[10px]">
-                            <span class="text-slate-500 dark:text-slate-400">Status:</span>
-                            <span class="font-bold uppercase" :class="{
-                                'text-amber-500': activeLinkedTicket.statusColor === 'amber',
-                                'text-emerald-500': activeLinkedTicket.statusColor === 'green',
-                                'text-blue-500': activeLinkedTicket.statusColor === 'blue',
-                            }">{{ activeLinkedTicket.status }}</span>
-                        </div>
-                    </div>
+      <!-- Mobile / Tablet Backdrop for Conversation Details & Thread Panel -->
+      <Transition
+        enter-active-class="transition-opacity duration-200"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-opacity duration-200"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="activeConversation && (showChatInfoPanel || activeThreadRoot)"
+          class="fixed top-0 lg:top-16 bottom-0 inset-x-0 bg-slate-900/40 backdrop-blur-xs z-25 xl:hidden"
+          @click="closeAllRightPanels"
+        />
+      </Transition>
 
-                    <!-- Activity timeline -->
-                    <div>
-                        <h6
-                            class="text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 tracking-wider mb-3">
-                            Activity History
-                        </h6>
-                        <div
-                            class="relative border-l border-slate-200 dark:border-slate-700 pl-4 ml-2 space-y-4 text-xs">
-                            <div class="relative">
-                                <span
-                                    class="absolute left-[-21px] top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-800 block"></span>
-                                <p class="font-semibold text-slate-800 dark:text-slate-200">Ticket Created</p>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Leave request
-                                    registered in system.</p>
-                            </div>
-                            <div class="relative">
-                                <span
-                                    class="absolute left-[-21px] top-0.5 h-2.5 w-2.5 rounded-full ring-4 ring-white dark:ring-slate-800 block"
-                                    :class="activeLinkedTicket.status === 'Pending Approval'
-                                        ? 'bg-amber-500 animate-pulse'
-                                        : 'bg-emerald-500'"></span>
-                                <p class="font-semibold text-slate-800 dark:text-slate-200">Pending Manager
-                                    Review</p>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Notification sent
-                                    to supervisor.</p>
-                            </div>
-                            <div v-if="activeLinkedTicket.status === 'Resolved'" class="relative">
-                                <span
-                                    class="absolute left-[-21px] top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-800 block"></span>
-                                <p class="font-semibold text-slate-800 dark:text-slate-200">Approved & Resolved
-                                </p>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Deducted from
-                                    accruals balance.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button @click="showTicketPanel = false; mockAction('View Portal Ticket')"
-                        class="w-full py-2.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-xl transition-all">
-                        Open Full Ticket Details
-                    </button>
-                </div>
-            </div>
-        </Modal>
+      <!-- 3. Right Column: Collapsible Details & Info Accordion Panel (Resizable on Desktop) -->
+      <div
+        ref="rightPanelRef"
+        v-if="activeConversation && (showChatInfoPanel || activeThreadRoot)"
+        class="fixed top-0 lg:top-16 bottom-0 right-0 z-30 w-full sm:w-96 xl:static xl:top-auto xl:bottom-auto shrink-0 min-h-0 h-dvh lg:h-[calc(100dvh-4rem)] xl:h-full flex flex-col bg-white dark:bg-slate-800 border-l border-slate-200/80 dark:border-slate-700/80 shadow-2xl xl:shadow-none overflow-hidden"
+        :class="{ 'transition-all duration-200': !isDraggingRight }"
+        :style="isDesktop ? { width: `${rightPanelWidth}px`, minWidth: '280px', maxWidth: '560px' } : {}"
+      >
+        <ChatInfoAccordion
+          :conversation="activeConversation"
+          :active-linked-ticket="activeLinkedTicket"
+          :messages="chatMessages"
+          :active-thread-root="activeThreadRoot"
+          :thread-replies="threadReplies"
+          :is-thread-loading="isThreadLoading"
+          :thread-load-error="threadLoadError"
+          :thread-focus-id="threadFocusId"
+          :current-user-id="currentUserId"
+          :current-user-name="currentUserName"
+          :thread-actions="threadActions"
+          :read-only-reason="readOnlyReason"
+          :fetch-seen-by="fetchSeenBy"
+          :custom-sections="customSections"
+          @close="closeAllRightPanels"
+          @view-profile="(id?: number) => { if (id) viewEmployeeProfile(id); }"
+          @close-thread="closeThread"
+          @send-thread-reply="(text, broadcast, mentions) => sendThreadReply(text, broadcast, [], mentions)"
+          @edit-reply="saveEditedMessage"
+          @toggle-reaction="toggleReaction"
+          @delete-message="deleteMessage"
+          @pin="togglePin"
+          @retry-thread="retryThread"
+          @jump-to-message="jumpToMessage"
+          @create-channel-with-user="handleCreateChannelWithUser"
+          @manage-channel="handleManageChannel"
+          @leave-channel="handleLeaveChannel"
+          @message-member="handleMessageMember"
+          @add-members="handleAddMembers"
+          @move-channel="moveChannelToSection"
+          @archive-channel="handleArchiveChannel"
+          @delete-channel="handleDeleteChannel"
+        />
+      </div>
     </div>
+
+    <!-- Forward a message to other conversations -->
+    <ForwardMessageModal
+      :message="forwardingMessage"
+      :conversations="conversations"
+      :send="forwardMessageTo"
+      @close="closeForward"
+    />
+
+    <!-- New Message Recipient Selection Modal -->
+    <Modal :show="showNewMessageModal" @close="showNewMessageModal = false" dialog-class="max-w-md">
+      <div class="p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">New Message</h3>
+          <button @click="showNewMessageModal = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="mt-3">
+          <input
+            v-model="recipientSearch"
+            type="text"
+            placeholder="Search colleagues by name or department..."
+            class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/40"
+          />
+        </div>
+
+        <div class="mt-3 max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700/40">
+          <button
+            v-for="rec in filteredRecipients"
+            :key="rec.id"
+            @click="startNewConversation(rec)"
+            class="w-full text-left p-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/50 rounded-xl flex items-center gap-3 transition-colors cursor-pointer"
+          >
+            <div class="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-white font-bold text-xs shadow-xs">
+              {{ getInitials(rec.name) }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">{{ rec.name }}</p>
+              <p class="text-[10px] text-slate-400 truncate">{{ rec.department || 'Employee' }}</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </Modal>
+
+    <!-- Employee Profile Modal -->
+    <Modal :show="showProfileModal" @close="showProfileModal = false" dialog-class="max-w-md">
+      <div v-if="selectedProfile" class="p-6 text-center">
+        <div class="w-20 h-20 mx-auto rounded-full bg-teal-500 flex items-center justify-center text-white font-bold text-2xl shadow-lg mb-3">
+          {{ getInitials(selectedProfile.name) }}
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">{{ selectedProfile.name }}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ selectedProfile.job_title || 'Employee' }}</p>
+
+        <div class="mt-5 text-left bg-slate-50 dark:bg-slate-700/40 rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Department</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ selectedProfile.department || 'Operations' }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Email</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">{{ selectedProfile.email || '—' }}</span>
+          </div>
+        </div>
+
+        <button
+          @click="showProfileModal = false"
+          class="mt-6 w-full py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+    </Modal>
+  </div>
 </template>
 
-<script setup>
-import { computed, watch, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
-import { useMediaQuery } from '@vueuse/core';
+<script setup lang="ts">
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useToast } from 'vue-toastification';
 import Modal from '@/src/components/Modal.vue';
 import LoadingState from '@/src/components/LoadingState.vue';
-import { useToast } from 'vue-toastification';
-import { useMessages } from '../composables/useMessages';
-
-import MessagesHeader from '../components/MessagesHeader.vue';
 import MessagesSidebar from '../components/MessagesSidebar.vue';
-import MessagesChatArea from '../components/MessagesChatArea.vue';
+import MessageFeed from '../components/feed/MessageFeed.vue';
+import ConversationHeader from '../components/ConversationHeader.vue';
+import ConversationReadOnlyBar from '../components/ConversationReadOnlyBar.vue';
+import ForwardMessageModal from '../components/ForwardMessageModal.vue';
+import MessageComposer from '../components/composer/MessageComposer.vue';
+import ChatInfoAccordion from '../components/info/ChatInfoAccordion.vue';
+import { useMessages } from '../composables/useMessages';
+import { useMessagesNavigation } from '../composables/useMessagesNavigation';
+import { flashMessageRow, formatAccountName, getMessageInitials, getMessageAvatarColor } from '../utils/messages.utils';
+import { useMessagesApi } from '../api/messages.api';
+import http from '@/app/axios/axiosInstance';
+import type { MessageAction, MessageItem, SeenByEntry } from '../types/types.messages';
 
 const toast = useToast();
 const route = useRoute();
+const router = useRouter();
 
-// True for screens narrower than Tailwind's `lg` breakpoint (1024 px)
-// — below this the ticket side-panel would be unusably thin, so we use a modal instead
-const isMobile = useMediaQuery('(max-width: 1023px)');
+const currentUserId = ref<number | null>(null);
+const currentUserName = ref<string>('');
+const feedRef = ref<any>(null);
+
+// ─── Draggable Resizing for Sidebar & Right Panel ─────────────────────────────
+const sidebarRef = ref<HTMLElement | null>(null);
+const rightPanelRef = ref<HTMLElement | null>(null);
+
+const sidebarWidth = ref<number>(
+  parseInt(localStorage.getItem('messages_sidebar_width') || '320', 10)
+);
+const rightPanelWidth = ref<number>(
+  parseInt(localStorage.getItem('messages_right_panel_width') || '340', 10)
+);
+
+const isDraggingLeft = ref(false);
+const isDraggingRight = ref(false);
+const isDesktop = ref(typeof window !== 'undefined' ? window.innerWidth >= 1024 : true);
+
+const handleWindowResize = () => {
+  isDesktop.value = window.innerWidth >= 1024;
+};
+
+// Left Sidebar Drag
+const startResizeLeft = (e: MouseEvent) => {
+  e.preventDefault();
+  isDraggingLeft.value = true;
+  document.body.style.cursor = 'col-resize';
+  document.body.style.userSelect = 'none';
+
+  const startX = e.clientX;
+  const startWidth = sidebarRef.value ? sidebarRef.value.offsetWidth : sidebarWidth.value;
+
+  const onMouseMove = (moveEvent: MouseEvent) => {
+    const deltaX = moveEvent.clientX - startX;
+    const newWidth = Math.max(240, Math.min(520, startWidth + deltaX));
+    sidebarWidth.value = newWidth;
+  };
+
+  const onMouseUp = () => {
+    isDraggingLeft.value = false;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+    try {
+      localStorage.setItem('messages_sidebar_width', String(sidebarWidth.value));
+    } catch {}
+  };
+
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+};
+
+const startResizeLeftTouch = (e: TouchEvent) => {
+  if (!e.touches[0]) return;
+  isDraggingLeft.value = true;
+  const startX = e.touches[0].clientX;
+  const startWidth = sidebarRef.value ? sidebarRef.value.offsetWidth : sidebarWidth.value;
+
+  const onTouchMove = (moveEvent: TouchEvent) => {
+    if (!moveEvent.touches[0]) return;
+    const deltaX = moveEvent.touches[0].clientX - startX;
+    const newWidth = Math.max(240, Math.min(520, startWidth + deltaX));
+    sidebarWidth.value = newWidth;
+  };
+
+  const onTouchEnd = () => {
+    isDraggingLeft.value = false;
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    try {
+      localStorage.setItem('messages_sidebar_width', String(sidebarWidth.value));
+    } catch {}
+  };
+
+  window.addEventListener('touchmove', onTouchMove);
+  window.addEventListener('touchend', onTouchEnd);
+};
+
+// Right Panel Drag
+const startResizeRight = (e: MouseEvent) => {
+  e.preventDefault();
+  isDraggingRight.value = true;
+  document.body.style.cursor = 'col-resize';
+  document.body.style.userSelect = 'none';
+
+  const startX = e.clientX;
+  const startWidth = rightPanelRef.value ? rightPanelRef.value.offsetWidth : rightPanelWidth.value;
+
+  const onMouseMove = (moveEvent: MouseEvent) => {
+    const deltaX = moveEvent.clientX - startX;
+    const newWidth = Math.max(280, Math.min(560, startWidth - deltaX));
+    rightPanelWidth.value = newWidth;
+  };
+
+  const onMouseUp = () => {
+    isDraggingRight.value = false;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+    try {
+      localStorage.setItem('messages_right_panel_width', String(rightPanelWidth.value));
+    } catch {}
+  };
+
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+};
+
+const startResizeRightTouch = (e: TouchEvent) => {
+  if (!e.touches[0]) return;
+  isDraggingRight.value = true;
+  const startX = e.touches[0].clientX;
+  const startWidth = rightPanelRef.value ? rightPanelRef.value.offsetWidth : rightPanelWidth.value;
+
+  const onTouchMove = (moveEvent: TouchEvent) => {
+    if (!moveEvent.touches[0]) return;
+    const deltaX = moveEvent.touches[0].clientX - startX;
+    const newWidth = Math.max(280, Math.min(560, startWidth - deltaX));
+    rightPanelWidth.value = newWidth;
+  };
+
+  const onTouchEnd = () => {
+    isDraggingRight.value = false;
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    try {
+      localStorage.setItem('messages_right_panel_width', String(rightPanelWidth.value));
+    } catch {}
+  };
+
+  window.addEventListener('touchmove', onTouchMove);
+  window.addEventListener('touchend', onTouchEnd);
+};
 
 const {
-    conversations,
-    activeConversation,
-    chatMessages,
-    recipients,
-    messageInput,
-    isLoading,
-    isMessagesLoading,
-    isTyping,
-    typingUser,
-    showNewMessageModal,
-    searchQuery,
-    recipientSearch,
-    filteredConversations,
-    filteredRecipients,
-    channelsList,
-    dmsList,
-    announcementsList,
-    getInitials,
-    getAvatarColor,
-    selectConversation,
-    startNewConversation,
-    handleSendMessage,
+  conversations,
+  activeConversation,
+  chatMessages,
+  recipients,
+  messageInput,
+  isLoading,
+  isMessagesLoading,
+  isTyping,
+  typingUser,
+  showNewMessageModal,
+  searchQuery,
+  recipientSearch,
+  filteredConversations,
+  filteredRecipients,
+  channelsList,
+  dmsList,
+  announcementsList,
+  selectConversation,
+  startNewConversation,
+  handleSendMessage,
+  fetchConversations,
+  isViewingOlderWindow,
+  reloadLatestMessages,
+  hasOlderMessages,
+  isLoadingOlder,
+  loadOlderMessages,
+  messagesLoadError,
+  retryLoadMessages,
+  unreadDividerId,
+  readOnlyReason,
+  togglePin,
+  saveEditedMessage,
+  forwardingMessage,
+  openForward,
+  closeForward,
+  forwardMessageTo,
 
-    attachments,
-    addMockAttachment,
-    removeAttachment,
-    replyingTo,
-    editingMessage,
-    showEmojiPicker,
-    showTemplatePicker,
-    showMentionDropdown,
-    injectTemplate,
-    injectEmoji,
+  attachments,
+  addMockAttachment,
+  removeAttachment,
+  replyingTo,
+  editingMessage,
 
-    showTicketPanel,
-    activeLinkedTicket,
+  showTicketPanel,
+  activeLinkedTicket,
+  showChatInfoPanel,
+  composerLinkedTicket,
+  toggleChatInfoPanel,
 
-    showProfileModal,
-    selectedProfile,
-    viewEmployeeProfile,
+  activeThreadRoot,
+  threadReplies,
+  isThreadLoading,
+  threadLoadError,
+  threadFocusId,
+  openThread,
+  retryThread,
+  closeThread,
+  sendThreadReply,
 
-    toggleReaction,
-    deleteMessage,
-    forwardMessage,
+  readReceipts,
 
-    activeRole,
-    isReadOnlyConversation,
-    markActiveAsRead,
+  showProfileModal,
+  selectedProfile,
+  viewEmployeeProfile,
+
+  toggleReaction,
+  deleteMessage,
+  markActiveAsRead,
+
+  customSections,
+  saveChannelSection,
+  deleteChannelSection,
+  moveChannelToSection,
 } = useMessages();
 
-// On mobile: close the ticket panel whenever the active conversation changes.
-// useMessages.js auto-sets showTicketPanel = true when a linked ticket exists,
-// which would immediately pop the modal open — not what we want on mobile.
-watch(activeConversation, () => {
-    if (isMobile.value) showTicketPanel.value = false;
+const { registerPage } = useMessagesNavigation();
+
+const messagesApi = useMessagesApi();
+
+// What the viewer can do with a message here. Without a composer (archived, or an announcement channel they cannot
+// post to) there is nothing to quote into or edit with.
+const feedActions = computed<MessageAction[]>(() => {
+  const all: MessageAction[] = ['react', 'reply', 'thread', 'copy', 'pin', 'forward', 'edit', 'copy_link', 'delete', 'seen_by'];
+  return readOnlyReason.value ? all.filter((a) => a !== 'reply' && a !== 'edit') : all;
 });
 
-// Stats for the page header
-const stats = computed(() => ({
-    total: conversations.value.length,
-    unread: conversations.value.filter(c => c.unread).length,
-    online: conversations.value.filter(c => c.online).length,
-    channels: channelsList.value.length,
-}));
+const threadActions = computed<MessageAction[]>(() => {
+  const all: MessageAction[] = ['react', 'copy', 'pin', 'edit', 'delete', 'seen_by'];
+  return readOnlyReason.value ? all.filter((a) => a !== 'edit') : all;
+});
 
-// Avatar gradient mapper (shared helper)
-const getAvatarGradient = (color) => {
-    const map = {
-        purple: 'bg-linear-to-tr from-purple-500 to-indigo-600 dark:from-purple-600 dark:to-indigo-700',
-        blue: 'bg-linear-to-tr from-blue-500 to-indigo-600 dark:from-blue-600 dark:to-indigo-700',
-        green: 'bg-linear-to-tr from-emerald-400 to-teal-600 dark:from-emerald-500 dark:to-teal-700',
-        orange: 'bg-linear-to-tr from-amber-400 to-orange-600 dark:from-amber-500 dark:to-orange-700',
-        teal: 'bg-linear-to-tr from-teal-400 to-cyan-600 dark:from-teal-500 dark:to-cyan-700',
-        pink: 'bg-linear-to-tr from-pink-400 to-rose-600 dark:from-pink-500 dark:to-rose-700',
-        indigo: 'bg-linear-to-tr from-indigo-500 to-violet-700 dark:from-indigo-600 dark:to-violet-800',
-    };
-    return map[color] || map.indigo;
+// Who has seen one message ("Seen by" in the actions menu). A reply is looked up inside its thread.
+const fetchSeenBy = async (message: MessageItem): Promise<SeenByEntry[]> => {
+  const conv = activeConversation.value;
+  if (!conv) return [];
+  const inThread = threadReplies.value.some((reply) => Number(reply.id) === Number(message.id));
+  const rootId = inThread && activeThreadRoot.value ? Number(activeThreadRoot.value.id) : null;
+  const res = await messagesApi.getMessageSeenReceipts(conv.id, Number(message.id), rootId);
+  return Array.isArray(res?.seen_by) ? res.seen_by : [];
 };
 
-// Handle messageInput updates from the composer (includes @ mention detection)
-const onMessageInput = (value) => {
-    messageInput.value = value;
-    if (value.endsWith('@')) {
-        showMentionDropdown.value = true;
-    } else if (!value.includes('@') || value.endsWith(' ')) {
-        showMentionDropdown.value = false;
+const startEditing = (message: MessageItem) => {
+  replyingTo.value = null;
+  editingMessage.value = message;
+  messageInput.value = message.text;
+};
+
+// "Reply" quotes the message in the composer; sending it posts a broadcast reply that shows the quote in the feed
+const startReply = (message: MessageItem) => {
+  editingMessage.value = null;
+  replyingTo.value = message;
+};
+
+const jumpToMessage = (messageId: number) => {
+  if (activeConversation.value) openConversationAt(activeConversation.value.id, Number(messageId));
+};
+
+// "View thread" on a broadcast reply opens the thread it belongs to
+const viewOriginalThread = async (message: MessageItem) => {
+  const conv = activeConversation.value;
+  const rootId = Number(message.threadRootId ?? message.reply_to_id ?? 0);
+  if (!conv || !rootId) return;
+  const findRoot = () => chatMessages.value.find((m) => Number(m.id) === rootId);
+  if (!findRoot()) await openConversationAt(conv.id, rootId);
+  const root = findRoot();
+  // The thread opens on the reply the viewer came from, not on the root
+  if (root) openThread(root, Number(message.id));
+  else toast.info('The original message could not be found.', { timeout: 2500 });
+};
+
+const closeAllRightPanels = () => {
+  showChatInfoPanel.value = false;
+  closeThread();
+};
+
+// The viewer's own pending applications, for the composer's "Link a request" list. The dashboard
+// query already shapes them (recent_applications); only pending ones can still be discussed.
+const pendingTickets = ref<any[]>([]);
+const isLoadingTickets = ref(false);
+let hasLoadedTickets = false;
+
+const loadPendingTickets = async () => {
+  if (hasLoadedTickets || isLoadingTickets.value) return;
+  isLoadingTickets.value = true;
+  try {
+    const res = await http.get('api/employee/dashboard');
+    const rows = res.data?.data?.recent_applications ?? res.data?.recent_applications ?? [];
+    pendingTickets.value = (Array.isArray(rows) ? rows : []).filter((t: any) => {
+      const status = String(t?.status ?? '').toLowerCase().trim();
+      return status === '0' || status === 'pending';
+    });
+    hasLoadedTickets = true;
+  } catch (err) {
+    console.error('Failed to load pending requests:', err);
+  } finally {
+    isLoadingTickets.value = false;
+  }
+};
+
+// SendMessageHandler stores id / type / title / status off the linked_ticket payload, so a row
+// from recent_applications is mapped onto those keys before it is attached.
+const linkComposerTicket = (ticket: any) => {
+  if (!ticket) return;
+  composerLinkedTicket.value = {
+    ...ticket,
+    id: ticket.id,
+    type: ticket.type,
+    title: ticket.str_type || ticket.title || ticket.docnumber || `Request #${ticket.id}`,
+    status: 'Pending',
+  };
+};
+
+const handleCreateChannelWithUser = (userConv: any) => {
+  showNewMessageModal.value = true;
+  if (userConv?.name) {
+    recipientSearch.value = userConv.name;
+  }
+};
+
+const handleMessageMember = (member: any) => {
+  if (!member) return;
+  startNewConversation(member);
+};
+
+// ManageChannelModal has already saved the channel; this only folds the server's answer
+// back into the open conversation and the sidebar list.
+const handleManageChannel = async (updated: any) => {
+  if (!updated?.id) return;
+  if (activeConversation.value && String(activeConversation.value.id) === String(updated.id)) {
+    Object.assign(activeConversation.value, updated);
+  }
+  const row = (conversations.value || []).find((c: any) => String(c.id) === String(updated.id));
+  if (row) Object.assign(row, updated);
+  await fetchConversations();
+};
+
+const handleLeaveChannel = async (channelId: number | string) => {
+  try {
+    if (currentUserId.value) {
+      await http.delete(`api/employee/messages/conversations/${channelId}/members/${currentUserId.value}`);
     }
+    toast.success('You left the channel');
+    conversations.value = (conversations.value || []).filter((c: any) => String(c.id) !== String(channelId));
+    if (String(activeConversation.value?.id) === String(channelId)) {
+      activeConversation.value = null;
+      closeAllRightPanels();
+    }
+  } catch (err: any) {
+    console.error('Leave channel error:', err);
+    toast.error('Failed to leave channel');
+  }
 };
 
-// Toast notification helper for preview actions
-const mockAction = (name) => {
-    toast.info(`${name} is currently a preview feature.`, { timeout: 2000 });
+const handleAddMembers = async ({ conversationId, memberIds }: { conversationId: number | string; memberIds: number[] }) => {
+  try {
+    await http.post(`api/employee/messages/conversations/${conversationId}/members`, {
+      member_ids: memberIds,
+    });
+    toast.success('Members added successfully');
+    await fetchConversations();
+  } catch (err: any) {
+    console.error('Add members error:', err);
+    toast.error('Failed to add members');
+  }
 };
+
+const handleArchiveChannel = async (channelId: number | string) => {
+  try {
+    const res = await http.post(`api/employee/messages/conversations/${channelId}/archive`);
+    const isArchived = Boolean(res.data?.is_archived);
+    toast.success(isArchived ? 'Channel archived' : 'Channel unarchived');
+    if (activeConversation.value && String(activeConversation.value.id) === String(channelId)) {
+      activeConversation.value.is_archived = isArchived;
+      (activeConversation.value as any).isArchived = isArchived;
+    }
+    await fetchConversations();
+  } catch (err: any) {
+    const msg = err?.response?.data?.message || err?.message || 'Failed to archive channel';
+    toast.error(msg);
+  }
+};
+
+const handleDeleteChannel = async (channelId: number | string) => {
+  try {
+    await http.delete(`api/employee/messages/conversations/${channelId}`);
+    toast.success('Channel deleted');
+    conversations.value = (conversations.value || []).filter((c: any) => String(c.id) !== String(channelId));
+    if (String(activeConversation.value?.id) === String(channelId)) {
+      activeConversation.value = null;
+      closeAllRightPanels();
+    }
+    await fetchConversations();
+  } catch (err: any) {
+    const msg = err?.response?.data?.message || err?.message || 'Failed to delete channel';
+    toast.error(msg);
+  }
+};
+
+const getInitials = (name?: string) => getMessageInitials(name || '?');
+
+const getAvatarBgClass = (id?: number | string) => {
+  const color = getMessageAvatarColor(id || 0);
+  const map: Record<string, string> = {
+    purple: 'bg-purple-600',
+    blue: 'bg-blue-600',
+    green: 'bg-emerald-600',
+    orange: 'bg-amber-600',
+    teal: 'bg-teal-600',
+    pink: 'bg-pink-600',
+    indigo: 'bg-indigo-600',
+  };
+  return map[color] || 'bg-slate-600';
+};
+
+const mockAction = (name: string) => {
+  toast.info(`${name} is currently a preview feature.`, { timeout: 2000 });
+};
+
+// Scrolls to a message of the open conversation and flashes it. The row only exists once the feed has rendered the
+// freshly loaded window, so this retries for about a second.
+const scrollToTargetMessage = (messageId: string | number) => {
+  const tryScroll = (attempts = 0) => {
+    const el = document.getElementById(`message-${messageId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      flashMessageRow(el);
+    } else if (attempts < 5) {
+      setTimeout(() => tryScroll(attempts + 1), 200);
+    } else {
+      // Thread replies are not rows of the main feed, so a search hit can point at a message that is not there.
+      toast.info('That message is not in the main conversation view (it may be a thread reply).', { timeout: 3000 });
+    }
+  };
+  setTimeout(() => tryScroll(0), 250);
+};
+
+// One entry point for "open this conversation, optionally on a message". The navbar search bar reaches it through
+// useMessagesNavigation, and the ?conversation_id=&target_message_id= route query goes through it as well.
+const openConversationAt = async (conversationId: number, messageId: number | null = null) => {
+  const findConversation = () => (conversations.value || []).find((c) => Number(c.id) === Number(conversationId));
+
+  let target = findConversation();
+  if (!target) {
+    // Just created or just joined: the sidebar list does not have it yet.
+    await fetchConversations();
+    target = findConversation();
+  }
+  if (!target) {
+    toast.error('Conversation not found');
+    return;
+  }
+
+  if (messageId === null) {
+    if (activeConversation.value?.id !== target.id) await selectConversation(target);
+    return;
+  }
+
+  const alreadyLoaded =
+    activeConversation.value?.id === target.id &&
+    chatMessages.value.some((m) => Number(m.id) === Number(messageId));
+  if (!alreadyLoaded) await selectConversation(target, { aroundMessageId: messageId });
+  scrollToTargetMessage(messageId);
+};
+
+// A reply that is not in the main feed (it lives only in its thread): the conversation opens on the thread's root
+// and the thread opens on that reply.
+const openThreadAt = async (conversationId: number, rootId: number, replyId: number) => {
+  await openConversationAt(conversationId, rootId);
+  if (Number(activeConversation.value?.id) !== Number(conversationId)) return;
+  const root = chatMessages.value.find((m) => Number(m.id) === Number(rootId));
+  if (root) openThread(root, Number(replyId));
+};
+
+const hasInitialRestored = ref(false);
+
+/** Which chat the viewer had open, so a reload returns to it (and to the list when there was none). */
+const LAST_CONVERSATION_KEY = 'messages_last_active_conversation_id';
+
+// Auto-select conversation:
+// 1. From route.query.conversation_id
+// 2. Or restore from localStorage ('messages_last_active_conversation_id')
+// 3. Fallback to first available conversation on desktop so it never stays empty
+watch(
+  () => [route.query.conversation_id, conversations.value],
+  ([convId, convList]) => {
+    if (!Array.isArray(convList) || convList.length === 0) return;
+
+    // 1. If explicit conversation_id is present in query, prioritize it
+    if (convId) {
+      const target = (convList as any[]).find(
+        (c: any) => c && typeof c === 'object' && String(c.id) === String(convId)
+      );
+      if (target) {
+        const targetMessageId = route.query.target_message_id ? Number(route.query.target_message_id) : null;
+        // Set by a shared message link to a reply that lives only in its thread
+        const threadRootId = route.query.thread_root_id ? Number(route.query.thread_root_id) : null;
+        if (targetMessageId && threadRootId) {
+          void openThreadAt(target.id, threadRootId, targetMessageId);
+        } else if (targetMessageId) {
+          void openConversationAt(target.id, targetMessageId);
+        } else if (activeConversation.value?.id !== target.id) {
+          selectConversation(target);
+        }
+        hasInitialRestored.value = true;
+        router.replace({ query: {} }).catch(() => {});
+        return;
+      }
+    }
+
+    // 2. Initial restore from localStorage or fallback on desktop
+    if (!hasInitialRestored.value && !activeConversation.value) {
+      let savedId: string | null = null;
+      try {
+        savedId = localStorage.getItem(LAST_CONVERSATION_KEY);
+      } catch {}
+
+      let target: any = null;
+      if (savedId) {
+        target = (convList as any[]).find(
+          (c: any) => c && typeof c === 'object' && String(c.id) === String(savedId)
+        );
+      }
+
+      // 3. Fallback to first conversation on desktop if no saved one was found
+      if (!target && isDesktop.value && convList.length > 0) {
+        target = convList[0];
+      }
+
+      if (target) {
+        selectConversation(target);
+      }
+      hasInitialRestored.value = true;
+    }
+  },
+  { immediate: true }
+);
+
+// Persist where the user is, so a reload comes back to it. On a phone the list and the open chat are
+// two separate screens, so closing the chat has to clear the key as well — otherwise a reload from
+// the list jumps straight back into the chat the user just backed out of.
+watch(
+  () => activeConversation.value?.id,
+  (newId) => {
+    try {
+      if (newId) localStorage.setItem(LAST_CONVERSATION_KEY, String(newId));
+      else localStorage.removeItem(LAST_CONVERSATION_KEY);
+    } catch {}
+  }
+);
+
+let unregisterPage: (() => void) | null = null;
 
 onMounted(async () => {
-    if (route.query.recipient_id) {
-        const recipientId = parseInt(route.query.recipient_id, 10);
-        if (recipientId) {
-            isLoading.value = true;
-            try {
-                const res = await window.http.post('api/employee/messages/conversations', {
-                    recipient_id: recipientId
-                });
-                if (res.data && res.data.success && res.data.data) {
-                    const conv = res.data.data;
-                    // Check if it's already in the conversations list
-                    const exists = conversations.value.find(c => c.id === conv.id);
-                    if (!exists) {
-                        conversations.value.unshift(conv);
-                    }
-                    selectConversation(exists || conv);
-                }
-            } catch (err) {
-                console.error('[Messages] Failed to auto-start conversation:', err);
-            } finally {
-                isLoading.value = false;
-            }
-        }
+  window.addEventListener('resize', handleWindowResize);
+  unregisterPage = registerPage({ conversations, currentUserId, openConversation: openConversationAt });
+  try {
+    if (window.http) {
+      const res = await window.http.get('api/account');
+      currentUserId.value = res.data?.id ?? null;
+      currentUserName.value = formatAccountName(res.data);
     }
+  } catch {}
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', handleWindowResize);
+  unregisterPage?.();
 });
 </script>
-
-<style scoped>
-.scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(20, 184, 166, 0.2) transparent;
-}
-
-.scrollbar::-webkit-scrollbar {
-    width: 4px;
-}
-
-.scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(20, 184, 166, 0.2);
-    border-radius: 10px;
-}
-
-.scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(20, 184, 166, 0.4);
-}
-</style>

@@ -429,7 +429,7 @@
             <div class="flex items-end gap-2.5 px-4 pb-3 pt-2.5">
                 <textarea ref="textareaRef" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)"
                     @keydown.enter.exact.prevent="handleSend" rows="1"
-                    :placeholder="isReadOnlyConversation ? 'This channel is read-only for your current role.' : 'Type a message... (Enter to send, Shift+Enter for new line)'"
+                    :placeholder="isReadOnlyConversation ? 'This channel is read-only for your current role.' : 'Type a message...'"
                     :disabled="isReadOnlyConversation"
                     class="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 max-h-28 resize-none disabled:opacity-50 disabled:cursor-not-allowed transition-all leading-relaxed"></textarea>
 

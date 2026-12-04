@@ -6,6 +6,7 @@ import { useAccountStore } from './account.store';
 import router from '@/app/routes';
 import { clearCache } from '@/app/cache';
 import axiosInstance from '@/app/axios/axiosInstance';
+import { takePendingMessageLinkPath } from '@/src/module/employee/messages/utils/messageLink.utils';
 
 // Swal is registered globally on window.Swal
 declare const Swal: typeof import('sweetalert2').default;
@@ -151,7 +152,9 @@ export const useAuthStore = defineStore('auth', () => {
                 7: 'admin_dashboard',
             };
             const routeName = roleRouteMap[response.role] ?? 'employee_dashboard';
-            router.push({ name: routeName });
+            // A message link opened while signed out (remembered by the route guard) opens instead of the dashboard
+            const pendingMessageLink = takePendingMessageLinkPath();
+            router.push(pendingMessageLink ?? { name: routeName });
 
             return response;
         } catch (err: any) {
